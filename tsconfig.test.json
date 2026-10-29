@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "rewriteRelativeImportExtensions": false,
+    "baseUrl": ".",
+    "paths": {
+      "@bunny.net/api-client-effect-runtime/testing": [
+        "packages/api-client-effect-runtime/src/testing.ts"
+      ],
+      "@bunny.net/*": ["packages/*/mod.ts"]
+    }
+  },
+  "include": ["packages/*/test/**/*.ts", "scripts/*.ts", "vitest.config.ts"],
+  "exclude": ["**/node_modules", "**/dist", "**/__snapshots__"]
+}

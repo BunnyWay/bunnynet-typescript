@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/openapi-effect" },
+    { "path": "./packages/api-client-effect-runtime" },
+    { "path": "./packages/api-client-effect-core" },
+    { "path": "./packages/api-client-effect-compute" },
+    { "path": "./packages/api-client-effect-magic-containers" },
+    { "path": "./packages/api-client-effect-storage" },
+    { "path": "./packages/api-client-effect" }
+  ]
+}
