@@ -80,6 +80,13 @@ jobs:
             *) echo "::error::spec $SPEC_NAME could not be checked (exit $status)"; exit "$status" ;;
           esac
 
+      # The Zod generator imports the OpenAPI front end from
+      # @bunny.net/openapi-effect, whose exports point at dist/. Only that
+      # package needs building before codegen; the full build runs below.
+      - name: Build the generators
+        if: steps.drift.outputs.drifted == 'true'
+        run: pnpm --filter @bunny.net/openapi-effect build
+
       - name: Regenerate, record and derive the version
         if: steps.drift.outputs.drifted == 'true'
         id: sync

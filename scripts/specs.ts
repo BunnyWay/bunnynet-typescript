@@ -27,7 +27,10 @@
  *                                      spec, writing
  *                                      a markdown summary (`--summary <file>`)
  *                                      and GitHub Actions outputs; what the
- *                                      spec-sync workflow runs.
+ *                                      spec-sync workflow runs. Needs
+ *                                      openapi-effect built first (the Zod
+ *                                      generator loads its front end from
+ *                                      dist/); exits 2 when it is not.
  *
  * The hash is over the CANONICAL form of the spec (keys sorted recursively,
  * then minified), so cosmetic reordering / whitespace upstream does NOT count
@@ -105,6 +108,22 @@ interface Registry {
 const REGISTRY_PATH = fileURLToPath(new URL("../specs.json", import.meta.url));
 const repoPath = (rel: string): string =>
   fileURLToPath(new URL(`../${rel}`, import.meta.url));
+
+/**
+ * The Zod generator imports the shared OpenAPI front end from
+ * `@bunny.net/openapi-effect/openapi`, whose exports map points at `dist/`.
+ * Without a build the codegen dies with a module-resolution stack trace, so
+ * the sync refuses up front with the command that fixes it.
+ */
+const GENERATOR_FRONT_END = "packages/openapi-effect/dist/openapi.js";
+const generatorsBuilt = async (): Promise<boolean> => {
+  try {
+    await access(repoPath(GENERATOR_FRONT_END));
+    return true;
+  } catch {
+    return false;
+  }
+};
 const snapshotPath = (entry: SpecEntry): string =>
   repoPath(`specs/${entry.name}.json`);
 const packageJsonPath = (pkg: SpecPackage): string =>
@@ -519,6 +538,13 @@ const record = async (
  * win, so the hash recorded is the hash of the document the code came from.
  */
 const sync = async (name: string, summaryFile?: string): Promise<number> => {
+  if (!(await generatorsBuilt())) {
+    console.error(
+      `${GENERATOR_FRONT_END} is missing: the Zod generator loads the OpenAPI front end from there.\n` +
+        "Run `pnpm --filter @bunny.net/openapi-effect build` (or `pnpm build`) first.",
+    );
+    return 2;
+  }
   const reg = await loadRegistry();
   const entry = selectEntry(reg, name);
   const live = await fetchSpec(entry.url);
