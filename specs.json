@@ -56,10 +56,10 @@
           "codegenTask": "codegen:magic-containers-zod"
         }
       ],
-      "sha256": "9b33eb3e4f6a5960323b78f2f712849d81961683827e41bd6146ddf27a4ef799",
+      "sha256": "bc659184176ab9b1fd915f660e7802b24b064c170dd41f7d01472d51c470da15",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-05T22:46Z",
-      "packageVersion": "1.1.202611052246"
+      "fetchedAt": "2026-11-09T17:30Z",
+      "packageVersion": "1.2.202611091730"
     },
     {
       "name": "storage",

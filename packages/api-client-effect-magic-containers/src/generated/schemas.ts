@@ -388,38 +388,11 @@ export const Application = Schema.Struct({
     volumes: Schema.Array(VolumeTemplate),
     autoScaling: Schema.optional(AutoscalingSettings),
     networkSettings: Schema.optional(NetworkLimits),
-    repositorySettings: Schema.optional(RepositorySettings)
+    repositorySettings: Schema.optional(RepositorySettings),
+    terminationGracePeriodSeconds: Schema.optional(Schema.Number.pipe(Schema.int()))
   });
 
 export type Application = typeof Application.Type;
-
-export const AttachVolumeMountRequest = Schema.Struct({
-    containerId: Schema.String,
-    mountPath: Schema.String
-  });
-
-export type AttachVolumeMountRequest = typeof AttachVolumeMountRequest.Type;
-
-export const AttachVolumeRequest = Schema.Struct({
-    mounts: Schema.Array(AttachVolumeMountRequest)
-  });
-
-export type AttachVolumeRequest = typeof AttachVolumeRequest.Type;
-
-export const VolumeMountInList = Schema.Struct({
-    containerId: Schema.optional(Schema.String),
-    containerName: Schema.optional(Schema.String),
-    mountPath: Schema.optional(Schema.String)
-  });
-
-export type VolumeMountInList = typeof VolumeMountInList.Type;
-
-export const AttachVolumeResponse = Schema.Struct({
-    name: Schema.optional(Schema.String),
-    mounts: Schema.optional(Schema.Array(VolumeMountInList))
-  });
-
-export type AttachVolumeResponse = typeof AttachVolumeResponse.Type;
 
 export const EnvironmentVariableSuggestionSource = Schema.Literal("image", "documentation");
 
@@ -848,6 +821,14 @@ export const VolumeInstance = Schema.Struct({
 
 export type VolumeInstance = typeof VolumeInstance.Type;
 
+export const VolumeMountInList = Schema.Struct({
+    containerId: Schema.optional(Schema.String),
+    containerName: Schema.optional(Schema.String),
+    mountPath: Schema.optional(Schema.String)
+  });
+
+export type VolumeMountInList = typeof VolumeMountInList.Type;
+
 export const VolumeInList = Schema.Struct({
     name: Schema.optional(Schema.String),
     id: Schema.optional(Schema.String),
@@ -1055,6 +1036,26 @@ export const SearchPublicContainerImagesRequest = Schema.Struct({
   });
 
 export type SearchPublicContainerImagesRequest = typeof SearchPublicContainerImagesRequest.Type;
+
+export const SetVolumeMountRequest = Schema.Struct({
+    containerId: Schema.String,
+    mountPath: Schema.String
+  });
+
+export type SetVolumeMountRequest = typeof SetVolumeMountRequest.Type;
+
+export const SetVolumeMountsRequest = Schema.Struct({
+    mounts: Schema.Array(SetVolumeMountRequest)
+  });
+
+export type SetVolumeMountsRequest = typeof SetVolumeMountsRequest.Type;
+
+export const SetVolumeMountsResponse = Schema.Struct({
+    name: Schema.optional(Schema.String),
+    mounts: Schema.optional(Schema.Array(VolumeMountInList))
+  });
+
+export type SetVolumeMountsResponse = typeof SetVolumeMountsResponse.Type;
 
 export const Statistics = Schema.Struct({
     targetLatencyChart: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.Number })),
