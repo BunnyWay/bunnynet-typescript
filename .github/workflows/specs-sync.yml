@@ -1,0 +1,104 @@
+name: OpenAPI spec sync
+
+# Daily: for every spec in specs.json, compare upstream against the stored
+# snapshot. For each one that changed, regenerate the client, derive the new
+# package version (minor +1 when the change is breaking) and open or update
+# one pull request per package on the branch specs/<name>.
+#
+# SPECS_SYNC_TOKEN (optional): a fine-grained PAT or GitHub App token with
+# contents + pull-requests write. With the default GITHUB_TOKEN, pull requests
+# opened by this workflow do NOT trigger the CI workflows (GitHub's recursion
+# guard), so reviewers would have to re-run them by hand.
+#
+# The dispatch input and the matrix value reach the shell through `env:` and
+# are quoted as variables, never interpolated into a `run:` line: this job
+# holds a token that can write to the repository, and an expression in a
+# `run:` line is a script-injection vector.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Sync only this spec (name from specs.json); empty = all"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.names.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: names
+        env:
+          INPUT_NAME: ${{ github.event.inputs.name }}
+        run: |
+          if [ -n "$INPUT_NAME" ]; then
+            if ! jq -e --arg n "$INPUT_NAME" '.specs[] | select(.name == $n)' specs.json > /dev/null; then
+              echo "::error::no spec named '$INPUT_NAME' in specs.json"
+              exit 1
+            fi
+            echo "names=$(jq -cn --arg n "$INPUT_NAME" '[$n]')" >> "$GITHUB_OUTPUT"
+          else
+            echo "names=$(jq -c '[.specs[].name]' specs.json)" >> "$GITHUB_OUTPUT"
+          fi
+
+  sync:
+    needs: matrix
+    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.matrix.outputs.names) }}
+    env:
+      SPEC_NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-project
+
+      # check exits 1 when the spec drifted (sync it) and 2 when it could not
+      # tell: the host is unreachable, or the registry disagrees with the
+      # tree. Only 1 regenerates; 2 fails the job so it is looked at.
+      - name: Compare upstream against the snapshot
+        id: drift
+        run: |
+          set +e
+          node scripts/specs.ts check --only "$SPEC_NAME" --diff
+          status=$?
+          set -e
+          case "$status" in
+            0) echo "drifted=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "drifted=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::spec $SPEC_NAME could not be checked (exit $status)"; exit "$status" ;;
+          esac
+
+      - name: Regenerate, record and derive the version
+        if: steps.drift.outputs.drifted == 'true'
+        id: sync
+        run: node scripts/specs.ts sync "$SPEC_NAME" --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Build and test the regenerated client
+        if: steps.drift.outputs.drifted == 'true'
+        run: pnpm specs:verify && pnpm build && pnpm test
+
+      - name: Open or update the pull request
+        if: steps.drift.outputs.drifted == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.SPECS_SYNC_TOKEN || github.token }}
+          branch: specs/${{ matrix.name }}
+          delete-branch: true
+          commit-message: ${{ steps.sync.outputs.title }}
+          title: ${{ steps.sync.outputs.title }}
+          body-path: ${{ runner.temp }}/summary.md
+          labels: |
+            spec-sync
+            ${{ steps.sync.outputs.breaking == 'true' && 'breaking' || 'non-breaking' }}

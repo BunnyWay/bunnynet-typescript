@@ -1,0 +1,81 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Cyclic fixture", "version": "1.0.0" },
+  "servers": [{ "url": "https://api.example.com" }],
+  "paths": {
+    "/tree": {
+      "get": {
+        "operationId": "getTree",
+        "responses": {
+          "200": {
+            "description": "The root node",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Node" } }
+            }
+          }
+        }
+      }
+    },
+    "/folders/{id}": {
+      "get": {
+        "operationId": "getFolder",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "A folder and its entries",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Folder" } }
+            }
+          },
+          "404": {
+            "description": "No such folder",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Node": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "children": { "type": "array", "items": { "$ref": "#/components/schemas/Node" } },
+          "owner": { "$ref": "#/components/schemas/Owner" }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string" } }
+      },
+      "Folder": {
+        "type": "object",
+        "required": ["id", "entries"],
+        "properties": {
+          "id": { "type": "string" },
+          "entries": { "type": "array", "items": { "$ref": "#/components/schemas/Entry" } }
+        }
+      },
+      "Entry": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["file", "folder"] },
+          "folder": { "$ref": "#/components/schemas/Folder", "nullable": true }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": { "detail": { "type": "string" } }
+      }
+    }
+  }
+}

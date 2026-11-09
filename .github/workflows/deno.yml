@@ -1,0 +1,37 @@
+name: CI (Deno)
+
+# Deno is a supported toolchain AND a supported consumer runtime. This job
+# asserts both: the repo's own sources check/lint/test under Deno, and the
+# BUILT packages are importable from Deno through node_modules exactly as
+# `npm:@bunny.net/*` consumers will see them.
+
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+
+jobs:
+  deno:
+    runs-on: ubuntu-latest
+    name: "Deno toolchain + consumer"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-project
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Build (needed for the consumer check)
+        run: pnpm build
+
+      - name: Lint (deno lint)
+        run: deno task lint
+
+      - name: Type-check sources under Deno
+        run: deno task check
+
+      - name: Test under Deno (vitest via npm:)
+        run: deno task test
+
+      - name: Consumer smoke (Deno)
+        run: deno task example

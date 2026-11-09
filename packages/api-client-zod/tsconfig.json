@@ -1,0 +1,33 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "references": [
+    {
+      "path": "../api-client-zod-runtime"
+    },
+    {
+      "path": "../api-client-zod-core"
+    },
+    {
+      "path": "../api-client-zod-compute"
+    },
+    {
+      "path": "../api-client-zod-magic-containers"
+    },
+    {
+      "path": "../api-client-zod-storage"
+    }
+  ],
+  "include": [
+    "mod.ts",
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "test"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@bunny.net/api-client-zod-core",
+  "version": "1.0.202611041545",
+  "description": "Bunny.net core API client with Zod schemas, generated from the official OpenAPI spec.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-zod-core"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "zod",
+    "openapi",
+    "cdn",
+    "pullzone",
+    "dns"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-zod-runtime": "workspace:^",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-zod-runtime": "workspace:^",
+    "zod": "catalog:"
+  }
+}

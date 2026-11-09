@@ -1,0 +1,85 @@
+{
+  "$comment": "Central registry of the upstream OpenAPI specs we generate clients from. `sha256` is the SHA-256 of the CANONICAL (sorted-keys, minified) spec JSON at the time we last generated, also stored pretty-printed at specs/<name>.json; `specVersion` is the spec's info.version then; `fetchedAt` is the UTC time (to the minute) of the fetch on which the hash last changed. Every entry in `packages` (one per flavour: Effect, Zod) is generated from that spec by its `codegenTask` into `output`, and all of them carry the same DERIVED version: <spec major>.<minor>.<fetchedAt as YYYYMMDDHHmm>, minor +1 when the diff against the previous snapshot is breaking; written by `pnpm specs:record` to each package.json and to `packageVersion` here. `pnpm specs:check` requires every package.json to equal `packageVersion` exactly, so never bump these packages by hand or by changeset. `pnpm specs:sync <name>` = codegen (every flavour) + record; the spec-sync workflow runs it daily. See docs/spec-sync.md.",
+  "specs": [
+    {
+      "name": "core",
+      "url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "packages": [
+        {
+          "package": "packages/api-client-effect-core",
+          "output": "packages/api-client-effect-core/src/generated",
+          "codegenTask": "codegen:core"
+        },
+        {
+          "package": "packages/api-client-zod-core",
+          "output": "packages/api-client-zod-core/src/generated",
+          "codegenTask": "codegen:core-zod"
+        }
+      ],
+      "sha256": "817ab52171f977007cfd57aea7e082a24a6430a2224894c4aa55c1a8d345b5e8",
+      "specVersion": "1.0.0",
+      "fetchedAt": "2026-11-04T15:45Z",
+      "packageVersion": "1.0.202611041545"
+    },
+    {
+      "name": "compute",
+      "url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "packages": [
+        {
+          "package": "packages/api-client-effect-compute",
+          "output": "packages/api-client-effect-compute/src/generated",
+          "codegenTask": "codegen:compute"
+        },
+        {
+          "package": "packages/api-client-zod-compute",
+          "output": "packages/api-client-zod-compute/src/generated",
+          "codegenTask": "codegen:compute-zod"
+        }
+      ],
+      "sha256": "6c9d70a6e6b464645872edad705b99bde7b0cec737e6a1f0330c98d6845f445c",
+      "specVersion": "1.0.0",
+      "fetchedAt": "2026-11-04T15:45Z",
+      "packageVersion": "1.0.202611041545"
+    },
+    {
+      "name": "magic-containers",
+      "url": "https://api-mc.opsbunny.net/docs/public/swagger.json",
+      "packages": [
+        {
+          "package": "packages/api-client-effect-magic-containers",
+          "output": "packages/api-client-effect-magic-containers/src/generated",
+          "codegenTask": "codegen:magic-containers"
+        },
+        {
+          "package": "packages/api-client-zod-magic-containers",
+          "output": "packages/api-client-zod-magic-containers/src/generated",
+          "codegenTask": "codegen:magic-containers-zod"
+        }
+      ],
+      "sha256": "9b33eb3e4f6a5960323b78f2f712849d81961683827e41bd6146ddf27a4ef799",
+      "specVersion": "1.0.0",
+      "fetchedAt": "2026-11-05T22:46Z",
+      "packageVersion": "1.1.202611052246"
+    },
+    {
+      "name": "storage",
+      "url": "https://docs.bunny.net/api-reference/storage/openapi.json",
+      "packages": [
+        {
+          "package": "packages/api-client-effect-storage",
+          "output": "packages/api-client-effect-storage/src/generated",
+          "codegenTask": "codegen:storage"
+        },
+        {
+          "package": "packages/api-client-zod-storage",
+          "output": "packages/api-client-zod-storage/src/generated",
+          "codegenTask": "codegen:storage-zod"
+        }
+      ],
+      "sha256": "6e5005981fbd1933324dabd6d0e6eddabd0a8847d09f0744388a0f86c3088d05",
+      "specVersion": "1.0.0",
+      "fetchedAt": "2026-10-29T01:09Z",
+      "packageVersion": "1.0.202610290109"
+    }
+  ]
+}

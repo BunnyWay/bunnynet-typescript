@@ -1,0 +1,45 @@
+{
+  "name": "@bunny.net/openapi-effect",
+  "version": "1.0.0",
+  "description": "Generate Effect Schema definitions and typed HTTP clients from OpenAPI 3.0/3.1 specs.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/openapi-effect"
+  },
+  "keywords": [
+    "openapi",
+    "effect",
+    "codegen",
+    "schema",
+    "typescript"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "openapi-effect": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    },
+    "./openapi": {
+      "types": "./dist/openapi.d.ts",
+      "default": "./dist/openapi.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^10.1.0",
+    "ts-morph": "^24.0.0"
+  }
+}

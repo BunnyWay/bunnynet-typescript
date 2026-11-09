@@ -1,0 +1,5 @@
+Operation getUserById uses cookie parameters which are currently ignored (session).
+Operation createNote uses request content type text/plain; only JSON, multipart/form-data and binary are fully supported.
+Operation downloadFile response 404 uses content type */*; only JSON, text, and binary streams are fully supported.
+Operation uploadFile header X-Api-Key is the ApiKey credential; it comes from the client's credentials and is omitted from the input.
+Operation downloadFile response 404 uses */*; treated as JSON.

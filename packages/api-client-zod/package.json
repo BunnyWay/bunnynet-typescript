@@ -1,0 +1,51 @@
+{
+  "name": "@bunny.net/api-client-zod",
+  "version": "0.1.0",
+  "description": "Bunny.net API client with Zod schemas — umbrella package re-exporting every surface api. Install a single surface package instead if you only need one.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-zod"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "bunnycdn",
+    "api-client",
+    "zod",
+    "openapi",
+    "cdn",
+    "edge-scripting",
+    "magic-containers",
+    "storage"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@bunny.net/api-client-zod-core": "workspace:^",
+    "@bunny.net/api-client-zod-compute": "workspace:^",
+    "@bunny.net/api-client-zod-magic-containers": "workspace:^",
+    "@bunny.net/api-client-zod-runtime": "workspace:^",
+    "@bunny.net/api-client-zod-storage": "workspace:^"
+  },
+  "peerDependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "zod": "catalog:"
+  }
+}

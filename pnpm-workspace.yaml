@@ -1,0 +1,15 @@
+packages:
+  - "packages/*"
+  - "examples/*"
+
+# Single source of truth for the Effect and Zod peer ranges every package declares.
+# `catalog:` is rewritten to the concrete range on publish/pack.
+catalog:
+  effect: ^3.21.3
+  "@effect/platform": ^0.96.1
+  zod: ^4.6.7
+
+allowBuilds:
+  esbuild: true
+  # Optional native accelerator pulled in transitively by @effect/platform (msgpackr); the pure-JS fallback is fine.
+  msgpackr-extract: false

@@ -1,0 +1,125 @@
+<div align="center">
+  <a href="https://bunny.net">
+    <img src="https://github.com/BunnyWay/bunnynet-typescript/blob/main/asset/bunny.png?raw=true" width="500" height="auto" alt="Bunny"/>
+  </a>
+</div>
+
+# Bunny TypeScript libraries
+
+This repository contains the TypeScript libraries to work with bunny/net,
+published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
+
+- [@bunny.net/api-client-effect](./packages/api-client-effect/): the whole Bunny
+  API as one [Effect](https://effect.website) package. It bundles the four
+  clients below plus the runtime, each under its own namespace.
+- [@bunny.net/api-client-effect-core](./packages/api-client-effect-core/): the
+  core API: pull zones, storage zones, DNS, video, billing, purge and
+  statistics.
+- [@bunny.net/api-client-effect-compute](./packages/api-client-effect-compute/):
+  Edge Scripting: scripts, releases, secrets and variables.
+- [@bunny.net/api-client-effect-magic-containers](./packages/api-client-effect-magic-containers/):
+  Magic Containers: apps, containers, endpoints, volumes and registries.
+- [@bunny.net/api-client-effect-storage](./packages/api-client-effect-storage/):
+  Edge Storage files: upload, download, list and delete inside a storage zone.
+- [@bunny.net/api-client-effect-runtime](./packages/api-client-effect-runtime/):
+  what the clients share: the `BunnyCredentials` service and the error types.
+  You get it with any client.
+- [@bunny.net/openapi-effect](./packages/openapi-effect/): the OpenAPI to Effect
+  generator the clients are built with. It works on any OpenAPI 3.0 or 3.1 spec,
+  not only ours.
+- [@bunny.net/api-client-zod](./packages/api-client-zod/): the same Bunny API
+  with [Zod](https://zod.dev) schemas and plain `async` methods over `fetch`,
+  for projects that don't use Effect. Also published per API as
+  [-core](./packages/api-client-zod-core/),
+  [-compute](./packages/api-client-zod-compute/),
+  [-magic-containers](./packages/api-client-zod-magic-containers/) and
+  [-storage](./packages/api-client-zod-storage/), sharing
+  [@bunny.net/api-client-zod-runtime](./packages/api-client-zod-runtime/).
+- [@bunny.net/openapi-zod](./packages/openapi-zod/): the OpenAPI to Zod
+  generator behind them.
+
+Both flavours are generated from the same official OpenAPI specs and follow
+them: an operation per endpoint, a schema per model, typed errors per documented
+status.
+
+## 🥕 Usage
+
+### Effect.TS
+
+Install the client you need together with `effect` and `@effect/platform`:
+
+```sh
+npm install @bunny.net/api-client-effect-core effect @effect/platform
+```
+
+Every client is an Effect service. Give it an `HttpClient` and your API key,
+then call the operations as plain functions:
+
+```typescript
+import { Effect, Layer } from "effect";
+import { FetchHttpClient } from "@effect/platform";
+import { BunnyCore } from "@bunny.net/api-client-effect-core";
+import { BunnyCredentials } from "@bunny.net/api-client-effect-runtime";
+
+const program = Effect.gen(function* () {
+  const core = yield* BunnyCore;
+  const zones = yield* core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  for (const zone of zones.value) {
+    console.log(zone.Id, zone.Name);
+  }
+});
+
+const Live = BunnyCore.Default.pipe(
+  Layer.provide(BunnyCredentials.fromEnv()), // reads BUNNY_API_KEY
+  Layer.provide(FetchHttpClient.layer),
+);
+
+await Effect.runPromise(program.pipe(Effect.provide(Live)));
+```
+
+Errors land on the Effect error channel: a `BunnyResponseError` carries the
+status and the decoded body of a documented error response, and transport
+failures come through as `@effect/platform`'s `HttpClientError`.
+
+### Zod
+
+Install the client you need together with `zod`:
+
+```sh
+npm install @bunny.net/api-client-zod-core zod
+```
+
+Every client is created with your API key and exposes one `async` method per
+operation:
+
+```typescript
+import { createBunnyCore } from "@bunny.net/api-client-zod-core";
+import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
+
+const core = createBunnyCore({ accessKey: process.env.BUNNY_API_KEY! });
+
+try {
+  const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  for (const zone of zones.value) {
+    console.log(zone.Id, zone.Name);
+  }
+} catch (error) {
+  if (error instanceof BunnyResponseError) console.log(error.response.status);
+}
+```
+
+A documented error status rejects with `BunnyResponseError`, carrying the status
+and the decoded body; anything else rejects with another `BunnyClientError`.
+Pass your own `fetch` in the options for retries, timeouts or tests.
+
+On Deno, import the same packages with `npm:` specifiers. Each package has its
+own README with the details that are specific to it, and the
+[consumer example](./examples/deno-consumer/) shows the full wiring on Node and
+Deno.
+
+## 🔧 Contributing
+
+The development setup, the commands, how the clients are regenerated from the
+specs and how versions are derived are described in
+[docs/human_development.md](./docs/human_development.md), with the full
+reference in [docs/agent_development.md](./docs/agent_development.md).
