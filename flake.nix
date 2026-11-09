@@ -37,8 +37,8 @@
               inherit (asset) hash;
             };
             nativeBuildInputs = [ pkgs.makeWrapper ]
-              ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.autoPatchelfHook ];
-            buildInputs = pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.stdenv.cc.cc.lib ];
+              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.autoPatchelfHook ];
+            buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.stdenv.cc.cc.lib ];
             dontConfigure = true;
             dontBuild = true;
             # The binary looks for its lib.*.d.ts files next to itself, so keep
@@ -62,6 +62,18 @@
       {
         packages.tsc-rs = tsc-rs;
 
+        # `nix run .#tsc-rs -- <tsc args>` runs the checker; `nix run .#lint-ts-rs`
+        # runs the repo lint on it. `pnpm lint:ts-rs` falls back to the former
+        # when tsc-rs is not already on PATH (i.e. outside the dev shell).
+        apps.tsc-rs = flake-utils.lib.mkApp { drv = tsc-rs; };
+        apps.lint-ts-rs = flake-utils.lib.mkApp {
+          drv = pkgs.writeShellApplication {
+            name = "lint-ts-rs";
+            runtimeInputs = [ tsc-rs ];
+            text = "exec tsc-rs -p tsconfig.lint.json";
+          };
+        };
+
         devShells.default = pkgs.mkShell {
           packages = [
             pkgs.deno
@@ -72,23 +84,23 @@
             tsc-rs
           ];
 
-          shellHook = ''
-            echo "bunnynet-typescript dev shell"
-            echo "  deno    $(deno --version | head -n1)"
-            echo "  node    $(node --version)"
-            echo "  pnpm    $(pnpm --version)"
-            echo "  tsc-rs  $(tsc-rs --version) (TypeScript 7 port, experimental)"
-            echo ""
-            echo "Common tasks:"
-            echo "  pnpm build              # tsc -b"
-            echo "  pnpm check              # type-check"
-            echo "  pnpm lint               # deno lint + tsc with Effect diagnostics"
-            echo "  pnpm lint:ts-rs         # the same lint on the tsc-rs engine"
-            echo "  pnpm test               # vitest"
-            echo "  pnpm specs:check        # detect upstream OpenAPI drift"
-            echo "  pnpm codegen            # regenerate every client"
-            echo "  pnpm changeset          # create a changeset"
-          '';
+        # shellHook = ''
+        #   echo "bunnynet-typescript dev shell"
+        #   echo "  deno    $(deno --version | head -n1)"
+        #   echo "  node    $(node --version)"
+        #   echo "  pnpm    $(pnpm --version)"
+        #   echo "  tsc-rs  $(tsc-rs --version) (TypeScript 7 port, experimental)"
+        #   echo ""
+        #   echo "Common tasks:"
+        #   echo "  pnpm build              # tsc -b"
+        #   echo "  pnpm check              # type-check"
+        #   echo "  pnpm lint               # deno lint + tsc with Effect diagnostics"
+        #   echo "  pnpm lint:ts-rs         # the same lint on the tsc-rs engine"
+        #   echo "  pnpm test               # vitest"
+        #   echo "  pnpm specs:check        # detect upstream OpenAPI drift"
+        #   echo "  pnpm codegen            # regenerate every client"
+        #   echo "  pnpm changeset          # create a changeset"
+        # '';
         };
 
         formatter = pkgs.nixpkgs-fmt;
