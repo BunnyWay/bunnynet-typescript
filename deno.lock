@@ -1,0 +1,24 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@std/yaml@1": "1.1.2"
+  },
+  "jsr": {
+    "@std/yaml@1.1.2": {
+      "integrity": "de612653c036749ba2044165e316f52412b0f0698afffb7ee80b5331d6d2abae"
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@changesets/cli@^2.29.0",
+        "npm:@effect/language-service@~0.87.5",
+        "npm:@types/node@^22.15.0",
+        "npm:@vitest/coverage-v8@^3.2.7",
+        "npm:fast-check@^4.10.2",
+        "npm:typescript@^5.9.0",
+        "npm:vitest@^3.2.0"
+      ]
+    }
+  }
+}

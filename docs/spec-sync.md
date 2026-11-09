@@ -18,8 +18,10 @@ daily cron ──▶ specs:check --only <name>      exit 0: unchanged, done · e
 ```
 
 One pull request per spec, carrying both flavours at the same version. Merging
-it is the release of that version. Run it by hand with `pnpm specs:sync <name>`,
-or trigger the workflow with a name.
+it is the release of that version. Run it by hand with `pnpm specs:sync <name>`
+after `pnpm build` (the Zod generator loads the OpenAPI front end from
+`packages/openapi-effect/dist`; the sync refuses with exit 2 when it is
+missing), or trigger the workflow with a name.
 
 ## The version
 
