@@ -1,0 +1,71 @@
+name: CI (Node)
+
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+
+env:
+  # tsc-rs release used by the experimental lint engine. Keep in sync with
+  # the derivation in flake.nix (same version, same linux-x64 archive hash).
+  TSC_RS_VERSION: "0.8.0"
+  TSC_RS_SHA256_LINUX_X64: "909bc899363a368f5f482494dfe22061510ee3389d1a34e7ee1b4dd6a26fd512"
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    name: "Verify, build, lint, test, consumer smoke, publish dry-run"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-project
+
+      - name: Generated package versions match specs.json (offline)
+        run: pnpm specs:verify
+
+      - name: Build (tsc -b)
+        run: pnpm build
+
+      - name: Lint (tsc + Effect diagnostics over the whole workspace)
+        run: pnpm lint:ts
+
+      - name: Install tsc-rs (pinned release)
+        run: |
+          set -euo pipefail
+          archive="tsc-rs-${TSC_RS_VERSION}-linux-x64.tar.gz"
+          curl -fsSL -o "/tmp/${archive}" \
+            "https://github.com/pingdotgg/ts-rust/releases/download/v${TSC_RS_VERSION}/${archive}"
+          echo "${TSC_RS_SHA256_LINUX_X64}  /tmp/${archive}" | sha256sum -c -
+          mkdir -p "$HOME/.tsc-rs"
+          tar -xzf "/tmp/${archive}" -C "$HOME/.tsc-rs" --strip-components=1
+          ln -sf "$HOME/.tsc-rs/tsc" "$HOME/.tsc-rs/tsc-rs"
+          echo "$HOME/.tsc-rs" >> "$GITHUB_PATH"
+
+      # Experimental engine (TypeScript 7 port): same tsconfig.lint.json, same
+      # Effect diagnostics. Gates merges like the tsc run above.
+      - name: Lint (tsc-rs, same config)
+        run: pnpm lint:ts-rs
+
+      - name: Unit + property tests
+        run: pnpm test:unit
+
+      - name: Contract tests (every service over the stub and a real socket)
+        run: pnpm test:contract
+
+      - name: Snapshot tests (codegen regression)
+        run: pnpm test:snapshot
+
+      - name: Coverage summary
+        run: pnpm test:coverage --reporter=dot
+
+      - name: Upload coverage (lcov)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+
+      - name: Consumer (stage packed tarballs → tsc type-check → run under Node)
+        run: pnpm example
+
+      - name: Publish dry-run
+        run: pnpm publish:dry-run

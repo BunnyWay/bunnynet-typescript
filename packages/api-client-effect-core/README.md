@@ -1,0 +1,65 @@
+<div align="center">
+  <a href="https://bunny.net">
+    <img src="https://github.com/BunnyWay/bunnynet-typescript/blob/main/asset/bunny.png?raw=true" width="500" height="auto" alt="Bunny"/>
+  </a>
+</div>
+
+# Bunny Core API client for Effect
+
+This package contains `@bunny.net/api-client-effect-core`, the Bunny core API as
+an [Effect](https://effect.website) service: pull zones, storage zone
+management, DNS, video libraries, billing, purge and statistics. It is generated
+from the official OpenAPI spec, so there is one method per endpoint, a schema
+per model and a typed error per documented status.
+
+## 🥕 Usage
+
+Install it together with `effect` and `@effect/platform`:
+
+```sh
+npm install @bunny.net/api-client-effect-core effect @effect/platform
+```
+
+### Listing your pull zones
+
+```typescript
+import { Effect, Layer } from "effect";
+import { FetchHttpClient } from "@effect/platform";
+import { BunnyCore } from "@bunny.net/api-client-effect-core";
+import { BunnyCredentials } from "@bunny.net/api-client-effect-runtime";
+
+const program = Effect.gen(function* () {
+  const core = yield* BunnyCore;
+  const zones = yield* core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  for (const zone of zones.value) {
+    console.log(zone.Id, zone.Name);
+  }
+});
+
+const Live = BunnyCore.Default.pipe(
+  Layer.provide(BunnyCredentials.fromEnv()), // reads BUNNY_API_KEY
+  Layer.provide(FetchHttpClient.layer),
+);
+
+await Effect.runPromise(program.pipe(Effect.provide(Live)));
+```
+
+`BunnyCore.Default` talks to `https://api.bunny.net`;
+`BunnyCore.layer({ baseUrl })` targets another host. Every method returns
+`{ status, value }` typed by the documented success statuses. A documented error
+status fails with `BunnyResponseError`, carrying the status and the decoded
+body, and anything else with another `BunnyClientError`. Transport failures come
+through as `@effect/platform`'s `HttpClientError`, so retries, timeouts and
+tracing are whatever your `HttpClient` layer does.
+
+Edge Scripting is not part of this API; it lives in
+`@bunny.net/api-client-effect-compute`. The same API with Zod schemas instead of
+Effect is `@bunny.net/api-client-zod-core`. On Deno, import
+`npm:@bunny.net/api-client-effect-core`.
+
+## 🔧 Contributing
+
+This package is generated from the official OpenAPI spec and versioned from it.
+How to regenerate it, how versions are derived and how to run the checks is
+described in
+[docs/human_development.md](https://github.com/BunnyWay/bunnynet-typescript/blob/main/docs/human_development.md).

@@ -1,0 +1,40 @@
+{
+  "name": "@bunny.net/openapi-zod",
+  "version": "0.1.0",
+  "description": "Generate Zod schemas and typed fetch clients from OpenAPI 3.0/3.1 specs.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/openapi-zod"
+  },
+  "keywords": [
+    "openapi",
+    "zod",
+    "codegen",
+    "schema",
+    "typescript"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@bunny.net/openapi-effect": "workspace:^",
+    "ts-morph": "^24.0.0"
+  },
+  "bin": {
+    "openapi-zod": "./dist/src/cli.js"
+  }
+}

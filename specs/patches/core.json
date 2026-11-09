@@ -1,0 +1,19 @@
+{
+  "$comment": "Upstream defect: GET /billing/payment-request-invoice/{id}/pdf documents a 404 only, so the PDF the endpoint actually returns had no success response (a 2xx would fail as an unexpected status). Declares the 200 as the PDF's bytes. Delete this when the spec is fixed.",
+  "paths": {
+    "/billing/payment-request-invoice/{id}/pdf": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The invoice as a PDF document.",
+            "content": {
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@bunny.net/api-client-zod-compute",
+  "version": "1.0.202611041545",
+  "description": "Bunny.net Edge Scripting (compute) API client with Zod schemas, generated from the official OpenAPI spec.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-zod-compute"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "zod",
+    "openapi",
+    "edge-scripting",
+    "compute"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-zod-runtime": "workspace:^",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-zod-runtime": "workspace:^",
+    "zod": "catalog:"
+  }
+}

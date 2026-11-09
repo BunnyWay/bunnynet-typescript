@@ -1,0 +1,18 @@
+{
+  "$comment": "JSON merge patch applied by both storage codegen tasks (--patch) before generation. The upstream spec documents the file download as a 200 without content, so the generated operation would discard the bytes; declaring the body as an octet-stream makes it a binary response. Delete this when the spec is fixed.",
+  "paths": {
+    "/{storageZoneName}/{path}/{fileName}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

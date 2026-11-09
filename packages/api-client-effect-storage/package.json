@@ -1,0 +1,47 @@
+{
+  "name": "@bunny.net/api-client-effect-storage",
+  "version": "1.0.202610290109",
+  "description": "Bunny.net Edge Storage (file) API client for Effect, generated from the official OpenAPI spec.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-effect-storage"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "effect",
+    "effect-ts",
+    "openapi",
+    "storage",
+    "edge-storage",
+    "files"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-effect-runtime": "workspace:^",
+    "effect": "catalog:",
+    "@effect/platform": "catalog:"
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-effect-runtime": "workspace:^",
+    "effect": "catalog:",
+    "@effect/platform": "catalog:"
+  }
+}

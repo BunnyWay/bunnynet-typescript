@@ -1,0 +1,44 @@
+{
+  "name": "@bunny.net/api-client-zod-runtime",
+  "version": "1.0.0",
+  "description": "Shared runtime for the Bunny.net Zod API clients: the error taxonomy and the fetch-based operation executor.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-zod-runtime"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "zod",
+    "fetch",
+    "http-client"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    },
+    "./testing": {
+      "types": "./dist/src/testing.d.ts",
+      "default": "./dist/src/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "zod": "catalog:"
+  }
+}

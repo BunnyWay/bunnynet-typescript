@@ -1,0 +1,58 @@
+<div align="center">
+  <a href="https://bunny.net">
+    <img src="https://github.com/BunnyWay/bunnynet-typescript/blob/main/asset/bunny.png?raw=true" width="500" height="auto" alt="Bunny"/>
+  </a>
+</div>
+
+# Bunny Core API client with Zod
+
+This package contains `@bunny.net/api-client-zod-core`, the Bunny core API with
+[Zod](https://zod.dev) schemas and plain `async` methods over `fetch`: pull
+zones, storage zone management, DNS, video libraries, billing, purge and
+statistics. It is generated from the official OpenAPI spec, so there is one
+method per endpoint, a schema per model and a typed error per documented status.
+
+## 🥕 Usage
+
+Install it together with `zod`:
+
+```sh
+npm install @bunny.net/api-client-zod-core zod
+```
+
+### Listing your pull zones
+
+```typescript
+import { createBunnyCore } from "@bunny.net/api-client-zod-core";
+import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
+
+const core = createBunnyCore({ accessKey: process.env.BUNNY_API_KEY! });
+
+try {
+  const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  for (const zone of zones.value) {
+    console.log(zone.Id, zone.Name);
+  }
+} catch (error) {
+  if (error instanceof BunnyResponseError) console.log(error.response.status);
+}
+```
+
+The client talks to `https://api.bunny.net`; pass `baseUrl` to target another
+host and `fetch` to supply your own, for retries, timeouts or tests. Every
+method resolves with `{ status, value }` typed by the documented success
+statuses. A documented error status rejects with `BunnyResponseError`, carrying
+the status and the decoded body, and anything else with another
+`BunnyClientError`.
+
+Edge Scripting is not part of this API; it lives in
+`@bunny.net/api-client-zod-compute`. The same API for Effect is
+`@bunny.net/api-client-effect-core`. On Deno, import
+`npm:@bunny.net/api-client-zod-core`; the package also runs in browsers.
+
+## 🔧 Contributing
+
+This package is generated from the official OpenAPI spec and versioned from it.
+How to regenerate it, how versions are derived and how to run the checks is
+described in
+[docs/human_development.md](https://github.com/BunnyWay/bunnynet-typescript/blob/main/docs/human_development.md).

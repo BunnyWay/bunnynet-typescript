@@ -1,0 +1,46 @@
+{
+  "name": "@bunny.net/api-client-effect-magic-containers",
+  "version": "1.1.202611052246",
+  "description": "Bunny.net Magic Containers API client for Effect, generated from the official OpenAPI spec.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-effect-magic-containers"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "effect",
+    "effect-ts",
+    "openapi",
+    "magic-containers",
+    "containers"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-effect-runtime": "workspace:^",
+    "effect": "catalog:",
+    "@effect/platform": "catalog:"
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-effect-runtime": "workspace:^",
+    "effect": "catalog:",
+    "@effect/platform": "catalog:"
+  }
+}

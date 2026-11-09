@@ -1,0 +1,13 @@
+{
+  "name": "@bunny.net-examples/deno-consumer",
+  "private": true,
+  "type": "module",
+  "description": "Consumes the PACKED tarballs of every package (pnpm pack → extracted into this node_modules by scripts/stage-consumer.ts), resolved through package.json exports exactly as npm users on Node, Bun and Deno see them. The @bunny.net packages are deliberately NOT workspace deps here: a symlinked workspace package resolves outside node_modules and Deno then skips .d.ts lookups, hiding broken type surfaces. Only their runtime deps are listed so they resolve from this directory.",
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^10.1.0",
+    "effect": "catalog:",
+    "ts-morph": "^24.0.0",
+    "@effect/platform": "catalog:",
+    "zod": "catalog:"
+  }
+}
