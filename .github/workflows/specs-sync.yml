@@ -5,12 +5,18 @@ name: OpenAPI spec sync
 # package version (minor +1 when the change is breaking) and open or update
 # one pull request per spec and fetch day on the branch specs/<name>/<date>.
 #
-# GH_BOT_TOKEN (optional, shared with changeset.yml): a token with contents +
-# pull-requests write on this repository. With the default GITHUB_TOKEN, pull
+# GH_BOT_TOKEN (required once main has required checks; shared with
+# changeset.yml): a token with contents + pull-requests write on this
+# repository. With the default GITHUB_TOKEN, pull
 # requests opened by this workflow do NOT trigger the CI workflows (GitHub's
-# recursion guard), so reviewers would have to re-run them by hand. A PAT can
+# recursion guard), so the required checks of main never report and the PR
+# cannot merge until someone pushes to its branch with their own token. A PAT can
 # be stored as is; a GitHub App installation token expires after an hour, so
 # an App needs a step that mints the token per run.
+# The identity behind GH_BOT_TOKEN is a machine user with the Write role or a
+# GitHub App outside the ruleset's bypass list, never an admin: a repository
+# secret is readable from any branch, and an admin's token pushes straight to
+# main.
 #
 # The dispatch input and the matrix value reach the shell through `env:` and
 # are quoted as variables, never interpolated into a `run:` line: this job
@@ -27,17 +33,15 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: write
-  pull-requests: write
-
 jobs:
   matrix:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     outputs:
       names: ${{ steps.names.outputs.names }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - id: names
         env:
           INPUT_NAME: ${{ github.event.inputs.name }}
@@ -54,6 +58,9 @@ jobs:
 
   sync:
     needs: matrix
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     name: ${{ matrix.name }}
     strategy:
@@ -63,7 +70,12 @@ jobs:
     env:
       SPEC_NAME: ${{ matrix.name }}
     steps:
-      - uses: actions/checkout@v4
+      # This job builds and tests freshly generated code, so it must not keep
+      # the checkout token in .git/config. The pull-request step brings its
+      # own token.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-project
 
       # check exits 1 when the spec drifted (sync it) and 2 when it could not
@@ -104,7 +116,7 @@ jobs:
       - name: Open or update the pull request
         if: steps.drift.outputs.drifted == 'true'
         id: pr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
         with:
           token: ${{ secrets.GH_BOT_TOKEN || github.token }}
           branch: specs/${{ matrix.name }}/${{ steps.sync.outputs.date }}

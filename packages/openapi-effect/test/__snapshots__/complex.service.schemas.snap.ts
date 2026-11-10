@@ -1,5 +1,12 @@
 import { Schema } from "effect";
 
+export const Attachment = Schema.Struct({
+    name: Schema.String,
+    size: Schema.optional(Schema.Number.pipe(Schema.int()))
+  }, Schema.Record({ key: Schema.String, value: Schema.Unknown }));
+
+export type Attachment = typeof Attachment.Type;
+
 export const Cat = Schema.Struct({
     type: Schema.Literal("cat"),
     meows: Schema.Boolean

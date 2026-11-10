@@ -5,9 +5,10 @@
  * registries + image search), and `/regions`, `/nodes`, `/limits`,
  * `/log/forwarding`.
  *
- * `./generated/{schemas,client}.ts` are produced by
+ * `./src/generated/{schemas,client}.ts` are produced by
  * `pnpm codegen:magic-containers` from
- * `https://api-mc.opsbunny.net/docs/public/swagger.json`.
+ * `https://api-mc.opsbunny.net/docs/public/swagger.json`, whose documented
+ * server is the production host `https://api.bunny.net/mc`.
  * Do not hand-edit them — a re-run overwrites both.
  *
  * NOTE: unlike the core/compute barrels, this one does NOT blanket
@@ -17,11 +18,11 @@
  * a double `export *` ambiguous. Component schemas (from `schemas.ts`)
  * are the canonical shapes consumers want, so we export those wholesale
  * and re-export only the client's RUNTIME surface (`makeClient` etc.).
- * The per-op response aliases stay internal to `client.ts`, which is
- * all the DDD adapter needs — it reads responses structurally.
+ * The per-op response aliases stay internal to `client.ts`; consumers
+ * read responses structurally.
  *
  * When live Bunny drifts from the spec, follow the patches pattern
- * (see the repo README "OpenAPI codegen + drift patches").
+ * (docs/agent_development.md, "Codegen and drift patches").
  */
 export * from "./src/generated/schemas.ts";
 export {

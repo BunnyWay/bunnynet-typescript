@@ -57,6 +57,10 @@ Edge Scripting is not part of this API; it lives in
 Effect is `@bunny.net/api-client-zod-core`. On Deno, import
 `npm:@bunny.net/api-client-effect-core`.
 
+Versions are `<spec major>.<minor>.<fetch time>`: a breaking change in Bunny's
+spec raises the minor, so the caret range `npm install` writes follows breaking
+upstream changes; depend with `~` to review them first.
+
 ## 🔧 Contributing
 
 This package is generated from the official OpenAPI spec and versioned from it.

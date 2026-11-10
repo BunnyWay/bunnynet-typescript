@@ -3,7 +3,11 @@
 The `@bunny.net/api-client-effect-<surface>` and
 `@bunny.net/api-client-zod-<surface>` packages are generated from Bunny's public
 OpenAPI specs, one spec feeding both flavours. `specs.json` is the registry;
-`specs/<name>.json` is the canonical snapshot each client was generated from.
+`specs/<name>.json` is the canonical snapshot (sorted keys) of the document each
+client was generated from; the code itself comes from the live fetch, so
+regenerating from the snapshot reproduces it up to key order (the order of
+properties inside structs and object literals, which also shows in `Object.keys`
+of a decoded value; a contract test that compares serialised values notices).
 
 ## The loop
 
@@ -56,7 +60,11 @@ prepend a section to each generated package's `CHANGELOG.md`
 (`scripts/changelog.ts`, same layout changesets produce: `# <package>`, then
 `## <version>` sections, newest first) with the spec's `info.version`, the fetch
 time and the same breaking/additions diff the PR body shows. `restamp` adds a
-section saying the code did not change. The file ships in the tarball.
+section saying the code did not change. The file ships in the tarball. One
+exception to "changesets never touch these files": when a runtime major takes a
+client's peer range out of range, `changeset version` bumps the client and
+writes its own section before `restamp` replaces the version, so a heading for a
+version that was never published stays in the file as history.
 
 ## When the spec major moves
 

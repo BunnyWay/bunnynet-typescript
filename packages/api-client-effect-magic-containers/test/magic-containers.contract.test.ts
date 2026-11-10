@@ -6,7 +6,7 @@ import {
 } from "@bunny.net/api-client-effect-runtime/testing";
 import { BunnyMagicContainers } from "../mod.ts";
 
-/** Note the documented server is the staging host (this is the staging spec); production overrides `baseUrl`. */
+/** The documented server is the production host; `baseUrl` overrides it. */
 const contract: ServiceContract<BunnyMagicContainers> = {
   service: BunnyMagicContainers,
   operation: {

@@ -27,13 +27,14 @@ change that adds a URL, a request object or an input to any error, log line or
 span attribute must be measured with a key in a query parameter, not only in a
 header.
 
-**Tests and fixtures carry fake credentials only.** The house value is
-`stub-key`. A string that looks like a real Bunny key (36-hex-with-dashes
-account keys, zone passwords) in a test, a snapshot, a fixture or a captured
-drifted body is a finding regardless of whether it is live; say its length,
-never its value. The spec snapshots under `specs/` come from public URLs and
-contain no credentials; a sync that changes that is a finding against the
-upstream, to report, and the snapshot must not be committed.
+**Tests and fixtures carry fake credentials only.** A fake value is obviously
+fake and never key-shaped (the contract helpers use one short constant). A
+string that looks like a real Bunny key (36-hex-with-dashes account keys, zone
+passwords) in a test, a snapshot, a fixture or a captured drifted body is a
+finding regardless of whether it is live; say its length, never its value. The
+spec snapshots under `specs/` come from public URLs and contain no credentials;
+a sync that changes that is a finding against the upstream, to report, and the
+snapshot must not be committed.
 
 **The storage password is the credential for the storage clients**, never the
 account key. Both storage READMEs say so; a doc or example that wires
@@ -45,15 +46,29 @@ one source. A generator change that lets it back into the input would make
 callers pass a value the runtime then overwrites.
 
 **What CI may hold.** npm authentication is trusted publishing (OIDC,
-`id-token: write` in `.github/workflows/changeset.yml`); `NPM_TOKEN` is normally
-unset and only ever holds a short-lived token for the first publish of a new
-package name. `GH_BOT_TOKEN`, optional and shared by `changeset.yml` and
+`id-token: write` in `.github/workflows/changeset.yml`), bound on npmjs.com to
+that workflow file and the `npm` GitHub environment, whose deployment branches
+are `main` only; the release job must keep `environment: npm`, since without it
+any branch that edits the workflow could publish. `NPM_TOKEN` is normally unset
+and only ever holds a short-lived token for the first publish of a new package
+name, as an environment secret, deleted and revoked right after. `GH_BOT_TOKEN`,
+required once `main` has required checks (a PR opened with the default token
+gets no CI, so the checks never report) and shared by `changeset.yml` and
 `specs-sync.yml`, is a token with contents + pull-requests write on this
-repository, there so the pull requests the workflows open get CI; a step that
-receives it must need to push, open or close a pull request. `ci.yml` and
-`deno.yml` hold no secrets. A new workflow step that receives a secret must say
-why in a comment, and a step that runs untrusted input (a pull request's code, a
-fetched spec) must not have one.
+repository, there so the pull requests the workflows open get CI. It belongs to
+a machine user with the Write role or to a GitHub App outside the ruleset's
+bypass list, never to an admin: a repository secret is readable from any branch,
+and an admin's token pushes straight to `main`. A step that receives it must
+need to push, open or close a pull request. `ci.yml` and `deno.yml` hold no
+secrets. A new workflow step that receives a secret must say why in a comment,
+and a step that runs untrusted input (a pull request's code, a fetched spec)
+must not have one; the sync job checks out with `persist-credentials: false` for
+that reason.
+
+**Third-party actions are pinned to a commit SHA** with the version in a
+comment, since `@v1`-style refs move with their branch. An action reintroduced
+on a floating ref is a finding, and the step that holds the npm credential
+doubly so.
 
 **No expression inside a `run:` line.** A `${{ ... }}` interpolated into shell
 is substituted before the shell parses it, so a dispatch input, an issue title,
@@ -99,4 +114,4 @@ tarball is published to npm. Read the file list.
 
 READY or NOT READY. For each finding: where the credential is, which path it
 leaks through, what was run to show it, and who sees it. Never quote a value,
-even a fake one longer than `stub-key`.
+even a fake one.

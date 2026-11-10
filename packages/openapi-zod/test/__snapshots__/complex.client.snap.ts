@@ -218,6 +218,33 @@ const uploadFileOperation: OperationDescriptor<typeof UploadFileSuccessSchemas> 
     contentType: "application/octet-stream",
     success: UploadFileSuccessSchemas,
   };
+export const AttachToNoteInput = z.object({
+    path: z.object({
+      id: z.string()
+    }),
+    body: Schemas.Attachment
+  });
+
+export type AttachToNoteInput = z.infer<typeof AttachToNoteInput>;
+
+export const AttachToNoteResponseStatus201 = Schemas.Attachment;
+const AttachToNoteSuccessSchemas = {
+    "201": { schema: AttachToNoteResponseStatus201, kind: "json" },
+  } as const;
+
+export type AttachToNoteSuccess = ResponseUnion<typeof AttachToNoteSuccessSchemas>;
+export type AttachToNoteError = never;
+export type AttachToNoteResponse = AttachToNoteSuccess | AttachToNoteError;
+export type AttachToNoteFailure = never;
+
+const attachToNoteOperation: OperationDescriptor<typeof AttachToNoteSuccessSchemas> = {
+    name: "attachToNote",
+    method: "POST",
+    path: "/notes/{id}/attachments",
+    input: AttachToNoteInput,
+    contentType: "application/json",
+    success: AttachToNoteSuccessSchemas,
+  };
 /**
  * The operations of `Fixture`, one method per spec operation. Each
  * resolves with `{ status, value }` and rejects with the operation's own
@@ -232,6 +259,7 @@ export interface Fixture {
   readonly createNote: (input: CreateNoteInput) => Promise<CreateNoteSuccess>
   readonly downloadFile: (input: DownloadFileInput) => Promise<DownloadFileSuccess>
   readonly uploadFile: (input: UploadFileInput) => Promise<UploadFileSuccess>
+  readonly attachToNote: (input: AttachToNoteInput) => Promise<AttachToNoteSuccess>
 }
 /**
  * Create a `Fixture` client over `fetch` with the API key. Pass `baseUrl` to target
@@ -248,5 +276,6 @@ export const createFixture = (options: ClientOptions & { readonly accessKey: str
     createNote: (input) => executeOperation(ctx, createNoteOperation, input),
     downloadFile: (input) => executeOperation(ctx, downloadFileOperation, input),
     uploadFile: (input) => executeOperation(ctx, uploadFileOperation, input),
+    attachToNote: (input) => executeOperation(ctx, attachToNoteOperation, input),
   }
 }

@@ -56,11 +56,14 @@ packages/
 └── openapi-zod/                 # the Zod generator and its CLI
 examples/deno-consumer/          # imports the packed packages; run on Node and Deno in CI
 scripts/
-├── specs.ts                     # spec drift detection and version derivation
+├── specs.ts                     # spec drift detection, sync, restamp and version derivation
+├── changelog.ts                 # CHANGELOG.md sections of the generated clients
+├── version.ts                   # the derived version scheme
+├── canonical.ts                 # sorted-keys, minified spec form behind the hash
 ├── fix-dts-extensions.ts        # post-build .d.ts specifier fix
 └── stage-consumer.ts            # pnpm pack → extract into the example's node_modules
 specs.json                       # registry: spec URL, its generated packages (both flavours), sha256, version
-specs/<name>.json                # the spec snapshot each client was generated from
+specs/<name>.json                # the spec snapshot (sorted keys) each client was generated from
 specs/patches/<name>.json        # JSON merge patch applied to that spec before generation
 tsconfig.base.json               # shared compiler options; each package extends it
 tsconfig.lint.json               # the single program both linters check
@@ -125,12 +128,22 @@ socket, through `@bunny.net/api-client-effect-runtime/testing`) and
 - **CI (Node)**: `pnpm specs:verify`, `pnpm build`, `pnpm lint:ts`,
   `pnpm lint:ts-rs`, the unit, contract and snapshot suites, coverage,
   `pnpm example`, `pnpm publish:dry-run`.
-- **CI (Deno)**: the same install and build, then `deno task lint`,
-  `deno task check`, `deno task test`, `deno task example`.
-- **Spec sync**: daily. Regenerates each drifted client and opens one PR per
-  package. See [spec-sync.md](./spec-sync.md).
-- **Release**: changesets opens a version PR; merging it builds and publishes to
-  npm with `NPM_TOKEN`.
+- **CI (Deno)**: the same install and build, then `deno fmt --check`,
+  `deno task lint`, `deno task check`, `deno task test`, `deno task example`.
+  Both CI workflows run on every branch (`"**"`, so the bot branches too) and on
+  pull requests. Their job names, `CI (Node)` and `CI (Deno)`, are the required
+  checks of `main`; renaming a job silently blocks every merge until the ruleset
+  names the new one. Bot pull requests get these checks only with `GH_BOT_TOKEN`
+  set (see the human guide).
+- **Spec sync**: daily. Regenerates both flavours of each drifted spec and opens
+  one PR per spec and fetch day. See [spec-sync.md](./spec-sync.md).
+- **Release**: on every push to `main`. With changesets pending it opens or
+  updates the version PR; with none it publishes every package whose version is
+  not on npm (the hand-maintained ones after a version PR merges, the generated
+  clients after a sync PR merges) through npm trusted publishing (OIDC), bound
+  to the `npm` environment. `NPM_TOKEN` is set only for the first publish of a
+  new package name. See "How a release happens" in
+  [human_development.md](./human_development.md).
 
 ## Codegen and drift patches
 
@@ -204,11 +217,15 @@ from `dist/`. Node, Bun and Deno (`npm:` specifiers) consume them from there.
 ## Adding a library
 
 1. Create `packages/<name>` with a `package.json` (`name: "@bunny.net/<name>"`,
-   `type: module`, `files: ["dist"]`, `exports` with `types` and `default` per
-   subpath, `build: tsc -b`) and a `tsconfig.json` extending
-   `../../tsconfig.base.json` with `rootDir: "."` and `outDir: "dist"`.
-2. Add it to the root `tsconfig.json` `references` and to the
-   `fix-dts-extensions` call in the root `build` script.
+   `type: module`,
+   `files: ["dist", "README.md", "CHANGELOG.md",
+   "!dist/tsconfig.tsbuildinfo"]`,
+   `exports` with `types` and `default` per subpath, `build: tsc -b`), a
+   `tsconfig.json` extending `../../tsconfig.base.json` with `rootDir: "."` and
+   `outDir: "dist"`, a `README.md` in the house shape and a copy of the root
+   `LICENSE`.
+2. Add it to the root `tsconfig.json` `references`; the root `build` script
+   already runs `fix-dts-extensions` over `packages/*/dist`.
 3. Add its entry point to the `check` task in `deno.json`.
 4. If the consumer example should cover it, add its runtime deps to
    `examples/deno-consumer/package.json` and import it from `main.ts`.
@@ -225,7 +242,9 @@ from `dist/`. Node, Bun and Deno (`npm:` specifiers) consume them from there.
    concrete ranges on publish. Only the umbrella lists the clients and the
    runtime as regular `dependencies`, which satisfies their peers for anyone
    installing just the umbrella.
-7. `pnpm changeset`.
+7. `pnpm changeset` for a hand-maintained library. A generated client gets no
+   changeset (its version is derived); add one to its umbrella instead, which
+   gains the dependency.
 
 Package names carry the flavour: `api-client-effect-<surface>` and
 `api-client-zod-<surface>` coexist and version together.

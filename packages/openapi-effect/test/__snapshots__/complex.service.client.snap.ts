@@ -221,6 +221,33 @@ const uploadFileOperation: OperationDescriptor<typeof UploadFileSuccessSchemas> 
     contentType: "application/octet-stream",
     success: UploadFileSuccessSchemas,
   };
+export const AttachToNoteInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.String
+    }),
+    body: Schemas.Attachment
+  });
+
+export type AttachToNoteInput = SchemaType<typeof AttachToNoteInput>;
+
+export const AttachToNoteResponseStatus201 = Schemas.Attachment;
+const AttachToNoteSuccessSchemas = {
+    "201": { schema: AttachToNoteResponseStatus201, kind: "json" },
+  } as const;
+
+export type AttachToNoteSuccess = ResponseUnion<typeof AttachToNoteSuccessSchemas>;
+export type AttachToNoteError = never;
+export type AttachToNoteResponse = AttachToNoteSuccess | AttachToNoteError;
+export type AttachToNoteFailure = never;
+
+const attachToNoteOperation: OperationDescriptor<typeof AttachToNoteSuccessSchemas> = {
+    name: "attachToNote",
+    method: "POST",
+    path: "/notes/{id}/attachments",
+    input: AttachToNoteInput,
+    contentType: "application/json",
+    success: AttachToNoteSuccessSchemas,
+  };
 /** The operations of `Fixture`, one method per spec operation. */
 export interface FixtureService {
   readonly getUserById: (input: GetUserByIdInput) => Effect.Effect<GetUserByIdSuccess, GetUserByIdFailure | BunnyClientError>
@@ -231,6 +258,7 @@ export interface FixtureService {
   readonly createNote: (input: CreateNoteInput) => Effect.Effect<CreateNoteSuccess, CreateNoteFailure | BunnyClientError>
   readonly downloadFile: (input: DownloadFileInput) => Effect.Effect<DownloadFileSuccess, DownloadFileFailure | BunnyClientError>
   readonly uploadFile: (input: UploadFileInput) => Effect.Effect<UploadFileSuccess, UploadFileFailure | BunnyClientError>
+  readonly attachToNote: (input: AttachToNoteInput) => Effect.Effect<AttachToNoteSuccess, AttachToNoteFailure | BunnyClientError>
 }
 /**
  * `Fixture` as an Effect service. Provide `Fixture.Default` (or
@@ -255,6 +283,7 @@ export class Fixture extends Context.Tag("@test/fixture/Fixture")<Fixture, Fixtu
         createNote: (input) => executeOperation(ctx, createNoteOperation, input),
         downloadFile: (input) => executeOperation(ctx, downloadFileOperation, input),
         uploadFile: (input) => executeOperation(ctx, uploadFileOperation, input),
+        attachToNote: (input) => executeOperation(ctx, attachToNoteOperation, input),
       }
     })
 

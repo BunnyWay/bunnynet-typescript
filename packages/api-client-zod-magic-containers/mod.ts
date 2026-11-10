@@ -3,8 +3,8 @@
  * (application lifecycle, deploy/undeploy, containers, endpoints,
  * volumes, autoscaling, region settings), `/registries/*` (container
  * registries + image search), and `/regions`, `/nodes`, `/limits`,
- * `/log/forwarding`. Generated from the STAGING spec: its default server
- * is the staging host, override `baseUrl` in production.
+ * `/log/forwarding`. The default server is the production host the spec
+ * documents, `https://api.bunny.net/mc`.
  *
  * `./src/generated/{schemas,client}.ts` are produced by
  * `pnpm codegen:magic-containers-zod`. Do not hand-edit them — a re-run

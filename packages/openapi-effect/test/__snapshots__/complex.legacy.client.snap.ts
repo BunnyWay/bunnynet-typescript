@@ -516,6 +516,25 @@ export type UploadFileError = never;
 export type UploadFileResponse = UploadFileSuccess | UploadFileError;
 export type UploadFileFailure = never;
 
+export const AttachToNoteInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.String
+    }),
+    body: Schemas.Attachment
+  });
+
+export type AttachToNoteInput = SchemaType<typeof AttachToNoteInput>;
+
+export const AttachToNoteResponseStatus201 = Schemas.Attachment;
+const AttachToNoteSuccessSchemas = {
+    "201": { schema: AttachToNoteResponseStatus201, kind: "json" },
+  } as const;
+
+export type AttachToNoteSuccess = ResponseUnion<typeof AttachToNoteSuccessSchemas>;
+export type AttachToNoteError = never;
+export type AttachToNoteResponse = AttachToNoteSuccess | AttachToNoteError;
+export type AttachToNoteFailure = never;
+
 export const makeClient = (config: ClientConfig) => {
     const fetcher = resolveFetch(config.fetch)
     return {
@@ -748,6 +767,36 @@ export const makeClient = (config: ClientConfig) => {
               )
             }),
             Effect.flatMap((response) => decodeResponse(response, UploadFileSuccessSchemas))
+          ),
+          config
+        ),
+      attachToNote: (input: AttachToNoteInput) =>
+        applyResilience(
+          decodeInput(AttachToNoteInput, input).pipe(
+            Effect.flatMap((decoded) => {
+              const hasBody = decoded.body !== undefined
+              const body = encodeBody(decoded.body, "application/json")
+              const baseHeaders = mergeHeaders(config.headers, undefined, "application/json", hasBody)
+              const auth = applyAuth(config.auth, baseHeaders, undefined)
+              const url = buildUrl(config.baseUrl, "/notes/{id}/attachments", decoded.path, auth.query)
+              const request: RequestContext = { url, method: "POST", headers: auth.headers, body }
+              return applyRequestInterceptors(request, config.interceptors?.request).pipe(
+                Effect.flatMap((prepared) =>
+                  executeRequest(
+                    fetcher,
+                    prepared.method,
+                    prepared.url,
+                    prepared.headers,
+                    prepared.body
+                  ).pipe(
+                    Effect.flatMap((response) =>
+                      applyResponseInterceptors(response, prepared, config.interceptors?.response)
+                    )
+                  )
+                )
+              )
+            }),
+            Effect.flatMap((response) => decodeResponse(response, AttachToNoteSuccessSchemas))
           ),
           config
         )
@@ -987,6 +1036,36 @@ export const makeClients = (config: ClientConfig) => {
                       )
                     }),
                     Effect.flatMap((response) => decodeResponse(response, UploadFileSuccessSchemas))
+                  ),
+                  config
+                ),
+              attachToNote: (input: AttachToNoteInput) =>
+                applyResilience(
+                  decodeInput(AttachToNoteInput, input).pipe(
+                    Effect.flatMap((decoded) => {
+                      const hasBody = decoded.body !== undefined
+                      const body = encodeBody(decoded.body, "application/json")
+                      const baseHeaders = mergeHeaders(config.headers, undefined, "application/json", hasBody)
+                      const auth = applyAuth(config.auth, baseHeaders, undefined)
+                      const url = buildUrl(config.baseUrl, "/notes/{id}/attachments", decoded.path, auth.query)
+                      const request: RequestContext = { url, method: "POST", headers: auth.headers, body }
+                      return applyRequestInterceptors(request, config.interceptors?.request).pipe(
+                        Effect.flatMap((prepared) =>
+                          executeRequest(
+                            fetcher,
+                            prepared.method,
+                            prepared.url,
+                            prepared.headers,
+                            prepared.body
+                          ).pipe(
+                            Effect.flatMap((response) =>
+                              applyResponseInterceptors(response, prepared, config.interceptors?.response)
+                            )
+                          )
+                        )
+                      )
+                    }),
+                    Effect.flatMap((response) => decodeResponse(response, AttachToNoteSuccessSchemas))
                   ),
                   config
                 )

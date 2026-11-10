@@ -126,7 +126,13 @@ its `value` is `undefined` even when the live API sends bytes; a
 spec defect, fixed by a spec patch, not a runtime special case; the Edge Storage
 download was the standing example until `specs/patches/storage.json` declared it
 an octet-stream. `pickContent` prefers the media type that carries a schema,
-because the same spec lists its JSON entry with examples only.
+because the same spec lists its JSON entry with examples only; within that it
+prefers exact `application/json`, then a concrete `+json` type, so a concrete
+type always wins over a media range (`application/*+json`) as a request
+Content-Type (a body whose only schema sits under a range still emits the
+range), and it sorts the keys first so the pick does not follow the document's
+key order (settled 2026-11-10, when the sorted-keys snapshot listed the range
+first).
 
 ## Your verdict
 

@@ -19,6 +19,13 @@ export const DateTime = z.codec(z.string(), z.date(), {
   },
   encode: (date) => date.toISOString(),
 });
+export const Attachment = z.looseObject({
+    name: z.string(),
+    size: z.int().optional()
+  });
+
+export type Attachment = z.infer<typeof Attachment>;
+
 export const Cat = z.looseObject({
     type: z.literal("cat"),
     meows: z.boolean()

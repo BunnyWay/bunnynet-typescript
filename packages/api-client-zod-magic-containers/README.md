@@ -29,7 +29,6 @@ import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
 
 const mc = createBunnyMagicContainers({
   accessKey: process.env.BUNNY_API_KEY!,
-  baseUrl: "https://api.bunny.net/mc",
 });
 
 try {
@@ -42,12 +41,12 @@ try {
 }
 ```
 
-This client is generated from the staging spec, so without `baseUrl` it points
-at the staging host. Pass `baseUrl` for production, as above, and `fetch` to
-supply your own, for retries, timeouts or tests. Every method resolves with
-`{ status, value }` typed by the documented success statuses. A documented error
-status rejects with `BunnyResponseError`, carrying the status and the decoded
-body, and anything else with another `BunnyClientError`.
+The client talks to `https://api.bunny.net/mc`; pass `baseUrl` to target another
+host and `fetch` to supply your own, for retries, timeouts or tests. Every
+method resolves with `{ status, value }` typed by the documented success
+statuses. A documented error status rejects with `BunnyResponseError`, carrying
+the status and the decoded body, and anything else with another
+`BunnyClientError`.
 
 The package exports the client, `securitySchemes`, the component schemas and the
 per-operation `*Input` types. The spec names several response schemas like
@@ -55,6 +54,10 @@ per-operation aliases, so the response aliases are not re-exported. The same API
 for Effect is `@bunny.net/api-client-effect-magic-containers`. On Deno, import
 `npm:@bunny.net/api-client-zod-magic-containers`; the package also runs in
 browsers.
+
+Versions are `<spec major>.<minor>.<fetch time>`: a breaking change in Bunny's
+spec raises the minor, so the caret range `npm install` writes follows breaking
+upstream changes; depend with `~` to review them first.
 
 ## 🔧 Contributing
 

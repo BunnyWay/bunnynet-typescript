@@ -61,23 +61,28 @@ every package of an entry.
 "CHANGELOG.md"]` plus the `LICENSE` npm adds on
 its own, an `exports` map with `types` and `default` per subpath (`.`, and
 `./testing` for the runtimes, `./openapi` for `openapi-effect`), `type: module`,
-`.d.ts` with `.js` specifiers. `pnpm publish:dry-run` prints the file list of
-each package and `pnpm example` installs the packed tarballs into
+`.d.ts` with `.js` specifiers, and nothing else: no `src/`, tests or fixtures,
+no `tsconfig.tsbuildinfo` (`files` excludes it) and no `.d.ts.map` (declaration
+maps are off because the sources they would point at do not ship; the `.js.map`
+carry their sources inline). `pnpm publish:dry-run` prints the file list of each
+package and `pnpm example` installs the packed tarballs into
 `examples/deno-consumer` and runs them under Node and Deno. A subpath present in
 `deno.json`'s `imports` or `tsconfig.lint.json`'s `paths` but absent from
 `exports` works in the workspace and fails for every consumer.
 
 **A release is a publish, a tag and a GitHub release, from one CHANGELOG
-heading.** `ci:publish` runs `changeset publish`, which publishes every package
-whose version is not on npm and prints a tag per package; the changesets action
-pushes the tags and creates a GitHub release from the `## <version>` section of
-that package's `CHANGELOG.md`. The sync and `restamp` write that section for the
-generated clients, `changeset version` for the others. A `CHANGELOG.md` that
-exists without a `## <exact version>` heading fails the run AFTER the publish
-and the tag push, which cannot be retried; a change to any writer of these files
-that can drop or rename the heading is NOT READY. Publishing waits while a
-version pull request is open; a doc or comment that promises a release on merge
-without that delay is a finding.
+heading.** The Release workflow's `verify` job runs the gate, then `ci:publish`
+runs `changeset publish`, which publishes every package whose version is not on
+npm and prints a tag per package; the changesets action pushes the tags and
+creates a GitHub release from the `## <version>` section of that package's
+`CHANGELOG.md`. The sync and `restamp` write that section for the generated
+clients, `changeset version` for the others. A package without a `CHANGELOG.md`
+yet (its first publish) gets the publish and the tag and no GitHub release,
+which is fine. A `CHANGELOG.md` that exists without a `## <exact version>`
+heading fails the run AFTER the publish and the tag push, which cannot be
+retried; a change to any writer of these files that can drop or rename the
+heading is NOT READY. Publishing waits while a version pull request is open; a
+doc or comment that promises a release on merge without that delay is a finding.
 
 **Changesets describe the change for the reader of a changelog.** One line
 saying what a consumer can now do or must now change, in the voice of the
@@ -85,7 +90,11 @@ package. "Fix stuff" and "refactor" are findings.
 
 **CI gates are the same on both runtimes.** `ci.yml` (Node) and `deno.yml`
 (Deno) must stay in step: a new suite, a new example or a new lint added to one
-and not the other is a gap. The tsc-rs lint gates merges like tsc; a
+and not the other is a gap. Both trigger on `branches: ["**"]` so the bot
+branches (`specs/<name>/<date>`, `changeset-release/main`) get checks; a bare
+`"*"` stops at `/` and is a finding. The job names `CI (Node)` and `CI (Deno)`
+are the required-check contexts of `main`; a renamed job is a finding unless the
+ruleset moves with it. The tsc-rs lint gates merges like tsc; a
 `continue-on-error` reintroduced there is a finding.
 
 ## Traps to avoid

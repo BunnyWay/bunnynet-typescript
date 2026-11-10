@@ -1,9 +1,11 @@
 /**
  * CHANGELOG.md entries for the generated clients.
  *
- * Changesets never touch these packages: their version is derived from the
- * spec by scripts/specs.ts, and a changeset would bump it to something the
- * registry rejects. So the sync writes the changelog itself, in the shape
+ * Changesets do not version these packages: the version is derived from the
+ * spec by scripts/specs.ts, and a changeset would bump it to something
+ * specs:verify rejects. (A runtime major still makes `changeset version` bump
+ * a client whose peer range went out of range; `restamp` then replaces the
+ * version, and the section changesets wrote stays as history.) So the sync writes the changelog itself, in the shape
  * `changeset version` gives the hand-maintained packages: a `# <package>`
  * title, then one `## <version>` section per release, newest first.
  */

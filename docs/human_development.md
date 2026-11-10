@@ -136,13 +136,47 @@ so read it as a second pair of eyes, not as a gate to be argued with.
 - A merged changeset accumulates in a version pull request that the release
   workflow keeps open. Merging that PR builds and publishes the hand-maintained
   packages to npm, tags each published version and creates a GitHub release for
-  it.
+  it from the `## <version>` section of its `CHANGELOG.md` (a package without
+  that file yet, as on its first publish, gets the publish and the tag only).
 - A generated client releases when its spec-sync pull request is merged; the
   version and its `CHANGELOG.md` entry were written when the PR was opened, so
   the PR needs no changeset. One exception: while a version pull request is
   open, nothing publishes, so a sync merged in that window ships together with
   the version PR.
 - `pnpm publish:dry-run` shows exactly what would ship from each package.
+
+The publish credential lives in the `npm` GitHub environment, whose deployment
+branches are `main` only, so no other branch can reach it. Create it and
+restrict it before anything else, since a workflow run that names a missing
+environment creates it unprotected, and check that it took:
+
+```
+gh api repos/BunnyWay/bunnynet-typescript/environments/npm --jq .deployment_branch_policy
+gh api repos/BunnyWay/bunnynet-typescript/environments/npm/deployment-branch-policies --jq '[.branch_policies[].name]'
+```
+
+The first shows `custom_branch_policies: true`, the second `["main"]`. Normally
+there is no token at all: each package has a trusted publisher on npmjs.com
+naming this repository, `changeset.yml` and the `npm` environment, and the
+workflow authenticates with its OIDC token. The first publish of a new package
+name is the exception, because a trusted publisher can only be configured on a
+package that exists: create a short-lived granular npm token with publish rights
+on the `@bunny.net` scope (with 2FA bypass if the account requires 2FA for
+writes), store it as the environment secret `NPM_TOKEN`, let the next push to
+`main` publish (or re-run that push's Release run, never an older one, whose
+workflow file has no `environment`), configure the trusted publisher, then
+delete the secret, revoke the token on npmjs.com and set the package's
+publishing access to "require 2FA and disallow tokens".
+
+Two repository settings complete the loop. `main` requires the checks
+`CI (Node)` and `CI (Deno)`, the job names in the two CI workflows; renaming a
+job silently blocks every merge until the ruleset names the new one. And
+`GH_BOT_TOKEN`, a repository secret, holds a classic token with the `repo` scope
+from a machine user with the Write role, never an admin: the pull requests the
+workflows open (`specs/<name>/<date>`, `changeset-release/main`) trigger no CI
+with the default token, so without it the required checks never report and those
+PRs cannot merge. The manual way out of a stuck bot PR is to push to its branch
+with your own token.
 
 Two things worth knowing before your first release: the clients declare their
 runtime as a peer dependency, so a runtime major forces the clients to republish

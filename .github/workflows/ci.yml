@@ -2,7 +2,9 @@ name: CI (Node)
 
 on:
   push:
-    branches: ["*"]
+    # "**" also matches the bot branches (specs/<name>/<date>,
+    # changeset-release/main); a bare "*" stops at "/".
+    branches: ["**"]
   pull_request:
 
 env:
@@ -14,9 +16,11 @@ env:
 jobs:
   node:
     runs-on: ubuntu-latest
-    name: "Verify, build, lint, test, consumer smoke, publish dry-run"
+    # The job name is the required-check context of main; renaming it
+    # silently blocks every merge until the ruleset names the new one.
+    name: "CI (Node)"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/setup-project
 
       - name: Generated package versions match specs.json (offline)
@@ -58,7 +62,7 @@ jobs:
         run: pnpm test:coverage --reporter=dot
 
       - name: Upload coverage (lcov)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: coverage
           path: coverage/lcov.info

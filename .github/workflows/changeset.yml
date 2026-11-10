@@ -4,24 +4,36 @@ name: Release
 # pull request; with none, publish every package whose version is not on npm
 # (the hand-maintained packages after a version PR merges, the generated
 # clients after a spec-sync PR merges), push the tags and create the GitHub
-# releases.
+# releases. A verify job (registry check, build, tsc lint, tests, the
+# consumer example) runs first, without the environment or any secret, so a
+# direct push to main that changes a version is gated too; the required
+# checks of main gate the pull requests.
 #
 # Publishing waits while a version pull request is open: the action runs the
 # publish command only when no changeset is pending, so a spec-sync merge made
 # in that window releases once the version PR is merged.
 #
-# GH_BOT_TOKEN (optional, shared with specs-sync.yml): a token with contents +
-# pull-requests write on this repository, so the version pull request gets CI;
-# the default GITHUB_TOKEN cannot trigger workflows. A PAT can be stored as
+# GH_BOT_TOKEN (required once main has required checks; shared with
+# specs-sync.yml): a token with contents + pull-requests write on this
+# repository, so the version pull request gets CI; the default GITHUB_TOKEN
+# cannot trigger workflows, so without it the required checks never report on
+# changeset-release/main and the version PR cannot merge. A PAT can be stored as
 # is; a GitHub App installation token expires after an hour, so an App needs a
 # step that mints the token per run (actions/create-github-app-token).
+# The identity behind GH_BOT_TOKEN is a machine user with the Write role or a
+# GitHub App outside the ruleset's bypass list, never an admin: a repository
+# secret is readable from any branch, and an admin's token pushes straight to
+# main.
 #
 # npm auth: NPM_TOKEN is normally unset. pnpm then publishes through npm
 # trusted publishing (OIDC, hence id-token: write), once each package has a
-# trusted publisher configured on npmjs.com. The env line below is the
-# bootstrap path: the very first publish of a new package name needs a
-# short-lived token in NPM_TOKEN, removed right after. An unset secret reaches
-# the action as empty, which it treats as absent and falls back to OIDC.
+# trusted publisher configured on npmjs.com naming this workflow file and the
+# "npm" environment. The env line below is the bootstrap path: the very first
+# publish of a new package name needs a short-lived token in NPM_TOKEN, stored
+# as a secret of the "npm" environment, then deleted here AND revoked on
+# npmjs.com, after which the package is set to disallow tokens. An unset secret
+# reaches the action as empty, which it treats as absent and falls back to
+# OIDC. docs/human_development.md, "How a release happens", has the steps.
 
 on:
   push:
@@ -31,29 +43,52 @@ on:
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 jobs:
+  # The gate runs in its own job, with no environment and no secret in
+  # scope, so neither the npm credential nor the OIDC token is present
+  # while third-party test code executes.
+  verify:
+    name: Verify before release
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-project
+      - run: pnpm specs:verify
+      - run: pnpm build
+      - run: pnpm lint:ts
+      - run: pnpm test
+      - run: pnpm example
+
   release:
+    needs: verify
+    # The environment binds the publish credential (the bootstrap NPM_TOKEN
+    # secret and the OIDC trusted publisher) to this job on main: its
+    # deployment branches are main only, and each package's trusted publisher
+    # names it. Without it, any branch that edits this file could publish.
+    environment: npm
     permissions:
       contents: write
-      issues: write
       pull-requests: write
       id-token: write
     name: Release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           token: ${{ secrets.GH_BOT_TOKEN || github.token }}
       - uses: ./.github/actions/setup-project
 
       - name: Create release PR or publish to npm
-        uses: changesets/action@v1
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         env:
           GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          # Trusted publishing attaches a provenance attestation by default,
-          # and the registry rejects one from a private repository. Flip to
-          # "true" when the repository goes public.
-          NPM_CONFIG_PROVENANCE: "false"
+          # No provenance switch: pnpm reads the repository visibility from
+          # the OIDC token and attaches a provenance attestation only when it
+          # is public (it logs "Skipped setting provenance" while private).
         with:
           publish: "pnpm run ci:publish"
           version: "pnpm run ci:version"

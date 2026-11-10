@@ -145,7 +145,9 @@ type PackageJson = Record<string, unknown> & { name: string; version: string };
 
 /**
  * Prepend a section to the package's CHANGELOG.md (created on first use).
- * Changesets never write these files, see scripts/changelog.ts.
+ * Changesets do not write these files, except that a runtime major makes
+ * `changeset version` bump a client before `restamp` replaces the version;
+ * see scripts/changelog.ts.
  */
 const writeChangelog = async (
   pkg: SpecPackage,

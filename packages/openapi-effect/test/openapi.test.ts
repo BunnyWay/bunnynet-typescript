@@ -168,6 +168,28 @@ describe("pickContent", () => {
       .toEqual({ contentType: "application/json", schema: undefined });
     expect(pickContent({})).toBeUndefined();
   });
+
+  it("does not depend on key order: a +json media range never beats application/json", () => {
+    const schema = { type: "object" };
+    // specs/<name>.json is stored with sorted keys, so the range comes first.
+    const sorted = {
+      "application/*+json": { schema },
+      "application/json": { schema },
+      "text/json": { schema },
+    };
+    expect(pickContent(sorted)).toEqual({
+      contentType: "application/json",
+      schema,
+    });
+    expect(
+      pickContent({
+        "application/*+json": { schema },
+        "application/vnd.api+json": { schema },
+      }),
+    ).toEqual({ contentType: "application/vnd.api+json", schema });
+    expect(pickContent({ "application/json; charset=utf-8": { schema } }))
+      .toEqual({ contentType: "application/json; charset=utf-8", schema });
+  });
 });
 
 describe("mergePatch", () => {

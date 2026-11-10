@@ -320,6 +320,54 @@
           }
         }
       }
+    },
+    "/notes/{id}/attachments": {
+      "post": {
+        "operationId": "attachToNote",
+        "description": "Request body offered under a +json media range first, as a sorted-keys snapshot lists it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attachment"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attachment"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attachment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attachment"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -547,6 +595,20 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
           }
         }
       }

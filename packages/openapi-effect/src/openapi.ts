@@ -155,31 +155,57 @@ export const httpMethods = [
 type HttpMethod = (typeof httpMethods)[number];
 
 /**
- * The media type the generator binds to a body. A JSON entry that carries a
- * schema wins, then any entry with a schema, then `application/json`, then
- * the first one: Bunny's storage spec documents a listing as `*\/*` with the
- * schema next to an `application/json` entry holding only examples, and the
- * schema is what the generated types need.
+ * The media type the generator binds to a body. An exact `application/json`
+ * entry with a schema wins, then a concrete JSON type (`+json`, no wildcard)
+ * with a schema, then any entry with a schema, then the same three without
+ * one, then the first entry: Bunny's storage spec documents a listing as
+ * `*\/*` with the schema next to an `application/json` entry holding only
+ * examples, and the schema is what the generated types need.
+ *
+ * The choice must not depend on key order: the keys are sorted before the
+ * tiers apply, so a tie inside a tier is decided by name, never by position.
+ * `specs/<name>.json` is stored with sorted keys, where `application/*+json`
+ * sorts before `application/json`, and the type picked for a request body is
+ * emitted verbatim as its Content-Type, so a media range there would reach
+ * the wire.
  */
 export const pickContent = <S>(content?: Record<string, { schema?: S }>) => {
   if (!content) return undefined;
-  const types = Object.keys(content);
+  const types = Object.keys(content).sort();
   const pick = (type: string | undefined) =>
     type === undefined
       ? undefined
       : { contentType: type, schema: content[type]?.schema };
   const withSchema = (type: string) => content[type]?.schema !== undefined;
-  return pick(types.find((t) => isJsonContentType(t) && withSchema(t))) ??
-    pick(types.find(withSchema)) ??
-    pick(types.find(isJsonContentType)) ??
-    pick(types[0]);
+  const preferences: ReadonlyArray<(type: string) => boolean> = [
+    (t) => isExactJsonContentType(t) && withSchema(t),
+    (t) => isConcreteJsonContentType(t) && withSchema(t),
+    withSchema,
+    isExactJsonContentType,
+    isConcreteJsonContentType,
+  ];
+  for (const prefer of preferences) {
+    const found = types.find(prefer);
+    if (found !== undefined) return pick(found);
+  }
+  return pick(types[0]);
 };
+
+const mediaType = (contentType: string) =>
+  (contentType.toLowerCase().split(";")[0] ?? "").trim();
+
+const isExactJsonContentType = (contentType: string) =>
+  mediaType(contentType) === "application/json";
 
 const isJsonContentType = (contentType: string) => {
   const normalized = contentType.toLowerCase();
   return normalized.includes("application/json") ||
     normalized.endsWith("+json");
 };
+
+/** A JSON type a request may carry: no media range (`application/*+json`). */
+const isConcreteJsonContentType = (contentType: string) =>
+  isJsonContentType(contentType) && !mediaType(contentType).includes("*");
 
 const isTextContentType = (contentType: string) =>
   contentType.toLowerCase().startsWith("text/");

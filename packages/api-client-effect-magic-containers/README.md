@@ -36,23 +36,21 @@ const program = Effect.gen(function* () {
   }
 });
 
-const Live = BunnyMagicContainers.layer({ baseUrl: "https://api.bunny.net/mc" })
-  .pipe(
-    Layer.provide(BunnyCredentials.fromEnv()), // reads BUNNY_API_KEY
-    Layer.provide(FetchHttpClient.layer),
-  );
+const Live = BunnyMagicContainers.Default.pipe(
+  Layer.provide(BunnyCredentials.fromEnv()), // reads BUNNY_API_KEY
+  Layer.provide(FetchHttpClient.layer),
+);
 
 await Effect.runPromise(program.pipe(Effect.provide(Live)));
 ```
 
-This client is generated from the staging spec, so
-`BunnyMagicContainers.Default` points at the staging host. Pass `baseUrl` to
-`BunnyMagicContainers.layer` for production, as above. Every method returns
-`{ status, value }` typed by the documented success statuses. A documented error
-status fails with `BunnyResponseError`, carrying the status and the decoded
-body, and anything else with another `BunnyClientError`. Transport failures come
-through as `@effect/platform`'s `HttpClientError`, so retries, timeouts and
-tracing are whatever your `HttpClient` layer does.
+`BunnyMagicContainers.Default` talks to `https://api.bunny.net/mc`;
+`BunnyMagicContainers.layer({ baseUrl })` targets another host. Every method
+returns `{ status, value }` typed by the documented success statuses. A
+documented error status fails with `BunnyResponseError`, carrying the status and
+the decoded body, and anything else with another `BunnyClientError`. Transport
+failures come through as `@effect/platform`'s `HttpClientError`, so retries,
+timeouts and tracing are whatever your `HttpClient` layer does.
 
 The package exports the service, `securitySchemes`, the component schemas and
 the per-operation `*Input` types. The spec names several response schemas like
@@ -60,6 +58,10 @@ per-operation aliases, so the response aliases are not re-exported. The same API
 with Zod schemas instead of Effect is
 `@bunny.net/api-client-zod-magic-containers`. On Deno, import
 `npm:@bunny.net/api-client-effect-magic-containers`.
+
+Versions are `<spec major>.<minor>.<fetch time>`: a breaking change in Bunny's
+spec raises the minor, so the caret range `npm install` writes follows breaking
+upstream changes; depend with `~` to review them first.
 
 ## 🔧 Contributing
 
