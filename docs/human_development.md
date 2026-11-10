@@ -155,18 +155,25 @@ gh api repos/BunnyWay/bunnynet-typescript/environments/npm --jq .deployment_bran
 gh api repos/BunnyWay/bunnynet-typescript/environments/npm/deployment-branch-policies --jq '[.branch_policies[].name]'
 ```
 
-The first shows `custom_branch_policies: true`, the second `["main"]`. Normally
-there is no token at all: each package has a trusted publisher on npmjs.com
-naming this repository, `changeset.yml` and the `npm` environment, and the
-workflow authenticates with its OIDC token. The first publish of a new package
-name is the exception, because a trusted publisher can only be configured on a
-package that exists: create a short-lived granular npm token with publish rights
-on the `@bunny.net` scope (with 2FA bypass if the account requires 2FA for
-writes), store it as the environment secret `NPM_TOKEN`, let the next push to
-`main` publish (or re-run that push's Release run, never an older one, whose
-workflow file has no `environment`), configure the trusted publisher, then
-delete the secret, revoke the token on npmjs.com and set the package's
-publishing access to "require 2FA and disallow tokens".
+The first shows `custom_branch_policies: true`, the second `["main"]`. There is
+no npm token anywhere: each package has a trusted publisher on npmjs.com naming
+this repository, `changeset.yml` and the `npm` environment, and the workflow
+authenticates with its OIDC token. A trusted publisher can only be configured on
+a package that exists, so a new package name is published once by hand, from a
+clean checkout of `main` and an npm account that can publish to the `@bunny.net`
+scope:
+
+```
+npm login
+pnpm verify
+pnpm changeset publish
+git push --follow-tags
+```
+
+`changeset publish` publishes every package whose version is not on npm (it asks
+for the one-time password if the account requires one) and tags each version;
+the push sends the tags. Then configure the trusted publisher for each new name
+and set its publishing access to "require 2FA and disallow tokens".
 
 Two repository settings complete the loop. `main` requires the checks
 `CI (Node)` and `CI (Deno)`, the job names in the two CI workflows; renaming a

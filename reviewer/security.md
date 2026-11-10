@@ -49,21 +49,21 @@ callers pass a value the runtime then overwrites.
 `id-token: write` in `.github/workflows/changeset.yml`), bound on npmjs.com to
 that workflow file and the `npm` GitHub environment, whose deployment branches
 are `main` only; the release job must keep `environment: npm`, since without it
-any branch that edits the workflow could publish. `NPM_TOKEN` is normally unset
-and only ever holds a short-lived token for the first publish of a new package
-name, as an environment secret, deleted and revoked right after. `GH_BOT_TOKEN`,
-required once `main` has required checks (a PR opened with the default token
-gets no CI, so the checks never report) and shared by `changeset.yml` and
-`specs-sync.yml`, is a token with contents + pull-requests write on this
-repository, there so the pull requests the workflows open get CI. It belongs to
-a machine user with the Write role or to a GitHub App outside the ruleset's
-bypass list, never to an admin: a repository secret is readable from any branch,
-and an admin's token pushes straight to `main`. A step that receives it must
-need to push, open or close a pull request. `ci.yml` and `deno.yml` hold no
-secrets. A new workflow step that receives a secret must say why in a comment,
-and a step that runs untrusted input (a pull request's code, a fetched spec)
-must not have one; the sync job checks out with `persist-credentials: false` for
-that reason.
+any branch that edits the workflow could publish. No npm token is stored in the
+repository's secrets; a new package name is published once by hand before its
+trusted publisher is configured, and a workflow line that sets `NPM_TOKEN` is a
+finding. `GH_BOT_TOKEN`, required once `main` has required checks (a PR opened
+with the default token gets no CI, so the checks never report) and shared by
+`changeset.yml` and `specs-sync.yml`, is a token with contents + pull-requests
+write on this repository, there so the pull requests the workflows open get CI.
+It belongs to a machine user with the Write role or to a GitHub App outside the
+ruleset's bypass list, never to an admin: a repository secret is readable from
+any branch, and an admin's token pushes straight to `main`. A step that receives
+it must need to push, open or close a pull request. `ci.yml` and `deno.yml` hold
+no secrets. A new workflow step that receives a secret must say why in a
+comment, and a step that runs untrusted input (a pull request's code, a fetched
+spec) must not have one; the sync job checks out with
+`persist-credentials: false` for that reason.
 
 **Third-party actions are pinned to a commit SHA** with the version in a
 comment, since `@v1`-style refs move with their branch. An action reintroduced

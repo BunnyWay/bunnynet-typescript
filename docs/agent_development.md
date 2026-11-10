@@ -141,8 +141,8 @@ socket, through `@bunny.net/api-client-effect-runtime/testing`) and
   updates the version PR; with none it publishes every package whose version is
   not on npm (the hand-maintained ones after a version PR merges, the generated
   clients after a sync PR merges) through npm trusted publishing (OIDC), bound
-  to the `npm` environment. `NPM_TOKEN` is set only for the first publish of a
-  new package name. See "How a release happens" in
+  to the `npm` environment. A new package name is published once by hand before
+  its trusted publisher is configured. See "How a release happens" in
   [human_development.md](./human_development.md).
 
 ## Codegen and drift patches
