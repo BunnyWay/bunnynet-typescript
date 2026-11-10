@@ -558,6 +558,8 @@ const emitOutputs = async (
     [
       `changed=${r.changed}`,
       `version=${r.version}`,
+      // The fetch date (UTC), for the PR branch name: one branch per spec and day.
+      `date=${r.entry.fetchedAt.slice(0, 10)}`,
       `breaking=${r.breaking}`,
       `title=${title}`,
       "",

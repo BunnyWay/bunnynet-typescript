@@ -96,12 +96,16 @@ jobs:
         if: steps.drift.outputs.drifted == 'true'
         run: pnpm specs:verify && pnpm build && pnpm test
 
+      # One branch per spec and fetch day, so each day's drift is its own
+      # pull request and an older, still-open one is closed below rather
+      # than silently rewritten.
       - name: Open or update the pull request
         if: steps.drift.outputs.drifted == 'true'
+        id: pr
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.SPECS_SYNC_TOKEN || github.token }}
-          branch: specs/${{ matrix.name }}
+          branch: specs/${{ matrix.name }}/${{ steps.sync.outputs.date }}
           delete-branch: true
           commit-message: ${{ steps.sync.outputs.title }}
           title: ${{ steps.sync.outputs.title }}
@@ -109,3 +113,18 @@ jobs:
           labels: |
             spec-sync
             ${{ steps.sync.outputs.breaking == 'true' && 'breaking' || 'non-breaking' }}
+
+      - name: Close the superseded pull requests of this spec
+        if: steps.drift.outputs.drifted == 'true' && steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.SPECS_SYNC_TOKEN || github.token }}
+          CURRENT: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --label spec-sync \
+            --json number,headRefName |
+            jq --arg prefix "specs/$SPEC_NAME/" --argjson current "$CURRENT" \
+              '.[] | select(.headRefName | startswith($prefix)) | select(.number != $current) | .number' |
+            while read -r number; do
+              gh pr close "$number" --repo "$GITHUB_REPOSITORY" --delete-branch \
+                --comment "Superseded by #$CURRENT, which carries a newer fetch of the same spec."
+            done

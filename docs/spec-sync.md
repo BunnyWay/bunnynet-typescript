@@ -14,14 +14,16 @@ daily cron ──▶ specs:check --only <name>      exit 0: unchanged, done · e
                specs:sync <name>              fetch once → codegen (both flavours) → snapshot → diff old/new → version → summary
                       │
                       ▼
-               build + test ──▶ PR on specs/<name>   title ends with [breaking] when the minor moved
+               build + test ──▶ PR on specs/<name>/<date>   title ends with [breaking] when the minor moved
 ```
 
-One pull request per spec, carrying both flavours at the same version. Merging
-it is the release of that version. Run it by hand with `pnpm specs:sync <name>`
-after `pnpm build` (the Zod generator loads the OpenAPI front end from
-`packages/openapi-effect/dist`; the sync refuses with exit 2 when it is
-missing), or trigger the workflow with a name.
+One pull request per spec and fetch day, on `specs/<name>/<YYYY-MM-DD>`,
+carrying both flavours at the same version; a second drift on the same day
+updates that day's PR, and a drift on a later day opens a new one and closes the
+older open one as superseded. Merging a PR is the release of its version. Run it
+by hand with `pnpm specs:sync <name>` after `pnpm build` (the Zod generator
+loads the OpenAPI front end from `packages/openapi-effect/dist`; the sync
+refuses with exit 2 when it is missing), or trigger the workflow with a name.
 
 ## The version
 
