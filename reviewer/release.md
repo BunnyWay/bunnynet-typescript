@@ -56,14 +56,28 @@ leaves two packages of the same version built from different generator versions;
 the sync must run every `codegenTask` of the entry, and `specs:verify` reports
 every package of an entry.
 
-**What a tarball contains is the contract.** `files: ["dist"]`, an `exports` map
-with `types` and `default` per subpath (`.`, and `./testing` for the runtimes,
-`./openapi` for `openapi-effect`), `type: module`, `.d.ts` with `.js`
-specifiers. `pnpm publish:dry-run` prints the file list of each package and
-`pnpm example` installs the packed tarballs into `examples/deno-consumer` and
-runs them under Node and Deno. A subpath present in `deno.json`'s `imports` or
-`tsconfig.lint.json`'s `paths` but absent from `exports` works in the workspace
-and fails for every consumer.
+**What a tarball contains is the contract.**
+`files: ["dist", "README.md",
+"CHANGELOG.md"]` plus the `LICENSE` npm adds on
+its own, an `exports` map with `types` and `default` per subpath (`.`, and
+`./testing` for the runtimes, `./openapi` for `openapi-effect`), `type: module`,
+`.d.ts` with `.js` specifiers. `pnpm publish:dry-run` prints the file list of
+each package and `pnpm example` installs the packed tarballs into
+`examples/deno-consumer` and runs them under Node and Deno. A subpath present in
+`deno.json`'s `imports` or `tsconfig.lint.json`'s `paths` but absent from
+`exports` works in the workspace and fails for every consumer.
+
+**A release is a publish, a tag and a GitHub release, from one CHANGELOG
+heading.** `ci:publish` runs `changeset publish`, which publishes every package
+whose version is not on npm and prints a tag per package; the changesets action
+pushes the tags and creates a GitHub release from the `## <version>` section of
+that package's `CHANGELOG.md`. The sync and `restamp` write that section for the
+generated clients, `changeset version` for the others. A `CHANGELOG.md` that
+exists without a `## <exact version>` heading fails the run AFTER the publish
+and the tag push, which cannot be retried; a change to any writer of these files
+that can drop or rename the heading is NOT READY. Publishing waits while a
+version pull request is open; a doc or comment that promises a release on merge
+without that delay is a finding.
 
 **Changesets describe the change for the reader of a changelog.** One line
 saying what a consumer can now do or must now change, in the voice of the

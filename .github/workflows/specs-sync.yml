@@ -3,12 +3,14 @@ name: OpenAPI spec sync
 # Daily: for every spec in specs.json, compare upstream against the stored
 # snapshot. For each one that changed, regenerate the client, derive the new
 # package version (minor +1 when the change is breaking) and open or update
-# one pull request per package on the branch specs/<name>.
+# one pull request per spec and fetch day on the branch specs/<name>/<date>.
 #
-# SPECS_SYNC_TOKEN (optional): a fine-grained PAT or GitHub App token with
-# contents + pull-requests write. With the default GITHUB_TOKEN, pull requests
-# opened by this workflow do NOT trigger the CI workflows (GitHub's recursion
-# guard), so reviewers would have to re-run them by hand.
+# GH_BOT_TOKEN (optional, shared with changeset.yml): a token with contents +
+# pull-requests write on this repository. With the default GITHUB_TOKEN, pull
+# requests opened by this workflow do NOT trigger the CI workflows (GitHub's
+# recursion guard), so reviewers would have to re-run them by hand. A PAT can
+# be stored as is; a GitHub App installation token expires after an hour, so
+# an App needs a step that mints the token per run.
 #
 # The dispatch input and the matrix value reach the shell through `env:` and
 # are quoted as variables, never interpolated into a `run:` line: this job
@@ -104,7 +106,7 @@ jobs:
         id: pr
         uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ secrets.SPECS_SYNC_TOKEN || github.token }}
+          token: ${{ secrets.GH_BOT_TOKEN || github.token }}
           branch: specs/${{ matrix.name }}/${{ steps.sync.outputs.date }}
           delete-branch: true
           commit-message: ${{ steps.sync.outputs.title }}
@@ -117,7 +119,7 @@ jobs:
       - name: Close the superseded pull requests of this spec
         if: steps.drift.outputs.drifted == 'true' && steps.pr.outputs.pull-request-number != ''
         env:
-          GH_TOKEN: ${{ secrets.SPECS_SYNC_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
           CURRENT: ${{ steps.pr.outputs.pull-request-number }}
         run: |
           gh pr list --repo "$GITHUB_REPOSITORY" --state open --label spec-sync \

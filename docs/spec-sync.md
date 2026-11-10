@@ -20,10 +20,12 @@ daily cron ──▶ specs:check --only <name>      exit 0: unchanged, done · e
 One pull request per spec and fetch day, on `specs/<name>/<YYYY-MM-DD>`,
 carrying both flavours at the same version; a second drift on the same day
 updates that day's PR, and a drift on a later day opens a new one and closes the
-older open one as superseded. Merging a PR is the release of its version. Run it
-by hand with `pnpm specs:sync <name>` after `pnpm build` (the Zod generator
-loads the OpenAPI front end from `packages/openapi-effect/dist`; the sync
-refuses with exit 2 when it is missing), or trigger the workflow with a name.
+older open one as superseded. Merging a PR is the release of its version, with
+one delay: the release workflow publishes only while no changeset is pending, so
+a sync merged while a version PR is open ships when that PR is merged. Run it by
+hand with `pnpm specs:sync <name>` after `pnpm build` (the Zod generator loads
+the OpenAPI front end from `packages/openapi-effect/dist`; the sync refuses with
+exit 2 when it is missing), or trigger the workflow with a name.
 
 ## The version
 

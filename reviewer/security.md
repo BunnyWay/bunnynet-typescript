@@ -44,11 +44,16 @@ header parameter that names the operation's apiKey scheme, so the credential has
 one source. A generator change that lets it back into the input would make
 callers pass a value the runtime then overwrites.
 
-**What CI may hold.** `NPM_TOKEN` is used by the release workflow only
-(`.github/workflows/changeset.yml`); `specs-sync.yml` needs the default token to
-open a PR and nothing else; `ci.yml` and `deno.yml` hold no secrets. A new
-workflow step that receives a secret must say why in a comment, and a step that
-runs untrusted input (a pull request's code, a fetched spec) must not have one.
+**What CI may hold.** npm authentication is trusted publishing (OIDC,
+`id-token: write` in `.github/workflows/changeset.yml`); `NPM_TOKEN` is normally
+unset and only ever holds a short-lived token for the first publish of a new
+package name. `GH_BOT_TOKEN`, optional and shared by `changeset.yml` and
+`specs-sync.yml`, is a token with contents + pull-requests write on this
+repository, there so the pull requests the workflows open get CI; a step that
+receives it must need to push, open or close a pull request. `ci.yml` and
+`deno.yml` hold no secrets. A new workflow step that receives a secret must say
+why in a comment, and a step that runs untrusted input (a pull request's code, a
+fetched spec) must not have one.
 
 **No expression inside a `run:` line.** A `${{ ... }}` interpolated into shell
 is substituted before the shell parses it, so a dispatch input, an issue title,

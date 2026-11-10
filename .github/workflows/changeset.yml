@@ -1,5 +1,28 @@
 name: Release
 
+# On every push to main: with changesets pending, open or update the version
+# pull request; with none, publish every package whose version is not on npm
+# (the hand-maintained packages after a version PR merges, the generated
+# clients after a spec-sync PR merges), push the tags and create the GitHub
+# releases.
+#
+# Publishing waits while a version pull request is open: the action runs the
+# publish command only when no changeset is pending, so a spec-sync merge made
+# in that window releases once the version PR is merged.
+#
+# GH_BOT_TOKEN (optional, shared with specs-sync.yml): a token with contents +
+# pull-requests write on this repository, so the version pull request gets CI;
+# the default GITHUB_TOKEN cannot trigger workflows. A PAT can be stored as
+# is; a GitHub App installation token expires after an hour, so an App needs a
+# step that mints the token per run (actions/create-github-app-token).
+#
+# npm auth: NPM_TOKEN is normally unset. pnpm then publishes through npm
+# trusted publishing (OIDC, hence id-token: write), once each package has a
+# trusted publisher configured on npmjs.com. The env line below is the
+# bootstrap path: the very first publish of a new package name needs a
+# short-lived token in NPM_TOKEN, removed right after. An unset secret reaches
+# the action as empty, which it treats as absent and falls back to OIDC.
+
 on:
   push:
     branches:
@@ -19,14 +42,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GH_BOT_TOKEN || github.token }}
       - uses: ./.github/actions/setup-project
 
       - name: Create release PR or publish to npm
         uses: changesets/action@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Trusted publishing attaches a provenance attestation by default,
+          # and the registry rejects one from a private repository. Flip to
+          # "true" when the repository goes public.
+          NPM_CONFIG_PROVENANCE: "false"
         with:
           publish: "pnpm run ci:publish"
           version: "pnpm run ci:version"

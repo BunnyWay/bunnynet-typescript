@@ -135,10 +135,13 @@ so read it as a second pair of eyes, not as a gate to be argued with.
 
 - A merged changeset accumulates in a version pull request that the release
   workflow keeps open. Merging that PR builds and publishes the hand-maintained
-  packages to npm.
+  packages to npm, tags each published version and creates a GitHub release for
+  it.
 - A generated client releases when its spec-sync pull request is merged; the
   version and its `CHANGELOG.md` entry were written when the PR was opened, so
-  the PR needs no changeset.
+  the PR needs no changeset. One exception: while a version pull request is
+  open, nothing publishes, so a sync merged in that window ships together with
+  the version PR.
 - `pnpm publish:dry-run` shows exactly what would ship from each package.
 
 Two things worth knowing before your first release: the clients declare their
