@@ -44,6 +44,26 @@ and to `packageVersion` in `specs.json`. `pnpm specs:verify` (every CI push,
 offline) fails unless they are all equal. Never bump these packages by hand or
 with a changeset.
 
+## The changelog
+
+The sync PR carries no changeset, on purpose: a changeset would bump the version
+a second time and `specs:verify` would reject it. Instead `record` and `sync`
+prepend a section to each generated package's `CHANGELOG.md`
+(`scripts/changelog.ts`, same layout changesets produce: `# <package>`, then
+`## <version>` sections, newest first) with the spec's `info.version`, the fetch
+time and the same breaking/additions diff the PR body shows. `restamp` adds a
+section saying the code did not change. The file ships in the tarball.
+
+## When the spec major moves
+
+The umbrellas (`api-client-effect`, `api-client-zod`) depend on the clients with
+`workspace:^`, so their published range is caret on the client's current major.
+Breaking spec changes raise the minor and stay inside that range; nothing else
+needs to move. A new spec major (`1.x` → `2.0.<time>`) leaves the range, and the
+sync does not touch the umbrellas: add a changeset to each umbrella in the sync
+PR (or right after) so they republish with the new range. Until then an install
+of the umbrella resolves the last `1.x` client.
+
 ## What counts as breaking
 
 `openapi-effect diff --old a.json --new b.json` (also exported as `diffOpenApi`)
@@ -90,6 +110,7 @@ A shared schema referenced from many operations is reported once per direction.
 | `specs/<name>.json`                       | canonical snapshot (sorted keys), the diff baseline                                           |
 | `specs/patches/<name>.json`               | merge patch applied before generation, for defects in the upstream spec                       |
 | `scripts/specs.ts`                        | `check`, `record`, `sync`, `restamp`                                                          |
+| `scripts/changelog.ts`                    | the CHANGELOG.md sections the sync writes, unit-tested                                        |
 | `scripts/version.ts`                      | the version arithmetic, unit-tested                                                           |
 | `packages/openapi-effect/src/breaking.ts` | the rules, one test each in `test/breaking.test.ts`                                           |
 | `.github/workflows/specs-sync.yml`        | the daily job, one PR per spec                                                                |

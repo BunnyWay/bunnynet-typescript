@@ -17,7 +17,9 @@ under `packages[]`, Effect and Zod alike. `pnpm specs:verify` runs first on
 every CI push and requires `package.json` to equal the registry exactly. A
 changeset touching `@bunny.net/api-client-effect-*` or
 `@bunny.net/api-client-zod-*` (other than the runtimes and umbrellas) is NOT
-READY: changesets would bump a version the registry then rejects.
+READY: changesets would bump a version the registry then rejects. Their
+`CHANGELOG.md` is written by the sync (`scripts/changelog.ts`), not by
+changesets; a sync PR must carry the new section for every package of the spec.
 
 **The patch moves only when the canonical spec changed.** `scripts/canonical.ts`
 sorts keys recursively and minifies before hashing, so a republished identical
