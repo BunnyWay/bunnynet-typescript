@@ -137,7 +137,8 @@ so read it as a second pair of eyes, not as a gate to be argued with.
   workflow keeps open. Merging that PR builds and publishes the hand-maintained
   packages to npm.
 - A generated client releases when its spec-sync pull request is merged; the
-  version was derived when the PR was opened.
+  version and its `CHANGELOG.md` entry were written when the PR was opened, so
+  the PR needs no changeset.
 - `pnpm publish:dry-run` shows exactly what would ship from each package.
 
 Two things worth knowing before your first release: the clients declare their
