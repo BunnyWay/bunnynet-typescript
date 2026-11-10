@@ -1,5 +1,15 @@
 # @bunny.net/api-client-zod-magic-containers
 
+## 1.3.202611101041
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-11-10T10:41Z). **Breaking: the minor was raised.**
+
+1 breaking change(s):
+
+| Rule | Location | Detail |
+|---|---|---|
+| `property-removed` | `GET /apps/{appId} › response 200 › Application.terminationGracePeriodSeconds` | readers of it will get undefined |
+
 ## 1.2.202611100829
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-11-10T08:29Z). **Breaking: the minor was raised.**

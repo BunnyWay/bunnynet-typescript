@@ -228,10 +228,6 @@
           "status": {
             "$ref": "#/components/schemas/ApplicationStatus"
           },
-          "terminationGracePeriodSeconds": {
-            "format": "int64",
-            "type": "integer"
-          },
           "volumes": {
             "items": {
               "$ref": "#/components/schemas/VolumeTemplate"
@@ -3457,7 +3453,7 @@
     }
   },
   "info": {
-    "description": "Public API endpoints for user consumption. Release version: v1.11.2.0",
+    "description": "Public API endpoints for user consumption. Release version: v1.11.1.0",
     "title": "Public API",
     "version": "1.0"
   },
@@ -5832,7 +5828,7 @@
     },
     "/apps/{appId}/volumes/{volumeId}": {
       "delete": {
-        "description": "Deletes a volume template and all its instances. The volume must be detached from the application and all instances must be detached before deletion.",
+        "description": "Deletes all volume instances for a volume template. All instances must be detached before deletion.",
         "operationId": "DeleteAllVolumeInstances",
         "parameters": [
           {
@@ -5872,7 +5868,7 @@
                 }
               }
             },
-            "description": "The volume is still attached to the application, or some volume instances are not detached."
+            "description": "Some volume instances are not detached."
           },
           "401": {
             "content": {
@@ -5892,7 +5888,7 @@
                 }
               }
             },
-            "description": "Application or volume template not found."
+            "description": "Volume template or instances not found."
           },
           "500": {
             "content": {

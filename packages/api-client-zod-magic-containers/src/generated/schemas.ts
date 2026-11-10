@@ -407,8 +407,7 @@ export const Application = z.object({
     volumes: z.array(VolumeTemplate),
     autoScaling: AutoscalingSettings.optional(),
     networkSettings: NetworkLimits.optional(),
-    repositorySettings: RepositorySettings.optional(),
-    terminationGracePeriodSeconds: z.int().optional()
+    repositorySettings: RepositorySettings.optional()
   });
 
 export type Application = z.infer<typeof Application>;

@@ -47,6 +47,7 @@
     "exclude": [
       "packages/*/dist/",
       "packages/*/src/generated/",
+      "packages/*/CHANGELOG.md",
       "packages/openapi-effect/fixtures/",
       "packages/openapi-effect/test/__snapshots__/",
       "packages/openapi-zod/test/__snapshots__/",
