@@ -407,38 +407,11 @@ export const Application = z.object({
     volumes: z.array(VolumeTemplate),
     autoScaling: AutoscalingSettings.optional(),
     networkSettings: NetworkLimits.optional(),
-    repositorySettings: RepositorySettings.optional()
+    repositorySettings: RepositorySettings.optional(),
+    terminationGracePeriodSeconds: z.int().optional()
   });
 
 export type Application = z.infer<typeof Application>;
-
-export const AttachVolumeMountRequest = z.object({
-    containerId: z.string(),
-    mountPath: z.string()
-  });
-
-export type AttachVolumeMountRequest = z.infer<typeof AttachVolumeMountRequest>;
-
-export const AttachVolumeRequest = z.object({
-    mounts: z.array(AttachVolumeMountRequest)
-  });
-
-export type AttachVolumeRequest = z.infer<typeof AttachVolumeRequest>;
-
-export const VolumeMountInList = z.object({
-    containerId: z.string().optional(),
-    containerName: z.string().optional(),
-    mountPath: z.string().optional()
-  });
-
-export type VolumeMountInList = z.infer<typeof VolumeMountInList>;
-
-export const AttachVolumeResponse = z.object({
-    name: z.string().optional(),
-    mounts: z.array(VolumeMountInList).optional()
-  });
-
-export type AttachVolumeResponse = z.infer<typeof AttachVolumeResponse>;
 
 export const EnvironmentVariableSuggestionSource = z.literal(["image", "documentation"]);
 
@@ -875,8 +848,7 @@ export const VolumeInList = z.object({
     totalInstancesCount: z.int().optional(),
     attachedInstancesCount: z.int().optional(),
     containersCount: z.int().optional(),
-    volumeInstances: z.array(VolumeInstance).optional(),
-    mounts: z.array(VolumeMountInList).optional()
+    volumeInstances: z.array(VolumeInstance).optional()
   });
 
 export type VolumeInList = z.infer<typeof VolumeInList>;

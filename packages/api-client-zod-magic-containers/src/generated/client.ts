@@ -1896,47 +1896,6 @@ const deleteVolumeInstanceOperation: OperationDescriptor<typeof DeleteVolumeInst
     success: DeleteVolumeInstanceSuccessSchemas,
     error: DeleteVolumeInstanceErrorSchemas,
   };
-export const AttachVolumeInput = z.object({
-    path: z.object({
-      appId: z.string(),
-      volumeId: z.string()
-    }),
-    body: Schemas.AttachVolumeRequest
-  });
-
-export type AttachVolumeInput = z.infer<typeof AttachVolumeInput>;
-
-export const AttachVolumeResponseStatus200 = Schemas.AttachVolumeResponse;
-export const AttachVolumeResponseStatus400 = Schemas.ErrorDetails;
-export const AttachVolumeResponseStatus401 = Schemas.ProblemDetails;
-export const AttachVolumeResponseStatus404 = Schemas.ErrorDetails;
-export const AttachVolumeResponseStatus500 = Schemas.ErrorDetails;
-const AttachVolumeSuccessSchemas = {
-    "200": { schema: AttachVolumeResponseStatus200, kind: "json" },
-  } as const;
-const AttachVolumeErrorSchemas = {
-    "400": { schema: AttachVolumeResponseStatus400, kind: "json" },
-    "401": { schema: AttachVolumeResponseStatus401, kind: "json" },
-    "404": { schema: AttachVolumeResponseStatus404, kind: "json" },
-    "500": { schema: AttachVolumeResponseStatus500, kind: "json" },
-  } as const;
-
-export type AttachVolumeSuccess = ResponseUnion<typeof AttachVolumeSuccessSchemas>;
-export type AttachVolumeError = ResponseUnion<typeof AttachVolumeErrorSchemas>;
-export type AttachVolumeResponse = AttachVolumeSuccess | AttachVolumeError;
-export type AttachVolumeFailure = OperationFailure<typeof AttachVolumeErrorSchemas>;
-
-const attachVolumeOperation: OperationDescriptor<typeof AttachVolumeSuccessSchemas, typeof AttachVolumeErrorSchemas> = {
-    name: "attachVolume",
-    method: "POST",
-    path: "/apps/{appId}/volumes/{volumeId}/attach",
-    baseUrl: "https://testfluffle.net/api/mc",
-    security: securitySchemes["AccessKey"],
-    input: AttachVolumeInput,
-    contentType: "application/json",
-    success: AttachVolumeSuccessSchemas,
-    error: AttachVolumeErrorSchemas,
-  };
 export const ListLogForwardingConfigurationsResponseStatus200 = Schemas.ListLogForwardingResponse;
 export const ListLogForwardingConfigurationsResponseStatus401 = z.undefined();
 export const ListLogForwardingConfigurationsResponseStatus500 = z.undefined();
@@ -2165,7 +2124,6 @@ export interface BunnyMagicContainers {
   readonly listVolumes: (input: ListVolumesInput) => Promise<ListVolumesSuccess>
   readonly detachVolume: (input: DetachVolumeInput) => Promise<DetachVolumeSuccess>
   readonly deleteVolumeInstance: (input: DeleteVolumeInstanceInput) => Promise<DeleteVolumeInstanceSuccess>
-  readonly attachVolume: (input: AttachVolumeInput) => Promise<AttachVolumeSuccess>
   readonly listLogForwardingConfigurations: () => Promise<ListLogForwardingConfigurationsSuccess>
   readonly createLogForwardingConfiguration: (input: CreateLogForwardingConfigurationInput) => Promise<CreateLogForwardingConfigurationSuccess>
   readonly getLogForwardingConfiguration: (input: GetLogForwardingConfigurationInput) => Promise<GetLogForwardingConfigurationSuccess>
@@ -2229,7 +2187,6 @@ export const createBunnyMagicContainers = (options: ClientOptions & { readonly a
     listVolumes: (input) => executeOperation(ctx, listVolumesOperation, input),
     detachVolume: (input) => executeOperation(ctx, detachVolumeOperation, input),
     deleteVolumeInstance: (input) => executeOperation(ctx, deleteVolumeInstanceOperation, input),
-    attachVolume: (input) => executeOperation(ctx, attachVolumeOperation, input),
     listLogForwardingConfigurations: () => executeOperation(ctx, listLogForwardingConfigurationsOperation, undefined),
     createLogForwardingConfiguration: (input) => executeOperation(ctx, createLogForwardingConfigurationOperation, input),
     getLogForwardingConfiguration: (input) => executeOperation(ctx, getLogForwardingConfigurationOperation, input),

@@ -388,38 +388,11 @@ export const Application = Schema.Struct({
     volumes: Schema.Array(VolumeTemplate),
     autoScaling: Schema.optional(AutoscalingSettings),
     networkSettings: Schema.optional(NetworkLimits),
-    repositorySettings: Schema.optional(RepositorySettings)
+    repositorySettings: Schema.optional(RepositorySettings),
+    terminationGracePeriodSeconds: Schema.optional(Schema.Number.pipe(Schema.int()))
   });
 
 export type Application = typeof Application.Type;
-
-export const AttachVolumeMountRequest = Schema.Struct({
-    containerId: Schema.String,
-    mountPath: Schema.String
-  });
-
-export type AttachVolumeMountRequest = typeof AttachVolumeMountRequest.Type;
-
-export const AttachVolumeRequest = Schema.Struct({
-    mounts: Schema.Array(AttachVolumeMountRequest)
-  });
-
-export type AttachVolumeRequest = typeof AttachVolumeRequest.Type;
-
-export const VolumeMountInList = Schema.Struct({
-    containerId: Schema.optional(Schema.String),
-    containerName: Schema.optional(Schema.String),
-    mountPath: Schema.optional(Schema.String)
-  });
-
-export type VolumeMountInList = typeof VolumeMountInList.Type;
-
-export const AttachVolumeResponse = Schema.Struct({
-    name: Schema.optional(Schema.String),
-    mounts: Schema.optional(Schema.Array(VolumeMountInList))
-  });
-
-export type AttachVolumeResponse = typeof AttachVolumeResponse.Type;
 
 export const EnvironmentVariableSuggestionSource = Schema.Literal("image", "documentation");
 
@@ -856,8 +829,7 @@ export const VolumeInList = Schema.Struct({
     totalInstancesCount: Schema.optional(Schema.Number.pipe(Schema.int())),
     attachedInstancesCount: Schema.optional(Schema.Number.pipe(Schema.int())),
     containersCount: Schema.optional(Schema.Number.pipe(Schema.int())),
-    volumeInstances: Schema.optional(Schema.Array(VolumeInstance)),
-    mounts: Schema.optional(Schema.Array(VolumeMountInList))
+    volumeInstances: Schema.optional(Schema.Array(VolumeInstance))
   });
 
 export type VolumeInList = typeof VolumeInList.Type;
