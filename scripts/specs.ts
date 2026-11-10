@@ -61,7 +61,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import process from "node:process";
@@ -71,6 +71,7 @@ import {
   type SpecDiff,
 } from "../packages/openapi-effect/src/breaking.ts";
 import { canonicalize, hashSpec, sha256Hex } from "./canonical.ts";
+import { type ChangelogEntry, insertChangelogEntry } from "./changelog.ts";
 import {
   FETCHED_AT,
   nextVersion,
@@ -140,7 +141,30 @@ const specInfoVersion = (spec: unknown): string =>
     (spec as { info?: { version?: unknown } }).info?.version,
   );
 
-type PackageJson = Record<string, unknown> & { version: string };
+type PackageJson = Record<string, unknown> & { name: string; version: string };
+
+/**
+ * Prepend a section to the package's CHANGELOG.md (created on first use).
+ * Changesets never write these files, see scripts/changelog.ts.
+ */
+const writeChangelog = async (
+  pkg: SpecPackage,
+  packageName: string,
+  entry: ChangelogEntry,
+): Promise<void> => {
+  const path = join(dirname(packageJsonPath(pkg)), "CHANGELOG.md");
+  let existing: string | undefined;
+  try {
+    existing = await readFile(path, "utf8");
+  } catch {
+    existing = undefined;
+  }
+  await writeFile(
+    path,
+    insertChangelogEntry(existing, packageName, entry),
+    "utf8",
+  );
+};
 
 const readPackageJson = async (pkg: SpecPackage): Promise<PackageJson> =>
   JSON.parse(await readFile(packageJsonPath(pkg), "utf8"));
@@ -450,6 +474,13 @@ const recordOne = async (
           `↑ ${entry.name}: ${p.package} ${current.version} → ${version}`,
         );
       }
+      if (changed) {
+        await writeChangelog(
+          p,
+          current.name,
+          changelogEntry(entry, diff, breaking),
+        );
+      }
     }
   };
   return {
@@ -463,6 +494,25 @@ const recordOne = async (
     apply,
   };
 };
+
+/**
+ * The changelog section of a release caused by a spec change: where the spec
+ * came from and the same diff the PR body shows, so the file reads on its
+ * own after the PR is gone.
+ */
+const changelogEntry = (
+  entry: SpecEntry,
+  diff: SpecDiff | undefined,
+  breaking: boolean,
+): ChangelogEntry => ({
+  version: entry.packageVersion,
+  body: [
+    `Regenerated from the upstream spec (\`info.version\` ${entry.specVersion}, fetched ${entry.fetchedAt}).` +
+    (breaking ? " **Breaking: the minor was raised.**" : ""),
+    "",
+    diff ? formatSpecDiff(diff) : "No previous snapshot to diff against.",
+  ].join("\n"),
+});
 
 const summaryMarkdown = (r: RecordResult): string => {
   const e = r.entry;
@@ -595,6 +645,11 @@ const restamp = async (only?: string): Promise<number> => {
       console.log(
         `↑ ${entry.name}: ${p.package} ${current.version} → ${version}`,
       );
+      await writeChangelog(p, current.name, {
+        version,
+        body:
+          `Republished without a spec change (restamped at ${fetchedAt}): the same generated code, for a change in the packages it depends on.`,
+      });
     }
   }
   await saveRegistry(reg);
