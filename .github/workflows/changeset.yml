@@ -25,15 +25,12 @@ name: Release
 # secret is readable from any branch, and an admin's token pushes straight to
 # main.
 #
-# npm auth: NPM_TOKEN is normally unset. pnpm then publishes through npm
-# trusted publishing (OIDC, hence id-token: write), once each package has a
-# trusted publisher configured on npmjs.com naming this workflow file and the
-# "npm" environment. The env line below is the bootstrap path: the very first
-# publish of a new package name needs a short-lived token in NPM_TOKEN, stored
-# as a secret of the "npm" environment, then deleted here AND revoked on
-# npmjs.com, after which the package is set to disallow tokens. An unset secret
-# reaches the action as empty, which it treats as absent and falls back to
-# OIDC. docs/human_development.md, "How a release happens", has the steps.
+# npm auth: pnpm publishes through npm trusted publishing (OIDC, hence
+# id-token: write); each package has a trusted publisher configured on
+# npmjs.com naming this workflow file and the "npm" environment. No npm token
+# is stored anywhere. A trusted publisher can only be configured on a package
+# that exists, so a new package name is published once by hand first;
+# docs/human_development.md, "How a release happens", has the steps.
 
 on:
   push:
@@ -64,10 +61,10 @@ jobs:
 
   release:
     needs: verify
-    # The environment binds the publish credential (the bootstrap NPM_TOKEN
-    # secret and the OIDC trusted publisher) to this job on main: its
-    # deployment branches are main only, and each package's trusted publisher
-    # names it. Without it, any branch that edits this file could publish.
+    # The environment binds the publish credential (the OIDC trusted
+    # publisher) to this job on main: its deployment branches are main only,
+    # and each package's trusted publisher names it. Without it, any branch
+    # that edits this file could publish.
     environment: npm
     permissions:
       contents: write
@@ -85,7 +82,6 @@ jobs:
         uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         env:
           GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           # No provenance switch: pnpm reads the repository visibility from
           # the OIDC token and attaches a provenance attestation only when it
           # is public (it logs "Skipped setting provenance" while private).

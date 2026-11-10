@@ -43,3 +43,6 @@ next-env.d.ts
 # build output
 dist/
 *.tsbuildinfo
+
+# review verdicts (local, see CLAUDE.md "Review")
+.reviews/

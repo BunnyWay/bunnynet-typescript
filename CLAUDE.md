@@ -83,7 +83,9 @@ first part of its prompt and the brief as the second. It starts with no memory
 of earlier rounds, so the brief must carry what was settled.
 
 Verdicts are written to `.reviews/<topic>-<plan|impl>-<reviewer>[-vN].md` so the
-next round, and the next person, can read what was found and what was folded.
+next round can read what was found and what was folded. The directory is
+gitignored: a verdict lives as long as its review, and what it changed lands in
+the tree and the commit message.
 
 ### What a brief must carry
 
