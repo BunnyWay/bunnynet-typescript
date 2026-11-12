@@ -1,7 +1,8 @@
 import { Effect, Redacted, Schema } from "effect";
 import {
+  Headers as HttpHeaders,
   HttpBody,
-  type HttpClient,
+  HttpClient,
   HttpClientError,
   HttpClientRequest,
   HttpClientResponse,
@@ -327,6 +328,41 @@ const redactHttpClientError =
     }) as X;
   };
 
+/**
+ * Send the request without letting the credential reach the HTTP client's own
+ * span. `@effect/platform`'s client opens an `http.client <METHOD>` span per
+ * request and records every request header on it, redacting only the names in
+ * `Headers.currentRedactedNames` (by default `authorization`, `cookie`,
+ * `set-cookie`, `x-api-key`, not Bunny's `AccessKey`), and records `url.full`
+ * and `url.query` with no redaction at all. So the credential's header name is
+ * added to that list for the duration of the call, and for a key sent as a
+ * query parameter the client span is disabled for the request; the
+ * `bunny.<op>` span, which never carries the input, remains.
+ */
+const sendWithCredentialRedacted = (
+  http: HttpClient.HttpClient,
+  scheme: SecurityScheme | undefined,
+  request: HttpClientRequest.HttpClientRequest,
+): Effect.Effect<
+  HttpClientResponse.HttpClientResponse,
+  HttpClientError.HttpClientError,
+  Scope.Scope
+> => {
+  if (scheme?.type !== "apiKey") return http.execute(request);
+  if (scheme.in === "query") {
+    return HttpClient.withTracerDisabledWhen(http, () => true).execute(request);
+  }
+  const name = scheme.in === "cookie" ? "cookie" : scheme.name;
+  return FiberRef.get(HttpHeaders.currentRedactedNames).pipe(
+    Effect.flatMap((names) =>
+      Effect.locally(http.execute(request), HttpHeaders.currentRedactedNames, [
+        ...names,
+        name,
+      ])
+    ),
+  );
+};
+
 const buildRequest = <
   S extends ResponseSpec,
   E extends ResponseSpec | undefined,
@@ -433,7 +469,11 @@ export const executeOperation = <
         ),
       );
     const request = buildRequest(ctx, op, decoded);
-    const response = yield* ctx.http.execute(request);
+    const response = yield* sendWithCredentialRedacted(
+      ctx.http,
+      op.security,
+      request,
+    );
     const status = response.status;
     const successEntry = lookup(op.success, status);
     const errorEntry = lookup(op.error, status);

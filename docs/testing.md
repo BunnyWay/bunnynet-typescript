@@ -69,12 +69,13 @@ from and is not part of the contract. Both Effect runtimes pin, beside the
 contract, that a transport failure and a response failure render without the
 credential and that each operation opens one `bunny.<operation>` span
 (`test/redaction.test.ts` on Effect 3, `test/effect4.semantics.test.ts` on
-Effect 4). The Effect 4 file also pins what its port relies on: no span, ours or
-the HTTP client's, carries the credential under a header, a cookie or a query
-scheme, with header capture off and on; `R = never` without a cast, and a schema
-needing a service is not a `ServiceFreeCodec`; the decoded types of every
-constructor the generator emits for Effect 4; the decode-error message; binary
-bodies over a socket; and `Config.Redacted`.
+Effect 4). Both files also pin that no span, ours or the HTTP client's, carries
+the credential under a header, a cookie or a query scheme (on Effect 4 with
+header capture off and on). The Effect 4 file further pins what its port relies
+on: `R = never` without a cast, and a schema needing a service is not a
+`ServiceFreeCodec`; the decoded types of every constructor the generator emits
+for Effect 4; the decode-error message; binary bodies over a socket; and
+`Config.Redacted`.
 
 Write a contract test when there is more than one implementation of the same
 interface, or when a generated client must behave like every other one. Extend

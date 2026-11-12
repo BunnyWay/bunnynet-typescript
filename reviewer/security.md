@@ -26,10 +26,19 @@ the reads; print the number.
 `securitySchemes` allow `apiKey in: query`; when that scheme is used the URL
 carries the key, so `BunnyRequestError` is built from `redactUrl(url)` and the
 Zod testing helper `assertRedacted` checks `String(error)`, `JSON.stringify`,
-`message` and `stack`. The Effect side never puts the input on the span. A
-change that adds a URL, a request object or an input to any error, log line or
-span attribute must be measured with a key in a query parameter, not only in a
-header.
+`message` and `stack`. On the Effect side no span carries the credential, ours
+or the HTTP client's: the `bunny.<op>` span never carries the input, and the
+client's own span is the one to measure. `@effect/platform` 0.97 records every
+request header on it, redacting only `Headers.currentRedactedNames` (not
+`AccessKey`), and records `url.full` and `url.query` unredacted; the Effect 3
+runtime adds the credential's header name to that list per call and disables the
+client span for a query-scheme key. Effect 4 records no headers unless a
+consumer opts in (`TracerHeaderFilter`) and redacts URL parameters passed as
+`Redacted`; the Effect 4 runtime passes the key that way and adds the name to
+`CurrentRedactedNames` too. Both runtimes pin this by recording every span under
+a header, a cookie and a query scheme. A change that adds a URL, a request
+object or an input to any error, log line or span attribute must be measured
+with a key in a query parameter, not only in a header.
 
 **Tests and fixtures carry fake credentials only.** A fake value is obviously
 fake and never key-shaped (the contract helpers use one short constant). A

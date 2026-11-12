@@ -164,4 +164,76 @@ describe("redaction of HttpClientError", () => {
       expect(String(value)).not.toContain(KEY);
     }
   });
+
+  it("no span, ours or the HTTP client's, carries the credential, for a header, a cookie and a query scheme", async () => {
+    const seen: Array<{ name: string; attributes: Map<string, unknown> }> = [];
+    const tracer = Tracer.make({
+      span(name, parent, context, links, startTime, kind) {
+        const attributes = new Map<string, unknown>();
+        seen.push({ name, attributes });
+        return {
+          _tag: "Span",
+          name,
+          spanId: `span-${seen.length}`,
+          traceId: "trace",
+          parent,
+          context,
+          status: { _tag: "Started", startTime },
+          attributes,
+          links,
+          sampled: true,
+          kind,
+          end() {},
+          attribute(key, value) {
+            attributes.set(key, value);
+          },
+          event() {},
+          addLinks() {},
+        } satisfies Tracer.Span;
+      },
+      context: (f) => f(),
+    });
+    const schemes = [
+      { type: "apiKey", in: "header", name: "AccessKey" },
+      { type: "apiKey", in: "cookie", name: "session" },
+      { type: "apiKey", in: "query", name: "api_key" },
+    ] as const;
+    for (const security of schemes) {
+      seen.length = 0;
+      const t = stubHttpClient();
+      t.reply({ status: 200, body: { Id: 1, Name: "z" } });
+      await Effect.runPromise(
+        executeOperation(
+          ctxWith(await clientOf(t.layer)),
+          { ...getZone, security },
+          { path: { id: 1 } },
+        ).pipe(Effect.withTracer(tracer)),
+      );
+      // Positive control: the key was sent on the wire.
+      const sent = t.requests[0]!;
+      const onTheWire = security.in === "query"
+        ? sent.url
+        : sent.headers[security.in === "cookie" ? "cookie" : "accesskey"] ?? "";
+      expect(onTheWire).toContain(encodeURIComponent(KEY));
+      if (security.in !== "query") {
+        // The client span did record the header, so the assertion below is
+        // about redaction, not about the attribute being absent.
+        const attribute = `http.request.header.${
+          security.in === "cookie" ? "cookie" : "accesskey"
+        }`;
+        expect(
+          seen.some((span) => span.attributes.has(attribute)),
+          `${attribute} recorded on a span`,
+        ).toBe(true);
+      }
+      expect(seen.some((span) => span.name === "bunny.getZone")).toBe(true);
+      for (const { name, attributes } of seen) {
+        for (const [key, value] of attributes) {
+          expect(
+            `${name} ${key} ${String(value)} ${JSON.stringify(value) ?? ""}`,
+          ).not.toContain(KEY);
+        }
+      }
+    }
+  });
 });
