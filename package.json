@@ -59,14 +59,14 @@
     "specs:adopt": "node scripts/specs.ts adopt"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.0",
+    "@changesets/cli": "^3.0.3",
     "@effect/language-service": "^0.87.5",
     "@effect/platform": "catalog:effect-v3",
     "@types/node": "^22.15.0",
-    "@vitest/coverage-v8": "^3.2.7",
+    "@vitest/coverage-v8": "^5.1.0",
     "effect": "catalog:effect-v3",
     "fast-check": "^4.10.2",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^5.1.0"
   }
 }

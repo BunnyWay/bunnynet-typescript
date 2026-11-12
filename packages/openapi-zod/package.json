@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@bunny.net/openapi-effect": "workspace:^",
-    "ts-morph": "^24.0.0"
+    "ts-morph": "^28.0.0"
   },
   "bin": {
     "openapi-zod": "./dist/src/cli.js"
