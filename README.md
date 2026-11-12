@@ -24,6 +24,17 @@ published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
 - [@bunny.net/api-client-effect-runtime](./packages/api-client-effect-runtime/):
   what the clients share: the `BunnyCredentials` service and the error types.
   You get it with any client.
+- [@bunny.net/api-client-effect-v4](./packages/api-client-effect-v4/): the same
+  Bunny API for Effect 4, where the HTTP client lives in `effect/http` and
+  `effect` is the only dependency. Also published per API as
+  [-core](./packages/api-client-effect-v4-core/),
+  [-compute](./packages/api-client-effect-v4-compute/),
+  [-magic-containers](./packages/api-client-effect-v4-magic-containers/) and
+  [-storage](./packages/api-client-effect-v4-storage/), sharing
+  [@bunny.net/api-client-effect-v4-runtime](./packages/api-client-effect-v4-runtime/).
+  Same exported names as the Effect 3 packages: on the Bunny side, moving to
+  Effect 4 means changing the import specifiers and matching transport failures
+  on `HttpClientError`'s `reason`.
 - [@bunny.net/openapi-effect](./packages/openapi-effect/): the OpenAPI to Effect
   generator the clients are built with. It works on any OpenAPI 3.0 or 3.1 spec,
   not only ours.
@@ -38,8 +49,8 @@ published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
 - [@bunny.net/openapi-zod](./packages/openapi-zod/): the OpenAPI to Zod
   generator behind them.
 
-Both flavours are generated from the same official OpenAPI specs and follow
-them: an operation per endpoint, a schema per model, typed errors per documented
+All flavours are generated from the same official OpenAPI specs and follow them:
+an operation per endpoint, a schema per model, typed errors per documented
 status.
 
 ## 🥕 Usage
@@ -80,6 +91,16 @@ await Effect.runPromise(program.pipe(Effect.provide(Live)));
 Errors land on the Effect error channel: a `BunnyResponseError` carries the
 status and the decoded body of a documented error response, and transport
 failures come through as `@effect/platform`'s `HttpClientError`.
+
+On Effect 4, install the `-v4` packages with `effect` alone:
+
+```sh
+npm install @bunny.net/api-client-effect-v4-core effect
+```
+
+The example above runs unchanged once `FetchHttpClient` comes from `effect/http`
+and the imports name the `-v4` packages. Transport failures are Effect 4's own
+`HttpClientError`, one class whose `reason` says what happened.
 
 ### Zod
 

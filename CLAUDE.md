@@ -6,19 +6,20 @@ Guidance for agents working in this repository. The facts about the code live in
 ## What this is
 
 The Bunny TypeScript libraries, published on npm under `@bunny.net`: the
-generated API clients in two flavours (Effect and Zod), their runtimes and
-umbrellas, and the two generators that produce them from Bunny's OpenAPI specs.
-The root `README.md` is the user-facing overview; `docs/README.md` indexes the
-docs; `docs/human_development.md` is the onboarding guide for a person and
-`docs/agent_development.md` the reference with every rule: setup, commands,
-layout, versioning and the "Adding a library" checklist; `docs/spec-sync.md` the
-drift detection and version derivation; `docs/testing.md` the suites.
+generated API clients in three flavours (Effect 3, Effect 4 and Zod), their
+runtimes and umbrellas, and the two generators that produce them from Bunny's
+OpenAPI specs. The root `README.md` is the user-facing overview;
+`docs/README.md` indexes the docs; `docs/human_development.md` is the onboarding
+guide for a person and `docs/agent_development.md` the reference with every
+rule: setup, commands, layout, versioning and the "Adding a library" checklist;
+`docs/spec-sync.md` the drift detection and version derivation;
+`docs/testing.md` the suites.
 
 ## Rules
 
 - **Never commit or push.** Verify locally and stop; the author commits.
 - **The gate is `pnpm verify`** (registry, build, both linters, every suite, the
-  consumer example, the publish dry-run) and `deno task verify` for the Deno
+  consumer examples, the publish dry-run) and `deno task verify` for the Deno
   side. A change is done when both pass, not when `pnpm test` does.
 - **Never hand-edit `src/generated/`.** Regenerate with `pnpm codegen:*`;
   live-API drift goes in a `patches.ts` beside the package's `mod.ts`.
