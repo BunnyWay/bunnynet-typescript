@@ -47,7 +47,7 @@
  * while any real change yields a new, strictly increasing patch. The minor
  * is raised by one when the change is breaking (per openapi-effect's
  * diffOpenApi). The result is written to every generated package.json of the
- * spec (one per flavour: Effect, Zod) and to the registry's `packageVersion`;
+ * spec (one per flavour: Effect 3, Effect 4, Zod) and to the registry's `packageVersion`;
  * `check` requires them to be exactly equal, so the generated packages must
  * never be bumped by hand or by a changeset.
  */
@@ -80,7 +80,7 @@ import {
   versionConsistent,
 } from "./version.ts";
 
-/** One generated package of a spec: a flavour (Effect, Zod) with its own codegen task and output. */
+/** One generated package of a spec: a flavour (Effect 3, Effect 4, Zod) with its own codegen task and output. */
 interface SpecPackage {
   /** Workspace package the client is generated into (its version is derived from the spec entry). */
   package: string;
@@ -669,12 +669,45 @@ const sync = async (name: string, summaryFile?: string): Promise<number> => {
 /**
  * Re-derive the version of every package of an entry from the current time
  * without touching the spec: for a republish the spec did not cause, such as
- * a runtime major that moves the clients' peer range. Replaces the version a
- * `changeset version` run may have put in `package.json`.
+ * a runtime major that moves the clients' peer range, or a generator change
+ * that moved one flavour's emitted code. Replaces the version a
+ * `changeset version` run may have put in `package.json`. The registry holds
+ * one version per spec, so every package of the entry republishes; `changed`
+ * names the packages whose code moved and `body` the changelog section they
+ * get, while the others get a sentence that is true for them.
  */
-const restamp = async (only?: string): Promise<number> => {
+const restamp = async (
+  only?: string,
+  changed: ReadonlyArray<string> = [],
+  body?: string,
+): Promise<number> => {
   const reg = await loadRegistry();
-  for (const entry of selectEntries(reg, only)) {
+  if (changed.length > 0 && body === undefined) {
+    console.error("restamp: --changed needs --body <what moved>");
+    return 2;
+  }
+  if (body !== undefined && changed.length === 0) {
+    console.error(
+      "restamp: --body needs --changed <package> (the path, e.g. packages/api-client-effect-v4-core)",
+    );
+    return 2;
+  }
+  const entries = selectEntries(reg, only);
+  const changedSet = new Set(changed);
+  // Only the packages of the entries being restamped qualify: a typo would
+  // otherwise give the one package whose code moved the "no code change" line.
+  const known = new Set(
+    entries.flatMap((e) => e.packages.map((p) => p.package)),
+  );
+  for (const name of changedSet) {
+    if (!known.has(name)) {
+      console.error(
+        `restamp: --changed ${name} is not a package of the restamped entr(y/ies); give the path under packages/`,
+      );
+      return 2;
+    }
+  }
+  for (const entry of entries) {
     const fetchedAt = nowUtc();
     const version = nextVersion({
       previous: entry.packageVersion,
@@ -692,8 +725,11 @@ const restamp = async (only?: string): Promise<number> => {
       );
       await writeChangelog(p, current.name, {
         version,
-        body:
-          `Republished without a spec change (restamped at ${fetchedAt}): the same generated code, for a change in the packages it depends on.`,
+        body: changedSet.has(p.package)
+          ? body!
+          : changedSet.size > 0
+          ? `Republished without a code change (restamped at ${fetchedAt}), to keep every flavour of this spec at one version.`
+          : `Republished without a spec change (restamped at ${fetchedAt}): the same generated code, for a change in the packages it depends on.`,
       });
     }
   }
@@ -701,8 +737,50 @@ const restamp = async (only?: string): Promise<number> => {
   return 0;
 };
 
+/**
+ * Give the packages of an entry that have no version yet (a new flavour of
+ * an existing spec: `version` absent or `0.0.0`) the entry's
+ * `packageVersion`, so the registry stays the only source of a generated
+ * client's version. A package already at `packageVersion` is left alone; any
+ * other version is refused, with a pointer to `restamp`, so this cannot undo
+ * a bump (the one `changeset version` writes after a runtime major, say).
+ * Writes no changelog and changes no registry field: the first sync writes
+ * the first section.
+ */
+const adopt = async (name: string): Promise<number> => {
+  const reg = await loadRegistry();
+  const entry = selectEntry(reg, name);
+  // Decide every package first, write after: a refusal must not leave a
+  // partial write behind (the same rule `record` follows).
+  const writes: Array<
+    { p: SpecPackage; current: PackageJson; from: string }
+  > = [];
+  for (const p of entry.packages) {
+    const current = await readPackageJson(p);
+    const version = (current as { version?: string }).version;
+    if (version === entry.packageVersion) {
+      console.log(`= ${entry.name}: ${p.package} already ${version}`);
+      continue;
+    }
+    if (version !== undefined && version !== "0.0.0") {
+      console.error(
+        `❌ ${entry.name}: ${p.package} is ${version} but the registry recorded ${entry.packageVersion}; adopt only sets a first version (absent or 0.0.0). To republish, run pnpm specs:restamp ${entry.name}.`,
+      );
+      return 2;
+    }
+    writes.push({ p, current, from: version ?? "(none)" });
+  }
+  for (const { p, current, from } of writes) {
+    await writePackageJson(p, { ...current, version: entry.packageVersion });
+    console.log(
+      `↑ ${entry.name}: ${p.package} ${from} → ${entry.packageVersion}`,
+    );
+  }
+  return 0;
+};
+
 const USAGE =
-  "usage: specs.ts <check [--diff] [--offline] [--only <name>] | record [name] [--summary <file>] | sync <name> [--summary <file>] | restamp [name]>";
+  "usage: specs.ts <check [--diff] [--offline] [--only <name>] | record [name] [--summary <file>] | sync <name> [--summary <file>] | restamp [name] [--changed packages/<dir>]... [--body <text>] | adopt <name>>";
 
 const main = async (): Promise<void> => {
   const { values, positionals } = parseArgs({
@@ -713,6 +791,8 @@ const main = async (): Promise<void> => {
       offline: { type: "boolean", default: false },
       only: { type: "string" },
       summary: { type: "string" },
+      changed: { type: "string", multiple: true, default: [] },
+      body: { type: "string" },
     },
   });
   const [cmd, name] = positionals;
@@ -729,7 +809,9 @@ const main = async (): Promise<void> => {
   } else if (cmd === "sync" && name) {
     process.exit(await sync(name, values.summary));
   } else if (cmd === "restamp") {
-    process.exit(await restamp(name));
+    process.exit(await restamp(name, values.changed, values.body));
+  } else if (cmd === "adopt" && name) {
+    process.exit(await adopt(name));
   } else {
     console.error(USAGE);
     process.exit(2);
