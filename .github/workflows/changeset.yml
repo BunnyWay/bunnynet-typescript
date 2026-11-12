@@ -81,16 +81,18 @@ jobs:
       - name: Create release PR or publish to npm
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
-          # No provenance switch: pnpm reads the repository visibility from
-          # the OIDC token and attaches a provenance attestation only when it
-          # is public (it logs "Skipped setting provenance" while private).
+        # No provenance switch: pnpm reads the repository visibility from
+        # the OIDC token and attaches a provenance attestation only when it
+        # is public (it logs "Skipped setting provenance" while private).
         with:
-          publish: "pnpm run ci:publish"
-          version: "pnpm run ci:version"
-          title: "🎉 Release"
-          createGithubReleases: true
+          # v2 reads the token from this input only; a GITHUB_TOKEN variable
+          # is ignored. The version commit and the tags go through the GitHub
+          # API, signed and attributed to the identity behind the token.
+          github-token: ${{ secrets.GH_BOT_TOKEN || github.token }}
+          publish-script: "pnpm run ci:publish"
+          version-script: "pnpm run ci:version"
+          pr-title: "🎉 Release"
+          create-github-releases: true
 
       # Each GitHub release the action created (one per published package,
       # from its CHANGELOG section) gets a link to the same version on npm.
@@ -100,7 +102,7 @@ jobs:
         if: steps.changesets.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
-          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+          PUBLISHED: ${{ steps.changesets.outputs.published-packages }}
         run: |
           set -euo pipefail
           echo "$PUBLISHED" | jq -c '.[]' | while read -r pkg; do
