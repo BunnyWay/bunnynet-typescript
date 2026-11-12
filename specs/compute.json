@@ -29,7 +29,7 @@
             "type": "string"
           },
           "ScriptType": {
-            "description": "0 = DNS\n1 = CDN\n2 = Middleware",
+            "description": "0 = DNS\n1 = Standalone\n2 = Middleware",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/EdgeScriptTypes"
@@ -213,7 +213,7 @@
             "type": "integer"
           },
           "ScriptType": {
-            "description": "0 = DNS\n1 = CDN\n2 = Middleware",
+            "description": "0 = DNS\n1 = Standalone\n2 = Middleware",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/EdgeScriptTypes"
@@ -357,7 +357,7 @@
         "type": "object"
       },
       "EdgeScriptTypes": {
-        "description": "0 = DNS\n1 = CDN\n2 = Middleware",
+        "description": "0 = DNS\n1 = Standalone\n2 = Middleware",
         "enum": [
           0,
           1,
@@ -589,7 +589,7 @@
             "type": "string"
           },
           "ScriptType": {
-            "description": "0 = DNS\n1 = CDN\n2 = Middleware",
+            "description": "0 = DNS\n1 = Standalone\n2 = Middleware",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/EdgeScriptTypes"

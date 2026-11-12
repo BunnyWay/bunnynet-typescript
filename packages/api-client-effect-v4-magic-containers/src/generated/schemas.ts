@@ -388,6 +388,7 @@ export const Application = Schema.Struct({
     repositorySettings: Schema.optional(RepositorySettings),
     runtimeType: ApplicationRuntimeType,
     status: ApplicationStatus,
+    terminationGracePeriodSeconds: Schema.optional(Schema.Int),
     volumes: Schema.Array(VolumeTemplate)
   });
 

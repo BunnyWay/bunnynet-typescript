@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect-v4-compute",
-  "version": "1.0.202611041545",
+  "version": "1.0.202611121515",
   "description": "Bunny.net Edge Scripting (compute) API client for Effect 4, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",
