@@ -388,7 +388,8 @@ export const Application = Schema.Struct({
     volumes: Schema.Array(VolumeTemplate),
     autoScaling: Schema.optional(AutoscalingSettings),
     networkSettings: Schema.optional(NetworkLimits),
-    repositorySettings: Schema.optional(RepositorySettings)
+    repositorySettings: Schema.optional(RepositorySettings),
+    terminationGracePeriodSeconds: Schema.optional(Schema.Number.pipe(Schema.int()))
   });
 
 export type Application = typeof Application.Type;
