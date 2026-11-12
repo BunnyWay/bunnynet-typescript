@@ -42,14 +42,19 @@ const Live = PetStore.layer({ baseUrl: "https://api.example.com" }).pipe(
 await Effect.runPromise(program.pipe(Effect.provide(Live)));
 ```
 
-With `--service <Name>` the client is an Effect service: a `Context.Tag` class
-with one method per operation, a `layer(options)` and a `Default` layer, built
-on `@effect/platform`'s `HttpClient` and the credential service of
-`@bunny.net/api-client-effect-runtime` (or the module given with `--runtime`).
-The generated code carries no transport logic: retries, timeouts and tracing are
-whatever the `HttpClient` layer does. Every method returns `{ status, value }`
-typed by the documented success statuses and fails with a typed error per
-documented error status.
+With `--service <Name>` the client is an Effect service: a service class
+(`Context.Tag` on Effect 3, `Context.Service` on Effect 4) with one method per
+operation, a `layer(options)` and a `Default` layer, built on Effect's
+`HttpClient` (from `@effect/platform` on Effect 3, from `effect/http` on
+Effect 4) and the credential service of the target's runtime package
+(`@bunny.net/api-client-effect-runtime` or
+`@bunny.net/api-client-effect-v4-runtime`, or the module given with
+`--runtime`). `--target effect-v4` selects Effect 4; the default `effect-v3` is
+unchanged. Effect 4 emits services only: the legacy `makeClient` mode below is
+rejected for it. The generated code carries no transport logic: retries,
+timeouts and tracing are whatever the `HttpClient` layer does. Every method
+returns `{ status, value }` typed by the documented success statuses and fails
+with a typed error per documented error status.
 
 Without `--service`, the client is a self-contained `makeClient(config)` with
 its own `fetch` transport, auth, timeout, retry and interceptors. See
@@ -68,24 +73,28 @@ report.
 
 ### Options
 
-| Option                | Description                                                      |
-| --------------------- | ---------------------------------------------------------------- |
-| `-i, --input`         | OpenAPI 3.0/3.1 file path or URL                                 |
-| `-o, --output`        | Output directory (default: `src/generated`)                      |
-| `--service <Name>`    | Emit an Effect service class instead of `makeClient`             |
-| `--service-tag <id>`  | `Context.Tag` identifier for `--service` (default: the name)     |
-| `--runtime <module>`  | Runtime module (default: `@bunny.net/api-client-effect-runtime`) |
-| `--format-map <file>` | JSON of OpenAPI `format` → Schema expression                     |
-| `--patch <file>`      | JSON merge patch applied to the spec before generation           |
-| `--schemas-only`      | Only generate `schemas.ts`                                       |
-| `--client-only`       | Only generate `client.ts`                                        |
+| Option                | Description                                                           |
+| --------------------- | --------------------------------------------------------------------- |
+| `-i, --input`         | OpenAPI 3.0/3.1 file path or URL                                      |
+| `-o, --output`        | Output directory (default: `src/generated`)                           |
+| `--service <Name>`    | Emit an Effect service class instead of `makeClient`                  |
+| `--service-tag <id>`  | Service tag identifier for `--service` (default: the name)            |
+| `--runtime <module>`  | Runtime module (default: the target's runtime package)                |
+| `--target <major>`    | `effect-v3` (default) or `effect-v4`; `effect-v4` needs `--service`   |
+| `--format-map <file>` | JSON of OpenAPI `format` → Schema expression, in the target's dialect |
+| `--patch <file>`      | JSON merge patch applied to the spec before generation                |
+| `--schemas-only`      | Only generate `schemas.ts`                                            |
+| `--client-only`       | Only generate `client.ts`                                             |
 
 Programmatically, `generateFromOpenApi(input, options)` and
 `generateFromSpec(spec, options)` return `{ schemas, client, warnings }`;
-`options.service` takes `{ name, tagId, runtime }`, the same as the flags.
-Custom formats map to Schema expressions through `formatMap`, for example
-`{ "date-time": "Schema.DateFromString", uuid: "Schema.UUID" }`, and
-`warnOnUnknownFormat` reports the ones left unmapped.
+`options.service` takes `{ name, tagId, runtime }` and `options.target` the
+Effect major, the same as the flags. Custom formats map to Schema expressions
+through `formatMap`, written for the selected target, for example
+`{ "date-time": "Schema.DateFromString", uuid: "Schema.UUID" }` on Effect 3; a
+mapping may also give the TypeScript text of its `Type` and `Encoded` sides
+(`{ schema, type, encoded }`), which a format inside a reference cycle needs,
+and `warnOnUnknownFormat` reports the ones left unmapped.
 
 The `@bunny.net/openapi-effect/openapi` subpath exports the spec loader,
 normalizer and naming used by both this generator and `@bunny.net/openapi-zod`.

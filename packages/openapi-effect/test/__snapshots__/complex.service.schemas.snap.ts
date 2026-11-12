@@ -1,5 +1,29 @@
 import { Schema } from "effect";
 
+export const Coordinates = Schema.Tuple(Schema.Number, Schema.Number);
+
+export type Coordinates = typeof Coordinates.Type;
+
+export const Labels = Schema.Struct({
+    kind: Schema.optional(Schema.String)
+  }, Schema.Record({ key: Schema.String, value: Schema.String }));
+
+export type Labels = typeof Labels.Type;
+
+export const Trail = Schema.Tuple([Schema.String], Schema.Number.pipe(Schema.int()));
+
+export type Trail = typeof Trail.Type;
+
+export const Asset = Schema.Struct({
+    id: Schema.UUID,
+    bytes: Schema.optional(Schema.Uint8ArrayFromSelf),
+    where: Schema.optional(Coordinates),
+    trail: Schema.optional(Trail),
+    labels: Schema.optional(Labels)
+  }, Schema.Record({ key: Schema.String, value: Schema.Unknown }));
+
+export type Asset = typeof Asset.Type;
+
 export const Attachment = Schema.Struct({
     name: Schema.String,
     size: Schema.optional(Schema.Number.pipe(Schema.int()))

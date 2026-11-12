@@ -46,3 +46,6 @@ dist/
 
 # review verdicts (local, see CLAUDE.md "Review")
 .reviews/
+
+# staged generator snapshots for the compile gates (scripts/stage-gates.ts)
+examples/codegen-gate-*/src/

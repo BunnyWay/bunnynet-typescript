@@ -1,0 +1,47 @@
+{
+  "name": "@bunny.net/api-client-effect-v4-core",
+  "version": "1.0.202611041545",
+  "description": "Bunny.net core API client for Effect 4, generated from the official OpenAPI spec.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-effect-v4-core"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "effect",
+    "effect-ts",
+    "openapi",
+    "cdn",
+    "pullzone",
+    "dns"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-effect-v4-runtime": "workspace:^",
+    "effect": "catalog:effect-v4"
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-effect-v4-runtime": "workspace:^",
+    "effect": "catalog:effect-v4"
+  }
+}

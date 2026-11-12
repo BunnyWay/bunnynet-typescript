@@ -46,11 +46,11 @@
     "@bunny.net/api-client-effect-storage": "workspace:^"
   },
   "peerDependencies": {
-    "effect": "catalog:",
-    "@effect/platform": "catalog:"
+    "effect": "catalog:effect-v3",
+    "@effect/platform": "catalog:effect-v3"
   },
   "devDependencies": {
-    "effect": "catalog:",
-    "@effect/platform": "catalog:"
+    "effect": "catalog:effect-v3",
+    "@effect/platform": "catalog:effect-v3"
   }
 }

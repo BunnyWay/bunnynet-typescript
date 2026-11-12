@@ -368,6 +368,34 @@
           }
         }
       }
+    },
+    "/assets/{id}": {
+      "get": {
+        "operationId": "getAsset",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The asset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -609,6 +637,68 @@
           },
           "size": {
             "type": "integer"
+          }
+        }
+      },
+      "Coordinates": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "items": false,
+        "description": "A closed tuple: longitude, latitude."
+      },
+      "Trail": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": {
+          "type": "integer"
+        },
+        "description": "A tuple with a rest: a name, then readings."
+      },
+      "Labels": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Named fields plus a typed index signature."
+      },
+      "Asset": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bytes": {
+            "type": "string",
+            "format": "binary"
+          },
+          "where": {
+            "$ref": "#/components/schemas/Coordinates"
+          },
+          "trail": {
+            "$ref": "#/components/schemas/Trail"
+          },
+          "labels": {
+            "$ref": "#/components/schemas/Labels"
           }
         }
       }

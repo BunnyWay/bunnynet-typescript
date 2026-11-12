@@ -11,7 +11,7 @@ This package contains `@bunny.net/openapi-zod`, the generator the
 or 3.1 spec and it writes [Zod](https://zod.dev) schemas for every model and a
 typed `fetch` client with one `async` method per endpoint. It works on any spec,
 not only Bunny's, and shares its spec loading and naming with
-`@bunny.net/openapi-effect`, so the two flavours never disagree on how a spec is
+`@bunny.net/openapi-effect`, so the flavours never disagree on how a spec is
 read.
 
 ## 🥕 Usage

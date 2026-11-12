@@ -1,0 +1,54 @@
+{
+  "name": "@bunny.net/api-client-effect-v4",
+  "version": "0.1.0",
+  "description": "Bunny.net API client for Effect 4 \u2014 umbrella package re-exporting every surface api. Install a single surface package instead if you only need one.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-effect-v4"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "bunnycdn",
+    "api-client",
+    "effect",
+    "effect-ts",
+    "openapi",
+    "cdn",
+    "edge-scripting",
+    "magic-containers",
+    "storage"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@bunny.net/api-client-effect-v4-core": "workspace:^",
+    "@bunny.net/api-client-effect-v4-compute": "workspace:^",
+    "@bunny.net/api-client-effect-v4-magic-containers": "workspace:^",
+    "@bunny.net/api-client-effect-v4-runtime": "workspace:^",
+    "@bunny.net/api-client-effect-v4-storage": "workspace:^"
+  },
+  "peerDependencies": {
+    "effect": "catalog:effect-v4"
+  },
+  "devDependencies": {
+    "effect": "catalog:effect-v4"
+  }
+}

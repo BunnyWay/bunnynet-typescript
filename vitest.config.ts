@@ -68,6 +68,7 @@ export default defineConfig({
         "**/generated/**",
         "**/*.test.ts",
         "scripts/specs.ts",
+        "scripts/stage-gates.ts",
         "scripts/stage-consumer.ts",
         "scripts/fix-dts-extensions.ts",
       ],

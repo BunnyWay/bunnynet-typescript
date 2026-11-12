@@ -1,0 +1,46 @@
+{
+  "name": "@bunny.net/api-client-effect-v4-magic-containers",
+  "version": "1.3.202611101041",
+  "description": "Bunny.net Magic Containers API client for Effect 4, generated from the official OpenAPI spec.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BunnyWay/bunnynet-typescript.git",
+    "directory": "packages/api-client-effect-v4-magic-containers"
+  },
+  "keywords": [
+    "bunny",
+    "bunny.net",
+    "api-client",
+    "effect",
+    "effect-ts",
+    "openapi",
+    "magic-containers",
+    "containers"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@bunny.net/api-client-effect-v4-runtime": "workspace:^",
+    "effect": "catalog:effect-v4"
+  },
+  "devDependencies": {
+    "@bunny.net/api-client-effect-v4-runtime": "workspace:^",
+    "effect": "catalog:effect-v4"
+  }
+}

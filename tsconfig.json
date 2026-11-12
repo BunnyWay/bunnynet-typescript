@@ -22,6 +22,12 @@
     {
       "path": "./packages/api-client-effect"
     },
+    { "path": "./packages/api-client-effect-v4-runtime" },
+    { "path": "./packages/api-client-effect-v4-storage" },
+    { "path": "./packages/api-client-effect-v4" },
+    { "path": "./packages/api-client-effect-v4-magic-containers" },
+    { "path": "./packages/api-client-effect-v4-compute" },
+    { "path": "./packages/api-client-effect-v4-core" },
     {
       "path": "./packages/openapi-zod"
     },

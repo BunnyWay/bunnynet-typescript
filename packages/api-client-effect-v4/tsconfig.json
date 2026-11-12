@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "references": [
+    { "path": "../api-client-effect-v4-runtime" },
+    { "path": "../api-client-effect-v4-core" },
+    { "path": "../api-client-effect-v4-compute" },
+    { "path": "../api-client-effect-v4-magic-containers" },
+    { "path": "../api-client-effect-v4-storage" }
+  ],
+  "include": ["mod.ts"],
+  "exclude": ["dist", "node_modules", "test"]
+}

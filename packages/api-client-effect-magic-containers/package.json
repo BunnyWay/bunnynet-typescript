@@ -37,12 +37,12 @@
   },
   "peerDependencies": {
     "@bunny.net/api-client-effect-runtime": "workspace:^",
-    "effect": "catalog:",
-    "@effect/platform": "catalog:"
+    "effect": "catalog:effect-v3",
+    "@effect/platform": "catalog:effect-v3"
   },
   "devDependencies": {
     "@bunny.net/api-client-effect-runtime": "workspace:^",
-    "effect": "catalog:",
-    "@effect/platform": "catalog:"
+    "effect": "catalog:effect-v3",
+    "@effect/platform": "catalog:effect-v3"
   }
 }
