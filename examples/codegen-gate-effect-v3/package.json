@@ -1,0 +1,11 @@
+{
+  "name": "@bunny.net-examples/codegen-gate-effect-v3",
+  "private": true,
+  "type": "module",
+  "description": "Compile gate for the generator's effect-v3 snapshots: scripts/stage-gates.ts copies each fixture's service-mode snapshot pair into src/<fixture>/, where effect, the runtime and ./schemas.ts resolve from this directory, and `tsc -p` type-checks them against the Effect major installed here.",
+  "dependencies": {
+    "effect": "catalog:effect-v3",
+    "@bunny.net/api-client-effect-runtime": "workspace:^",
+    "@effect/platform": "catalog:effect-v3"
+  }
+}

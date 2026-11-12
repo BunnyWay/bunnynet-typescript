@@ -1,0 +1,9 @@
+{
+  "name": "@bunny.net-examples/deno-consumer-effect-v4",
+  "private": true,
+  "type": "module",
+  "description": "The Effect 4 twin of deno-consumer: consumes the PACKED tarballs of the Effect 4 packages (pnpm pack \u2192 extracted here by scripts/stage-consumer.ts) through package.json exports, as npm users on Node, Bun and Deno see them. A separate example because one node_modules cannot hold two majors of effect.",
+  "dependencies": {
+    "effect": "catalog:effect-v4"
+  }
+}
