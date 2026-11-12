@@ -159,6 +159,11 @@ socket, through `@bunny.net/api-client-effect-runtime/testing` or
   set (see the human guide).
 - **Spec sync**: daily. Regenerates every flavour of each drifted spec and opens
   one PR per spec and fetch day. See [spec-sync.md](./spec-sync.md).
+- **Dependabot**: weekly version updates from `.github/dependabot.yml`, grouped
+  (Effect minors and patches in one PR, everything else in another, the pinned
+  actions in a third). Effect stays on its major, `@effect/platform` on 0.97.x,
+  `@types/node` on the Node major CI runs, and TypeScript majors are excluded;
+  the gate on the PR decides the rest.
 - **Release**: on every push to `main`. With changesets pending it opens or
   updates the version PR; with none it publishes every package whose version is
   not on npm (the hand-maintained ones after a version PR merges, the generated

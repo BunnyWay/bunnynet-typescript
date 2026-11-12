@@ -1,0 +1,53 @@
+# Dependabot version updates (security updates are a repository setting and
+# need no file). One weekly pull request per group; every PR runs the full gate
+# on both runtimes, which is what decides whether an update lands.
+#
+# Ranges live in pnpm-workspace.yaml: the default `catalog:` (zod) and the named
+# catalogs `effect-v3` / `effect-v4`, which Dependabot reads per catalog. The
+# Effect 3 line is kept on 3.x and @effect/platform on 0.97.x patches (its 0.x
+# minors are breaking and the Effect 3 line is frozen); Effect 4 follows its
+# minors (a new major would be a new flavour, not an update). @types/node tracks
+# the Node major CI runs on. TypeScript majors are a deliberate migration
+# (`tsc -b`, the emitted `.d.ts` fix, two lint engines), not a weekly PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      effect:
+        patterns: ["effect", "@effect/*"]
+        update-types: ["minor", "patch"]
+      dependencies:
+        patterns: ["*"]
+        exclude-patterns: ["effect", "@effect/*"]
+    ignore:
+      - dependency-name: "effect"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@effect/platform"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns: ["*"]
