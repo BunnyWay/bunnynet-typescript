@@ -2,12 +2,19 @@ packages:
   - "packages/*"
   - "examples/*"
 
-# Single source of truth for the Effect and Zod peer ranges every package declares.
-# `catalog:` is rewritten to the concrete range on publish/pack.
+# Single source of truth for the peer ranges every package declares; pnpm
+# rewrites `catalog:` / `catalog:<name>` to the concrete range on publish/pack.
+# The Zod range lives in the default catalog; each Effect major has its own
+# named catalog, because one package.json cannot hold two majors of `effect`.
 catalog:
-  effect: ^3.21.3
-  "@effect/platform": ^0.97.1
   zod: ^4.6.7
+
+catalogs:
+  effect-v3:
+    effect: ^3.21.3
+    "@effect/platform": ^0.97.1
+  effect-v4:
+    effect: ^4.1.4
 
 allowBuilds:
   esbuild: true
