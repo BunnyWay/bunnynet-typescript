@@ -41,7 +41,7 @@ jobs:
     outputs:
       names: ${{ steps.names.outputs.names }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: names
         env:
           INPUT_NAME: ${{ github.event.inputs.name }}
@@ -73,7 +73,7 @@ jobs:
       # This job builds and tests freshly generated code, so it must not keep
       # the checkout token in .git/config. The pull-request step brings its
       # own token.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-project
@@ -116,7 +116,7 @@ jobs:
       - name: Open or update the pull request
         if: steps.drift.outputs.drifted == 'true'
         id: pr
-        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
+        uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8.1.2
         with:
           token: ${{ secrets.GH_BOT_TOKEN || github.token }}
           branch: specs/${{ matrix.name }}/${{ steps.sync.outputs.date }}
