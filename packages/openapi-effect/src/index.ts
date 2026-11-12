@@ -5,4 +5,10 @@ export type {
   ServiceOptions,
 } from "./generator.ts";
 export { diffOpenApi, formatSpecDiff } from "./breaking.ts";
-export type { BreakingChange, Direction, SpecDiff } from "./breaking.ts";
+export type {
+  BreakingChange,
+  ChangeKind,
+  Direction,
+  SpecChange,
+  SpecDiff,
+} from "./breaking.ts";

@@ -110,7 +110,7 @@ describe("diffOpenApi — nothing breaking", () => {
   it("identical specs produce no findings", () => {
     expect(diffOpenApi(spec(), spec())).toEqual({
       breaking: [],
-      additions: [],
+      changes: [],
     });
   });
 
@@ -128,7 +128,24 @@ describe("diffOpenApi — nothing breaking", () => {
     });
     const diff = diffOpenApi(spec(), next);
     expect(diff.breaking).toEqual([]);
-    expect(diff.additions).toEqual(["GET /zones", "schema Extra"]);
+    expect(diff.changes).toEqual([
+      {
+        kind: "added",
+        location: "Zone.CreatedAt",
+        detail: "optional property, string (date-time)",
+      },
+      {
+        kind: "added",
+        location: "ZoneUpdate.Comment",
+        detail: "optional property, string",
+      },
+      {
+        kind: "added",
+        location: "GET /zones",
+        detail: "new operation `listZones`",
+      },
+      { kind: "added", location: "Extra", detail: "new schema" },
+    ]);
   });
 
   it("input required → optional and output optional → required are fine", () => {
@@ -406,9 +423,167 @@ describe("formatSpecDiff", () => {
     expect(text).toContain(
       "| `operation-removed` | `POST /zones/{id}` | operation gone |",
     );
-    expect(text).toContain("- `GET /zones`");
-    expect(formatSpecDiff({ breaking: [], additions: [] })).toBe(
+    expect(text).toContain("### Added");
+    expect(text).toContain("- `GET /zones`: new operation `getZones`");
+    expect(formatSpecDiff({ breaking: [], changes: [] })).toBe(
       "No breaking changes.",
     );
+  });
+
+  it("renders one section per kind, in a fixed order", () => {
+    const text = formatSpecDiff({
+      breaking: [],
+      changes: [
+        { kind: "docs", location: "Zone", detail: "description updated" },
+        { kind: "changed", location: "servers", detail: "a → b" },
+        { kind: "added", location: "Extra", detail: "new schema" },
+      ],
+    });
+    expect(text).toBe(
+      [
+        "No breaking changes.",
+        "",
+        "### Added",
+        "",
+        "- `Extra`: new schema",
+        "",
+        "### Changed",
+        "",
+        "- `servers`: a → b",
+        "",
+        "### Documentation",
+        "",
+        "- `Zone`: description updated",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("diffOpenApi — non-breaking changes are described", () => {
+  const changes = (oldSpec: Json, newSpec: Json) =>
+    diffOpenApi(oldSpec, newSpec).changes;
+
+  it("a new optional parameter, a new error response, a removed error response", () => {
+    const next = spec((s) => {
+      getParams(s).push({
+        name: "page",
+        in: "query",
+        required: false,
+        schema: { type: "integer" },
+      });
+      getResponses(s)["429"] = { description: "slow down" };
+      delete getResponses(s)["404"];
+    });
+    expect(changes(spec(), next)).toEqual([
+      {
+        kind: "added",
+        location: "GET /zones/{id} › query parameter page",
+        detail: "optional parameter, integer",
+      },
+      {
+        kind: "removed",
+        location: "GET /zones/{id} › response 404",
+        detail: "error status gone",
+      },
+      {
+        kind: "added",
+        location: "GET /zones/{id} › response 429",
+        detail: "new response",
+      },
+    ]);
+    expect(diffOpenApi(spec(), next).breaking).toEqual([]);
+  });
+
+  it("enum and nullability relaxations are changes, not findings", () => {
+    const next = spec((s) => {
+      zoneUpdateProps(s)["Tier"] = {
+        type: "string",
+        enum: ["free", "pro", "max"],
+      }; // input gains a value
+      zoneProps(s)["Tier"] = { type: "string", enum: ["pro"] }; // output loses one
+      zoneUpdateProps(s)["Region"] = { type: "string", nullable: true }; // input may be null
+    });
+    const diff = diffOpenApi(spec(), next);
+    expect(diff.breaking).toEqual([]);
+    expect(diff.changes).toEqual([
+      {
+        kind: "changed",
+        location: "Zone.Tier",
+        detail: 'no longer returns "free"',
+      },
+      {
+        kind: "changed",
+        location: "ZoneUpdate.Tier",
+        detail: 'now also accepts "max"',
+      },
+      {
+        kind: "changed",
+        location: "ZoneUpdate.Region",
+        detail: "may now be null",
+      },
+    ]);
+  });
+
+  it("description changes are collected per operation and per schema", () => {
+    const next = spec((s) => {
+      getOp(s)["description"] = "Fetches a zone.";
+      path(getResponses(s), "404")["description"] = "No such zone.";
+      getParams(s)[1]!["description"] = "More fields.";
+      zone(s)["description"] = "A zone.";
+      path(zoneProps(s), "Name")["description"] = "Display name.";
+    });
+    const diff = diffOpenApi(spec(), next);
+    expect(diff.breaking).toEqual([]);
+    expect(diff.changes).toEqual([
+      {
+        kind: "docs",
+        location: "GET /zones/{id}",
+        detail: "description, query parameter `verbose`, response 404 updated",
+      },
+      {
+        kind: "docs",
+        location: "Zone",
+        detail: "description, property `Name` updated",
+      },
+    ]);
+  });
+
+  it("a shared schema reached as input and as output reports a new property once", () => {
+    const shared = spec((s) => {
+      path(postBody(s), "content", "application/json")["schema"] = {
+        $ref: "#/components/schemas/Zone",
+      };
+    });
+    const next = structuredClone(shared);
+    zoneProps(next)["CreatedAt"] = { type: "string" };
+    expect(changes(shared, next)).toEqual([
+      {
+        kind: "added",
+        location: "Zone.CreatedAt",
+        detail: "optional property, string",
+      },
+    ]);
+  });
+
+  it("servers and deprecation are changes", () => {
+    const old = spec((s) => {
+      s["servers"] = [{ url: "https://api.example.com" }];
+    });
+    const next = spec((s) => {
+      s["servers"] = [{ url: "https://api.example.com/v2" }];
+      getOp(s)["deprecated"] = true;
+    });
+    expect(changes(old, next)).toEqual([
+      {
+        kind: "changed",
+        location: "servers",
+        detail: "https://api.example.com → https://api.example.com/v2",
+      },
+      {
+        kind: "changed",
+        location: "GET /zones/{id}",
+        detail: "`getZone` is deprecated",
+      },
+    ]);
   });
 });

@@ -25,8 +25,10 @@ changesets; a sync PR must carry the new section for every package of the spec.
 sorts keys recursively and minifies before hashing, so a republished identical
 spec never bumps. The minor is raised when `diffOpenApi` finds a breaking
 change; the rules and examples are in `docs/spec-sync.md`. A sync PR that bumps
-the minor must show the breaking change in its summary; one that bumps nothing
-visible must show the hash moved.
+the minor must show the breaking change in its summary; every other sync must
+say what moved (an Added, Changed, Removed or Documentation section, or the
+sentence that the spec moved in parts the generator does not read). A
+documentation-only change publishes like any other.
 
 **`specs:check` tells "drifted" from "could not tell".** Exit 1 means at least
 one spec drifted and `specs:sync` is the answer; exit 2 means the check is

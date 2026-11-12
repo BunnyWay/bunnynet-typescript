@@ -18,11 +18,14 @@ const shuffleKeys = (value: unknown, seed: number): unknown => {
       ...keys.slice(seed % (keys.length || 1)),
       ...keys.slice(0, seed % (keys.length || 1)),
     ].reverse();
-    const out: Record<string, unknown> = {};
-    for (const k of rotated) {
-      out[k] = shuffleKeys((value as Record<string, unknown>)[k], seed + 1);
-    }
-    return out;
+    // fromEntries defines own properties and keeps insertion order, so a
+    // literal "__proto__" key survives the shuffle instead of setting the prototype.
+    return Object.fromEntries(
+      rotated.map((k) => [
+        k,
+        shuffleKeys((value as Record<string, unknown>)[k], seed + 1),
+      ]),
+    );
   }
   return value;
 };

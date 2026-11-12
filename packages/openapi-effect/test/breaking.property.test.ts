@@ -100,7 +100,13 @@ describe("diffOpenApi (property)", () => {
         }
         const diff = diffOpenApi(s, next);
         expect(diff.breaking).toEqual([]);
-        expect(diff.additions).toContain(`GET /${name}New`);
+        expect(diff.changes).toContainEqual({
+          kind: "added",
+          location: `GET /${name}New`,
+          detail: `new operation \`get${name[0]!.toUpperCase()}${
+            name.slice(1)
+          }New\``,
+        });
       }),
     );
   });

@@ -58,13 +58,19 @@ The sync PR carries no changeset, on purpose: a changeset would bump the version
 a second time and `specs:verify` would reject it. Instead `record` and `sync`
 prepend a section to each generated package's `CHANGELOG.md`
 (`scripts/changelog.ts`, same layout changesets produce: `# <package>`, then
-`## <version>` sections, newest first) with the spec's `info.version`, the fetch
-time and the same breaking/additions diff the PR body shows. `restamp` adds a
-section saying the code did not change. The file ships in the tarball. One
-exception to "changesets never touch these files": when a runtime major takes a
-client's peer range out of range, `changeset version` bumps the client and
-writes its own section before `restamp` replaces the version, so a heading for a
-version that was never published stays in the file as history.
+`## <version>` sections, newest first) with the upstream release (the "Release
+version" named in `info.description`, for specs whose `info.version` never
+moves), the spec's `info.version`, the fetch time and the same diff the PR body
+shows: the breaking table, then Added, Changed, Removed and Documentation
+sections written in the words of the generated code (`Zone.Name`, `getZone`). A
+documentation-only change still publishes, since the descriptions flow into the
+generated doc comments; a diff that lists nothing although the hash moved says
+the spec moved in parts the generator does not read. `restamp` adds a section
+saying the code did not change. The file ships in the tarball. One exception to
+"changesets never touch these files": when a runtime major takes a client's peer
+range out of range, `changeset version` bumps the client and writes its own
+section before `restamp` replaces the version, so a heading for a version that
+was never published stays in the file as history.
 
 ## When the spec major moves
 
@@ -108,9 +114,13 @@ send), response schemas as **output** (what callers read). One example each, old
 | `composition-changed`          | `oneOf: [string, integer]` → `oneOf: [string]`                              |
 | (not a change)                 | `$ref: X` ↔ `oneOf: [$ref: X]` — a single-member composition is its member  |
 
-Not breaking, and listed as additions in the PR body: new operations, new
-component schemas, new optional input properties, new output properties, output
-optional → required, input required → optional, error statuses removed.
+Not breaking, and listed under Added, Changed or Removed: new operations,
+schemas, properties, optional parameters, responses and optional bodies; input
+enum values added or output enum values dropped; input nullability gained or
+output nullability lost; output optional → required, input required → optional,
+parameters or bodies made optional; deprecations; a changed `servers` list;
+error statuses removed. Changed descriptions and summaries are collected under
+Documentation, one line per operation or schema.
 
 A shared schema referenced from many operations is reported once per direction.
 

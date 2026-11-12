@@ -12,6 +12,10 @@
  * `operationId` is named come from the generator itself (openapi.ts), so the
  * diff cannot drift from what the generator emits.
  *
+ * Beside the breaking rules, the walk records every non-breaking change it
+ * passes (`changes`: added, changed, removed, docs) in the words of the
+ * generated code, so a changelog can be written from the diff alone.
+ *
  * Rules (see docs/spec-sync.md for an example of each):
  *   operation-removed            path+method gone
  *   operation-id-changed         generated method renamed
@@ -36,7 +40,7 @@
  *   composition-changed          oneOf/anyOf/allOf arity or kind differs
  */
 import { httpMethods, inferOperationId, pickContent } from "./openapi.ts";
-import { isSuccessStatus } from "./utils.ts";
+import { isSuccessStatus, toCamelIdentifier } from "./utils.ts";
 
 export type Direction = "input" | "output";
 
@@ -47,10 +51,20 @@ export interface BreakingChange {
   readonly detail: string;
 }
 
+export type ChangeKind = "added" | "changed" | "removed" | "docs";
+
+/** A non-breaking change, worded for a changelog. */
+export interface SpecChange {
+  readonly kind: ChangeKind;
+  /** Same style as BreakingChange.location; a named schema is its name, e.g. `Zone.CreatedAt`. */
+  readonly location: string;
+  readonly detail: string;
+}
+
 export interface SpecDiff {
   readonly breaking: readonly BreakingChange[];
-  /** Informational: new operations and component schemas. */
-  readonly additions: readonly string[];
+  /** Everything else that changed in what the generator reads, in walk order. */
+  readonly changes: readonly SpecChange[];
 }
 
 type Json = Record<string, unknown>;
@@ -73,6 +87,28 @@ const opId = (op: Json, method: string, path: string): string =>
   typeof op["operationId"] === "string"
     ? op["operationId"]
     : inferOperationId(method, path);
+
+/** The method name the generated client gives an operation. */
+const methodName = (op: Json, method: string, path: string): string =>
+  toCamelIdentifier(opId(op, method, path));
+
+/**
+ * Where a schema change is reported: a named component schema is reported
+ * under its own name from the first operation that reaches it (`subject`
+ * is the name, `rel` the path inside it); an inline schema under the
+ * operation location that holds it.
+ */
+interface Where {
+  readonly subject: string;
+  readonly rel: string;
+}
+const at = (w: Where): string => `${w.subject}${w.rel}`;
+const within = (w: Where, rel: string): Where => ({
+  subject: w.subject,
+  rel: `${w.rel}${rel}`,
+});
+const docPart = (w: Where): string =>
+  w.rel === "" ? "description" : `property \`${w.rel.replace(/^\./, "")}\``;
 
 class Doc {
   readonly root: Json;
@@ -128,13 +164,53 @@ interface State {
   readonly oldDoc: Doc;
   readonly newDoc: Doc;
   readonly breaking: BreakingChange[];
-  readonly additions: string[];
+  readonly changes: SpecChange[];
   /** `${dir}|${oldRef}|${newRef}` pairs already compared, so shared schemas report once. */
   readonly seen: Set<string>;
+  /** `${kind}|${location}` already noted: a shared schema is walked once per direction. */
+  readonly noted: Set<string>;
+  /** Description changes, collected per operation or schema and flushed as one `docs` entry. */
+  readonly docs: Map<string, Set<string>>;
 }
 
 const report = (s: State, rule: string, location: string, detail: string) =>
   s.breaking.push({ rule, location, detail });
+
+const note = (
+  s: State,
+  kind: ChangeKind,
+  location: string,
+  detail: string,
+): void => {
+  const key = `${kind}|${location}`;
+  if (s.noted.has(key)) return;
+  s.noted.add(key);
+  s.changes.push({ kind, location, detail });
+};
+
+const noteDocs = (s: State, subject: string, part: string): void => {
+  const parts = s.docs.get(subject) ?? new Set<string>();
+  parts.add(part);
+  s.docs.set(subject, parts);
+};
+
+const describe = (doc: Doc, raw: unknown): string => {
+  const r = resolveSchema(doc, raw);
+  if (r.ref) return r.ref;
+  if (!r.node) return "unknown";
+  const t = typeInfo(r.node);
+  const base = t.types.includes("array")
+    ? `${describe(doc, r.node["items"])}[]`
+    : t.types.length > 0
+    ? t.types.join(" | ")
+    : enumValues(r.node)
+    ? "enum"
+    : "object";
+  const format = typeof r.node["format"] === "string"
+    ? ` (${r.node["format"]})`
+    : "";
+  return `${base}${format}${t.nullable ? ", nullable" : ""}`;
+};
 
 // ---------------------------------------------------------------------------
 // Schema comparison
@@ -206,6 +282,7 @@ const compareSchema = (
   newRaw: unknown,
   dir: Direction,
   loc: string,
+  w: Where,
 ): void => {
   const o = resolveSchema(s.oldDoc, oldRaw);
   const n = resolveSchema(s.newDoc, newRaw);
@@ -215,9 +292,14 @@ const compareSchema = (
     if (s.seen.has(key)) return;
     s.seen.add(key);
     if (o.ref) loc = `${loc ? loc + " › " : ""}${o.ref}`;
+    const name = o.ref ?? n.ref;
+    if (name !== undefined) w = { subject: name, rel: "" };
   }
   const oldS = o.node;
   const newS = n.node;
+  if (oldS["description"] !== newS["description"]) {
+    noteDocs(s, w.subject, docPart(w));
+  }
 
   // Composition: compare members pairwise when the shape is the same, else flag.
   for (const kw of ["oneOf", "anyOf", "allOf"] as const) {
@@ -236,7 +318,14 @@ const compareSchema = (
         return;
       }
       a.forEach((member, i) =>
-        compareSchema(s, member, b[i], dir, `${loc}[${kw}:${i}]`)
+        compareSchema(
+          s,
+          member,
+          b[i],
+          dir,
+          `${loc}[${kw}:${i}]`,
+          within(w, `[${kw}:${i}]`),
+        )
       );
       return;
     }
@@ -273,6 +362,12 @@ const compareSchema = (
   if (dir === "input" && ot.nullable && !nt.nullable) {
     report(s, "nullable-removed", loc, "request value may no longer be null");
   }
+  if (dir === "input" && !ot.nullable && nt.nullable) {
+    note(s, "changed", at(w), "may now be null");
+  }
+  if (dir === "output" && ot.nullable && !nt.nullable) {
+    note(s, "changed", at(w), "no longer null");
+  }
 
   const oe = enumValues(oldS);
   const ne = enumValues(newS);
@@ -287,8 +382,14 @@ const compareSchema = (
           `no longer accepts ${removed.join(", ")}`,
         );
       }
+      const added = ne.filter((v) => !oe.includes(v));
+      if (added.length) {
+        note(s, "changed", at(w), `now also accepts ${added.join(", ")}`);
+      }
     } else if (!oe && ne) {
       report(s, "enum-narrowed", loc, `now restricted to ${ne.join(", ")}`);
+    } else if (oe && !ne) {
+      note(s, "changed", at(w), "no longer restricted to an enum");
     }
   } else {
     if (oe && ne) {
@@ -301,14 +402,27 @@ const compareSchema = (
           `may now return ${added.join(", ")}`,
         );
       }
+      const removed = oe.filter((v) => !ne.includes(v));
+      if (removed.length) {
+        note(s, "changed", at(w), `no longer returns ${removed.join(", ")}`);
+      }
     } else if (oe && !ne) {
       report(s, "enum-value-added", loc, "no longer restricted to an enum");
+    } else if (!oe && ne) {
+      note(s, "changed", at(w), `now restricted to ${ne.join(", ")}`);
     }
   }
 
   // Arrays
   if (ot.types.includes("array") || nt.types.includes("array")) {
-    compareSchema(s, oldS["items"], newS["items"], dir, `${loc}[]`);
+    compareSchema(
+      s,
+      oldS["items"],
+      newS["items"],
+      dir,
+      `${loc}[]`,
+      within(w, "[]"),
+    );
   }
 
   // Objects
@@ -335,18 +449,41 @@ const compareSchema = (
     if (dir === "output" && oldReq.has(name) && !newReq.has(name)) {
       report(s, "property-now-optional", propLoc, "required → optional");
     }
-    compareSchema(s, oldProps[name], newProps[name], dir, propLoc);
+    if (dir === "input" && oldReq.has(name) && !newReq.has(name)) {
+      note(s, "changed", at(within(w, `.${name}`)), "required → optional");
+    }
+    if (dir === "output" && !oldReq.has(name) && newReq.has(name)) {
+      note(s, "changed", at(within(w, `.${name}`)), "optional → required");
+    }
+    compareSchema(
+      s,
+      oldProps[name],
+      newProps[name],
+      dir,
+      propLoc,
+      within(w, `.${name}`),
+    );
   }
-  if (dir === "input") {
-    for (const name of Object.keys(newProps)) {
-      if (!(name in oldProps) && newReq.has(name)) {
-        report(
-          s,
-          "required-property-added",
-          `${loc}.${name}`,
-          "new required property",
-        );
-      }
+  for (const name of Object.keys(newProps)) {
+    if (name in oldProps) continue;
+    const propW = within(w, `.${name}`);
+    const type = describe(s.newDoc, newProps[name]);
+    if (dir === "input" && newReq.has(name)) {
+      report(
+        s,
+        "required-property-added",
+        `${loc}.${name}`,
+        "new required property",
+      );
+    } else if (dir === "input") {
+      note(s, "added", at(propW), `optional property, ${type}`);
+    } else {
+      note(
+        s,
+        "added",
+        at(propW),
+        `${newReq.has(name) ? "" : "optional "}property, ${type}`,
+      );
     }
   }
 };
@@ -360,6 +497,7 @@ interface Param {
   readonly in: string;
   readonly required: boolean;
   readonly schema: unknown;
+  readonly description: unknown;
 }
 
 const collectParams = (
@@ -380,6 +518,7 @@ const collectParams = (
         in: where,
         required: p["required"] === true || where === "path",
         schema: p["schema"],
+        description: p["description"],
       });
     }
   }
@@ -406,6 +545,12 @@ const compareOperation = (
       `${oldId} → ${newId} (generated method renamed)`,
     );
   }
+  for (const field of ["summary", "description"] as const) {
+    if (oldOp[field] !== newOp[field]) noteDocs(s, loc, field);
+  }
+  if (newOp["deprecated"] === true && oldOp["deprecated"] !== true) {
+    note(s, "changed", loc, `\`${newId}\` is deprecated`);
+  }
 
   const oldParams = collectParams(s.oldDoc, oldItem, oldOp);
   const newParams = collectParams(s.newDoc, newItem, newOp);
@@ -424,15 +569,28 @@ const compareOperation = (
     if (!p.required && q.required) {
       report(s, "parameter-required-added", pLoc, "optional → required");
     }
-    compareSchema(s, p.schema, q.schema, "input", pLoc);
+    if (p.required && !q.required) {
+      note(s, "changed", pLoc, "required → optional");
+    }
+    if (p.description !== q.description) {
+      noteDocs(s, loc, `${p.in} parameter \`${p.name}\``);
+    }
+    compareSchema(s, p.schema, q.schema, "input", pLoc, {
+      subject: pLoc,
+      rel: "",
+    });
   }
   for (const [key, q] of newParams) {
-    if (!oldParams.has(key) && q.required) {
-      report(
+    if (oldParams.has(key)) continue;
+    const pLoc = `${loc} › ${q.in} parameter ${q.name}`;
+    if (q.required) {
+      report(s, "parameter-required-added", pLoc, "new required parameter");
+    } else {
+      note(
         s,
-        "parameter-required-added",
-        `${loc} › ${q.in} parameter ${q.name}`,
-        "new required parameter",
+        "added",
+        pLoc,
+        `optional parameter, ${describe(s.newDoc, q.schema)}`,
       );
     }
   }
@@ -443,7 +601,22 @@ const compareOperation = (
   if (newBody?.["required"] === true && oldBody?.["required"] !== true) {
     report(s, "request-body-required-added", bodyLoc, "body is now required");
   }
+  if (oldBody?.["required"] === true && newBody?.["required"] !== true) {
+    note(s, "changed", bodyLoc, "body is now optional");
+  }
+  if (oldBody && newBody && oldBody["description"] !== newBody["description"]) {
+    noteDocs(s, loc, "request body");
+  }
   const oldContent = oldBody && s.oldDoc.body(oldBody);
+  const newContent = newBody && s.newDoc.body(newBody);
+  if (!oldContent && newContent) {
+    note(
+      s,
+      "added",
+      bodyLoc,
+      `optional body, ${describe(s.newDoc, newContent.schema)}`,
+    );
+  }
   if (oldContent) {
     if (!(oldContent.contentType in objectAt(newBody, "content"))) {
       report(
@@ -459,6 +632,7 @@ const compareOperation = (
         s.newDoc.bodySchema(newBody, oldContent.contentType),
         "input",
         bodyLoc,
+        { subject: bodyLoc, rel: "" },
       );
     }
   }
@@ -470,7 +644,13 @@ const compareOperation = (
     const success = isSuccessStatus(status);
     if (!(status in newRes)) {
       if (success) report(s, "response-removed", rLoc, "success status gone");
+      else note(s, "removed", rLoc, "error status gone");
       continue;
+    }
+    const oldHolder = s.oldDoc.resolve(oldRes[status]).node;
+    const newHolder = s.newDoc.resolve(newRes[status]).node;
+    if (oldHolder?.["description"] !== newHolder?.["description"]) {
+      noteDocs(s, loc, `response ${status}`);
     }
     const oc = s.oldDoc.body(oldRes[status]);
     if (!oc?.schema) continue;
@@ -481,8 +661,30 @@ const compareOperation = (
       }
       continue;
     }
-    compareSchema(s, oc.schema, newSchema, "output", rLoc);
+    compareSchema(s, oc.schema, newSchema, "output", rLoc, {
+      subject: rLoc,
+      rel: "",
+    });
   }
+  for (const status of Object.keys(newRes)) {
+    if (status in oldRes) continue;
+    const body = s.newDoc.body(newRes[status]);
+    note(
+      s,
+      "added",
+      `${loc} › response ${status}`,
+      body?.schema
+        ? `new response, ${describe(s.newDoc, body.schema)}`
+        : "new response",
+    );
+  }
+};
+
+const serverUrls = (doc: Doc): string[] => {
+  const servers = doc.root["servers"];
+  return Array.isArray(servers)
+    ? servers.map((v) => (isObject(v) ? String(v["url"]) : String(v)))
+    : [];
 };
 
 /**
@@ -498,9 +700,24 @@ export const diffOpenApi = (oldSpec: unknown, newSpec: unknown): SpecDiff => {
     oldDoc: new Doc(oldSpec),
     newDoc: new Doc(newSpec),
     breaking: [],
-    additions: [],
+    changes: [],
     seen: new Set(),
+    noted: new Set(),
+    docs: new Map(),
   };
+
+  const oldServers = serverUrls(s.oldDoc);
+  const newServers = serverUrls(s.newDoc);
+  if (oldServers.join("\n") !== newServers.join("\n")) {
+    note(
+      s,
+      "changed",
+      "servers",
+      `${oldServers.join(", ") || "(none)"} → ${
+        newServers.join(", ") || "(none)"
+      }`,
+    );
+  }
 
   for (const [path, rawItem] of Object.entries(s.oldDoc.paths)) {
     const oldItem = s.oldDoc.resolve(rawItem).node;
@@ -529,10 +746,14 @@ export const diffOpenApi = (oldSpec: unknown, newSpec: unknown): SpecDiff => {
     const oldItem = s.oldDoc.resolve(s.oldDoc.paths[path]).node;
     if (!newItem) continue;
     for (const method of httpMethods) {
-      if (
-        isObject(newItem[method]) && !(oldItem && isObject(oldItem[method]))
-      ) {
-        s.additions.push(`${method.toUpperCase()} ${path}`);
+      const newOp = newItem[method];
+      if (isObject(newOp) && !(oldItem && isObject(oldItem[method]))) {
+        note(
+          s,
+          "added",
+          `${method.toUpperCase()} ${path}`,
+          `new operation \`${methodName(newOp, method, path)}\``,
+        );
       }
     }
   }
@@ -550,10 +771,17 @@ export const diffOpenApi = (oldSpec: unknown, newSpec: unknown): SpecDiff => {
     }
   }
   for (const name of Object.keys(newSchemas)) {
-    if (!(name in oldSchemas)) s.additions.push(`schema ${name}`);
+    if (!(name in oldSchemas)) note(s, "added", name, "new schema");
   }
 
-  return { breaking: s.breaking, additions: s.additions };
+  for (const [subject, parts] of s.docs) {
+    s.changes.push({
+      kind: "docs",
+      location: subject,
+      detail: `${[...parts].join(", ")} updated`,
+    });
+  }
+  return { breaking: s.breaking, changes: s.changes };
 };
 
 /** Markdown rendering shared by the CLI and the spec-sync workflow. */
@@ -568,9 +796,18 @@ export const formatSpecDiff = (diff: SpecDiff): string => {
       lines.push(`| \`${b.rule}\` | \`${b.location}\` | ${b.detail} |`);
     }
   }
-  if (diff.additions.length > 0) {
-    lines.push("", `${diff.additions.length} addition(s):`, "");
-    for (const a of diff.additions) lines.push(`- \`${a}\``);
+  for (const [kind, title] of sections) {
+    const entries = diff.changes.filter((c) => c.kind === kind);
+    if (entries.length === 0) continue;
+    lines.push("", `### ${title}`, "");
+    for (const c of entries) lines.push(`- \`${c.location}\`: ${c.detail}`);
   }
   return lines.join("\n");
 };
+
+const sections: ReadonlyArray<[ChangeKind, string]> = [
+  ["added", "Added"],
+  ["changed", "Changed"],
+  ["removed", "Removed"],
+  ["docs", "Documentation"],
+];

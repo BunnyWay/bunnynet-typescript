@@ -15,7 +15,7 @@
  *                                      entry or package version is
  *                                      inconsistent (fix that first).
  *   pnpm specs:check --diff          — also diff the live spec against the
- *                                      stored snapshot (breaking + additions).
+ *                                      stored snapshot (breaking + the rest).
  *   pnpm specs:check --offline       — only verify package versions against
  *                                      the registry (no network; every CI push).
  *   pnpm specs:record [name]         — re-seed the registry from upstream:
@@ -140,6 +140,20 @@ const specInfoVersion = (spec: unknown): string =>
   normalizeSpecVersion(
     (spec as { info?: { version?: unknown } }).info?.version,
   );
+
+/**
+ * The upstream release named in `info.description` ("Release version:
+ * v1.11.2.1"), for specs whose `info.version` never moves. Undefined when
+ * the description does not say.
+ */
+const upstreamRelease = (spec: unknown): string | undefined => {
+  const description = (spec as { info?: { description?: unknown } }).info
+    ?.description;
+  const match = typeof description === "string"
+    ? /release version:\s*(v?[0-9][0-9A-Za-z.\-]*)/i.exec(description)
+    : null;
+  return match?.[1];
+};
 
 type PackageJson = Record<string, unknown> & { name: string; version: string };
 
@@ -399,6 +413,8 @@ interface RecordResult {
   readonly version: string;
   readonly previousHash: string;
   readonly diff?: SpecDiff;
+  /** The upstream release named in `info.description`, when the spec says. */
+  readonly release?: string;
   /** Write the snapshot and the package versions this result decided. */
   readonly apply: () => Promise<void>;
 }
@@ -422,6 +438,7 @@ const recordOne = async (
   const canonical = canonicalize(live);
   const hash = await sha256Hex(JSON.stringify(canonical));
   const specVersion = specInfoVersion(live);
+  const release = upstreamRelease(live);
   const previousHash = entry.sha256;
   // The packages of one spec always move together; the first one is the reference.
   const previousVersion = pkgs[0]!.version;
@@ -480,7 +497,7 @@ const recordOne = async (
         await writeChangelog(
           p,
           current.name,
-          changelogEntry(entry, diff, breaking),
+          changelogEntry(entry, diff, breaking, release),
         );
       }
     }
@@ -493,9 +510,31 @@ const recordOne = async (
     version,
     previousHash,
     diff,
+    release,
     apply,
   };
 };
+
+/**
+ * The spec diff as the changelog and the PR body print it: the breaking
+ * table, then the Added / Changed / Removed / Documentation sections. A diff
+ * that lists nothing although the hash moved says where the spec moved.
+ */
+const describeDiff = (diff: SpecDiff | undefined): string => {
+  if (!diff) return "No previous snapshot to diff against.";
+  const text = formatSpecDiff(diff);
+  return diff.breaking.length === 0 && diff.changes.length === 0
+    ? `${text} The spec moved only in parts the generated code does not read (examples or vendor extensions).`
+    : text;
+};
+
+/** "Upstream release v1.11.2.1 (…)" when the spec names one, else "Regenerated from the upstream spec (…)". */
+const releaseHeadline = (entry: SpecEntry, release: string | undefined) =>
+  `${
+    release
+      ? `Upstream release ${release}`
+      : "Regenerated from the upstream spec"
+  } (\`info.version\` ${entry.specVersion}, fetched ${entry.fetchedAt}).`;
 
 /**
  * The changelog section of a release caused by a spec change: where the spec
@@ -506,13 +545,14 @@ const changelogEntry = (
   entry: SpecEntry,
   diff: SpecDiff | undefined,
   breaking: boolean,
+  release: string | undefined,
 ): ChangelogEntry => ({
   version: entry.packageVersion,
   body: [
-    `Regenerated from the upstream spec (\`info.version\` ${entry.specVersion}, fetched ${entry.fetchedAt}).` +
+    releaseHeadline(entry, release) +
     (breaking ? " **Breaking: the minor was raised.**" : ""),
     "",
-    diff ? formatSpecDiff(diff) : "No previous snapshot to diff against.",
+    describeDiff(diff),
   ].join("\n"),
 });
 
@@ -525,6 +565,7 @@ const summaryMarkdown = (r: RecordResult): string => {
     `| | |`,
     `|---|---|`,
     `| spec \`info.version\` | ${e.specVersion} |`,
+    ...(r.release ? [`| upstream release | ${r.release} |`] : []),
     `| fetched | ${e.fetchedAt} |`,
     `| snapshot | \`${r.previousHash.slice(0, 12)}\` → \`${
       e.sha256.slice(0, 12)
@@ -533,7 +574,7 @@ const summaryMarkdown = (r: RecordResult): string => {
       r.breaking ? " **(minor raised: breaking)**" : ""
     } |`,
     "",
-    r.diff ? formatSpecDiff(r.diff) : "_No previous snapshot to diff against._",
+    describeDiff(r.diff),
     "",
     `Review \`specs/${e.name}.json\` for the full spec diff and the regenerated clients under ${
       e.packages.map((p) => `\`${p.output}\``).join(", ")
