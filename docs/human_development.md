@@ -144,8 +144,9 @@ so read it as a second pair of eyes, not as a gate to be argued with.
 - A merged changeset accumulates in a version pull request that the release
   workflow keeps open. Merging that PR builds and publishes the hand-maintained
   packages to npm, tags each published version and creates a GitHub release for
-  it from the `## <version>` section of its `CHANGELOG.md` (a package without
-  that file yet, as on its first publish, gets the publish and the tag only).
+  it from the `## <version>` section of its `CHANGELOG.md`, with a link to that
+  version's page on npm appended (a package without that file yet, as on its
+  first publish, gets the publish and the tag only).
 - A generated client releases when its spec-sync pull request is merged; the
   version and its `CHANGELOG.md` entry were written when the PR was opened, so
   the PR needs no changeset. One exception: while a version pull request is

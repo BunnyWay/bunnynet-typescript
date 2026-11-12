@@ -79,6 +79,7 @@ jobs:
       - uses: ./.github/actions/setup-project
 
       - name: Create release PR or publish to npm
+        id: changesets
         uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         env:
           GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
@@ -90,3 +91,31 @@ jobs:
           version: "pnpm run ci:version"
           title: "🎉 Release"
           createGithubReleases: true
+
+      # Each GitHub release the action created (one per published package,
+      # from its CHANGELOG section) gets a link to the same version on npm.
+      # A package published for the first time has no CHANGELOG yet and so no
+      # release; it is skipped, as the docs say.
+      - name: Link the GitHub releases to npm
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_BOT_TOKEN || github.token }}
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          set -euo pipefail
+          echo "$PUBLISHED" | jq -c '.[]' | while read -r pkg; do
+            name=$(echo "$pkg" | jq -r .name)
+            version=$(echo "$pkg" | jq -r .version)
+            tag="${name}@${version}"
+            if ! body=$(gh release view "$tag" --json body --jq .body 2>/dev/null); then
+              echo "no GitHub release for $tag (first publish), skipping"
+              continue
+            fi
+            url="https://www.npmjs.com/package/${name}/v/${version}"
+            case "$body" in
+              *"$url"*) echo "$tag already links to npm" ;;
+              *) printf '%s\n\n📦 npm: %s\n' "$body" "$url" > notes.md
+                 gh release edit "$tag" --notes-file notes.md
+                 echo "linked $tag → $url" ;;
+            esac
+          done
