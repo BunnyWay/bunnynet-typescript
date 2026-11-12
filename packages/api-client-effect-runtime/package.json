@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect-runtime",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Shared runtime for the Bunny.net Effect API clients: the BunnyCredentials service, the error taxonomy, and the operation executor over @effect/platform's HttpClient.",
   "license": "MIT",
   "type": "module",
