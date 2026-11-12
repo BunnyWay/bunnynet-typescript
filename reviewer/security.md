@@ -11,10 +11,14 @@ once, through one line, and nothing else ever sees it.**
 
 ## What you enforce
 
-**One reveal per runtime.** On the Effect side the key is a `Redacted<string>`
-in `BunnyCredentials`, revealed where the auth header is set in
-`packages/api-client-effect-runtime/src/operation.ts`. On the Zod side
-`ClientOptions.accessKey` is a plain string by necessity, and `applySecurity` in
+**One reveal per runtime.** On the Effect side (Effect 3 and Effect 4 alike) the
+key is a `Redacted<string>` in `BunnyCredentials`, revealed where the auth
+header is set in `packages/api-client-effect-runtime/src/operation.ts` and the
+same line in `packages/api-client-effect-v4-runtime/src/operation.ts`, whose
+`redactHttpClientError` rebuilds Effect 4's single `HttpClientError` around a
+reason that carries the scrubbed request (the wrapper's `request` and `response`
+are getters over the reason). On the Zod side `ClientOptions.accessKey` is a
+plain string by necessity, and `applySecurity` in
 `packages/api-client-zod-runtime/src/operation.ts` is the only consumer. Count
 the reads; print the number.
 
@@ -83,8 +87,9 @@ a finding, whatever the value looks like today.
 ranges in `pnpm-workspace.yaml`; tsc-rs is a release pinned by version and
 SHA-256 in both `flake.nix` and `ci.yml`, and must stay the same in both. A new
 runtime dependency on a generated package is a finding to justify: today the
-Effect clients depend on `effect`, `@effect/platform` and the runtime, the Zod
-clients on `zod` and the runtime, and that is what every consumer installs.
+Effect 3 clients depend on `effect`, `@effect/platform` and their runtime,
+Effect 4 clients on `effect` and their runtime only, the Zod clients on `zod`
+and the runtime, and that is what every consumer installs.
 
 **The daily spec sync writes code from the network.** `specs-sync.yml` fetches
 each spec URL in `specs.json`, regenerates and opens a pull request. The URLs
