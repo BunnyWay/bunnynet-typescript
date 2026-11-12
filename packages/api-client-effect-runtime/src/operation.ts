@@ -336,8 +336,10 @@ const redactHttpClientError =
  * `set-cookie`, `x-api-key`, not Bunny's `AccessKey`), and records `url.full`
  * and `url.query` with no redaction at all. So the credential's header name is
  * added to that list for the duration of the call, and for a key sent as a
- * query parameter the client span is disabled for the request; the
- * `bunny.<op>` span, which never carries the input, remains.
+ * query parameter the client span is disabled for the request, which also
+ * stops trace-context propagation (`traceparent`) for that request; the
+ * `bunny.<op>` span, which never carries the input, remains. This is the one
+ * tracing decision the runtime takes; settled 2026-11-12.
  */
 const sendWithCredentialRedacted = (
   http: HttpClient.HttpClient,
@@ -345,21 +347,17 @@ const sendWithCredentialRedacted = (
   request: HttpClientRequest.HttpClientRequest,
 ): Effect.Effect<
   HttpClientResponse.HttpClientResponse,
-  HttpClientError.HttpClientError,
-  Scope.Scope
+  HttpClientError.HttpClientError
 > => {
   if (scheme?.type !== "apiKey") return http.execute(request);
   if (scheme.in === "query") {
     return HttpClient.withTracerDisabledWhen(http, () => true).execute(request);
   }
   const name = scheme.in === "cookie" ? "cookie" : scheme.name;
-  return FiberRef.get(HttpHeaders.currentRedactedNames).pipe(
-    Effect.flatMap((names) =>
-      Effect.locally(http.execute(request), HttpHeaders.currentRedactedNames, [
-        ...names,
-        name,
-      ])
-    ),
+  return Effect.locallyWith(
+    http.execute(request),
+    HttpHeaders.currentRedactedNames,
+    (names) => [...names, name],
   );
 };
 

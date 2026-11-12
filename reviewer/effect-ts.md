@@ -65,7 +65,12 @@ or an `accessKey` typed `string` anywhere on the Effect side, is a finding for
 
 **Every operation runs in a span** named `bunny.<operationId>`. A change to the
 executor that drops the span, or adds attributes carrying the input (which may
-hold a key for the `apiKey in: query` scheme), is a finding.
+hold a key for the `apiKey in: query` scheme), is a finding. On Effect 3 the
+runtime disables `@effect/platform`'s own client span for an `apiKey in: query`
+operation, because 0.97 records `url.full` unredacted; that also stops
+trace-context propagation for the request. Settled 2026-11-12, the one tracing
+decision the runtime takes; Effect 4 keeps the span, since the key goes as a
+`Redacted` URL parameter.
 
 **`Option` for finds, `Effect.fail` for expected failures, `Effect.gen` over
 long `pipe` chains.** A thrown error inside `Effect.gen` is a defect, and a
