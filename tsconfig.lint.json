@@ -1,6 +1,23 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    // The lint program is the one place both Effect majors are loaded (the v3
+    // and v4 packages never import each other), so the language service's
+    // duplicate-package warning is noise here. Every Effect 4 HTTP module is
+    // tagged unstable by Effect itself, which the Effect 4 flavour accepts on
+    // purpose (docs/agent_development.md, "Linting"), so the
+    // unstable-API warning is off here too: tsc-rs counts a warning as a
+    // failed run. Every other diagnostic keeps its default severity, as in
+    // tsconfig.base.json.
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnosticSeverity": {
+          "duplicatePackage": "off",
+          "unstableApiUsage": "off"
+        }
+      }
+    ],
     "noEmit": true,
     "composite": false,
     "declaration": false,
@@ -11,6 +28,9 @@
     "paths": {
       "@bunny.net/api-client-effect-runtime/testing": [
         "./packages/api-client-effect-runtime/src/testing.ts"
+      ],
+      "@bunny.net/api-client-effect-v4-runtime/testing": [
+        "./packages/api-client-effect-v4-runtime/src/testing.ts"
       ],
       "@bunny.net/api-client-zod-runtime/testing": [
         "./packages/api-client-zod-runtime/src/testing.ts"

@@ -24,20 +24,23 @@ pnpm check              # tsc -b --noEmit
 pnpm lint               # deno lint, then tsc with the Effect diagnostics over the workspace
 pnpm lint:ts-rs         # the same lint on tsc-rs (TypeScript 7 engine, from the flake)
 pnpm test               # vitest
-pnpm example            # pack the packages into the consumer example, type-check and run it on Node
+pnpm example            # pack the packages into both consumer examples, type-check the codegen gates, run the examples on Node
 pnpm publish:dry-run    # what `pnpm publish` would ship
-pnpm codegen            # regenerate every client, both flavours, from the live specs
-pnpm codegen:<name>     # the Effect client: core | compute | magic-containers | storage
+pnpm codegen            # regenerate every client, every flavour, from the live specs
+pnpm codegen:<name>     # the Effect 3 client: core | compute | magic-containers | storage
+pnpm codegen:<name>-effect-v4 # the Effect 4 client of the same spec
 pnpm codegen:<name>-zod # the Zod client of the same spec
 pnpm specs:check        # detect upstream OpenAPI drift against specs.json
 pnpm specs:sync <name>  # regenerate one client, record the new hash, derive the version
 pnpm specs:restamp      # re-derive the generated clients' versions without a spec change
+                        #   [--changed packages/<dir>]... --body <text>: which packages' code moved, and what their changelog says
+pnpm specs:adopt <name> # give a new flavour's packages (version 0.0.0) the entry's version
 pnpm changeset          # describe a user-visible change
 
 deno task lint          # deno lint over the sources
 deno task check         # deno check of every package entry point and the scripts
 deno task test          # the same vitest suite, run by Deno
-deno task example       # the consumer example under Deno
+deno task example       # both consumer examples under Deno
 ```
 
 ## Layout
@@ -47,27 +50,33 @@ packages/
 ├── api-client-effect-<surface>/ # one generated Effect client per Bunny API
 │   ├── mod.ts                   # the barrel consumers import
 │   └── src/generated/           # codegen output: schemas.ts + client.ts (never hand-edit)
-├── api-client-effect-runtime/   # BunnyCredentials, errors, the operation executor over HttpClient
+├── api-client-effect-runtime/   # BunnyCredentials, errors, the operation executor over @effect/platform's HttpClient
 ├── api-client-effect/           # umbrella re-exporting the surfaces and the runtime
+├── api-client-effect-v4-<surface>/ # the same four APIs for Effect 4 (effect/http), same layout
+├── api-client-effect-v4-runtime/ # the Effect 4 port of the runtime
+├── api-client-effect-v4/        # the Effect 4 umbrella
 ├── api-client-zod-<surface>/    # the same four APIs with Zod schemas, same layout
 ├── api-client-zod-runtime/      # errors and the operation executor over fetch
 ├── api-client-zod/              # the Zod umbrella
 ├── openapi-effect/              # the Effect generator and its CLI; /openapi is the shared front end
 └── openapi-zod/                 # the Zod generator and its CLI
-examples/deno-consumer/          # imports the packed packages; run on Node and Deno in CI
+examples/deno-consumer/          # imports the packed Effect 3 and Zod packages; run on Node and Deno in CI
+examples/deno-consumer-effect-v4/ # the same for the Effect 4 packages (one node_modules cannot hold two effect majors)
+examples/codegen-gate-<target>/  # private members whose tsc type-checks the staged generator snapshots of that target
 scripts/
 ├── specs.ts                     # spec drift detection, sync, restamp and version derivation
 ├── changelog.ts                 # CHANGELOG.md sections of the generated clients
 ├── version.ts                   # the derived version scheme
 ├── canonical.ts                 # sorted-keys, minified spec form behind the hash
 ├── fix-dts-extensions.ts        # post-build .d.ts specifier fix
-└── stage-consumer.ts            # pnpm pack → extract into the example's node_modules
-specs.json                       # registry: spec URL, its generated packages (both flavours), sha256, version
+├── stage-consumer.ts            # pnpm pack → extract into the examples' node_modules, split by Effect major
+└── stage-gates.ts               # copy the generator snapshots into the compile-gate members
+specs.json                       # registry: spec URL, its generated packages (one per flavour), sha256, version
 specs/<name>.json                # the spec snapshot (sorted keys) each client was generated from
 specs/patches/<name>.json        # JSON merge patch applied to that spec before generation
 tsconfig.base.json               # shared compiler options; each package extends it
 tsconfig.lint.json               # the single program both linters check
-pnpm-workspace.yaml              # workspace globs and the `catalog:` with the Effect ranges
+pnpm-workspace.yaml              # workspace globs; the named `catalogs` (effect-v3, effect-v4) hold the Effect ranges
 ```
 
 ## Node and Deno
@@ -85,10 +94,14 @@ pnpm-workspace.yaml              # workspace globs and the `catalog:` with the E
   Deno resolves them outside `node_modules` and loses the `.d.ts` chain.
 - Library code uses only `node:` builtins and web APIs. No `Deno.*`, no
   `process` assumptions. The repo scripts are written the same way.
-- The consumer example tests the tarball, not the workspace.
+- The consumer examples test the tarball, not the workspace.
   `scripts/stage-consumer.ts` runs `pnpm pack` and extracts the result into
-  `examples/deno-consumer/node_modules/@bunny.net/`. The example carries
-  type-level guards that fail the build if an import degrades to `any`.
+  `examples/deno-consumer/node_modules/@bunny.net/`, or into
+  `examples/deno-consumer-effect-v4/` for the Effect 4 packages, from an
+  explicit list: one `node_modules` cannot hold two majors of `effect`, and the
+  name `api-client-effect-v4-*` matches every `api-client-effect-*` glob, so a
+  prefix never selects a flavour. Both examples carry type-level guards that
+  fail the build if an import degrades to `any`.
 
 ## Linting
 
@@ -111,16 +124,25 @@ program over every package source, test and script, with
   `./`-relative mappings. It is about 15× faster than `tsc` here.
 
 Both must report the same findings; a divergence is a tsc-rs bug worth reporting
-upstream. Silence a rule locally with
-`// @effect-diagnostics effect/<rule>:off`, or project-wide with the plugin's
-`diagnosticSeverity` map. `deno lint` covers the Deno-specific rules.
+upstream. The lint program is the one place both Effect majors are loaded (the
+Effect 3 and Effect 4 packages never import each other), so `tsconfig.lint.json`
+turns the language service's `duplicatePackage` warning off for that program
+only; every other diagnostic keeps its severity, and the service still reports
+on Effect 4 sources (`multipleEffectProvide` fires there too). The same file
+turns `unstableApiUsage` off: every `effect/http` module is tagged unstable by
+Effect itself, which the Effect 4 flavour accepts on purpose, and tsc-rs, whose
+built-in language service knows that rule, counts a warning as a failed run.
+Silence a rule locally with `// @effect-diagnostics effect/<rule>:off`, or
+project-wide with the plugin's `diagnosticSeverity` map. `deno lint` covers the
+Deno-specific rules.
 
 ## Testing
 
 Vitest, three suites by file suffix: `*.test.ts` (unit, including fast-check
 property tests), `*.contract.test.ts` (every service over a stub and a real
-socket, through `@bunny.net/api-client-effect-runtime/testing`) and
-`*.snapshot.test.ts` (codegen regression). `pnpm test` runs all of them. See
+socket, through `@bunny.net/api-client-effect-runtime/testing` or
+`@bunny.net/api-client-effect-v4-runtime/testing`) and `*.snapshot.test.ts`
+(codegen regression). `pnpm test` runs all of them. See
 [testing.md](./testing.md).
 
 ## CI
@@ -135,7 +157,7 @@ socket, through `@bunny.net/api-client-effect-runtime/testing`) and
   checks of `main`; renaming a job silently blocks every merge until the ruleset
   names the new one. Bot pull requests get these checks only with `GH_BOT_TOKEN`
   set (see the human guide).
-- **Spec sync**: daily. Regenerates both flavours of each drifted spec and opens
+- **Spec sync**: daily. Regenerates every flavour of each drifted spec and opens
   one PR per spec and fetch day. See [spec-sync.md](./spec-sync.md).
 - **Release**: on every push to `main`. With changesets pending it opens or
   updates the version PR; with none it publishes every package whose version is
@@ -148,14 +170,15 @@ socket, through `@bunny.net/api-client-effect-runtime/testing`) and
 ## Codegen and drift patches
 
 `packages/api-client-<flavour>-<surface>/src/generated/{schemas,client}.ts` are
-produced by `pnpm codegen:<surface>` (Effect) and `pnpm codegen:<surface>-zod`
-(Zod). Do not hand-edit them. A defect lives in one of two places, and both
-survive a codegen re-run:
+produced by `pnpm codegen:<surface>` (Effect 3),
+`pnpm codegen:<surface>-effect-v4` (Effect 4, the same generator with
+`--target effect-v4`) and `pnpm codegen:<surface>-zod` (Zod). Do not hand-edit
+them. A defect lives in one of two places, and both survive a codegen re-run:
 
 - **The spec is wrong or incomplete** (a response documented without a body, a
   wrong type): `specs/patches/<name>.json` is a JSON merge patch (RFC 7386) that
-  both codegen tasks of the spec apply with `--patch` before generating, so the
-  two flavours see the same corrected document. The storage spec's download is
+  every codegen task of the spec applies with `--patch` before generating, so
+  all flavours see the same corrected document. The storage spec's download is
   the standing example.
 - **Live Bunny disagrees with a correct spec at decode time** (a `null` where
   the spec says `number`, a 5xx where it says 404): put the fix in a
@@ -178,7 +201,8 @@ writes anything, so a fetch that fails halfway changes nothing.
 ## Versioning
 
 The version of each generated client is derived from `specs.json`, not chosen by
-hand. The Effect and Zod packages of one spec always carry the same version:
+hand. The Effect 3, Effect 4 and Zod packages of one spec always carry the same
+version:
 
 ```
 <spec info.version major>.<minor>.<fetch time as YYYYMMDDHHmm, UTC>     e.g. 1.0.202610290109
@@ -206,7 +230,14 @@ hand. The Effect and Zod packages of one spec always carry the same version:
   that effect now. It moves the clients' peer range, so they must republish:
   after `changeset version`, run `pnpm specs:restamp` to give them a derived
   version stamped now, which replaces the patch bump changesets wrote and keeps
-  `specs:verify` green.
+  `specs:verify` green. The other reason to restamp is a generator change that
+  moved one flavour's emitted code without a spec change (an Effect 4 minor
+  moving something `effect/http` exports, say): regenerate, then
+  `pnpm specs:restamp <name> --changed packages/<dir> --body "<what moved>"`.
+  The registry holds one version per spec, so every package of the entry
+  republishes; the packages named in `--changed` get the body as their changelog
+  section and the others a sentence saying they republish without a code change,
+  so no changelog lies.
 
 ## Publishing
 
@@ -227,24 +258,44 @@ from `dist/`. Node, Bun and Deno (`npm:` specifiers) consume them from there.
 2. Add it to the root `tsconfig.json` `references`; the root `build` script
    already runs `fix-dts-extensions` over `packages/*/dist`.
 3. Add its entry point to the `check` task in `deno.json`.
-4. If the consumer example should cover it, add its runtime deps to
-   `examples/deno-consumer/package.json` and import it from `main.ts`.
+4. If a consumer example should cover it, add its runtime deps to that example's
+   `package.json` (`examples/deno-consumer` for Effect 3 and Zod,
+   `examples/deno-consumer-effect-v4` for Effect 4), import it from its
+   `main.ts`, and list the package in `scripts/stage-consumer.ts` when it is an
+   Effect 4 package.
 5. For a generated client, add the spec to `specs.json` with one `packages`
    entry per flavour, and the matching scripts: `codegen:<name>` with
-   `--service <Name> --service-tag @bunny.net/<name>/<Name>` for Effect,
-   `codegen:<name>-zod` with `--client <Name>` for Zod. Declare the flavour's
-   runtime (`workspace:^`) under both `peerDependencies` and `devDependencies`,
-   reference it in `tsconfig.json`, and add the package to the flavour's
-   umbrella.
-6. Declare `effect` and `@effect/platform` (or `zod`) as `catalog:` in
-   `peerDependencies` and `devDependencies`. The range lives once in
-   `pnpm-workspace.yaml`, and pnpm rewrites `catalog:` and `workspace:^` to
+   `--service <Name> --service-tag @bunny.net/<name>/<Name>` for Effect 3,
+   `codegen:<name>-effect-v4` with the same flags plus `--target effect-v4` and
+   the `-v4-` package in the tag and output for Effect 4, `codegen:<name>-zod`
+   with `--client <Name>` for Zod. Declare the flavour's runtime (`workspace:^`)
+   under both `peerDependencies` and `devDependencies`, reference it in
+   `tsconfig.json`, and add the package to the flavour's umbrella.
+6. Declare `effect` (and, on Effect 3, `@effect/platform`) as
+   `catalog:effect-v3` or `catalog:effect-v4`, and `zod` as `catalog:`, in
+   `peerDependencies` and `devDependencies`. Each range lives once in
+   `pnpm-workspace.yaml`, and pnpm rewrites `catalog:…` and `workspace:^` to
    concrete ranges on publish. Only the umbrella lists the clients and the
    runtime as regular `dependencies`, which satisfies their peers for anyone
    installing just the umbrella.
-7. `pnpm changeset` for a hand-maintained library. A generated client gets no
-   changeset (its version is derived); add one to its umbrella instead, which
-   gains the dependency.
+7. `pnpm changeset` for a change to a hand-maintained library. A new library's
+   first publish gets none: it starts at the version in its `package.json` and
+   is published by hand before any version PR merges (the human guide, "The
+   order matters"), and a changeset would bump that version before anyone has
+   used it. A generated client never gets one (its version is derived); add one
+   to its umbrella instead, which gains the dependency.
+8. A new flavour of an existing spec is bootstrapped, not synced: adding a third
+   `packages[]` entry changes no hash, so `record` and `sync` write nothing, and
+   the live-URL default of the codegen scripts would generate from today's spec
+   while the registry claims the recorded one. Generate from the snapshot
+   (`pnpm codegen:<name>-<flavour> --input specs/<name>.json`; the script
+   applies the patch), then `pnpm specs:adopt <name>` writes the entry's
+   `packageVersion` into the packages still at `0.0.0`. Struct key order follows
+   the sorted snapshot until the first sync. No `CHANGELOG.md` yet: the first
+   sync creates it.
 
-Package names carry the flavour: `api-client-effect-<surface>` and
-`api-client-zod-<surface>` coexist and version together.
+Package names carry the flavour: `api-client-effect-<surface>`,
+`api-client-effect-v4-<surface>` and `api-client-zod-<surface>` coexist and
+version together. A prefix of `api-client-effect-` does not select a flavour,
+since the Effect 4 names match it too; anything that must tell the flavours
+apart works from an explicit list.

@@ -33,30 +33,147 @@ export type GenerateResult = {
 
 /**
  * Emit the client as an Effect SERVICE instead of a `makeClient(config)`
- * factory: a `Context.Tag` class with `make`/`layer`/`Default` statics
- * that reads `HttpClient` (from `@effect/platform`) and `BunnyCredentials`
- * from context and runs each operation through the runtime package's
- * `executeOperation`. No fetch, retry or timeout code is generated —
- * those belong to the caller's `HttpClient` layer.
+ * factory: a service class (`Context.Tag` on Effect 3, `Context.Service` on
+ * Effect 4) with `make`/`layer`/`Default` statics that reads `HttpClient`
+ * and `BunnyCredentials` from context and runs each operation through the
+ * runtime package's `executeOperation`. No fetch, retry or timeout code is
+ * generated — those belong to the caller's `HttpClient` layer.
  */
 export type ServiceOptions = {
   /** Class / service name, e.g. `BunnyCore`. */
   name: string;
-  /** `Context.Tag` identifier; defaults to the service name. */
+  /** Service tag identifier; defaults to the service name. */
   tagId?: string;
-  /** Module the runtime helpers are imported from. */
+  /** Module the runtime helpers are imported from; defaults to the target's runtime package. */
   runtime?: string;
 };
 
+/** The Effect major the emitted code is written for. */
+export type Target = "effect-v3" | "effect-v4";
+
+export const targets: ReadonlyArray<Target> = ["effect-v3", "effect-v4"];
+
+/**
+ * How an OpenAPI `format` maps to a schema expression, with the TypeScript
+ * text of the schema's `Type` and `Encoded` sides when known (a member of a
+ * reference cycle needs them for its explicit annotation). A mapping given
+ * as a bare expression has no type text and is typed `unknown` inside a
+ * cycle, with a warning.
+ */
+export type FormatMapping = {
+  readonly schema: string;
+  readonly type?: string;
+  readonly encoded?: string;
+};
+
 export type GenerateOptions = {
-  formatMap?: Record<string, string>;
+  /** Overrides of the target's format map, as expressions in that target's dialect. */
+  formatMap?: Record<string, string | FormatMapping>;
   warnOnUnknownFormat?: boolean;
   service?: ServiceOptions;
   /** A JSON merge patch applied to the spec before generation (see `mergePatch`). */
   patch?: unknown;
+  /** Defaults to `effect-v3`. `effect-v4` emits services only. */
+  target?: Target;
 };
 
-const defaultRuntimeModule = "@bunny.net/api-client-effect-runtime";
+/**
+ * Everything the emitters spell differently per Effect major. They read from
+ * this record and nothing else: a target-conditional inside a template is a
+ * defect, because the next spelling difference would then hide in prose.
+ */
+type TargetSpec = {
+  readonly httpModule: string;
+  readonly runtimeModule: string;
+  readonly formatMap: Record<string, FormatMapping>;
+  readonly integer: string;
+  /** `enum` members, already JSON-encoded. */
+  readonly literals: (values: string[]) => string;
+  readonly union: (members: string[]) => string;
+  readonly tuple: (elements: string[], rest?: string) => string;
+  readonly record: (key: string, value: string) => string;
+  /** A struct with named fields plus an index signature. */
+  readonly structWithRest: (structLiteral: string, rest: string) => string;
+  /** The explicit codec type of a cycle member. */
+  readonly codec: (type: string, encoded: string) => string;
+  /** The constraint and the `Type` projection behind the client's `SchemaType<S>` alias. */
+  readonly anySchema: string;
+  readonly typeOf: (schema: string) => string;
+  readonly serviceClass: (
+    name: string,
+    shape: string,
+    tagId: string,
+  ) => string;
+};
+
+const effectV3: TargetSpec = {
+  httpModule: "@effect/platform",
+  runtimeModule: "@bunny.net/api-client-effect-runtime",
+  formatMap: {
+    uuid: { schema: "Schema.UUID", type: "string" },
+    "date-time": { schema: "Schema.Date", type: "Date", encoded: "string" },
+    date: { schema: "Schema.Date", type: "Date", encoded: "string" },
+    // A `format: binary` string is a file's bytes (an octet-stream body).
+    binary: { schema: "Schema.Uint8ArrayFromSelf", type: "Uint8Array" },
+  },
+  integer: "Schema.Number.pipe(Schema.int())",
+  literals: (values) => `Schema.Literal(${values.join(", ")})`,
+  union: (members) => `Schema.Union(${members.join(", ")})`,
+  tuple: (elements, rest) =>
+    rest === undefined
+      ? `Schema.Tuple(${elements.join(", ")})`
+      : `Schema.Tuple([${elements.join(", ")}], ${rest})`,
+  record: (key, value) => `Schema.Record({ key: ${key}, value: ${value} })`,
+  structWithRest: (struct, rest) => `Schema.Struct(${struct}, ${rest})`,
+  codec: (type, encoded) => `Schema.Schema<${type}, ${encoded}>`,
+  anySchema: "Schema.Schema.Any",
+  typeOf: (schema) => `Schema.Schema.Type<${schema}>`,
+  serviceClass: (name, shape, tagId) =>
+    `Context.Tag(${JSON.stringify(tagId)})<${name}, ${shape}>()`,
+};
+
+const effectV4: TargetSpec = {
+  httpModule: "effect/http",
+  runtimeModule: "@bunny.net/api-client-effect-v4-runtime",
+  formatMap: {
+    uuid: { schema: "Schema.String.check(Schema.isUUID())", type: "string" },
+    "date-time": {
+      schema: "Schema.DateFromString",
+      type: "Date",
+      encoded: "string",
+    },
+    date: { schema: "Schema.DateFromString", type: "Date", encoded: "string" },
+    binary: { schema: "Schema.Uint8Array", type: "Uint8Array" },
+  },
+  integer: "Schema.Int",
+  literals: (values) =>
+    values.length === 1
+      ? `Schema.Literal(${values[0]})`
+      : `Schema.Literals([${values.join(", ")}])`,
+  union: (members) => `Schema.Union([${members.join(", ")}])`,
+  tuple: (elements, rest) =>
+    rest === undefined
+      ? `Schema.Tuple([${elements.join(", ")}])`
+      : `Schema.TupleWithRest(Schema.Tuple([${
+        elements.join(", ")
+      }]), [${rest}])`,
+  record: (key, value) => `Schema.Record(${key}, ${value})`,
+  structWithRest: (struct, rest) =>
+    `Schema.StructWithRest(Schema.Struct(${struct}), [${rest}])`,
+  codec: (type, encoded) => `Schema.Codec<${type}, ${encoded}>`,
+  anySchema: "Schema.Top",
+  typeOf: (schema) => `${schema}["Type"]`,
+  serviceClass: (name, shape, tagId) =>
+    `Context.Service<${name}, ${shape}>()(${JSON.stringify(tagId)})`,
+};
+
+const targetSpecs: Record<Target, TargetSpec> = {
+  "effect-v3": effectV3,
+  "effect-v4": effectV4,
+};
+
+const resolveTarget = (target: Target | undefined): TargetSpec =>
+  targetSpecs[target ?? "effect-v3"];
 
 type SchemaContext = {
   componentNames: Map<string, string>;
@@ -64,21 +181,30 @@ type SchemaContext = {
   cyclic: Set<string>;
   refPrefix: string;
   warnings: string[];
-  formatMap: Record<string, string>;
+  formatMap: Record<string, FormatMapping>;
   warnOnUnknownFormat: boolean;
+  target: TargetSpec;
 };
 
-const defaultFormatMap: Record<string, string> = {
-  uuid: "Schema.UUID",
-  "date-time": "Schema.Date",
-  date: "Schema.Date",
-  // A `format: binary` string is a file's bytes (an octet-stream body).
-  binary: "Schema.Uint8ArrayFromSelf",
-};
+/** Own entries only: a spec `format` named `constructor` or `__proto__` must not reach `Object.prototype`. */
+const formatMapping = (
+  context: SchemaContext,
+  format: string,
+): FormatMapping | undefined =>
+  Object.hasOwn(context.formatMap, format)
+    ? context.formatMap[format]
+    : undefined;
 
-const resolveFormatMap = (options?: GenerateOptions) => ({
-  ...defaultFormatMap,
-  ...(options?.formatMap ?? {}),
+const resolveFormatMap = (
+  target: TargetSpec,
+  options?: GenerateOptions,
+): Record<string, FormatMapping> => ({
+  ...target.formatMap,
+  ...Object.fromEntries(
+    Object.entries(options?.formatMap ?? {}).map((
+      [format, mapping],
+    ) => [format, typeof mapping === "string" ? { schema: mapping } : mapping]),
+  ),
 });
 
 const createSourceFile = (fileName: string) => {
@@ -188,15 +314,17 @@ const schemaToTypeText = (
     ).join(" | ");
     return hasNull || schema.nullable ? `${t} | null` : t;
   }
-  const mapped = schema.format ? context.formatMap[schema.format] : undefined;
+  const mapped = schema.format
+    ? formatMapping(context, schema.format)
+    : undefined;
   if (mapped !== undefined) {
-    if (mapped === "Schema.Date") {
-      return nullable(side === "Type" ? "Date" : "string");
+    if (mapped.type !== undefined) {
+      return nullable(
+        side === "Type" ? mapped.type : mapped.encoded ?? mapped.type,
+      );
     }
-    if (mapped === "Schema.UUID") return nullable("string");
-    if (mapped === "Schema.Uint8ArrayFromSelf") return nullable("Uint8Array");
     context.warnings.push(
-      `Format ${schema.format} (${mapped}) inside a reference cycle is typed as unknown; give it a type by hand.`,
+      `Format ${schema.format} (${mapped.schema}) inside a reference cycle is typed as unknown; give it a type by hand.`,
     );
     return "unknown";
   }
@@ -250,7 +378,11 @@ const schemaToTypeText = (
   return "unknown";
 };
 
-const formatStruct = (fields: string[], extra?: string) => {
+const formatStruct = (
+  target: TargetSpec,
+  fields: string[],
+  extra?: string,
+) => {
   const formattedFields = fields.map((field) => {
     const indented = field.replace(/\n/g, "\n  ");
     return `  ${indented}`;
@@ -259,7 +391,7 @@ const formatStruct = (fields: string[], extra?: string) => {
 ${formattedFields.join(",\n")}
 }`;
   if (extra) {
-    return `Schema.Struct(${objectLiteral}, ${extra})`;
+    return target.structWithRest(objectLiteral, extra);
   }
   return `Schema.Struct(${objectLiteral})`;
 };
@@ -281,7 +413,9 @@ const schemaToExpression = (
     // defined when read; only a cycle member needs the lazy, annotated form.
     return applyNullable(
       target.cyclic
-        ? `Schema.suspend((): Schema.Schema<${target.name}, ${target.name}Encoded> => ${target.name})`
+        ? `Schema.suspend((): ${
+          context.target.codec(target.name, `${target.name}Encoded`)
+        } => ${target.name})`
         : target.name,
     );
   }
@@ -292,10 +426,9 @@ const schemaToExpression = (
   }
 
   if (schema.enum && schema.enum.length > 0) {
-    const literals = schema.enum.map((value) => JSON.stringify(value)).join(
-      ", ",
+    const base = context.target.literals(
+      schema.enum.map((value) => JSON.stringify(value)),
     );
-    const base = `Schema.Literal(${literals})`;
     return applyNullable(base);
   }
 
@@ -303,7 +436,7 @@ const schemaToExpression = (
     const members = schema.oneOf.map((member) =>
       schemaToExpression(member, context)
     );
-    const base = `Schema.Union(${members.join(", ")})`;
+    const base = context.target.union(members);
     return applyNullable(base);
   }
 
@@ -311,7 +444,7 @@ const schemaToExpression = (
     const members = schema.anyOf.map((member) =>
       schemaToExpression(member, context)
     );
-    const base = `Schema.Union(${members.join(", ")})`;
+    const base = context.target.union(members);
     return applyNullable(base);
   }
 
@@ -338,7 +471,7 @@ const schemaToExpression = (
       "Conditional schemas (if/then/else) are approximated.",
     );
     if (thenExpr && elseExpr) {
-      return applyNullable(`Schema.Union(${thenExpr}, ${elseExpr})`);
+      return applyNullable(context.target.union([thenExpr, elseExpr]));
     }
     if (thenExpr) return applyNullable(thenExpr);
     if (elseExpr) return applyNullable(elseExpr);
@@ -366,14 +499,14 @@ const schemaToExpression = (
     );
     const base = members.length === 1
       ? members[0]
-      : `Schema.Union(${members.join(", ")})`;
+      : context.target.union(members);
     return hasNull || schema.nullable ? `Schema.NullOr(${base})` : base;
   }
 
   const format = schema.format;
-  const mappedFormat = format ? context.formatMap[format] : undefined;
+  const mappedFormat = format ? formatMapping(context, format) : undefined;
   if (mappedFormat) {
-    return applyNullable(mappedFormat);
+    return applyNullable(mappedFormat.schema);
   }
   const warnUnknownFormat = Boolean(format && context.warnOnUnknownFormat);
   const withFormatWarning = (expr: string) => {
@@ -406,7 +539,7 @@ const schemaToExpression = (
   }
 
   if (type === "integer") {
-    const base = "Schema.Number.pipe(Schema.int())";
+    const base = context.target.integer;
     return withFormatWarning(base);
   }
 
@@ -430,20 +563,17 @@ const schemaToExpression = (
         context.warnings.push(
           "Tuple array items are approximated with Schema.Tuple.",
         );
-        const tupleBody = tupleExpressions.join(", ");
-        const base = `Schema.Tuple(${tupleBody})`;
+        const base = context.target.tuple(tupleExpressions);
         return withFormatWarning(base);
       }
 
       if (items === false) {
-        const tupleBody = prefixExpressions.join(", ");
-        const base = `Schema.Tuple(${tupleBody})`;
+        const base = context.target.tuple(prefixExpressions);
         return withFormatWarning(base);
       }
 
       if (!items) {
-        const tupleBody = prefixExpressions.join(", ");
-        const base = `Schema.Tuple(${tupleBody})`;
+        const base = context.target.tuple(prefixExpressions);
         return withFormatWarning(base);
       }
 
@@ -452,9 +582,7 @@ const schemaToExpression = (
           const base = "Schema.Array(Schema.Unknown)";
           return withFormatWarning(base);
         }
-        const base = `Schema.Tuple([${
-          prefixExpressions.join(", ")
-        }], Schema.Unknown)`;
+        const base = context.target.tuple(prefixExpressions, "Schema.Unknown");
         return withFormatWarning(base);
       }
 
@@ -464,14 +592,12 @@ const schemaToExpression = (
       }
 
       const restSchema = schemaToExpression(items, context);
-      const base = `Schema.Tuple([${
-        prefixExpressions.join(", ")
-      }], ${restSchema})`;
+      const base = context.target.tuple(prefixExpressions, restSchema);
       return withFormatWarning(base);
     }
 
     if (items === false) {
-      const base = "Schema.Tuple()";
+      const base = context.target.tuple([]);
       return withFormatWarning(base);
     }
 
@@ -525,7 +651,7 @@ const schemaToExpression = (
       ? undefined
       : patternSchemas.length === 1
       ? patternSchemas[0]
-      : `Schema.Union(${patternSchemas.join(", ")})`;
+      : context.target.union(patternSchemas);
 
     const additional = schema.additionalProperties !== undefined
       ? schema.additionalProperties
@@ -559,18 +685,17 @@ const schemaToExpression = (
       ? "Schema.Unknown"
       : recordValueSchemas.length === 1
       ? recordValueSchemas[0]
-      : `Schema.Union(${recordValueSchemas.join(", ")})`;
+      : context.target.union(recordValueSchemas);
 
     if (!hasProperties && recordValue) {
-      const base =
-        `Schema.Record({ key: ${keySchema}, value: ${recordValue} })`;
+      const base = context.target.record(keySchema, recordValue);
       return withFormatWarning(base);
     }
 
     const recordExpr = recordValue
-      ? `Schema.Record({ key: ${keySchema}, value: ${recordValue} })`
+      ? context.target.record(keySchema, recordValue)
       : undefined;
-    const base = formatStruct(fields, recordExpr);
+    const base = formatStruct(context.target, fields, recordExpr);
     return withFormatWarning(base);
   }
 
@@ -593,7 +718,7 @@ const buildParamStruct = (
       : `Schema.optional(${expression})`;
     return `${quoteKey(param.name)}: ${wrapped}`;
   });
-  return formatStruct(fields);
+  return formatStruct(context.target, fields);
 };
 
 const generateSchemas = (
@@ -603,13 +728,15 @@ const generateSchemas = (
   options?: GenerateOptions,
 ) => {
   const warnings: string[] = [];
+  const target = resolveTarget(options?.target);
   const context: SchemaContext = {
     componentNames,
     cyclic: graph.cyclic,
     refPrefix: "",
     warnings,
-    formatMap: resolveFormatMap(options),
+    formatMap: resolveFormatMap(target, options),
     warnOnUnknownFormat: options?.warnOnUnknownFormat ?? true,
+    target,
   };
   const sourceFile = createSourceFile("schemas.ts");
 
@@ -641,7 +768,7 @@ const generateSchemas = (
         declarationKind: VariableDeclarationKind.Const,
         declarations: [{
           name,
-          type: `Schema.Schema<${name}, ${name}Encoded>`,
+          type: target.codec(name, `${name}Encoded`),
           initializer: expression,
         }],
       });
@@ -684,13 +811,15 @@ const generateClient = (
   options?: GenerateOptions,
 ) => {
   const warnings: string[] = [];
+  const target = resolveTarget(options?.target);
   const context: SchemaContext = {
     componentNames,
     cyclic: graph.cyclic,
     refPrefix: "Schemas.",
     warnings,
-    formatMap: resolveFormatMap(options),
+    formatMap: resolveFormatMap(target, options),
     warnOnUnknownFormat: options?.warnOnUnknownFormat ?? true,
+    target,
   };
   const service = options?.service;
   const sourceFile = createSourceFile("client.ts");
@@ -701,7 +830,7 @@ const generateClient = (
     });
     sourceFile.addImportDeclaration({
       namedImports: ["HttpClient"],
-      moduleSpecifier: "@effect/platform",
+      moduleSpecifier: target.httpModule,
     });
     sourceFile.addImportDeclaration({
       namedImports: [
@@ -717,7 +846,7 @@ const generateClient = (
           ? [{ name: "SecurityScheme", isTypeOnly: true }]
           : []),
       ],
-      moduleSpecifier: service.runtime ?? defaultRuntimeModule,
+      moduleSpecifier: service.runtime ?? target.runtimeModule,
     });
   } else {
     sourceFile.addImportDeclaration({
@@ -767,10 +896,7 @@ const generateClient = (
   const allOpsHaveBaseUrl = spec.operations.length > 0 &&
     spec.operations.every((operation) => operation.baseUrl !== undefined);
 
-  addTypeAlias(
-    "SchemaType<S extends Schema.Schema.Any>",
-    "Schema.Schema.Type<S>",
-  );
+  addTypeAlias(`SchemaType<S extends ${target.anySchema}>`, target.typeOf("S"));
   if (!service) {
     addTypeAlias(
       "ClientConfig",
@@ -1383,7 +1509,7 @@ ${securityFields}
 
     const hasInput = inputFields.length > 0;
     if (hasInput) {
-      addConst(inputSchemaName, formatStruct(inputFields), true);
+      addConst(inputSchemaName, formatStruct(target, inputFields), true);
       addTypeAlias(
         inputSchemaName,
         `SchemaType<typeof ${inputSchemaName}>`,
@@ -1706,9 +1832,9 @@ ${members.join("\n")}
  * \`BunnyCredentials\`; every method is an Effect that fails with the
  * operation's typed \`BunnyResponseError\` or a \`BunnyClientError\`.
  */
-export class ${serviceName} extends Context.Tag(${
-      JSON.stringify(tagId)
-    })<${serviceName}, ${serviceShapeName}>() {
+export class ${serviceName} extends ${
+      target.serviceClass(serviceName, serviceShapeName, tagId)
+    } {
   static readonly make = (${optionsParam}): Effect.Effect<${serviceShapeName}, never, ${requirements}> =>
     Effect.gen(function* () {
       const ctx: ClientContext = {
@@ -1808,6 +1934,14 @@ export const generateFromSpec = (
   spec: OpenApiSpec,
   options?: GenerateOptions,
 ): GenerateResult => {
+  if (options?.target === "effect-v4" && options.service === undefined) {
+    // The legacy makeClient mode inlines its own runtime (Schema.decodeUnknown,
+    // Effect.timeoutFail, Effect.retry); none of it exists on Effect 4, and
+    // Bunny's packages ship no such policy code. Services only.
+    throw new Error(
+      "target effect-v4 emits Effect services only: pass `service` (--service <Name>)",
+    );
+  }
   const normalized = normalizeOpenApi(
     options?.patch === undefined
       ? spec

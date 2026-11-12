@@ -52,11 +52,15 @@ they republish with the new peer range. A proposal to put a runtime back on
 `0.x`, or to make a client depend on its runtime as a regular dependency,
 reopens that ruling and needs the argument.
 
-**Both flavours of one spec ship together.** One spec entry, two packages, one
-version, one sync PR. A generator change that regenerates only one flavour
-leaves two packages of the same version built from different generator versions;
-the sync must run every `codegenTask` of the entry, and `specs:verify` reports
-every package of an entry.
+**Every flavour of one spec ships together.** One spec entry, three packages
+(Effect 3, Effect 4, Zod), one version, one sync PR; `pnpm specs:adopt` gives a
+new flavour its first version from the entry, and
+`pnpm specs:restamp <name> --changed packages/<dir> --body <text>` republishes
+all three with a true changelog sentence for each when one flavour's emitted
+code moved. A generator change that regenerates only one flavour leaves two
+packages of the same version built from different generator versions; the sync
+must run every `codegenTask` of the entry, and `specs:verify` reports every
+package of an entry.
 
 **What a tarball contains is the contract.**
 `files: ["dist", "README.md",
@@ -66,11 +70,12 @@ its own, an `exports` map with `types` and `default` per subpath (`.`, and
 `.d.ts` with `.js` specifiers, and nothing else: no `src/`, tests or fixtures,
 no `tsconfig.tsbuildinfo` (`files` excludes it) and no `.d.ts.map` (declaration
 maps are off because the sources they would point at do not ship; the `.js.map`
-carry their sources inline). `pnpm publish:dry-run` prints the file list of each
-package and `pnpm example` installs the packed tarballs into
-`examples/deno-consumer` and runs them under Node and Deno. A subpath present in
-`deno.json`'s `imports` or `tsconfig.lint.json`'s `paths` but absent from
-`exports` works in the workspace and fails for every consumer.
+carry their sources inline). `pnpm pack` in a package prints the file list of
+its tarball (`pnpm publish:dry-run` only lists the packages whose version is not
+on npm yet); the file list of each package and `pnpm example` installs the
+packed tarballs into `examples/deno-consumer` and runs them under Node and Deno.
+A subpath present in `deno.json`'s `imports` or `tsconfig.lint.json`'s `paths`
+but absent from `exports` works in the workspace and fails for every consumer.
 
 **A release is a publish, a tag and a GitHub release, from one CHANGELOG
 heading.** The Release workflow's `verify` job runs the gate, then `ci:publish`
@@ -108,12 +113,14 @@ every `codegenTask` as a trailing `--input`, which the CLIs let win; a task that
 stops honouring the override regenerates from a second fetch and the recorded
 hash no longer describes the code.
 
-**`pnpm publish:dry-run` does not run `prepublishOnly`.** It lists `dist/` as it
-is; run `pnpm build` first or you review stale output.
+**A tarball is reviewed with `pnpm pack`, after `pnpm build`.** Under pnpm 11
+`pnpm publish --dry-run` prints no file list and skips versions already on npm;
+`pnpm pack` in the package writes the real tarball from `dist/` as it is, so
+build first or you review stale output.
 
-**A `workspace:^` range is rewritten at publish.** Read the dry-run's
-`package.json`, not the source, when you check what a consumer's lockfile will
-pin.
+**A `workspace:^` or `catalog:` range is rewritten at publish.** Read the packed
+tarball's `package.json`, not the source, when you check what a consumer's
+lockfile will pin.
 
 ## Your verdict
 

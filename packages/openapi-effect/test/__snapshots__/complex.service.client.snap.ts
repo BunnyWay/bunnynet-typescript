@@ -248,6 +248,31 @@ const attachToNoteOperation: OperationDescriptor<typeof AttachToNoteSuccessSchem
     contentType: "application/json",
     success: AttachToNoteSuccessSchemas,
   };
+export const GetAssetInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.UUID
+    })
+  });
+
+export type GetAssetInput = SchemaType<typeof GetAssetInput>;
+
+export const GetAssetResponseStatus200 = Schemas.Asset;
+const GetAssetSuccessSchemas = {
+    "200": { schema: GetAssetResponseStatus200, kind: "json" },
+  } as const;
+
+export type GetAssetSuccess = ResponseUnion<typeof GetAssetSuccessSchemas>;
+export type GetAssetError = never;
+export type GetAssetResponse = GetAssetSuccess | GetAssetError;
+export type GetAssetFailure = never;
+
+const getAssetOperation: OperationDescriptor<typeof GetAssetSuccessSchemas> = {
+    name: "getAsset",
+    method: "GET",
+    path: "/assets/{id}",
+    input: GetAssetInput,
+    success: GetAssetSuccessSchemas,
+  };
 /** The operations of `Fixture`, one method per spec operation. */
 export interface FixtureService {
   readonly getUserById: (input: GetUserByIdInput) => Effect.Effect<GetUserByIdSuccess, GetUserByIdFailure | BunnyClientError>
@@ -259,6 +284,7 @@ export interface FixtureService {
   readonly downloadFile: (input: DownloadFileInput) => Effect.Effect<DownloadFileSuccess, DownloadFileFailure | BunnyClientError>
   readonly uploadFile: (input: UploadFileInput) => Effect.Effect<UploadFileSuccess, UploadFileFailure | BunnyClientError>
   readonly attachToNote: (input: AttachToNoteInput) => Effect.Effect<AttachToNoteSuccess, AttachToNoteFailure | BunnyClientError>
+  readonly getAsset: (input: GetAssetInput) => Effect.Effect<GetAssetSuccess, GetAssetFailure | BunnyClientError>
 }
 /**
  * `Fixture` as an Effect service. Provide `Fixture.Default` (or
@@ -284,6 +310,7 @@ export class Fixture extends Context.Tag("@test/fixture/Fixture")<Fixture, Fixtu
         downloadFile: (input) => executeOperation(ctx, downloadFileOperation, input),
         uploadFile: (input) => executeOperation(ctx, uploadFileOperation, input),
         attachToNote: (input) => executeOperation(ctx, attachToNoteOperation, input),
+        getAsset: (input) => executeOperation(ctx, getAssetOperation, input),
       }
     })
 

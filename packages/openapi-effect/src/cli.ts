@@ -4,7 +4,13 @@ import { resolve } from "node:path";
 import process from "node:process";
 import { getFlagValue } from "./utils.ts";
 import SwaggerParser from "@apidevtools/swagger-parser";
-import { diffOpenApi, formatSpecDiff, generateFromOpenApi } from "./index.ts";
+import {
+  diffOpenApi,
+  formatSpecDiff,
+  generateFromOpenApi,
+  type Target,
+  targets,
+} from "./index.ts";
 
 const showHelp = () => {
   const text = `openapi-effect
@@ -22,14 +28,17 @@ generate options:
   --output, -o        Output directory (default: src/generated)
   --schemas-only      Only generate schemas.ts
   --client-only       Only generate client.ts
-  --format-map        Path to JSON mapping of OpenAPI formats to Schema expressions
+  --format-map        Path to JSON mapping of OpenAPI formats to Schema expressions,
+                      written in the dialect of the selected --target
   --patch <file>      JSON merge patch (RFC 7386) applied to the spec before
                       generation, for defects the upstream spec has
-  --service <Name>    Emit an Effect service class (Context.Tag + layer) over
-                      @effect/platform's HttpClient instead of makeClient(config)
-  --service-tag <id>  Context.Tag identifier for --service (default: the name)
-  --runtime <module>  Module the service imports its runtime from
-                      (default: @bunny.net/api-client-effect-runtime)
+  --target <major>    effect-v3 (default) or effect-v4: the Effect major the
+                      emitted code is written for; effect-v4 requires --service
+  --service <Name>    Emit an Effect service class (a Context service + layer)
+                      over Effect's HttpClient instead of makeClient(config)
+  --service-tag <id>  Service tag identifier for --service (default: the name)
+  --runtime <module>  Module the service imports its runtime from (default:
+                      the target's runtime package)
   --help              Show help
 `;
   process.stdout.write(text);
@@ -79,6 +88,20 @@ const main = async () => {
   const serviceName = getFlagValue(args, "--service");
   const serviceTag = getFlagValue(args, "--service-tag");
   const runtimeModule = getFlagValue(args, "--runtime");
+  const targetFlag = getFlagValue(args, "--target");
+  if (targetFlag !== undefined && !targets.includes(targetFlag as Target)) {
+    process.stderr.write(
+      `--target must be one of ${targets.join(", ")}; got ${targetFlag}.\n`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const target = targetFlag as Target | undefined;
+  if (target === "effect-v4" && !serviceName) {
+    process.stderr.write("--target effect-v4 requires --service <Name>.\n");
+    process.exitCode = 1;
+    return;
+  }
 
   if (!input) {
     process.stderr.write("Missing --input argument.\n");
@@ -126,6 +149,7 @@ const main = async () => {
     formatMap,
     service,
     patch,
+    target,
   });
   const outDir = resolve(process.cwd(), output);
   await mkdir(outDir, { recursive: true });

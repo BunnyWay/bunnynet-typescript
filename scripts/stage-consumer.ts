@@ -3,6 +3,7 @@
  * Stage the PUBLISHABLE form of every package into the consumer example.
  *
  *   pnpm pack packages/<name>  →  examples/deno-consumer/node_modules/@bunny.net/<name>/
+ *                                 (examples/deno-consumer-effect-v4/ for the Effect 4 packages)
  *
  * The example then imports `@bunny.net/*` through the real tarball
  * contents (honouring `files`, `exports`, emitted .js + .d.ts), which is
@@ -22,7 +23,28 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const packagesDir = join(root, "packages");
-const consumerModules = join(root, "examples", "deno-consumer", "node_modules");
+
+/**
+ * Which example a package is staged into. One `node_modules` cannot hold
+ * both Effect majors, so the Effect 4 packages go to their own consumer. The
+ * list is explicit: `api-client-effect-v4-*` matches every
+ * `api-client-effect-*` glob, so a prefix would not tell the flavours apart.
+ */
+const EFFECT_V4_PACKAGES = new Set([
+  "@bunny.net/api-client-effect-v4-runtime",
+  "@bunny.net/api-client-effect-v4-core",
+  "@bunny.net/api-client-effect-v4-compute",
+  "@bunny.net/api-client-effect-v4-magic-containers",
+  "@bunny.net/api-client-effect-v4-storage",
+  "@bunny.net/api-client-effect-v4",
+]);
+const consumerFor = (name: string): string =>
+  join(
+    root,
+    "examples",
+    EFFECT_V4_PACKAGES.has(name) ? "deno-consumer-effect-v4" : "deno-consumer",
+    "node_modules",
+  );
 
 const main = async (): Promise<void> => {
   const tmp = await mkdtemp(join(tmpdir(), "bunnynet-stage-"));
@@ -44,7 +66,10 @@ const main = async (): Promise<void> => {
       .trim()
       .split("\n")
       .at(-1)!;
-    const target = join(consumerModules, ...manifest.name.split("/"));
+    const target = join(
+      consumerFor(manifest.name),
+      ...manifest.name.split("/"),
+    );
     await rm(target, { recursive: true, force: true });
     await mkdir(target, { recursive: true });
     // npm tarballs wrap everything in a top-level `package/` directory.

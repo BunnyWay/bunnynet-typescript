@@ -535,6 +535,24 @@ export type AttachToNoteError = never;
 export type AttachToNoteResponse = AttachToNoteSuccess | AttachToNoteError;
 export type AttachToNoteFailure = never;
 
+export const GetAssetInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.UUID
+    })
+  });
+
+export type GetAssetInput = SchemaType<typeof GetAssetInput>;
+
+export const GetAssetResponseStatus200 = Schemas.Asset;
+const GetAssetSuccessSchemas = {
+    "200": { schema: GetAssetResponseStatus200, kind: "json" },
+  } as const;
+
+export type GetAssetSuccess = ResponseUnion<typeof GetAssetSuccessSchemas>;
+export type GetAssetError = never;
+export type GetAssetResponse = GetAssetSuccess | GetAssetError;
+export type GetAssetFailure = never;
+
 export const makeClient = (config: ClientConfig) => {
     const fetcher = resolveFetch(config.fetch)
     return {
@@ -797,6 +815,34 @@ export const makeClient = (config: ClientConfig) => {
               )
             }),
             Effect.flatMap((response) => decodeResponse(response, AttachToNoteSuccessSchemas))
+          ),
+          config
+        ),
+      getAsset: (input: GetAssetInput) =>
+        applyResilience(
+          decodeInput(GetAssetInput, input).pipe(
+            Effect.flatMap((decoded) => {
+              const baseHeaders = mergeHeaders(config.headers, undefined)
+              const auth = applyAuth(config.auth, baseHeaders, undefined)
+              const url = buildUrl(config.baseUrl, "/assets/{id}", decoded.path, auth.query)
+              const request: RequestContext = { url, method: "GET", headers: auth.headers }
+              return applyRequestInterceptors(request, config.interceptors?.request).pipe(
+                Effect.flatMap((prepared) =>
+                  executeRequest(
+                    fetcher,
+                    prepared.method,
+                    prepared.url,
+                    prepared.headers,
+                    prepared.body
+                  ).pipe(
+                    Effect.flatMap((response) =>
+                      applyResponseInterceptors(response, prepared, config.interceptors?.response)
+                    )
+                  )
+                )
+              )
+            }),
+            Effect.flatMap((response) => decodeResponse(response, GetAssetSuccessSchemas))
           ),
           config
         )
@@ -1066,6 +1112,34 @@ export const makeClients = (config: ClientConfig) => {
                       )
                     }),
                     Effect.flatMap((response) => decodeResponse(response, AttachToNoteSuccessSchemas))
+                  ),
+                  config
+                ),
+              getAsset: (input: GetAssetInput) =>
+                applyResilience(
+                  decodeInput(GetAssetInput, input).pipe(
+                    Effect.flatMap((decoded) => {
+                      const baseHeaders = mergeHeaders(config.headers, undefined)
+                      const auth = applyAuth(config.auth, baseHeaders, undefined)
+                      const url = buildUrl(config.baseUrl, "/assets/{id}", decoded.path, auth.query)
+                      const request: RequestContext = { url, method: "GET", headers: auth.headers }
+                      return applyRequestInterceptors(request, config.interceptors?.request).pipe(
+                        Effect.flatMap((prepared) =>
+                          executeRequest(
+                            fetcher,
+                            prepared.method,
+                            prepared.url,
+                            prepared.headers,
+                            prepared.body
+                          ).pipe(
+                            Effect.flatMap((response) =>
+                              applyResponseInterceptors(response, prepared, config.interceptors?.response)
+                            )
+                          )
+                        )
+                      )
+                    }),
+                    Effect.flatMap((response) => decodeResponse(response, GetAssetSuccessSchemas))
                   ),
                   config
                 )

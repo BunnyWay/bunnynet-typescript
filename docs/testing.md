@@ -19,8 +19,10 @@ is its own CI step.
 
 ## Contract tests
 
-The runtime publishes its contract as
-`@bunny.net/api-client-effect-runtime/testing`:
+Each Effect runtime publishes its contract as
+`@bunny.net/api-client-effect-runtime/testing` (Effect 3) and
+`@bunny.net/api-client-effect-v4-runtime/testing` (Effect 4), the same cases
+with the same names:
 
 ```ts
 import {
@@ -61,7 +63,18 @@ documented method/path/query and API-key header only; success decoding; typed
 `HttpClientError` **without the credential in any rendering**; `baseUrl`
 override. The last two found real defects in the runtime on first run (the key
 leaked through `@effect/platform`'s request rendering, and `Schema.Date` inputs
-were decoded instead of encoded).
+were decoded instead of encoded). Decoded values are compared as JSON with
+sorted keys, because property order follows the document a client was generated
+from and is not part of the contract. Both Effect runtimes pin, beside the
+contract, that a transport failure and a response failure render without the
+credential and that each operation opens one `bunny.<operation>` span
+(`test/redaction.test.ts` on Effect 3, `test/effect4.semantics.test.ts` on
+Effect 4). The Effect 4 file also pins what its port relies on: no span, ours or
+the HTTP client's, carries the credential under a header, a cookie or a query
+scheme, with header capture off and on; `R = never` without a cast, and a schema
+needing a service is not a `ServiceFreeCodec`; the decoded types of every
+constructor the generator emits for Effect 4; the decode-error message; binary
+bodies over a socket; and `Config.Redacted`.
 
 Write a contract test when there is more than one implementation of the same
 interface, or when a generated client must behave like every other one. Extend
@@ -79,7 +92,8 @@ than an example:
 - `packages/openapi-effect/test/breaking.property.test.ts` — a spec never breaks
   against itself, additive edits never break, removing an operation is reported
   as exactly that.
-- `packages/api-client-effect-runtime/test/operation.property.test.ts` and
+- `packages/api-client-effect-runtime/test/operation.property.test.ts`,
+  `packages/api-client-effect-v4-runtime/test/operation.property.test.ts` and
   `packages/api-client-zod-runtime/test/operation.property.test.ts` — path and
   query values survive URL encoding for any string.
 
@@ -89,13 +103,22 @@ the specific behaviours a reader needs to see.
 ## Snapshot tests
 
 `packages/openapi-effect/test/codegen.snapshot.test.ts` writes the generator's
-output for the fixture specs, in both emit modes, to
+output for the fixture specs, in both emit modes and for both targets
+(`*.effect-v4.snap.ts` for Effect 4, service mode only), to
 `test/__snapshots__/*.snap.ts` with `toMatchFileSnapshot`;
 `packages/openapi-zod/test/codegen.snapshot.test.ts` does the same for the Zod
 generator on the same fixtures. A failing snapshot is either a deliberate
 codegen change (review the diff, then `pnpm test:snapshot -u`) or an accident.
 Snapshot only output that is meant to be stable and whose diff a reviewer can
 read; do not snapshot live API responses.
+
+A snapshot proves stability, not that the emitted code compiles, so
+`pnpm example:check` also runs `scripts/stage-gates.ts`, which copies each
+target's service-mode snapshots into `examples/codegen-gate-<target>/src/` (a
+private workspace member depending on that Effect major and its runtime; the
+folder is gitignored) and type-checks them there. A snapshot cannot be checked
+where it sits: a bare `effect` import resolves from the file's own directory,
+and the client snapshots import `./schemas.ts`.
 
 ## Naming
 

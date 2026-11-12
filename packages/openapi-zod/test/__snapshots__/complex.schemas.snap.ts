@@ -19,6 +19,30 @@ export const DateTime = z.codec(z.string(), z.date(), {
   },
   encode: (date) => date.toISOString(),
 });
+export const Coordinates = z.tuple([z.number(), z.number()]);
+
+export type Coordinates = z.infer<typeof Coordinates>;
+
+export const Labels = z.object({
+    kind: z.string().optional()
+  }).catchall(z.string());
+
+export type Labels = z.infer<typeof Labels>;
+
+export const Trail = z.tuple([z.string()], z.int());
+
+export type Trail = z.infer<typeof Trail>;
+
+export const Asset = z.looseObject({
+    id: z.uuid(),
+    bytes: z.instanceof(Uint8Array).optional(),
+    where: Coordinates.optional(),
+    trail: Trail.optional(),
+    labels: Labels.optional()
+  });
+
+export type Asset = z.infer<typeof Asset>;
+
 export const Attachment = z.looseObject({
     name: z.string(),
     size: z.int().optional()

@@ -30,7 +30,10 @@ must be REGISTERED, and check each:
 - the flavour's umbrella: `mod.ts` namespace and `package.json` dependency
 - `examples/deno-consumer`: `package.json` runtime deps and a use in `main.ts`
 - the root `README.md` bullet list and `docs/agent_development.md` layout
-- the `pnpm-workspace.yaml` `catalog:` for a new peer range
+- the `pnpm-workspace.yaml` catalogs for a new peer range: `catalog:effect-v3`,
+  `catalog:effect-v4` or the default `catalog:` for `zod`; an Effect 4 package
+  also goes into the explicit list in `scripts/stage-consumer.ts` and its
+  example
 - `.github/workflows/ci.yml` and `deno.yml` if a new task must gate
 
 `docs/agent_development.md` "Adding a library" is the checklist; a change that

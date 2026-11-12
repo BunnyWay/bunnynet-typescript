@@ -75,7 +75,7 @@ of names on purpose. Report the four that a user must know and cannot find.
 pre-arguing a design choice nobody has questioned is noise in a README and
 belongs, if anywhere, in `docs/` or a reviewer file.
 
-**The two flavours' READMEs are parallel on purpose.** Identical sentences in
+**The three flavours' READMEs are parallel on purpose.** Identical sentences in
 `api-client-effect-core` and `api-client-zod-core` are not duplication to
 report; a sentence true of one and copied unchanged into the other is.
 

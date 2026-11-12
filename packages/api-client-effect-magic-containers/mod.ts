@@ -17,7 +17,7 @@
  * per-operation response TYPE aliases the client generates, which makes
  * a double `export *` ambiguous. Component schemas (from `schemas.ts`)
  * are the canonical shapes consumers want, so we export those wholesale
- * and re-export only the client's RUNTIME surface (`makeClient` etc.).
+ * and re-export only the client's RUNTIME surface (the service class and `securitySchemes`).
  * The per-op response aliases stay internal to `client.ts`; consumers
  * read responses structurally.
  *

@@ -259,13 +259,27 @@ export interface ContractCase {
 
 const KEY = "contract-secret-key-9f1c";
 
+/** JSON with object keys sorted at every depth: equality of decoded values must not depend on property order. */
+const canonicalJson = (value: unknown): string =>
+  JSON.stringify(
+    value,
+    (_key, v: unknown) =>
+      v !== null && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0
+          ),
+        )
+        : v,
+  );
+
 const assertSameJson = (
   actual: unknown,
   expected: unknown,
   what: string,
 ): void => {
-  const a = JSON.stringify(actual);
-  const e = JSON.stringify(expected);
+  const a = canonicalJson(actual);
+  const e = canonicalJson(expected);
   assert.equal(a, e, `${what}: expected ${e}, got ${a}`);
 };
 

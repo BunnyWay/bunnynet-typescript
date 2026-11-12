@@ -10,6 +10,13 @@
     "@bunny.net/api-client-effect-storage": "./packages/api-client-effect-storage/mod.ts",
     "@bunny.net/api-client-effect": "./packages/api-client-effect/mod.ts",
     "@bunny.net/openapi-effect": "./packages/openapi-effect/mod.ts",
+    "@bunny.net/api-client-effect-v4-runtime/testing": "./packages/api-client-effect-v4-runtime/src/testing.ts",
+    "@bunny.net/api-client-effect-v4-runtime": "./packages/api-client-effect-v4-runtime/mod.ts",
+    "@bunny.net/api-client-effect-v4-core": "./packages/api-client-effect-v4-core/mod.ts",
+    "@bunny.net/api-client-effect-v4-compute": "./packages/api-client-effect-v4-compute/mod.ts",
+    "@bunny.net/api-client-effect-v4-magic-containers": "./packages/api-client-effect-v4-magic-containers/mod.ts",
+    "@bunny.net/api-client-effect-v4-storage": "./packages/api-client-effect-v4-storage/mod.ts",
+    "@bunny.net/api-client-effect-v4": "./packages/api-client-effect-v4/mod.ts",
     "@bunny.net/api-client-zod-runtime/testing": "./packages/api-client-zod-runtime/src/testing.ts",
     "@bunny.net/api-client-zod-runtime": "./packages/api-client-zod-runtime/mod.ts",
     "@bunny.net/api-client-zod-core": "./packages/api-client-zod-core/mod.ts",
@@ -21,10 +28,10 @@
     "@bunny.net/openapi-zod": "./packages/openapi-zod/mod.ts"
   },
   "tasks": {
-    "check": "deno check packages/api-client-effect-runtime/mod.ts packages/api-client-effect-core/mod.ts packages/api-client-effect-compute/mod.ts packages/api-client-effect-magic-containers/mod.ts packages/api-client-effect-storage/mod.ts packages/api-client-effect/mod.ts packages/api-client-zod-runtime/mod.ts packages/api-client-zod-core/mod.ts packages/api-client-zod-compute/mod.ts packages/api-client-zod-magic-containers/mod.ts packages/api-client-zod-storage/mod.ts packages/api-client-zod/mod.ts packages/openapi-effect/mod.ts packages/openapi-effect/openapi.ts packages/openapi-effect/src/cli.ts packages/openapi-zod/mod.ts packages/openapi-zod/src/cli.ts scripts/specs.ts scripts/version.ts scripts/canonical.ts scripts/fix-dts-extensions.ts scripts/stage-consumer.ts",
+    "check": "deno check packages/api-client-effect-runtime/mod.ts packages/api-client-effect-core/mod.ts packages/api-client-effect-compute/mod.ts packages/api-client-effect-magic-containers/mod.ts packages/api-client-effect-storage/mod.ts packages/api-client-effect/mod.ts packages/api-client-effect-v4-runtime/mod.ts packages/api-client-effect-v4-core/mod.ts packages/api-client-effect-v4-compute/mod.ts packages/api-client-effect-v4-magic-containers/mod.ts packages/api-client-effect-v4-storage/mod.ts packages/api-client-effect-v4/mod.ts packages/api-client-zod-runtime/mod.ts packages/api-client-zod-core/mod.ts packages/api-client-zod-compute/mod.ts packages/api-client-zod-magic-containers/mod.ts packages/api-client-zod-storage/mod.ts packages/api-client-zod/mod.ts packages/openapi-effect/mod.ts packages/openapi-effect/openapi.ts packages/openapi-effect/src/cli.ts packages/openapi-zod/mod.ts packages/openapi-zod/src/cli.ts scripts/specs.ts scripts/version.ts scripts/canonical.ts scripts/fix-dts-extensions.ts scripts/stage-consumer.ts scripts/stage-gates.ts",
     "test": "deno run -A npm:vitest run",
     "lint": "deno lint",
-    "example": "deno run -A scripts/stage-consumer.ts && deno check examples/deno-consumer/main.ts && deno run -A examples/deno-consumer/main.ts",
+    "example": "deno run -A scripts/stage-consumer.ts && deno check examples/deno-consumer/main.ts && deno run -A examples/deno-consumer/main.ts && deno check examples/deno-consumer-effect-v4/main.ts && deno run -A examples/deno-consumer-effect-v4/main.ts",
     "verify": "deno fmt --check && deno task lint && deno task check && deno task test && deno task example"
   },
   "lint": {
@@ -33,7 +40,9 @@
       "packages/*/src/generated/",
       "packages/openapi-effect/fixtures/",
       "packages/openapi-effect/test/",
-      "packages/openapi-zod/test/"
+      "packages/openapi-zod/test/",
+      "examples/codegen-gate-effect-v3/src/",
+      "examples/codegen-gate-effect-v4/src/"
     ],
     "rules": {
       "exclude": [
@@ -52,7 +61,9 @@
       "packages/openapi-effect/test/__snapshots__/",
       "packages/openapi-zod/test/__snapshots__/",
       ".reviews/",
-      "pnpm-lock.yaml"
+      "pnpm-lock.yaml",
+      "examples/codegen-gate-effect-v3/src/",
+      "examples/codegen-gate-effect-v4/src/"
     ]
   }
 }

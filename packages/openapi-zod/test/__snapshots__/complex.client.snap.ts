@@ -245,6 +245,31 @@ const attachToNoteOperation: OperationDescriptor<typeof AttachToNoteSuccessSchem
     contentType: "application/json",
     success: AttachToNoteSuccessSchemas,
   };
+export const GetAssetInput = z.object({
+    path: z.object({
+      id: z.uuid()
+    })
+  });
+
+export type GetAssetInput = z.infer<typeof GetAssetInput>;
+
+export const GetAssetResponseStatus200 = Schemas.Asset;
+const GetAssetSuccessSchemas = {
+    "200": { schema: GetAssetResponseStatus200, kind: "json" },
+  } as const;
+
+export type GetAssetSuccess = ResponseUnion<typeof GetAssetSuccessSchemas>;
+export type GetAssetError = never;
+export type GetAssetResponse = GetAssetSuccess | GetAssetError;
+export type GetAssetFailure = never;
+
+const getAssetOperation: OperationDescriptor<typeof GetAssetSuccessSchemas> = {
+    name: "getAsset",
+    method: "GET",
+    path: "/assets/{id}",
+    input: GetAssetInput,
+    success: GetAssetSuccessSchemas,
+  };
 /**
  * The operations of `Fixture`, one method per spec operation. Each
  * resolves with `{ status, value }` and rejects with the operation's own
@@ -260,6 +285,7 @@ export interface Fixture {
   readonly downloadFile: (input: DownloadFileInput) => Promise<DownloadFileSuccess>
   readonly uploadFile: (input: UploadFileInput) => Promise<UploadFileSuccess>
   readonly attachToNote: (input: AttachToNoteInput) => Promise<AttachToNoteSuccess>
+  readonly getAsset: (input: GetAssetInput) => Promise<GetAssetSuccess>
 }
 /**
  * Create a `Fixture` client over `fetch` with the API key. Pass `baseUrl` to target
@@ -277,5 +303,6 @@ export const createFixture = (options: ClientOptions & { readonly accessKey: str
     downloadFile: (input) => executeOperation(ctx, downloadFileOperation, input),
     uploadFile: (input) => executeOperation(ctx, uploadFileOperation, input),
     attachToNote: (input) => executeOperation(ctx, attachToNoteOperation, input),
+    getAsset: (input) => executeOperation(ctx, getAssetOperation, input),
   }
 }

@@ -1,0 +1,268 @@
+import { describe, expect, it } from "vitest";
+import { Effect, Layer, Redacted, Result, Schema } from "effect";
+import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import {
+  BunnyCredentials,
+  BunnyDecodeError,
+  BunnyInputError,
+  BunnyResponseError,
+  BunnyUnexpectedStatusError,
+  type ClientContext,
+  executeOperation,
+  type OperationDescriptor,
+} from "../mod.ts";
+
+/** Records the outgoing request and answers with a canned Response. */
+const stubHttp = (
+  reply: (req: HttpClientRequest.HttpClientRequest) => Response,
+) => {
+  const seen: HttpClientRequest.HttpClientRequest[] = [];
+  const client = HttpClient.make((request) =>
+    Effect.sync(() => {
+      seen.push(request);
+      return HttpClientResponse.fromWeb(request, reply(request));
+    })
+  );
+  return { client, seen };
+};
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+const Zone = Schema.Struct({ Id: Schema.Number, Name: Schema.String });
+const ApiError = Schema.Struct({ ErrorKey: Schema.String });
+
+const getZone = {
+  name: "getZone",
+  method: "GET",
+  path: "/pullzone/{id}",
+  baseUrl: "https://api.example.test",
+  security: { type: "apiKey", in: "header", name: "AccessKey" },
+  input: Schema.Struct({
+    path: Schema.Struct({ id: Schema.Number }),
+    query: Schema.optional(
+      Schema.Struct({ tags: Schema.optional(Schema.Array(Schema.String)) }),
+    ),
+  }),
+  success: { 200: { schema: Zone, kind: "json" } },
+  error: { 404: { schema: ApiError, kind: "json" } },
+} as const satisfies OperationDescriptor<
+  { 200: { schema: typeof Zone; kind: "json" } },
+  { 404: { schema: typeof ApiError; kind: "json" } }
+>;
+
+const ctxWith = (
+  http: HttpClient.HttpClient,
+  options: ClientContext["options"] = {},
+): ClientContext => ({
+  http,
+  credentials: { accessKey: Redacted.make("secret-key") },
+  options,
+});
+
+const run = <A, E>(effect: Effect.Effect<A, E, never>) =>
+  Effect.runPromise(Effect.result(effect));
+
+describe("executeOperation", () => {
+  it("builds the URL from path + query params, sets the API key header, decodes the success body", async () => {
+    const { client, seen } = stubHttp(() => json(200, { Id: 7, Name: "zone" }));
+    const result = await run(
+      executeOperation(ctxWith(client), getZone, {
+        path: { id: 7 },
+        query: { tags: ["a", "b"] },
+      }),
+    );
+    expect(result).toEqual(
+      Result.succeed({ status: 200, value: { Id: 7, Name: "zone" } }),
+    );
+    expect(seen).toHaveLength(1);
+    expect(seen[0].method).toBe("GET");
+    expect(seen[0].url).toBe("https://api.example.test/pullzone/7");
+    expect(seen[0].urlParams.params).toEqual([["tags", "a"], ["tags", "b"]]);
+    expect(seen[0].headers["accesskey"]).toBe("secret-key");
+  });
+
+  it("ClientOptions.baseUrl overrides the spec's server URL", async () => {
+    const { client, seen } = stubHttp(() => json(200, { Id: 1, Name: "x" }));
+    await run(
+      executeOperation(
+        ctxWith(client, { baseUrl: "https://staging.example.test/api/" }),
+        getZone,
+        {
+          path: { id: 1 },
+        },
+      ),
+    );
+    expect(seen[0].url).toBe("https://staging.example.test/api/pullzone/1");
+  });
+
+  it("fails with a typed BunnyResponseError for a documented error status", async () => {
+    const { client } = stubHttp(() =>
+      json(404, { ErrorKey: "pullzone.not_found" })
+    );
+    const result = await run(
+      executeOperation(ctxWith(client), getZone, { path: { id: 404 } }),
+    );
+    expect(Result.isFailure(result)).toBe(true);
+    const error = (result as Result.Failure<unknown, unknown>).failure;
+    expect(error).toBeInstanceOf(BunnyResponseError);
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 404,
+      value: { ErrorKey: "pullzone.not_found" },
+    });
+  });
+
+  it("fails with BunnyUnexpectedStatusError for an undocumented status, carrying the parsed body", async () => {
+    const { client } = stubHttp(() => json(503, { Message: "down" }));
+    const result = await run(
+      executeOperation(ctxWith(client), getZone, { path: { id: 1 } }),
+    );
+    const error = (result as Result.Failure<unknown, unknown>).failure;
+    expect(error).toBeInstanceOf(BunnyUnexpectedStatusError);
+    expect((error as BunnyUnexpectedStatusError).status).toBe(503);
+    expect((error as BunnyUnexpectedStatusError).body).toEqual({
+      Message: "down",
+    });
+  });
+
+  it("fails with BunnyDecodeError when a documented status carries a body the schema rejects (spec drift)", async () => {
+    const { client } = stubHttp(() =>
+      json(200, { Id: "not-a-number", Name: "x" })
+    );
+    const result = await run(
+      executeOperation(ctxWith(client), getZone, { path: { id: 1 } }),
+    );
+    const error = (result as Result.Failure<unknown, unknown>).failure;
+    expect(error).toBeInstanceOf(BunnyDecodeError);
+    expect((error as BunnyDecodeError).status).toBe(200);
+  });
+
+  it("fails with BunnyInputError before sending anything when the input is invalid", async () => {
+    const { client, seen } = stubHttp(() => json(200, {}));
+    const result = await run(
+      executeOperation(ctxWith(client), getZone, { path: { id: "nope" } }),
+    );
+    expect((result as Result.Failure<unknown, unknown>).failure).toBeInstanceOf(
+      BunnyInputError,
+    );
+    expect(seen).toHaveLength(0);
+  });
+
+  it("sends a JSON body with the right content type and reads an empty response", async () => {
+    const { client, seen } = stubHttp(() =>
+      new Response(null, { status: 204 })
+    );
+    const createZone = {
+      name: "createZone",
+      method: "POST",
+      path: "/pullzone",
+      baseUrl: "https://api.example.test",
+      input: Schema.Struct({ body: Schema.Struct({ Name: Schema.String }) }),
+      contentType: "application/json",
+      success: { 204: { schema: Schema.Undefined, kind: "empty" } },
+    } as const satisfies OperationDescriptor<
+      { 204: { schema: typeof Schema.Undefined; kind: "empty" } }
+    >;
+    const result = await run(
+      executeOperation(ctxWith(client), createZone, { body: { Name: "n" } }),
+    );
+    expect(result).toEqual(Result.succeed({ status: 204, value: undefined }));
+    expect(seen[0].headers["content-type"]).toBe("application/json");
+    const body = seen[0].body;
+    expect(body._tag).toBe("Uint8Array");
+    expect(new TextDecoder().decode((body as { body: Uint8Array }).body)).toBe(
+      '{"Name":"n"}',
+    );
+  });
+
+  it("encodes a basic credential as base64 user:password and a cookie key as a Cookie header", async () => {
+    const { client, seen } = stubHttp(() => json(200, { Id: 1, Name: "x" }));
+    const basic = {
+      ...getZone,
+      security: { type: "http", scheme: "basic" },
+    } as const;
+    const cookie = {
+      ...getZone,
+      security: { type: "apiKey", in: "cookie", name: "session" },
+    } as const;
+    const ctx: ClientContext = {
+      ...ctxWith(client),
+      credentials: { accessKey: Redacted.make("user:pässword") },
+    };
+    await run(executeOperation(ctx, basic, { path: { id: 1 } }));
+    await run(executeOperation(ctx, cookie, { path: { id: 1 } }));
+    expect(seen[0]!.headers["authorization"]).toBe(
+      `Basic ${Buffer.from("user:pässword", "utf8").toString("base64")}`,
+    );
+    expect(seen[1]!.headers["cookie"]).toBe("session=user%3Ap%C3%A4ssword");
+    expect(seen[1]!.headers["session"]).toBeUndefined();
+  });
+
+  it("sends an octet-stream body as bytes, or as the text itself for a string, never as JSON", async () => {
+    const { client, seen } = stubHttp(() =>
+      new Response(null, { status: 201 })
+    );
+    const upload = {
+      name: "upload",
+      method: "PUT",
+      path: "/files/{name}",
+      baseUrl: "https://api.example.test",
+      contentType: "application/octet-stream",
+      input: Schema.Struct({
+        path: Schema.Struct({ name: Schema.String }),
+        body: Schema.Union([Schema.Uint8Array, Schema.String]),
+      }),
+      success: { 201: { schema: Schema.Undefined, kind: "empty" } },
+      error: {},
+    } as const satisfies OperationDescriptor<
+      { 201: { schema: typeof Schema.Undefined; kind: "empty" } },
+      Record<never, never>
+    >;
+    const ctx = ctxWith(client);
+    await run(executeOperation(ctx, upload, {
+      path: { name: "a" },
+      body: new Uint8Array([1, 2, 3]),
+    }));
+    await run(executeOperation(ctx, upload, {
+      path: { name: "b" },
+      body: 'line 1\nline "2"',
+    }));
+    const bodyOf = (i: number) => seen[i]!.body;
+    expect(bodyOf(0)._tag).toBe("Uint8Array");
+    expect(
+      Array.from((bodyOf(0) as { body: Uint8Array }).body),
+    ).toEqual([1, 2, 3]);
+    const text = bodyOf(1) as { body: Uint8Array; contentType: string };
+    expect(new TextDecoder().decode(text.body)).toBe('line 1\nline "2"');
+    expect(text.contentType).toBe("application/octet-stream");
+  });
+
+  it("never reveals the credential through stringification of the context", () => {
+    const ctx = ctxWith(stubHttp(() => json(200, {})).client);
+    expect(JSON.stringify(ctx.credentials)).not.toContain("secret-key");
+    expect(String(ctx.credentials.accessKey)).not.toContain("secret-key");
+  });
+});
+
+describe("BunnyCredentials", () => {
+  it("layer() wraps a raw string in Redacted; fromEnv() reads configuration", async () => {
+    const fromLayer = await Effect.runPromise(
+      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+        Effect.provide(BunnyCredentials.layer("abc")),
+      ),
+    );
+    expect(fromLayer).toBe("abc");
+    process.env["BUNNY_TEST_KEY"] = "from-env";
+    const fromEnv = await Effect.runPromise(
+      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+        Effect.provide(BunnyCredentials.fromEnv("BUNNY_TEST_KEY")),
+      ),
+    );
+    expect(fromEnv).toBe("from-env");
+    delete process.env["BUNNY_TEST_KEY"];
+    void Layer;
+  });
+});

@@ -1,13 +1,16 @@
 # Spec sync, versions and breaking changes
 
-The `@bunny.net/api-client-effect-<surface>` and
+The `@bunny.net/api-client-effect-<surface>`,
+`@bunny.net/api-client-effect-v4-<surface>` and
 `@bunny.net/api-client-zod-<surface>` packages are generated from Bunny's public
-OpenAPI specs, one spec feeding both flavours. `specs.json` is the registry;
+OpenAPI specs, one spec feeding every flavour. `specs.json` is the registry;
 `specs/<name>.json` is the canonical snapshot (sorted keys) of the document each
-client was generated from; the code itself comes from the live fetch, so
-regenerating from the snapshot reproduces it up to key order (the order of
+client was generated from; the code itself comes from the live fetch (a new
+flavour's first generation excepted, which comes from the snapshot), so
+regenerating from the snapshot reproduces it up to key order: the order of
 properties inside structs and object literals, which also shows in `Object.keys`
-of a decoded value; a contract test that compares serialised values notices).
+of a decoded value but not in the Effect contract tests, which compare JSON with
+sorted keys (the Zod contract still compares in order).
 
 ## The loop
 
@@ -15,14 +18,14 @@ of a decoded value; a contract test that compares serialised values notices).
 daily cron ──▶ specs:check --only <name>      exit 0: unchanged, done · exit 2: could not tell, job fails
                       │ exit 1: drifted
                       ▼
-               specs:sync <name>              fetch once → codegen (both flavours) → snapshot → diff old/new → version → summary
+               specs:sync <name>              fetch once → codegen (every flavour) → snapshot → diff old/new → version → summary
                       │
                       ▼
                build + test ──▶ PR on specs/<name>/<date>   title ends with [breaking] when the minor moved
 ```
 
 One pull request per spec and fetch day, on `specs/<name>/<YYYY-MM-DD>`,
-carrying both flavours at the same version; a second drift on the same day
+carrying every flavour at the same version; a second drift on the same day
 updates that day's PR, and a drift on a later day opens a new one and closes the
 older open one as superseded. Merging a PR is the release of its version, with
 one delay: the release workflow publishes only while no changeset is pending, so
@@ -66,21 +69,26 @@ sections written in the words of the generated code (`Zone.Name`, `getZone`). A
 documentation-only change still publishes, since the descriptions flow into the
 generated doc comments; a diff that lists nothing although the hash moved says
 the spec moved in parts the generator does not read. `restamp` adds a section
-saying the code did not change. The file ships in the tarball. One exception to
-"changesets never touch these files": when a runtime major takes a client's peer
-range out of range, `changeset version` bumps the client and writes its own
-section before `restamp` replaces the version, so a heading for a version that
-was never published stays in the file as history.
+saying the code did not change, or, with
+`--changed packages/<dir> --body <text>`, the given text for the packages whose
+code moved and a "republished with its siblings" sentence for the others, since
+one spec entry has one version and all its packages move together. The file
+ships in the tarball. One exception to "changesets never touch these files":
+when a runtime major takes a client's peer range out of range,
+`changeset version` bumps the client and writes its own section before `restamp`
+replaces the version, so a heading for a version that was never published stays
+in the file as history.
 
 ## When the spec major moves
 
-The umbrellas (`api-client-effect`, `api-client-zod`) depend on the clients with
-`workspace:^`, so their published range is caret on the client's current major.
-Breaking spec changes raise the minor and stay inside that range; nothing else
-needs to move. A new spec major (`1.x` → `2.0.<time>`) leaves the range, and the
-sync does not touch the umbrellas: add a changeset to each umbrella in the sync
-PR (or right after) so they republish with the new range. Until then an install
-of the umbrella resolves the last `1.x` client.
+The umbrellas (`api-client-effect`, `api-client-effect-v4`, `api-client-zod`)
+depend on the clients with `workspace:^`, so their published range is caret on
+the client's current major. Breaking spec changes raise the minor and stay
+inside that range; nothing else needs to move. A new spec major (`1.x` →
+`2.0.<time>`) leaves the range, and the sync does not touch the umbrellas: add a
+changeset to each umbrella in the sync PR (or right after) so they republish
+with the new range. Until then an install of the umbrella resolves the last
+`1.x` client.
 
 ## What counts as breaking
 
@@ -131,7 +139,7 @@ A shared schema referenced from many operations is reported once per direction.
 | `specs.json`                              | registry: url, packages (one per flavour), hash, `specVersion`, `fetchedAt`, `packageVersion` |
 | `specs/<name>.json`                       | canonical snapshot (sorted keys), the diff baseline                                           |
 | `specs/patches/<name>.json`               | merge patch applied before generation, for defects in the upstream spec                       |
-| `scripts/specs.ts`                        | `check`, `record`, `sync`, `restamp`                                                          |
+| `scripts/specs.ts`                        | `check`, `record`, `sync`, `restamp`, `adopt` (first version of a new flavour)                |
 | `scripts/changelog.ts`                    | the CHANGELOG.md sections the sync writes, unit-tested                                        |
 | `scripts/version.ts`                      | the version arithmetic, unit-tested                                                           |
 | `packages/openapi-effect/src/breaking.ts` | the rules, one test each in `test/breaking.test.ts`                                           |

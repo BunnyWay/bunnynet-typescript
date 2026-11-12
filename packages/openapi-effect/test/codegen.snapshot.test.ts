@@ -37,5 +37,18 @@ describe("codegen snapshots", () => {
         snap(`${name}.service.client.snap.ts`),
       );
     });
+
+    it(`${name}: Effect 4 service mode`, async () => {
+      const result = await generateFromOpenApi(fixturePath(name), {
+        target: "effect-v4",
+        service: { name: "Fixture", tagId: "@test/fixture/Fixture" },
+      });
+      await expect(result.schemas).toMatchFileSnapshot(
+        snap(`${name}.service.schemas.effect-v4.snap.ts`),
+      );
+      await expect(result.client).toMatchFileSnapshot(
+        snap(`${name}.service.client.effect-v4.snap.ts`),
+      );
+    });
   }
 });

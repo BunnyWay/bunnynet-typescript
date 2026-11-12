@@ -18,3 +18,6 @@ If you use the packages rather than work on them, the root
 [README.md](../README.md) and each package's README are what you want. The
 review process and the rules the repository holds itself to are in
 [CLAUDE.md](../CLAUDE.md) and the prompts under [reviewer/](../reviewer/).
+
+`plans/` holds the dated design records of larger changes, written before the
+work and kept as the record of the decisions they settled.
