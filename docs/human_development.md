@@ -8,22 +8,25 @@ and reviewers, and you will want it when something behaves unexpectedly.
 
 ## What you are working on
 
-The repository publishes TypeScript clients for Bunny's public APIs in two
-flavours, one built on [Effect](https://effect.website) and one on
-[Zod](https://zod.dev). There are two kinds of packages, and the difference
-decides how you work on them:
+The repository publishes TypeScript clients for Bunny's public APIs in three
+flavours: two built on [Effect](https://effect.website), one per Effect major
+(`api-client-effect-*` for Effect 3, `api-client-effect-v4-*` for Effect 4), and
+one on [Zod](https://zod.dev). There are two kinds of packages, and the
+difference decides how you work on them:
 
 - **Generated clients** (`api-client-effect-<surface>`,
-  `api-client-zod-<surface>` for `core`, `compute`, `magic-containers` and
-  `storage`). Their code is produced from Bunny's OpenAPI specs by the
-  generators in this repository. You never edit it, and you never choose its
-  version: a daily job regenerates it when Bunny changes a spec, and the version
-  is derived from the spec and the fetch time.
-- **Hand-maintained packages**: the two runtimes the clients run on
-  (`api-client-effect-runtime`, `api-client-zod-runtime`), the two umbrellas
-  (`api-client-effect`, `api-client-zod`) and the two generators
-  (`openapi-effect`, `openapi-zod`). These are ordinary libraries: you edit
-  them, write tests, and describe the change in a changeset.
+  `api-client-effect-v4-<surface>`, `api-client-zod-<surface>` for `core`,
+  `compute`, `magic-containers` and `storage`). Their code is produced from
+  Bunny's OpenAPI specs by the generators in this repository. You never edit it,
+  and you never choose its version: a daily job regenerates it when Bunny
+  changes a spec, and the version is derived from the spec and the fetch time.
+- **Hand-maintained packages**: the three runtimes the clients run on
+  (`api-client-effect-runtime`, `api-client-effect-v4-runtime`,
+  `api-client-zod-runtime`), the three umbrellas (`api-client-effect`,
+  `api-client-effect-v4`, `api-client-zod`) and the two generators
+  (`openapi-effect`, which emits both Effect flavours, and `openapi-zod`). These
+  are ordinary libraries: you edit them, write tests, and describe the change in
+  a changeset.
 
 Everything is plain ESM that runs on Node, Bun and Deno. The repository itself
 runs on Node with pnpm, and Deno runs the same tests and example in CI to prove
@@ -48,7 +51,7 @@ needed to run the Deno CI job locally.
 2. Run the gate before you consider it done:
 
    ```
-   pnpm verify         # registry, build, both linters, tests, consumer example, publish dry-run
+   pnpm verify         # registry, build, both linters, tests, consumer examples, publish dry-run
    deno task verify    # the same on Deno
    ```
 
@@ -65,7 +68,7 @@ on disk, which are the old output until you regenerate.
 
 ```
 pnpm build                    # the Zod generator loads the Effect front end from dist/
-pnpm codegen                  # every client, both flavours, from the live specs
+pnpm codegen                  # every client, every flavour, from the live specs
 ```
 
 ## Where things live
@@ -74,13 +77,18 @@ pnpm codegen                  # every client, both flavours, from the live specs
 packages/
 ├── api-client-effect-<surface>/   # generated Effect client; src/generated/ is codegen output
 ├── api-client-zod-<surface>/      # generated Zod client, same layout
+├── api-client-effect-v4-<surface>/ # the same for Effect 4
 ├── api-client-effect-runtime/     # credentials, errors, the operation executor over HttpClient
+├── api-client-effect-v4-runtime/  # the Effect 4 port of the runtime
 ├── api-client-zod-runtime/        # errors and the operation executor over fetch
-├── api-client-effect/             # umbrella over the Effect clients and runtime
+├── api-client-effect/             # umbrella over the Effect 3 clients and runtime
+├── api-client-effect-v4/          # umbrella over the Effect 4 clients and runtime
 ├── api-client-zod/                # umbrella over the Zod clients and runtime
 ├── openapi-effect/                # the Effect generator; /openapi is the front end both share
 └── openapi-zod/                   # the Zod generator
 examples/deno-consumer/            # a consumer of the packed tarballs, run on Node and Deno
+examples/deno-consumer-effect-v4/  # the same for the Effect 4 packages
+examples/codegen-gate-<target>/    # type-check the generator's snapshots against each Effect major
 scripts/                           # specs.ts (spec registry), build helpers
 specs.json, specs/                 # the spec registry and the snapshot each client came from
 specs/patches/                     # corrections applied to a spec before generation
@@ -94,9 +102,9 @@ Three situations come up. Each has one right place for the fix, and all of them
 survive the next regeneration.
 
 - **Bunny's spec is wrong or incomplete.** A response documented without a body,
-  a wrong type. Write a JSON merge patch in `specs/patches/<name>.json`; both
-  codegen tasks of that spec apply it. The storage download and the core invoice
-  PDF are the standing examples.
+  a wrong type. Write a JSON merge patch in `specs/patches/<name>.json`; every
+  codegen task of that spec applies it. The storage download and the core
+  invoice PDF are the standing examples.
 - **The live API disagrees with a correct spec.** A `null` where the spec says
   `number`. Put a corrected schema in a `patches.ts` next to the package's
   `mod.ts` and re-export it from the barrel under the generated name.
@@ -115,7 +123,7 @@ counts as a breaking change and how the minor moves.
 
 ## Adding a surface or a library
 
-A new Bunny API gets two packages, one per flavour, generated from one spec
+A new Bunny API gets three packages, one per flavour, generated from one spec
 entry in `specs.json`. A new hand-maintained library gets a `package.json`, a
 `tsconfig.json` extending the base one, and entries in the root build, check and
 example configuration. The exact steps, with the fields each file needs, are in
@@ -143,7 +151,8 @@ so read it as a second pair of eyes, not as a gate to be argued with.
   the PR needs no changeset. One exception: while a version pull request is
   open, nothing publishes, so a sync merged in that window ships together with
   the version PR.
-- `pnpm publish:dry-run` shows exactly what would ship from each package.
+- `pnpm publish:dry-run` lists the packages whose version is not on npm yet;
+  `pnpm pack` in a package shows its tarball.
 
 The publish credential lives in the `npm` GitHub environment, whose deployment
 branches are `main` only, so no other branch can reach it. Create it and
@@ -174,6 +183,16 @@ git push --follow-tags
 for the one-time password if the account requires one) and tags each version;
 the push sends the tags. Then configure the trusted publisher for each new name
 and set its publishing access to "require 2FA and disallow tokens".
+
+The order matters when a changeset is pending: a new name is hand-published
+before any version PR merges. While changesets are pending, the Release run on
+`main` opens or updates the version PR and publishes nothing, so the merge that
+adds the new packages is green; hand-publish from that `main`
+(`changeset publish` ignores pending changesets and publishes exactly the names
+not on npm), add the trusted publishers, and only then merge the version PR,
+whose Release run publishes the pending bumps over OIDC and skips the new names.
+Merging the version PR first would publish its bump and then fail on the new
+names, leaving that bump on npm without its tag and release.
 
 Two repository settings complete the loop. `main` requires the checks
 `CI (Node)` and `CI (Deno)`, the job names in the two CI workflows; renaming a
