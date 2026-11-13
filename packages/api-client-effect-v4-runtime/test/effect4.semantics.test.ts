@@ -400,11 +400,11 @@ describe("the constructors the generator emits for Effect 4", () => {
 
 describe("BunnyCredentials.fromEnv", () => {
   it("keeps the key Redacted end to end", async () => {
-    process.env["BUNNY_TEST_KEY"] = KEY;
+    process.env["BUNNYNET_TEST_KEY"] = KEY;
     try {
       const credentials = await Effect.runPromise(
         BunnyCredentials.pipe(
-          Effect.provide(BunnyCredentials.fromEnv("BUNNY_TEST_KEY")),
+          Effect.provide(BunnyCredentials.fromEnv("BUNNYNET_TEST_KEY")),
         ),
       );
       expect(Redacted.isRedacted(credentials.accessKey)).toBe(true);
@@ -412,7 +412,7 @@ describe("BunnyCredentials.fromEnv", () => {
       expect(String(credentials.accessKey)).not.toContain(KEY);
       expect(JSON.stringify(credentials)).not.toContain(KEY);
     } finally {
-      delete process.env["BUNNY_TEST_KEY"];
+      delete process.env["BUNNYNET_TEST_KEY"];
     }
   });
 });

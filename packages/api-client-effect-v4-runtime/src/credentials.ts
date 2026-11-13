@@ -26,12 +26,24 @@ export class BunnyCredentials
         : Redacted.make(accessKey),
     });
 
-  /** A layer reading the key from configuration (the environment by default); `BUNNY_API_KEY` unless another name is given. */
+  /**
+   * A layer reading the key from configuration (the environment by default).
+   *
+   * With a name, it reads that name only. Without one, it reads
+   * `BUNNYNET_API_KEY`, then the deprecated `BUNNY_API_KEY` when that is
+   * unset; the fallback goes away in the next major.
+   */
   static readonly fromEnv = (
-    name = "BUNNY_API_KEY",
+    name?: string,
   ): Layer.Layer<BunnyCredentials, Config.ConfigError> =>
     Layer.effect(
       BunnyCredentials,
-      Config.Redacted(name).pipe(Effect.map((accessKey) => ({ accessKey }))),
+      (name === undefined
+        ? Config.Redacted("BUNNYNET_API_KEY").pipe(
+          Config.orElse(() => Config.Redacted("BUNNY_API_KEY")),
+        )
+        : Config.Redacted(name)).pipe(
+          Effect.map((accessKey) => ({ accessKey })),
+        ),
     );
 }

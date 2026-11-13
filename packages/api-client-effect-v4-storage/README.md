@@ -43,7 +43,7 @@ const program = Effect.gen(function* () {
 });
 
 const Live = BunnyStorage.Default.pipe(
-  Layer.provide(BunnyCredentials.fromEnv("BUNNY_STORAGE_PASSWORD")),
+  Layer.provide(BunnyCredentials.fromEnv("BUNNYNET_STORAGE_PASSWORD")),
   Layer.provide(FetchHttpClient.layer),
 );
 

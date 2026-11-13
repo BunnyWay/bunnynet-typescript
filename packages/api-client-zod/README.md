@@ -39,7 +39,7 @@ import {
   BunnyResponseError,
 } from "@bunny.net/api-client-zod";
 
-const accessKey = process.env.BUNNY_API_KEY!;
+const accessKey = process.env.BUNNYNET_API_KEY!;
 const core = BunnyCore.createBunnyCore({ accessKey });
 const compute = BunnyCompute.createBunnyCompute({ accessKey });
 

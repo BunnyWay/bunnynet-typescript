@@ -28,7 +28,7 @@ import { createBunnyMagicContainers } from "@bunny.net/api-client-zod-magic-cont
 import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
 
 const mc = createBunnyMagicContainers({
-  accessKey: process.env.BUNNY_API_KEY!,
+  accessKey: process.env.BUNNYNET_API_KEY!,
 });
 
 try {

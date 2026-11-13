@@ -26,7 +26,9 @@ npm install @bunny.net/api-client-zod-compute zod
 import { createBunnyCompute } from "@bunny.net/api-client-zod-compute";
 import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
 
-const compute = createBunnyCompute({ accessKey: process.env.BUNNY_API_KEY! });
+const compute = createBunnyCompute({
+  accessKey: process.env.BUNNYNET_API_KEY!,
+});
 
 try {
   const scripts = await compute.listEdgeScriptsEndpointListEdgeScriptsByAccount(

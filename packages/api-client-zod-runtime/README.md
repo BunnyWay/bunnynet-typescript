@@ -29,7 +29,7 @@ import {
   BunnyResponseError,
 } from "@bunny.net/api-client-zod-runtime";
 
-const core = createBunnyCore({ accessKey: process.env.BUNNY_API_KEY! });
+const core = createBunnyCore({ accessKey: process.env.BUNNYNET_API_KEY! });
 
 try {
   const zone = await core.pullZonePublicIndex({ path: { id: 123 } });

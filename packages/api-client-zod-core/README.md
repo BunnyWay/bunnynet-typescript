@@ -26,7 +26,7 @@ npm install @bunny.net/api-client-zod-core zod
 import { createBunnyCore } from "@bunny.net/api-client-zod-core";
 import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
 
-const core = createBunnyCore({ accessKey: process.env.BUNNY_API_KEY! });
+const core = createBunnyCore({ accessKey: process.env.BUNNYNET_API_KEY! });
 
 try {
   const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });

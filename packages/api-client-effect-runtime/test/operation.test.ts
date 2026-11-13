@@ -259,14 +259,68 @@ describe("BunnyCredentials", () => {
       ),
     );
     expect(fromLayer).toBe("abc");
-    process.env["BUNNY_TEST_KEY"] = "from-env";
+    process.env["BUNNYNET_TEST_KEY"] = "from-env";
     const fromEnv = await Effect.runPromise(
       Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
-        Effect.provide(BunnyCredentials.fromEnv("BUNNY_TEST_KEY")),
+        Effect.provide(BunnyCredentials.fromEnv("BUNNYNET_TEST_KEY")),
       ),
     );
     expect(fromEnv).toBe("from-env");
-    delete process.env["BUNNY_TEST_KEY"];
+    delete process.env["BUNNYNET_TEST_KEY"];
     void Layer;
+  });
+});
+
+describe("BunnyCredentials.fromEnv() without a name", () => {
+  const read = () =>
+    Effect.runPromise(
+      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+        Effect.provide(BunnyCredentials.fromEnv()),
+      ),
+    );
+  const saved = {
+    current: process.env["BUNNYNET_API_KEY"],
+    legacy: process.env["BUNNY_API_KEY"],
+  };
+  const restore = () => {
+    for (
+      const [name, value] of [
+        ["BUNNYNET_API_KEY", saved.current],
+        ["BUNNY_API_KEY", saved.legacy],
+      ] as const
+    ) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  };
+
+  it("reads BUNNYNET_API_KEY first", async () => {
+    try {
+      process.env["BUNNYNET_API_KEY"] = "current";
+      process.env["BUNNY_API_KEY"] = "legacy";
+      expect(await read()).toBe("current");
+    } finally {
+      restore();
+    }
+  });
+
+  it("falls back to the deprecated BUNNY_API_KEY", async () => {
+    try {
+      delete process.env["BUNNYNET_API_KEY"];
+      process.env["BUNNY_API_KEY"] = "legacy";
+      expect(await read()).toBe("legacy");
+    } finally {
+      restore();
+    }
+  });
+
+  it("fails when neither is set", async () => {
+    try {
+      delete process.env["BUNNYNET_API_KEY"];
+      delete process.env["BUNNY_API_KEY"];
+      await expect(read()).rejects.toThrow();
+    } finally {
+      restore();
+    }
   });
 });

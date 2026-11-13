@@ -43,7 +43,7 @@ const program = Effect.gen(function* () {
 );
 
 const Live = BunnyCore.Default.pipe(
-  Layer.provide(BunnyCredentials.layer(process.env.BUNNY_API_KEY!)),
+  Layer.provide(BunnyCredentials.layer(process.env.BUNNYNET_API_KEY!)),
   Layer.provide(FetchHttpClient.layer),
 );
 
@@ -52,9 +52,10 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(Live))));
 
 `BunnyCredentials.layer(key)` holds one key, as a string or an existing
 `Redacted`; `BunnyCredentials.fromEnv(name)` reads it from configuration,
-`BUNNY_API_KEY` by default. The key is kept `Redacted`, so it never shows up
-through `toString`, `JSON.stringify` or inspection, and it is revealed at one
-place only: when the auth header is set on the outgoing request.
+`BUNNYNET_API_KEY` by default, falling back to the deprecated `BUNNY_API_KEY`
+when it is unset. The key is kept `Redacted`, so it never shows up through
+`toString`, `JSON.stringify` or inspection, and it is revealed at one place
+only: when the auth header is set on the outgoing request.
 
 The errors are all `Data.TaggedError`, so `Effect.catchTag` narrows them:
 

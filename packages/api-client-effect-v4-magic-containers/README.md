@@ -42,7 +42,7 @@ const program = Effect.gen(function* () {
 });
 
 const Live = BunnyMagicContainers.Default.pipe(
-  Layer.provide(BunnyCredentials.fromEnv()), // reads BUNNY_API_KEY
+  Layer.provide(BunnyCredentials.fromEnv()), // reads BUNNYNET_API_KEY
   Layer.provide(FetchHttpClient.layer),
 );
 

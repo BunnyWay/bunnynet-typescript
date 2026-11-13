@@ -51,7 +51,7 @@ snapshot must not be committed.
 
 **The storage password is the credential for the storage clients**, never the
 account key. Both storage READMEs say so; a doc or example that wires
-`BUNNY_API_KEY` into `BunnyStorage` or `createBunnyStorage` teaches the wrong
+`BUNNYNET_API_KEY` into `BunnyStorage` or `createBunnyStorage` teaches the wrong
 secret to the wrong host. The storage spec also declares `AccessKey` as a
 required header parameter on upload, download and delete; the normalizer drops a
 header parameter that names the operation's apiKey scheme, so the credential has

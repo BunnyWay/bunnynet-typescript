@@ -27,7 +27,7 @@ import { createBunnyStorage } from "@bunny.net/api-client-zod-storage";
 import { BunnyResponseError } from "@bunny.net/api-client-zod-runtime";
 
 const storage = createBunnyStorage({
-  accessKey: process.env.BUNNY_STORAGE_PASSWORD!,
+  accessKey: process.env.BUNNYNET_STORAGE_PASSWORD!,
 });
 
 try {

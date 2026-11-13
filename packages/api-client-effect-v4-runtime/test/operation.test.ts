@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { Effect, Layer, Redacted, Result, Schema } from "effect";
+import {
+  ConfigProvider,
+  Effect,
+  Layer,
+  Redacted,
+  Result,
+  Schema,
+} from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import {
   BunnyCredentials,
@@ -255,14 +262,43 @@ describe("BunnyCredentials", () => {
       ),
     );
     expect(fromLayer).toBe("abc");
-    process.env["BUNNY_TEST_KEY"] = "from-env";
+    process.env["BUNNYNET_TEST_KEY"] = "from-env";
     const fromEnv = await Effect.runPromise(
       Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
-        Effect.provide(BunnyCredentials.fromEnv("BUNNY_TEST_KEY")),
+        Effect.provide(BunnyCredentials.fromEnv("BUNNYNET_TEST_KEY")),
       ),
     );
     expect(fromEnv).toBe("from-env");
-    delete process.env["BUNNY_TEST_KEY"];
+    delete process.env["BUNNYNET_TEST_KEY"];
     void Layer;
+  });
+});
+
+// Effect 4 builds its default env provider once and copies process.env then,
+// so these cases hand the provider an explicit environment.
+describe("BunnyCredentials.fromEnv() without a name", () => {
+  const read = (env: Record<string, string>) =>
+    Effect.runPromise(
+      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+        Effect.provide(BunnyCredentials.fromEnv()),
+        Effect.provideService(
+          ConfigProvider.ConfigProvider,
+          ConfigProvider.fromEnv({ env }),
+        ),
+      ),
+    );
+
+  it("reads BUNNYNET_API_KEY first", async () => {
+    expect(
+      await read({ BUNNYNET_API_KEY: "current", BUNNY_API_KEY: "legacy" }),
+    ).toBe("current");
+  });
+
+  it("falls back to the deprecated BUNNY_API_KEY", async () => {
+    expect(await read({ BUNNY_API_KEY: "legacy" })).toBe("legacy");
+  });
+
+  it("fails when neither is set", async () => {
+    await expect(read({})).rejects.toThrow();
   });
 });
