@@ -729,7 +729,7 @@ const restamp = async (
           ? body!
           : changedSet.size > 0
           ? `Republished without a code change (restamped at ${fetchedAt}), to keep every flavour of this spec at one version.`
-          : `Republished without a spec change (restamped at ${fetchedAt}): the same generated code, for a change in the packages it depends on.`,
+          : `Republished without a code change (restamped at ${fetchedAt}): the same generated code as the previous version.`,
       });
     }
   }

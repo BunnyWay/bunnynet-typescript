@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect-storage",
-  "version": "1.0.202610290109",
+  "version": "1.0.202611131919",
   "description": "Bunny.net Edge Storage (file) API client for Effect, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",
