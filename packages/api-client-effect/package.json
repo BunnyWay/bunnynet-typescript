@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Bunny.net API client for Effect — umbrella package re-exporting every surface api. Install a single surface package instead if you only need one.",
   "license": "MIT",
   "type": "module",

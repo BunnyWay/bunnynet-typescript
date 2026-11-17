@@ -1,5 +1,13 @@
 # @bunny.net/openapi-zod
 
+## 0.2.1
+
+### Patch Changes
+
+- 4e07673: Republished without a code change.
+- Updated dependencies [4e07673]
+  - @bunny.net/openapi-effect@1.2.1
+
 ## 0.2.0
 
 ### Minor Changes

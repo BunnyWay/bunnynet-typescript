@@ -1,5 +1,13 @@
 # @bunny.net/api-client-zod
 
+## 0.1.2
+
+### Patch Changes
+
+- 4e07673: Republished without a code change.
+- Updated dependencies [4e07673]
+  - @bunny.net/api-client-zod-runtime@1.1.1
+
 ## 0.1.1
 
 ### Patch Changes

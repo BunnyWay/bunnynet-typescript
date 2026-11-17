@@ -1,5 +1,13 @@
 # @bunny.net/api-client-effect-v4
 
+## 0.1.2
+
+### Patch Changes
+
+- 4e07673: Republished without a code change.
+- Updated dependencies [4e07673]
+  - @bunny.net/api-client-effect-v4-runtime@1.2.1
+
 ## 0.1.1
 
 ### Patch Changes
