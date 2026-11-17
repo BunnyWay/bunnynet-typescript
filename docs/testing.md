@@ -54,28 +54,29 @@ The Zod flavour has the same contract as `clientContract` in
 `call: (core) => core.pullZonePublicIndex(…)`, over a stub `fetch` and a
 loopback server.
 
-Each surface pins one representative operation and runs the six cases twice:
+Each surface pins one representative operation and runs the seven cases twice:
 over an in-memory `HttpClient` stub and over `FetchHttpClient` against a
 loopback `node:http` server. The cases are framework-agnostic (`{ name, run }`),
 so consumers can run the same contract against their own layering. The cases:
 documented method/path/query and API-key header only; success decoding; typed
-`BunnyResponseError`; `BunnyUnexpectedStatusError`; transport failure as
-`HttpClientError` **without the credential in any rendering**; `baseUrl`
-override. The last two found real defects in the runtime on first run (the key
-leaked through `@effect/platform`'s request rendering, and `Schema.Date` inputs
-were decoded instead of encoded). Decoded values are compared as JSON with
-sorted keys, because property order follows the document a client was generated
-from and is not part of the contract. Both Effect runtimes pin, beside the
-contract, that a transport failure and a response failure render without the
-credential and that each operation opens one `bunny.<operation>` span
-(`test/redaction.test.ts` on Effect 3, `test/effect4.semantics.test.ts` on
-Effect 4). Both files also pin that no span, ours or the HTTP client's, carries
-the credential under a header, a cookie or a query scheme (on Effect 4 with
-header capture off and on). The Effect 4 file further pins what its port relies
-on: `R = never` without a cast, and a schema needing a service is not a
-`ServiceFreeCodec`; the decoded types of every constructor the generator emits
-for Effect 4; the decode-error message; binary bodies over a socket; and
-`Config.Redacted`.
+`BunnyResponseError`; the body of an error status declared without content in
+its `value` (when the contract supplies `emptyError`);
+`BunnyUnexpectedStatusError`; transport failure as `HttpClientError` **without
+the credential in any rendering**; `baseUrl` override. The last two found real
+defects in the runtime on first run (the key leaked through `@effect/platform`'s
+request rendering, and `Schema.Date` inputs were decoded instead of encoded).
+Decoded values are compared as JSON with sorted keys, because property order
+follows the document a client was generated from and is not part of the
+contract. Both Effect runtimes pin, beside the contract, that a transport
+failure and a response failure render without the credential and that each
+operation opens one `bunny.<operation>` span (`test/redaction.test.ts` on Effect
+3, `test/effect4.semantics.test.ts` on Effect 4). Both files also pin that no
+span, ours or the HTTP client's, carries the credential under a header, a cookie
+or a query scheme (on Effect 4 with header capture off and on). The Effect 4
+file further pins what its port relies on: `R = never` without a cast, and a
+schema needing a service is not a `ServiceFreeCodec`; the decoded types of every
+constructor the generator emits for Effect 4; the decode-error message; binary
+bodies over a socket; and `Config.Redacted`.
 
 Write a contract test when there is more than one implementation of the same
 interface, or when a generated client must behave like every other one. Extend
