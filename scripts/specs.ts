@@ -72,6 +72,7 @@ import {
 } from "../packages/openapi-effect/src/breaking.ts";
 import { canonicalize, hashSpec, sha256Hex } from "./canonical.ts";
 import { type ChangelogEntry, insertChangelogEntry } from "./changelog.ts";
+import { planRestamp, type RestampOptions } from "./restamp.ts";
 import {
   FETCHED_AT,
   nextVersion,
@@ -674,62 +675,43 @@ const sync = async (name: string, summaryFile?: string): Promise<number> => {
  * `changeset version` run may have put in `package.json`. The registry holds
  * one version per spec, so every package of the entry republishes; `changed`
  * names the packages whose code moved and `body` the changelog section they
- * get, while the others get a sentence that is true for them.
+ * get, while the others get a sentence that is true for them. `breaking`
+ * raises the minor, for a generator change that breaks a consumer of the
+ * generated code; it needs `changed` and `body`, which name the break.
  */
 const restamp = async (
-  only?: string,
-  changed: ReadonlyArray<string> = [],
-  body?: string,
+  only: string | undefined,
+  options: RestampOptions,
 ): Promise<number> => {
   const reg = await loadRegistry();
-  if (changed.length > 0 && body === undefined) {
-    console.error("restamp: --changed needs --body <what moved>");
-    return 2;
-  }
-  if (body !== undefined && changed.length === 0) {
-    console.error(
-      "restamp: --body needs --changed <package> (the path, e.g. packages/api-client-effect-v4-core)",
-    );
-    return 2;
-  }
   const entries = selectEntries(reg, only);
-  const changedSet = new Set(changed);
-  // Only the packages of the entries being restamped qualify: a typo would
-  // otherwise give the one package whose code moved the "no code change" line.
-  const known = new Set(
-    entries.flatMap((e) => e.packages.map((p) => p.package)),
+  const plan = planRestamp(
+    entries.map((e) => ({
+      name: e.name,
+      specVersion: e.specVersion,
+      packageVersion: e.packageVersion,
+      packages: e.packages.map((p) => p.package),
+    })),
+    options,
+    nowUtc(),
   );
-  for (const name of changedSet) {
-    if (!known.has(name)) {
-      console.error(
-        `restamp: --changed ${name} is not a package of the restamped entr(y/ies); give the path under packages/`,
-      );
-      return 2;
-    }
+  if (!plan.ok) {
+    console.error(plan.error);
+    return 2;
   }
-  for (const entry of entries) {
-    const fetchedAt = nowUtc();
-    const version = nextVersion({
-      previous: entry.packageVersion,
-      specVersion: entry.specVersion,
-      fetchedAt,
-      breaking: false,
-    });
-    entry.fetchedAt = fetchedAt;
-    entry.packageVersion = version;
-    for (const p of entry.packages) {
+  for (const [i, entry] of entries.entries()) {
+    const planned = plan.entries[i]!;
+    entry.fetchedAt = planned.fetchedAt;
+    entry.packageVersion = planned.version;
+    for (const [j, p] of entry.packages.entries()) {
       const current = await readPackageJson(p);
-      await writePackageJson(p, { ...current, version });
+      await writePackageJson(p, { ...current, version: planned.version });
       console.log(
-        `↑ ${entry.name}: ${p.package} ${current.version} → ${version}`,
+        `↑ ${entry.name}: ${p.package} ${current.version} → ${planned.version}`,
       );
       await writeChangelog(p, current.name, {
-        version,
-        body: changedSet.has(p.package)
-          ? body!
-          : changedSet.size > 0
-          ? `Republished without a code change (restamped at ${fetchedAt}), to keep every flavour of this spec at one version.`
-          : `Republished without a code change (restamped at ${fetchedAt}): the same generated code as the previous version.`,
+        version: planned.version,
+        body: planned.packages[j]!.changelog,
       });
     }
   }
@@ -780,7 +762,7 @@ const adopt = async (name: string): Promise<number> => {
 };
 
 const USAGE =
-  "usage: specs.ts <check [--diff] [--offline] [--only <name>] | record [name] [--summary <file>] | sync <name> [--summary <file>] | restamp [name] [--changed packages/<dir>]... [--body <text>] | adopt <name>>";
+  "usage: specs.ts <check [--diff] [--offline] [--only <name>] | record [name] [--summary <file>] | sync <name> [--summary <file>] | restamp [name] [--changed packages/<dir>]... [--body <text>] [--breaking] | adopt <name>>";
 
 const main = async (): Promise<void> => {
   const { values, positionals } = parseArgs({
@@ -793,6 +775,7 @@ const main = async (): Promise<void> => {
       summary: { type: "string" },
       changed: { type: "string", multiple: true, default: [] },
       body: { type: "string" },
+      breaking: { type: "boolean", default: false },
     },
   });
   const [cmd, name] = positionals;
@@ -809,7 +792,13 @@ const main = async (): Promise<void> => {
   } else if (cmd === "sync" && name) {
     process.exit(await sync(name, values.summary));
   } else if (cmd === "restamp") {
-    process.exit(await restamp(name, values.changed, values.body));
+    process.exit(
+      await restamp(name, {
+        changed: values.changed,
+        body: values.body,
+        breaking: values.breaking,
+      }),
+    );
   } else if (cmd === "adopt" && name) {
     process.exit(await adopt(name));
   } else {
