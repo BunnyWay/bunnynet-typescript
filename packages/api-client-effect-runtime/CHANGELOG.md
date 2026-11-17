@@ -1,5 +1,11 @@
 # @bunny.net/api-client-effect-runtime
 
+## 1.2.1
+
+### Patch Changes
+
+- 4e07673: Republished without a code change.
+
 ## 1.2.0
 
 ### Minor Changes
