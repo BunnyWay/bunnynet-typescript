@@ -158,7 +158,7 @@ export type BillingSavedPaymentMethod = typeof BillingSavedPaymentMethod.Type;
 
 export const UsageBreakdown = Schema.Struct({
     Usage: Schema.optional(Schema.Number),
-    TotalUnits: Schema.optional(Schema.Number.pipe(Schema.int())),
+    TotalUnits: Schema.optional(Schema.Number),
     MeasuringUnit: Schema.optional(Schema.NullOr(Schema.String))
   });
 

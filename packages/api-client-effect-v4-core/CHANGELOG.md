@@ -1,5 +1,15 @@
 # @bunny.net/api-client-effect-v4-core
 
+## 1.2.202611172017
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-11-17T20:17Z). **Breaking: the minor was raised.**
+
+1 breaking change(s):
+
+| Rule | Location | Detail |
+|---|---|---|
+| `type-changed` | `GET /billing › response 200 › BillingModel.MonthlyAiGatewayCachedTokens[oneOf:0] › UsageBreakdown.TotalUnits` | integer → number |
+
 ## 1.1.202611171049
 
 **Breaking: the minor was raised.** `value` of an error status the spec declares

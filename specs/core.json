@@ -7375,8 +7375,8 @@
           },
           "TotalUnits": {
             "description": "The billed quantity for the related product",
-            "format": "int64",
-            "type": "integer"
+            "format": "decimal",
+            "type": "number"
           },
           "Usage": {
             "description": "The usage based charge in USD",
