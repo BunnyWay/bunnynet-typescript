@@ -177,7 +177,7 @@ export type BillingSavedPaymentMethod = z.infer<typeof BillingSavedPaymentMethod
 
 export const UsageBreakdown = z.object({
     Usage: z.number().optional(),
-    TotalUnits: z.int().optional(),
+    TotalUnits: z.number().optional(),
     MeasuringUnit: z.string().nullable().optional()
   });
 

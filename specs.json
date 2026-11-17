@@ -21,10 +21,10 @@
           "codegenTask": "codegen:core-zod"
         }
       ],
-      "sha256": "817ab52171f977007cfd57aea7e082a24a6430a2224894c4aa55c1a8d345b5e8",
+      "sha256": "8c82353e6b3e67108d17edf6ed25c5ac48f61077101864c130a41acb8f5a5347",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-17T10:49Z",
-      "packageVersion": "1.1.202611171049"
+      "fetchedAt": "2026-11-17T20:17Z",
+      "packageVersion": "1.2.202611172017"
     },
     {
       "name": "compute",
