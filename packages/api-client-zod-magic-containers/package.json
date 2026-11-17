@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-zod-magic-containers",
-  "version": "1.4.202611171049",
+  "version": "1.4.202611172020",
   "description": "Bunny.net Magic Containers API client with Zod schemas, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",

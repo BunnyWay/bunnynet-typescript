@@ -48,8 +48,8 @@
       ],
       "sha256": "028acb5edff3223b8e1e112aa2c315cfb9262e4cc66de7678a11888ec2adcaeb",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-17T10:49Z",
-      "packageVersion": "1.1.202611171049"
+      "fetchedAt": "2026-11-17T20:20Z",
+      "packageVersion": "1.1.202611172020"
     },
     {
       "name": "magic-containers",
@@ -73,8 +73,8 @@
       ],
       "sha256": "3498bcb6325964569dd787724387bda9582cac6d841531ba82206416de3b13a9",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-17T10:49Z",
-      "packageVersion": "1.4.202611171049"
+      "fetchedAt": "2026-11-17T20:20Z",
+      "packageVersion": "1.4.202611172020"
     },
     {
       "name": "storage",
@@ -98,8 +98,8 @@
       ],
       "sha256": "6e5005981fbd1933324dabd6d0e6eddabd0a8847d09f0744388a0f86c3088d05",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-17T10:49Z",
-      "packageVersion": "1.1.202611171049"
+      "fetchedAt": "2026-11-17T20:20Z",
+      "packageVersion": "1.1.202611172020"
     }
   ]
 }

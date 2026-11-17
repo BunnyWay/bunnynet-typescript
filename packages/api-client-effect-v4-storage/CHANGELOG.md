@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-v4-storage
 
+## 1.1.202611172020
+
+Republished without a code change (restamped at 2026-11-17T20:20Z): the same generated code as the previous version.
+
 ## 1.1.202611171049
 
 **Breaking: the minor was raised.** `value` of an error status the spec declares
