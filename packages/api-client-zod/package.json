@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-zod",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bunny.net API client with Zod schemas — umbrella package re-exporting every surface api. Install a single surface package instead if you only need one.",
   "license": "MIT",
   "type": "module",
