@@ -221,6 +221,15 @@ export interface ClientContract<C> {
     /** A documented error status, when the operation has one. */
     readonly error?: { readonly status: number; readonly body?: unknown };
   };
+  /**
+   * A call whose operation declares `status` as an error without content
+   * (any operation of the client, the representative one included), for
+   * the case that such a status still carries the API's body.
+   */
+  readonly emptyError?: {
+    readonly call: (client: C) => Promise<unknown>;
+    readonly status: number;
+  };
 }
 
 export interface ContractCase {
@@ -230,8 +239,8 @@ export interface ContractCase {
 
 const KEY = "contract-secret-key-9f1c";
 
-type Outcome =
-  | { readonly ok: true; readonly value: { status: number; value: unknown } }
+type Outcome<A = { status: number; value: unknown }> =
+  | { readonly ok: true; readonly value: A }
   | { readonly ok: false; readonly error: unknown };
 
 const assertSameJson = (
@@ -262,7 +271,7 @@ const assertRedacted = (error: unknown): void => {
   );
 };
 
-const assertFailed = (outcome: Outcome): unknown => {
+const assertFailed = <A>(outcome: Outcome<A>): unknown => {
   assert.ok(!outcome.ok, "expected the call to reject");
   return outcome.error;
 };
@@ -312,10 +321,14 @@ export const clientContract = <C>(
     }
   };
 
-  const call = async (
+  const call = (t: TestTransport, options?: ClientOptions): Promise<Outcome> =>
+    callOf(op.call, t, options);
+
+  const callOf = async <A>(
+    operation: (client: C) => Promise<A>,
     t: TestTransport,
     options?: ClientOptions,
-  ): Promise<Outcome> => {
+  ): Promise<Outcome<A>> => {
     // The stub accepts any host, so it exercises the documented server itself.
     const client = create({
       accessKey: KEY,
@@ -324,7 +337,7 @@ export const clientContract = <C>(
       ...options,
     });
     try {
-      return { ok: true, value: await op.call(client) };
+      return { ok: true, value: await operation(client) };
     } catch (error) {
       return { ok: false, error };
     }
@@ -409,6 +422,25 @@ export const clientContract = <C>(
             error.status,
             "error carries the status",
           );
+          assertRedacted(err);
+        }),
+    }]),
+    // Only when the contract names one, as for `error`.
+    ...(contract.emptyError === undefined ? [] : [{
+      name:
+        "carries the body of an error status declared without content in value",
+      run: () =>
+        withTransport(async (t) => {
+          const { call: emptyCall, status } = contract.emptyError!;
+          const body = { Message: "Database is down for maintenance." };
+          t.reply({ status, body });
+          const err = assertFailed(await callOf(emptyCall, t));
+          assert.ok(
+            err instanceof BunnyResponseError,
+            `expected BunnyResponseError, got ${String(err)}`,
+          );
+          assert.equal(err.response.status, status, "error carries the status");
+          assertSameJson(err.response.value, body, "error value");
           assertRedacted(err);
         }),
     }]),

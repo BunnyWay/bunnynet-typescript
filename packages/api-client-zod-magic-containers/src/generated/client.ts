@@ -176,7 +176,7 @@ export const GetApplicationUsageSummaryInput = z.object({
 export type GetApplicationUsageSummaryInput = z.infer<typeof GetApplicationUsageSummaryInput>;
 
 export const GetApplicationUsageSummaryResponseStatus200 = Schemas.UsageSummary;
-export const GetApplicationUsageSummaryResponseStatus401 = z.undefined();
+export const GetApplicationUsageSummaryResponseStatus401 = z.unknown();
 export const GetApplicationUsageSummaryResponseStatus404 = Schemas.ErrorDetails;
 export const GetApplicationUsageSummaryResponseStatus500 = Schemas.ErrorDetails;
 const GetApplicationUsageSummarySuccessSchemas = {
@@ -212,7 +212,7 @@ export const GetApplicationOverviewInput = z.object({
 export type GetApplicationOverviewInput = z.infer<typeof GetApplicationOverviewInput>;
 
 export const GetApplicationOverviewResponseStatus200 = Schemas.Overview;
-export const GetApplicationOverviewResponseStatus401 = z.undefined();
+export const GetApplicationOverviewResponseStatus401 = z.unknown();
 export const GetApplicationOverviewResponseStatus404 = Schemas.ErrorDetails;
 export const GetApplicationOverviewResponseStatus500 = Schemas.ErrorDetails;
 const GetApplicationOverviewSuccessSchemas = {
@@ -1868,7 +1868,7 @@ export type DeleteVolumeInstanceInput = z.infer<typeof DeleteVolumeInstanceInput
 
 export const DeleteVolumeInstanceResponseStatus200 = Schemas.DeleteVolumeInstanceResponse;
 export const DeleteVolumeInstanceResponseStatus400 = Schemas.ErrorDetails;
-export const DeleteVolumeInstanceResponseStatus401 = z.undefined();
+export const DeleteVolumeInstanceResponseStatus401 = z.unknown();
 export const DeleteVolumeInstanceResponseStatus404 = Schemas.ErrorDetails;
 export const DeleteVolumeInstanceResponseStatus500 = Schemas.ErrorDetails;
 const DeleteVolumeInstanceSuccessSchemas = {
@@ -1897,8 +1897,8 @@ const deleteVolumeInstanceOperation: OperationDescriptor<typeof DeleteVolumeInst
     error: DeleteVolumeInstanceErrorSchemas,
   };
 export const ListLogForwardingConfigurationsResponseStatus200 = Schemas.ListLogForwardingResponse;
-export const ListLogForwardingConfigurationsResponseStatus401 = z.undefined();
-export const ListLogForwardingConfigurationsResponseStatus500 = z.undefined();
+export const ListLogForwardingConfigurationsResponseStatus401 = z.unknown();
+export const ListLogForwardingConfigurationsResponseStatus500 = z.unknown();
 const ListLogForwardingConfigurationsSuccessSchemas = {
     "200": { schema: ListLogForwardingConfigurationsResponseStatus200, kind: "json" },
   } as const;
@@ -1928,9 +1928,9 @@ export const CreateLogForwardingConfigurationInput = z.object({
 export type CreateLogForwardingConfigurationInput = z.infer<typeof CreateLogForwardingConfigurationInput>;
 
 export const CreateLogForwardingConfigurationResponseStatus201 = Schemas.LogForwardingConfiguration;
-export const CreateLogForwardingConfigurationResponseStatus400 = z.undefined();
-export const CreateLogForwardingConfigurationResponseStatus401 = z.undefined();
-export const CreateLogForwardingConfigurationResponseStatus500 = z.undefined();
+export const CreateLogForwardingConfigurationResponseStatus400 = z.unknown();
+export const CreateLogForwardingConfigurationResponseStatus401 = z.unknown();
+export const CreateLogForwardingConfigurationResponseStatus500 = z.unknown();
 const CreateLogForwardingConfigurationSuccessSchemas = {
     "201": { schema: CreateLogForwardingConfigurationResponseStatus201, kind: "json" },
   } as const;
@@ -1965,9 +1965,9 @@ export const GetLogForwardingConfigurationInput = z.object({
 export type GetLogForwardingConfigurationInput = z.infer<typeof GetLogForwardingConfigurationInput>;
 
 export const GetLogForwardingConfigurationResponseStatus200 = Schemas.LogForwardingConfiguration;
-export const GetLogForwardingConfigurationResponseStatus401 = z.undefined();
-export const GetLogForwardingConfigurationResponseStatus404 = z.undefined();
-export const GetLogForwardingConfigurationResponseStatus500 = z.undefined();
+export const GetLogForwardingConfigurationResponseStatus401 = z.unknown();
+export const GetLogForwardingConfigurationResponseStatus404 = z.unknown();
+export const GetLogForwardingConfigurationResponseStatus500 = z.unknown();
 const GetLogForwardingConfigurationSuccessSchemas = {
     "200": { schema: GetLogForwardingConfigurationResponseStatus200, kind: "json" },
   } as const;
@@ -2002,10 +2002,10 @@ export const UpdateLogForwardingConfigurationInput = z.object({
 export type UpdateLogForwardingConfigurationInput = z.infer<typeof UpdateLogForwardingConfigurationInput>;
 
 export const UpdateLogForwardingConfigurationResponseStatus200 = Schemas.LogForwardingConfiguration;
-export const UpdateLogForwardingConfigurationResponseStatus400 = z.undefined();
-export const UpdateLogForwardingConfigurationResponseStatus403 = z.undefined();
-export const UpdateLogForwardingConfigurationResponseStatus404 = z.undefined();
-export const UpdateLogForwardingConfigurationResponseStatus500 = z.undefined();
+export const UpdateLogForwardingConfigurationResponseStatus400 = z.unknown();
+export const UpdateLogForwardingConfigurationResponseStatus403 = z.unknown();
+export const UpdateLogForwardingConfigurationResponseStatus404 = z.unknown();
+export const UpdateLogForwardingConfigurationResponseStatus500 = z.unknown();
 const UpdateLogForwardingConfigurationSuccessSchemas = {
     "200": { schema: UpdateLogForwardingConfigurationResponseStatus200, kind: "json" },
   } as const;
@@ -2041,9 +2041,9 @@ export const DeleteLogForwardingConfigurationInput = z.object({
 export type DeleteLogForwardingConfigurationInput = z.infer<typeof DeleteLogForwardingConfigurationInput>;
 
 export const DeleteLogForwardingConfigurationResponseStatus204 = z.undefined();
-export const DeleteLogForwardingConfigurationResponseStatus401 = z.undefined();
-export const DeleteLogForwardingConfigurationResponseStatus404 = z.undefined();
-export const DeleteLogForwardingConfigurationResponseStatus500 = z.undefined();
+export const DeleteLogForwardingConfigurationResponseStatus401 = z.unknown();
+export const DeleteLogForwardingConfigurationResponseStatus404 = z.unknown();
+export const DeleteLogForwardingConfigurationResponseStatus500 = z.unknown();
 const DeleteLogForwardingConfigurationSuccessSchemas = {
     "204": { schema: DeleteLogForwardingConfigurationResponseStatus204, kind: "empty" },
   } as const;

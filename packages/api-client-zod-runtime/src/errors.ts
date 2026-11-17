@@ -21,7 +21,13 @@ export class BunnyInputError extends Error {
  * The API answered with a status the spec documents as an error. `response`
  * is `{ status, value }` with `value` decoded by that status's schema, so
  * the error is as typed as the success value (see the operation's
- * `*Failure` type).
+ * `*Failure` type). For a status the spec declares without content, `value`
+ * is the body the API sent anyway, parsed when it is JSON, or `undefined`
+ * when there is none or the schema rejects it.
+ *
+ * `value` is the API's body as sent, not redacted, and can echo the
+ * request's input: log it with care. `message` names the operation and the
+ * status, never the body.
  */
 export class BunnyResponseError<
   R = { readonly status: number; readonly value: unknown },

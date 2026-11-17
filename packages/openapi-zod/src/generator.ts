@@ -3,6 +3,7 @@ import {
   componentOrder,
   componentRefName,
   inferResponseKind,
+  isSuccessStatus,
   loadOpenApi,
   mergeAllOf,
   mergePatch,
@@ -718,10 +719,16 @@ const generateClient = (
         ? "Default"
         : `Status${response.status}`;
       const name = `${opPascal}Response${toPascalIdentifier(statusLabel)}`;
-      const expression = response.schema
+      const kind = inferResponseKind(response.contentType, response.schema);
+      // An error declared without content can still answer with a body
+      // (Bunny's API does, with its error shapes); the runtime reads it, so its
+      // type admits it. A success
+      // without content has nothing to read.
+      const expression = kind === "empty"
+        ? isSuccessStatus(response.status) ? "z.undefined()" : "z.unknown()"
+        : response.schema
         ? schemaToExpression(response.schema, context)
         : "z.undefined()";
-      const kind = inferResponseKind(response.contentType, response.schema);
       if (
         response.contentType && kind === "json" &&
         !response.contentType.includes("json")

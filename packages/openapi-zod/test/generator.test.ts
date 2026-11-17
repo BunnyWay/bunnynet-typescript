@@ -214,6 +214,50 @@ describe("generateFromSpec (zod)", () => {
     );
   });
 
+  it("types an error declared without content z.unknown() and a success one z.undefined()", () => {
+    const { client } = generateFromSpec(spec({}, {
+      "/things/{id}": {
+        put: {
+          operationId: "putThing",
+          parameters: [{
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+          }],
+          responses: {
+            "204": { description: "stored" },
+            "400": {
+              description: "invalid",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: { Message: { type: "string" } },
+                  },
+                },
+              },
+            },
+            "409": { description: "conflict" },
+            default: { description: "anything else" },
+          },
+        },
+      },
+    }));
+    expect(client).toContain(
+      "export const PutThingResponseStatus409 = z.unknown();",
+    );
+    expect(client).toContain(
+      "export const PutThingResponseDefault = z.unknown();",
+    );
+    expect(client).toContain(
+      "export const PutThingResponseStatus204 = z.undefined();",
+    );
+    expect(client).toMatch(
+      /"409": \{ schema: PutThingResponseStatus409, kind: "empty" \}/,
+    );
+  });
+
   it("moves a component named DateTime aside so the prelude codec keeps its name", () => {
     const result = generateFromSpec(spec({
       DateTime: { type: "object", properties: { tz: { type: "string" } } },

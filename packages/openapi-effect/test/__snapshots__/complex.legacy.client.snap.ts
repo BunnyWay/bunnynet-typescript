@@ -315,6 +315,15 @@ function decodeInput<S extends Schema.Schema.Any>(schema: S, input: unknown): Ef
   )
 }
 
+function tryParseJson(text: string | undefined): unknown {
+  if (text === undefined || text === "") return undefined
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
 function decodeResponse<TSuccess extends ResponseSpec, TError extends ResponseSpec | undefined>(response: Response, successSpec: TSuccess, errorSpec?: TError): Effect.Effect<ResponseUnion<TSuccess>, ClientError | ErrorChannel<TError>, unknown> {
   return Effect.tryPromise({
     try: async () => {
@@ -328,7 +337,11 @@ function decodeResponse<TSuccess extends ResponseSpec, TError extends ResponseSp
       }
 
       let raw: unknown = undefined
-      if (entry.kind === "json") {
+      if (entry.kind === "empty" && !successEntry) {
+        // An error declared without content: its body, parsed when it is JSON;
+        // dropped below when its schema rejects it.
+        raw = tryParseJson(await response.text().catch(() => undefined))
+      } else if (entry.kind === "json") {
         raw = await response.json()
       } else if (entry.kind === "text") {
         raw = await response.text()
@@ -354,7 +367,10 @@ function decodeResponse<TSuccess extends ResponseSpec, TError extends ResponseSp
           })()
         : Schema.decodeUnknown(schema)(raw).pipe(
             Effect.map((value) => ({ status, value })),
-            Effect.mapError((error) => ({ _tag: "ResponseDecodeError" as const, status, error }))
+            Effect.mapError((error) => ({ _tag: "ResponseDecodeError" as const, status, error })),
+            (decoding) => kind === "empty" && isError
+              ? Effect.orElseSucceed(decoding, () => ({ status, value: undefined }))
+              : decoding
           ).pipe(
             Effect.flatMap((decoded) =>
               isError

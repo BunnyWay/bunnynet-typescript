@@ -31,6 +31,13 @@ const contract: ServiceContract<BunnyMagicContainers> = {
       body: { title: "Not Found", status: 404, detail: null },
     },
   },
+  emptyError: {
+    call: Effect.flatMap(
+      BunnyMagicContainers,
+      (mc) => mc.getLogForwardingConfiguration({ path: { appId: "app-1" } }),
+    ),
+    status: 500,
+  },
 };
 
 describe("BunnyMagicContainers contract", () => {

@@ -19,6 +19,11 @@ const contract: ClientContract<BunnyCompute> = {
     },
     error: { status: 404 },
   },
+  emptyError: {
+    call: (compute) =>
+      compute.getEdgeScriptByIdEndpointGetEdgeScriptById({ path: { id: 7 } }),
+    status: 500,
+  },
 };
 
 describe("BunnyCompute (zod) contract", () => {

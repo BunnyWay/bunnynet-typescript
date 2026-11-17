@@ -24,6 +24,16 @@ const contract: ServiceContract<BunnyStorage> = {
       body: [{ ObjectName: "file.txt", Length: 3, IsDirectory: false }],
     },
   },
+  emptyError: {
+    call: Effect.flatMap(
+      BunnyStorage,
+      (storage) =>
+        storage.deleteStorageZoneNamePathFileName({
+          path: { storageZoneName: "zone", path: "dir", fileName: "f.txt" },
+        }),
+    ),
+    status: 400,
+  },
 };
 
 describe("BunnyStorage contract", () => {

@@ -41,8 +41,10 @@ console.log(pet.status, pet.value);
 `create<Name>(options)`. The client runs on `@bunny.net/api-client-zod-runtime`
 (or the module given with `--runtime`): inputs are encoded with their schema,
 responses decoded by status, a documented error status rejects with
-`BunnyResponseError` and anything else with another `BunnyClientError`. Pass
-your own `fetch` for retries, timeouts or tests.
+`BunnyResponseError` and anything else with another `BunnyClientError`. An error
+status the spec declares without content is typed `z.unknown()`: the runtime
+carries the body the API sends for it. Pass your own `fetch` for retries,
+timeouts or tests.
 
 `schemas.ts` holds one `z` schema per component schema, exported with a type of
 the same name and declared dependencies first, so references are plain

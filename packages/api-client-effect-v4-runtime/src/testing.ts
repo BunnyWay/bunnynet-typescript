@@ -245,6 +245,15 @@ export interface ServiceContract<Id> {
     /** A documented error status, when the operation has one. */
     readonly error?: { readonly status: number; readonly body?: unknown };
   };
+  /**
+   * A call whose operation declares `status` as an error without content
+   * (any operation of the service, the representative one included), for
+   * the case that such a status still carries the API's body.
+   */
+  readonly emptyError?: {
+    readonly call: Effect.Effect<unknown, unknown, Id>;
+    readonly status: number;
+  };
 }
 
 export interface ContractCase {
@@ -342,8 +351,15 @@ export const serviceContract = <Id>(
   };
 
   const call = (t: TestTransport, options?: ClientOptions) =>
+    callOf(op.call, t, options);
+
+  const callOf = <A>(
+    effect: Effect.Effect<A, unknown, Id>,
+    t: TestTransport,
+    options?: ClientOptions,
+  ) =>
     Effect.runPromise(
-      Effect.result(op.call).pipe(
+      Effect.result(effect).pipe(
         // The stub accepts any host, so it can exercise the `Default` layer (documented server) itself.
         Effect.provide(
           Layer.provide(
@@ -435,6 +451,27 @@ export const serviceContract = <Id>(
             error.status,
             "error carries the status",
           );
+          assertRedacted(err);
+        }),
+    }]),
+    // Only when the contract names one, as for `error`.
+    ...(contract.emptyError === undefined ? [] : [{
+      name:
+        "carries the body of an error status declared without content in value",
+      run: () =>
+        withTransport(async (t) => {
+          const { call: emptyCall, status } = contract.emptyError!;
+          const body = { Message: "Database is down for maintenance." };
+          t.reply({ status, body });
+          const result = await callOf(emptyCall, t);
+          assert.ok(Result.isFailure(result), "expected Failure");
+          const err = result.failure;
+          assert.ok(
+            err instanceof BunnyResponseError,
+            `expected BunnyResponseError, got ${String(err)}`,
+          );
+          assert.equal(err.response.status, status, "error carries the status");
+          assertSameJson(err.response.value, body, "error value");
           assertRedacted(err);
         }),
     }]),

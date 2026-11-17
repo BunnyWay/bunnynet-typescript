@@ -402,7 +402,7 @@ const buildRequest = <
 const readRaw = (
   response: HttpClientResponse.HttpClientResponse,
   kind: ResponseKind,
-) => {
+): Effect.Effect<unknown, HttpClientError.ResponseError> => {
   switch (kind) {
     case "json":
       return response.json;
@@ -424,6 +424,39 @@ const tryParseJson = (text: string | undefined): unknown => {
     return text;
   }
 };
+
+/** A body read by its entry's kind and decoded by its schema. */
+const decodeBody = (
+  operation: string,
+  status: number,
+  response: HttpClientResponse.HttpClientResponse,
+  entry: ResponseEntry,
+) =>
+  Effect.gen(function* () {
+    const raw = yield* readRaw(response, entry.kind);
+    if (entry.kind === "binary" || entry.kind === "stream") return raw;
+    return yield* Schema.decodeUnknown(entry.schema)(raw).pipe(
+      Effect.mapError((cause) =>
+        new BunnyDecodeError({ operation, status, cause })
+      ),
+    );
+  });
+
+/**
+ * The body of an error status the spec declares without content: the text,
+ * parsed when it is JSON, decoded by the status's schema. `undefined` when
+ * it cannot be read or the schema rejects it (a client generated with
+ * `Schema.Undefined` for that status).
+ */
+const undeclaredErrorBody = (
+  response: HttpClientResponse.HttpClientResponse,
+  schema: ResponseEntry["schema"],
+): Effect.Effect<unknown> =>
+  response.text.pipe(
+    Effect.map(tryParseJson),
+    Effect.flatMap(Schema.decodeUnknown(schema)),
+    Effect.orElseSucceed(() => undefined),
+  );
 
 const lookup = (
   spec: ResponseSpec | undefined,
@@ -486,14 +519,9 @@ export const executeOperation = <
         body: tryParseJson(text),
       });
     }
-    const raw = yield* readRaw(response, entry.kind);
-    const value = entry.kind === "binary" || entry.kind === "stream"
-      ? raw
-      : yield* Schema.decodeUnknown(entry.schema)(raw).pipe(
-        Effect.mapError((cause) =>
-          new BunnyDecodeError({ operation: op.name, status, cause })
-        ),
-      );
+    const value = successEntry === undefined && entry.kind === "empty"
+      ? yield* undeclaredErrorBody(response, entry.schema)
+      : yield* decodeBody(op.name, status, response, entry);
     const result = { status, value };
     if (successEntry !== undefined) return result as ResponseUnion<S>;
     return yield* new BunnyResponseError({

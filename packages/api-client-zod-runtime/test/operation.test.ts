@@ -10,6 +10,7 @@ import {
   createContext,
   executeOperation,
   type OperationDescriptor,
+  type ResponseSpec,
 } from "../mod.ts";
 
 type Seen = { url: string; init: RequestInit };
@@ -301,5 +302,104 @@ describe("executeOperation", () => {
       "needs an API key",
     );
     expect(seen).toHaveLength(0);
+  });
+});
+
+/**
+ * An error status the spec declares without content. A generated client
+ * types it `z.unknown()`; one generated before that carries `z.undefined()`.
+ */
+describe("an error status declared without content", () => {
+  const withEmptyErrors = <S extends z.ZodType>(schema: S) => ({
+    ...getZone,
+    success: {
+      200: { schema: Zone, kind: "json" },
+      204: { schema: z.undefined(), kind: "empty" },
+    },
+    error: {
+      404: { schema: ApiError, kind: "json" },
+      500: { schema, kind: "empty" },
+    },
+  } as const);
+  const current = withEmptyErrors(z.unknown());
+  const old = withEmptyErrors(z.undefined());
+
+  const failure = async <
+    S extends ResponseSpec,
+    E extends ResponseSpec | undefined,
+  >(
+    op: OperationDescriptor<S, E>,
+    reply: Response,
+  ) => {
+    const { fetch } = stubFetch(() => reply);
+    const result = await outcome(
+      executeOperation(ctxWith(fetch), op, { path: { id: 1 } }),
+    );
+    return (result as { error: unknown }).error;
+  };
+
+  it("carries a JSON body, parsed, in value", async () => {
+    const error = await failure(
+      current,
+      json(500, { Message: "Database is down for maintenance." }),
+    );
+    expect(error).toBeInstanceOf(BunnyResponseError);
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: { Message: "Database is down for maintenance." },
+    });
+  });
+
+  it("carries undefined when the body is empty", async () => {
+    const error = await failure(current, new Response(null, { status: 500 }));
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: undefined,
+    });
+  });
+
+  it("carries a body that is not JSON as its text", async () => {
+    const error = await failure(
+      current,
+      new Response("upstream timeout", {
+        status: 500,
+        headers: { "content-type": "text/plain" },
+      }),
+    );
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: "upstream timeout",
+    });
+  });
+
+  it("drops the body, not the error, on a client typed z.undefined()", async () => {
+    const error = await failure(old, json(500, { Message: "down" }));
+    expect(error).toBeInstanceOf(BunnyResponseError);
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: undefined,
+    });
+  });
+
+  it("carries undefined for an empty body on a client typed z.undefined()", async () => {
+    const error = await failure(old, new Response(null, { status: 500 }));
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: undefined,
+    });
+  });
+
+  it("leaves a typed error status that fails its schema a BunnyDecodeError", async () => {
+    const error = await failure(current, json(404, { ErrorKey: 7 }));
+    expect(error).toBeInstanceOf(BunnyDecodeError);
+    expect((error as BunnyDecodeError).status).toBe(404);
+  });
+
+  it("leaves a success declared without content undefined", async () => {
+    const { fetch } = stubFetch(() => new Response(null, { status: 204 }));
+    const result = await executeOperation(ctxWith(fetch), current, {
+      path: { id: 1 },
+    });
+    expect(result).toEqual({ status: 204, value: undefined });
   });
 });

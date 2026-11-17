@@ -30,6 +30,11 @@ const contract: ClientContract<BunnyMagicContainers> = {
       body: { title: "Not Found", status: 404, detail: null },
     },
   },
+  emptyError: {
+    call: (mc) =>
+      mc.getLogForwardingConfiguration({ path: { appId: "app-1" } }),
+    status: 500,
+  },
 };
 
 describe("BunnyMagicContainers (zod) contract", () => {

@@ -7,8 +7,8 @@ export const securitySchemes = {
     bearer: {"type":"apiKey","description":"Bearer token authorization header","name":"Authorization","in":"header"} as SecurityScheme
   } as const;
 export const CountriesPublicGetCountryListResponseStatus200 = z.array(Schemas.CountryModel);
-export const CountriesPublicGetCountryListResponseStatus401 = z.undefined();
-export const CountriesPublicGetCountryListResponseStatus500 = z.undefined();
+export const CountriesPublicGetCountryListResponseStatus401 = z.unknown();
+export const CountriesPublicGetCountryListResponseStatus500 = z.unknown();
 const CountriesPublicGetCountryListSuccessSchemas = {
     "200": { schema: CountriesPublicGetCountryListResponseStatus200, kind: "json" },
   } as const;
@@ -43,8 +43,8 @@ export const DnsZonePublicIndexInput = z.object({
 export type DnsZonePublicIndexInput = z.infer<typeof DnsZonePublicIndexInput>;
 
 export const DnsZonePublicIndexResponseStatus200 = Schemas.PaginationListModelOfDnsZoneModel;
-export const DnsZonePublicIndexResponseStatus401 = z.undefined();
-export const DnsZonePublicIndexResponseStatus500 = z.undefined();
+export const DnsZonePublicIndexResponseStatus401 = z.unknown();
+export const DnsZonePublicIndexResponseStatus500 = z.unknown();
 const DnsZonePublicIndexSuccessSchemas = {
     "200": { schema: DnsZonePublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -76,8 +76,8 @@ export type DnsZonePublicAddInput = z.infer<typeof DnsZonePublicAddInput>;
 
 export const DnsZonePublicAddResponseStatus201 = z.undefined();
 export const DnsZonePublicAddResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicAddResponseStatus401 = z.undefined();
-export const DnsZonePublicAddResponseStatus500 = z.undefined();
+export const DnsZonePublicAddResponseStatus401 = z.unknown();
+export const DnsZonePublicAddResponseStatus500 = z.unknown();
 const DnsZonePublicAddSuccessSchemas = {
     "201": { schema: DnsZonePublicAddResponseStatus201, kind: "empty" },
   } as const;
@@ -115,9 +115,9 @@ export const DnsZonePublicIndex2Input = z.object({
 export type DnsZonePublicIndex2Input = z.infer<typeof DnsZonePublicIndex2Input>;
 
 export const DnsZonePublicIndex2ResponseStatus200 = Schemas.DnsZoneModel;
-export const DnsZonePublicIndex2ResponseStatus401 = z.undefined();
-export const DnsZonePublicIndex2ResponseStatus404 = z.undefined();
-export const DnsZonePublicIndex2ResponseStatus500 = z.undefined();
+export const DnsZonePublicIndex2ResponseStatus401 = z.unknown();
+export const DnsZonePublicIndex2ResponseStatus404 = z.unknown();
+export const DnsZonePublicIndex2ResponseStatus500 = z.unknown();
 const DnsZonePublicIndex2SuccessSchemas = {
     "200": { schema: DnsZonePublicIndex2ResponseStatus200, kind: "json" },
   } as const;
@@ -152,9 +152,9 @@ export const DnsZonePublicUpdateInput = z.object({
 export type DnsZonePublicUpdateInput = z.infer<typeof DnsZonePublicUpdateInput>;
 
 export const DnsZonePublicUpdateResponseStatus200 = Schemas.DnsZoneModel;
-export const DnsZonePublicUpdateResponseStatus401 = z.undefined();
-export const DnsZonePublicUpdateResponseStatus404 = z.undefined();
-export const DnsZonePublicUpdateResponseStatus500 = z.undefined();
+export const DnsZonePublicUpdateResponseStatus401 = z.unknown();
+export const DnsZonePublicUpdateResponseStatus404 = z.unknown();
+export const DnsZonePublicUpdateResponseStatus500 = z.unknown();
 const DnsZonePublicUpdateSuccessSchemas = {
     "200": { schema: DnsZonePublicUpdateResponseStatus200, kind: "json" },
   } as const;
@@ -190,10 +190,10 @@ export type DnsZonePublicDeleteInput = z.infer<typeof DnsZonePublicDeleteInput>;
 
 export const DnsZonePublicDeleteResponseStatus204 = z.undefined();
 export const DnsZonePublicDeleteResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteResponseStatus401 = z.undefined();
-export const DnsZonePublicDeleteResponseStatus404 = z.undefined();
+export const DnsZonePublicDeleteResponseStatus401 = z.unknown();
+export const DnsZonePublicDeleteResponseStatus404 = z.unknown();
 export const DnsZonePublicDeleteResponseStatus409 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteResponseStatus500 = z.undefined();
+export const DnsZonePublicDeleteResponseStatus500 = z.unknown();
 const DnsZonePublicDeleteSuccessSchemas = {
     "204": { schema: DnsZonePublicDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -255,8 +255,8 @@ export type DnsZonePublicCheckAvailabilityInput = z.infer<typeof DnsZonePublicCh
 
 export const DnsZonePublicCheckAvailabilityResponseStatus200 = z.undefined();
 export const DnsZonePublicCheckAvailabilityResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicCheckAvailabilityResponseStatus401 = z.undefined();
-export const DnsZonePublicCheckAvailabilityResponseStatus500 = z.undefined();
+export const DnsZonePublicCheckAvailabilityResponseStatus401 = z.unknown();
+export const DnsZonePublicCheckAvailabilityResponseStatus500 = z.unknown();
 const DnsZonePublicCheckAvailabilitySuccessSchemas = {
     "200": { schema: DnsZonePublicCheckAvailabilityResponseStatus200, kind: "empty" },
   } as const;
@@ -298,9 +298,9 @@ export type DnsZonePublicListDnsZoneRecordsInput = z.infer<typeof DnsZonePublicL
 
 export const DnsZonePublicListDnsZoneRecordsResponseStatus200 = Schemas.PaginationListModelOfDnsRecordModel;
 export const DnsZonePublicListDnsZoneRecordsResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicListDnsZoneRecordsResponseStatus401 = z.undefined();
-export const DnsZonePublicListDnsZoneRecordsResponseStatus404 = z.undefined();
-export const DnsZonePublicListDnsZoneRecordsResponseStatus500 = z.undefined();
+export const DnsZonePublicListDnsZoneRecordsResponseStatus401 = z.unknown();
+export const DnsZonePublicListDnsZoneRecordsResponseStatus404 = z.unknown();
+export const DnsZonePublicListDnsZoneRecordsResponseStatus500 = z.unknown();
 const DnsZonePublicListDnsZoneRecordsSuccessSchemas = {
     "200": { schema: DnsZonePublicListDnsZoneRecordsResponseStatus200, kind: "json" },
   } as const;
@@ -337,9 +337,9 @@ export type DnsZonePublicAddRecordInput = z.infer<typeof DnsZonePublicAddRecordI
 
 export const DnsZonePublicAddRecordResponseStatus201 = Schemas.DnsRecordModel;
 export const DnsZonePublicAddRecordResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicAddRecordResponseStatus401 = z.undefined();
-export const DnsZonePublicAddRecordResponseStatus404 = z.undefined();
-export const DnsZonePublicAddRecordResponseStatus500 = z.undefined();
+export const DnsZonePublicAddRecordResponseStatus401 = z.unknown();
+export const DnsZonePublicAddRecordResponseStatus404 = z.unknown();
+export const DnsZonePublicAddRecordResponseStatus500 = z.unknown();
 const DnsZonePublicAddRecordSuccessSchemas = {
     "201": { schema: DnsZonePublicAddRecordResponseStatus201, kind: "json" },
   } as const;
@@ -378,9 +378,9 @@ export type DnsZonePublicUpdateRecordInput = z.infer<typeof DnsZonePublicUpdateR
 
 export const DnsZonePublicUpdateRecordResponseStatus204 = z.undefined();
 export const DnsZonePublicUpdateRecordResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicUpdateRecordResponseStatus401 = z.undefined();
-export const DnsZonePublicUpdateRecordResponseStatus404 = z.undefined();
-export const DnsZonePublicUpdateRecordResponseStatus500 = z.undefined();
+export const DnsZonePublicUpdateRecordResponseStatus401 = z.unknown();
+export const DnsZonePublicUpdateRecordResponseStatus404 = z.unknown();
+export const DnsZonePublicUpdateRecordResponseStatus500 = z.unknown();
 const DnsZonePublicUpdateRecordSuccessSchemas = {
     "204": { schema: DnsZonePublicUpdateRecordResponseStatus204, kind: "empty" },
   } as const;
@@ -418,10 +418,10 @@ export type DnsZonePublicDeleteRecordInput = z.infer<typeof DnsZonePublicDeleteR
 
 export const DnsZonePublicDeleteRecordResponseStatus204 = z.undefined();
 export const DnsZonePublicDeleteRecordResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteRecordResponseStatus401 = z.undefined();
-export const DnsZonePublicDeleteRecordResponseStatus404 = z.undefined();
+export const DnsZonePublicDeleteRecordResponseStatus401 = z.unknown();
+export const DnsZonePublicDeleteRecordResponseStatus404 = z.unknown();
 export const DnsZonePublicDeleteRecordResponseStatus409 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteRecordResponseStatus500 = z.undefined();
+export const DnsZonePublicDeleteRecordResponseStatus500 = z.unknown();
 const DnsZonePublicDeleteRecordSuccessSchemas = {
     "204": { schema: DnsZonePublicDeleteRecordResponseStatus204, kind: "empty" },
   } as const;
@@ -458,9 +458,9 @@ export type DnsZonePublicImportInput = z.infer<typeof DnsZonePublicImportInput>;
 
 export const DnsZonePublicImportResponseStatus200 = Schemas.DnsZoneImportResultModel;
 export const DnsZonePublicImportResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicImportResponseStatus401 = z.undefined();
-export const DnsZonePublicImportResponseStatus404 = z.undefined();
-export const DnsZonePublicImportResponseStatus500 = z.undefined();
+export const DnsZonePublicImportResponseStatus401 = z.unknown();
+export const DnsZonePublicImportResponseStatus404 = z.unknown();
+export const DnsZonePublicImportResponseStatus500 = z.unknown();
 const DnsZonePublicImportSuccessSchemas = {
     "200": { schema: DnsZonePublicImportResponseStatus200, kind: "json" },
   } as const;
@@ -497,9 +497,9 @@ export type DnsZonePublicIssueWildcardCertificateInput = z.infer<typeof DnsZoneP
 
 export const DnsZonePublicIssueWildcardCertificateResponseStatus200 = z.undefined();
 export const DnsZonePublicIssueWildcardCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicIssueWildcardCertificateResponseStatus401 = z.undefined();
-export const DnsZonePublicIssueWildcardCertificateResponseStatus404 = z.undefined();
-export const DnsZonePublicIssueWildcardCertificateResponseStatus500 = z.undefined();
+export const DnsZonePublicIssueWildcardCertificateResponseStatus401 = z.unknown();
+export const DnsZonePublicIssueWildcardCertificateResponseStatus404 = z.unknown();
+export const DnsZonePublicIssueWildcardCertificateResponseStatus500 = z.unknown();
 const DnsZonePublicIssueWildcardCertificateSuccessSchemas = {
     "200": { schema: DnsZonePublicIssueWildcardCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -538,8 +538,8 @@ export const PullZonePublicIndexAllInput = z.object({
 export type PullZonePublicIndexAllInput = z.infer<typeof PullZonePublicIndexAllInput>;
 
 export const PullZonePublicIndexAllResponseStatus200 = z.array(Schemas.PullZoneModel);
-export const PullZonePublicIndexAllResponseStatus401 = z.undefined();
-export const PullZonePublicIndexAllResponseStatus500 = z.undefined();
+export const PullZonePublicIndexAllResponseStatus401 = z.unknown();
+export const PullZonePublicIndexAllResponseStatus500 = z.unknown();
 const PullZonePublicIndexAllSuccessSchemas = {
     "200": { schema: PullZonePublicIndexAllResponseStatus200, kind: "json" },
   } as const;
@@ -571,8 +571,8 @@ export type PullZonePublicAddInput = z.infer<typeof PullZonePublicAddInput>;
 
 export const PullZonePublicAddResponseStatus201 = z.undefined();
 export const PullZonePublicAddResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddResponseStatus401 = z.undefined();
-export const PullZonePublicAddResponseStatus500 = z.undefined();
+export const PullZonePublicAddResponseStatus401 = z.unknown();
+export const PullZonePublicAddResponseStatus500 = z.unknown();
 const PullZonePublicAddSuccessSchemas = {
     "201": { schema: PullZonePublicAddResponseStatus201, kind: "empty" },
   } as const;
@@ -599,8 +599,8 @@ const pullZonePublicAddOperation: OperationDescriptor<typeof PullZonePublicAddSu
     error: PullZonePublicAddErrorSchemas,
   };
 export const PullZonePublicCountResponseStatus200 = Schemas.PullZoneCountModel;
-export const PullZonePublicCountResponseStatus401 = z.undefined();
-export const PullZonePublicCountResponseStatus500 = z.undefined();
+export const PullZonePublicCountResponseStatus401 = z.unknown();
+export const PullZonePublicCountResponseStatus500 = z.unknown();
 const PullZonePublicCountSuccessSchemas = {
     "200": { schema: PullZonePublicCountResponseStatus200, kind: "json" },
   } as const;
@@ -635,9 +635,9 @@ export const PullZonePublicIndexInput = z.object({
 export type PullZonePublicIndexInput = z.infer<typeof PullZonePublicIndexInput>;
 
 export const PullZonePublicIndexResponseStatus200 = Schemas.PullZoneModel;
-export const PullZonePublicIndexResponseStatus401 = z.undefined();
-export const PullZonePublicIndexResponseStatus404 = z.undefined();
-export const PullZonePublicIndexResponseStatus500 = z.undefined();
+export const PullZonePublicIndexResponseStatus401 = z.unknown();
+export const PullZonePublicIndexResponseStatus404 = z.unknown();
+export const PullZonePublicIndexResponseStatus500 = z.unknown();
 const PullZonePublicIndexSuccessSchemas = {
     "200": { schema: PullZonePublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -673,9 +673,9 @@ export type PullZonePublicUpdatePullZoneInput = z.infer<typeof PullZonePublicUpd
 
 export const PullZonePublicUpdatePullZoneResponseStatus200 = Schemas.PullZoneModel;
 export const PullZonePublicUpdatePullZoneResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicUpdatePullZoneResponseStatus401 = z.undefined();
-export const PullZonePublicUpdatePullZoneResponseStatus404 = z.undefined();
-export const PullZonePublicUpdatePullZoneResponseStatus500 = z.undefined();
+export const PullZonePublicUpdatePullZoneResponseStatus401 = z.unknown();
+export const PullZonePublicUpdatePullZoneResponseStatus404 = z.unknown();
+export const PullZonePublicUpdatePullZoneResponseStatus500 = z.unknown();
 const PullZonePublicUpdatePullZoneSuccessSchemas = {
     "200": { schema: PullZonePublicUpdatePullZoneResponseStatus200, kind: "json" },
   } as const;
@@ -711,9 +711,9 @@ export const PullZonePublicDeleteInput = z.object({
 export type PullZonePublicDeleteInput = z.infer<typeof PullZonePublicDeleteInput>;
 
 export const PullZonePublicDeleteResponseStatus204 = z.undefined();
-export const PullZonePublicDeleteResponseStatus401 = z.undefined();
-export const PullZonePublicDeleteResponseStatus404 = z.undefined();
-export const PullZonePublicDeleteResponseStatus500 = z.undefined();
+export const PullZonePublicDeleteResponseStatus401 = z.unknown();
+export const PullZonePublicDeleteResponseStatus404 = z.unknown();
+export const PullZonePublicDeleteResponseStatus500 = z.unknown();
 const PullZonePublicDeleteSuccessSchemas = {
     "204": { schema: PullZonePublicDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -748,9 +748,9 @@ export const PullZonePublicDeleteEdgeRuleInput = z.object({
 export type PullZonePublicDeleteEdgeRuleInput = z.infer<typeof PullZonePublicDeleteEdgeRuleInput>;
 
 export const PullZonePublicDeleteEdgeRuleResponseStatus204 = z.undefined();
-export const PullZonePublicDeleteEdgeRuleResponseStatus401 = z.undefined();
-export const PullZonePublicDeleteEdgeRuleResponseStatus404 = z.undefined();
-export const PullZonePublicDeleteEdgeRuleResponseStatus500 = z.undefined();
+export const PullZonePublicDeleteEdgeRuleResponseStatus401 = z.unknown();
+export const PullZonePublicDeleteEdgeRuleResponseStatus404 = z.unknown();
+export const PullZonePublicDeleteEdgeRuleResponseStatus500 = z.unknown();
 const PullZonePublicDeleteEdgeRuleSuccessSchemas = {
     "204": { schema: PullZonePublicDeleteEdgeRuleResponseStatus204, kind: "empty" },
   } as const;
@@ -785,9 +785,9 @@ export const PullZonePublicAddEdgeRuleInput = z.object({
 export type PullZonePublicAddEdgeRuleInput = z.infer<typeof PullZonePublicAddEdgeRuleInput>;
 
 export const PullZonePublicAddEdgeRuleResponseStatus201 = z.undefined();
-export const PullZonePublicAddEdgeRuleResponseStatus401 = z.undefined();
-export const PullZonePublicAddEdgeRuleResponseStatus404 = z.undefined();
-export const PullZonePublicAddEdgeRuleResponseStatus500 = z.undefined();
+export const PullZonePublicAddEdgeRuleResponseStatus401 = z.unknown();
+export const PullZonePublicAddEdgeRuleResponseStatus404 = z.unknown();
+export const PullZonePublicAddEdgeRuleResponseStatus500 = z.unknown();
 const PullZonePublicAddEdgeRuleSuccessSchemas = {
     "201": { schema: PullZonePublicAddEdgeRuleResponseStatus201, kind: "empty" },
   } as const;
@@ -825,9 +825,9 @@ export type PullZonePublicSetEdgeRuleEnabledInput = z.infer<typeof PullZonePubli
 
 export const PullZonePublicSetEdgeRuleEnabledResponseStatus204 = z.undefined();
 export const PullZonePublicSetEdgeRuleEnabledResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicSetEdgeRuleEnabledResponseStatus401 = z.undefined();
-export const PullZonePublicSetEdgeRuleEnabledResponseStatus404 = z.undefined();
-export const PullZonePublicSetEdgeRuleEnabledResponseStatus500 = z.undefined();
+export const PullZonePublicSetEdgeRuleEnabledResponseStatus401 = z.unknown();
+export const PullZonePublicSetEdgeRuleEnabledResponseStatus404 = z.unknown();
+export const PullZonePublicSetEdgeRuleEnabledResponseStatus500 = z.unknown();
 const PullZonePublicSetEdgeRuleEnabledSuccessSchemas = {
     "204": { schema: PullZonePublicSetEdgeRuleEnabledResponseStatus204, kind: "empty" },
   } as const;
@@ -865,9 +865,9 @@ export type PullZonePublicUpdatePrivateKeyTypeInput = z.infer<typeof PullZonePub
 
 export const PullZonePublicUpdatePrivateKeyTypeResponseStatus200 = z.undefined();
 export const PullZonePublicUpdatePrivateKeyTypeResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicUpdatePrivateKeyTypeResponseStatus401 = z.undefined();
-export const PullZonePublicUpdatePrivateKeyTypeResponseStatus404 = z.undefined();
-export const PullZonePublicUpdatePrivateKeyTypeResponseStatus500 = z.undefined();
+export const PullZonePublicUpdatePrivateKeyTypeResponseStatus401 = z.unknown();
+export const PullZonePublicUpdatePrivateKeyTypeResponseStatus404 = z.unknown();
+export const PullZonePublicUpdatePrivateKeyTypeResponseStatus500 = z.unknown();
 const PullZonePublicUpdatePrivateKeyTypeSuccessSchemas = {
     "200": { schema: PullZonePublicUpdatePrivateKeyTypeResponseStatus200, kind: "empty" },
   } as const;
@@ -905,9 +905,9 @@ export type PullZonePublicLoadFreeCertificateInput = z.infer<typeof PullZonePubl
 
 export const PullZonePublicLoadFreeCertificateResponseStatus200 = z.undefined();
 export const PullZonePublicLoadFreeCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicLoadFreeCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicLoadFreeCertificateResponseStatus404 = z.undefined();
-export const PullZonePublicLoadFreeCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicLoadFreeCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicLoadFreeCertificateResponseStatus404 = z.unknown();
+export const PullZonePublicLoadFreeCertificateResponseStatus500 = z.unknown();
 const PullZonePublicLoadFreeCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicLoadFreeCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -941,10 +941,10 @@ export type PullZonePublicRequestExternalDnsCertificateInput = z.infer<typeof Pu
 
 export const PullZonePublicRequestExternalDnsCertificateResponseStatus200 = z.unknown();
 export const PullZonePublicRequestExternalDnsCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalDnsCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicRequestExternalDnsCertificateResponseStatus404 = z.undefined();
+export const PullZonePublicRequestExternalDnsCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicRequestExternalDnsCertificateResponseStatus404 = z.unknown();
 export const PullZonePublicRequestExternalDnsCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalDnsCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicRequestExternalDnsCertificateResponseStatus500 = z.unknown();
 const PullZonePublicRequestExternalDnsCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicRequestExternalDnsCertificateResponseStatus200, kind: "json" },
   } as const;
@@ -980,10 +980,10 @@ export type PullZonePublicCompleteExternalDnsCertificateInput = z.infer<typeof P
 
 export const PullZonePublicCompleteExternalDnsCertificateResponseStatus200 = z.undefined();
 export const PullZonePublicCompleteExternalDnsCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalDnsCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicCompleteExternalDnsCertificateResponseStatus404 = z.undefined();
+export const PullZonePublicCompleteExternalDnsCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicCompleteExternalDnsCertificateResponseStatus404 = z.unknown();
 export const PullZonePublicCompleteExternalDnsCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalDnsCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicCompleteExternalDnsCertificateResponseStatus500 = z.unknown();
 const PullZonePublicCompleteExternalDnsCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicCompleteExternalDnsCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -1019,10 +1019,10 @@ export type PullZonePublicRequestExternalHttpCertificateInput = z.infer<typeof P
 
 export const PullZonePublicRequestExternalHttpCertificateResponseStatus200 = z.unknown();
 export const PullZonePublicRequestExternalHttpCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalHttpCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicRequestExternalHttpCertificateResponseStatus404 = z.undefined();
+export const PullZonePublicRequestExternalHttpCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicRequestExternalHttpCertificateResponseStatus404 = z.unknown();
 export const PullZonePublicRequestExternalHttpCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalHttpCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicRequestExternalHttpCertificateResponseStatus500 = z.unknown();
 const PullZonePublicRequestExternalHttpCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicRequestExternalHttpCertificateResponseStatus200, kind: "json" },
   } as const;
@@ -1058,10 +1058,10 @@ export type PullZonePublicCompleteExternalHttpCertificateInput = z.infer<typeof 
 
 export const PullZonePublicCompleteExternalHttpCertificateResponseStatus200 = z.undefined();
 export const PullZonePublicCompleteExternalHttpCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalHttpCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicCompleteExternalHttpCertificateResponseStatus404 = z.undefined();
+export const PullZonePublicCompleteExternalHttpCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicCompleteExternalHttpCertificateResponseStatus404 = z.unknown();
 export const PullZonePublicCompleteExternalHttpCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalHttpCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicCompleteExternalHttpCertificateResponseStatus500 = z.unknown();
 const PullZonePublicCompleteExternalHttpCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicCompleteExternalHttpCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -1099,9 +1099,9 @@ export const PullZonePublicPurgeCachePostByTagInput = z.object({
 export type PullZonePublicPurgeCachePostByTagInput = z.infer<typeof PullZonePublicPurgeCachePostByTagInput>;
 
 export const PullZonePublicPurgeCachePostByTagResponseStatus204 = z.undefined();
-export const PullZonePublicPurgeCachePostByTagResponseStatus401 = z.undefined();
-export const PullZonePublicPurgeCachePostByTagResponseStatus404 = z.undefined();
-export const PullZonePublicPurgeCachePostByTagResponseStatus500 = z.undefined();
+export const PullZonePublicPurgeCachePostByTagResponseStatus401 = z.unknown();
+export const PullZonePublicPurgeCachePostByTagResponseStatus404 = z.unknown();
+export const PullZonePublicPurgeCachePostByTagResponseStatus500 = z.unknown();
 const PullZonePublicPurgeCachePostByTagSuccessSchemas = {
     "204": { schema: PullZonePublicPurgeCachePostByTagResponseStatus204, kind: "empty" },
   } as const;
@@ -1135,8 +1135,8 @@ export type PullZonePublicCheckAvailabilityInput = z.infer<typeof PullZonePublic
 
 export const PullZonePublicCheckAvailabilityResponseStatus200 = z.undefined();
 export const PullZonePublicCheckAvailabilityResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicCheckAvailabilityResponseStatus401 = z.undefined();
-export const PullZonePublicCheckAvailabilityResponseStatus500 = z.undefined();
+export const PullZonePublicCheckAvailabilityResponseStatus401 = z.unknown();
+export const PullZonePublicCheckAvailabilityResponseStatus500 = z.unknown();
 const PullZonePublicCheckAvailabilitySuccessSchemas = {
     "200": { schema: PullZonePublicCheckAvailabilityResponseStatus200, kind: "empty" },
   } as const;
@@ -1173,9 +1173,9 @@ export type PullZonePublicAddCertificateInput = z.infer<typeof PullZonePublicAdd
 
 export const PullZonePublicAddCertificateResponseStatus204 = z.undefined();
 export const PullZonePublicAddCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicAddCertificateResponseStatus404 = z.undefined();
-export const PullZonePublicAddCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicAddCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicAddCertificateResponseStatus404 = z.unknown();
+export const PullZonePublicAddCertificateResponseStatus500 = z.unknown();
 const PullZonePublicAddCertificateSuccessSchemas = {
     "204": { schema: PullZonePublicAddCertificateResponseStatus204, kind: "empty" },
   } as const;
@@ -1213,9 +1213,9 @@ export type PullZonePublicRemoveCertificateInput = z.infer<typeof PullZonePublic
 
 export const PullZonePublicRemoveCertificateResponseStatus204 = z.undefined();
 export const PullZonePublicRemoveCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveCertificateResponseStatus401 = z.undefined();
-export const PullZonePublicRemoveCertificateResponseStatus404 = z.undefined();
-export const PullZonePublicRemoveCertificateResponseStatus500 = z.undefined();
+export const PullZonePublicRemoveCertificateResponseStatus401 = z.unknown();
+export const PullZonePublicRemoveCertificateResponseStatus404 = z.unknown();
+export const PullZonePublicRemoveCertificateResponseStatus500 = z.unknown();
 const PullZonePublicRemoveCertificateSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveCertificateResponseStatus204, kind: "empty" },
   } as const;
@@ -1252,9 +1252,9 @@ export const PullZonePublicAddHostnameInput = z.object({
 export type PullZonePublicAddHostnameInput = z.infer<typeof PullZonePublicAddHostnameInput>;
 
 export const PullZonePublicAddHostnameResponseStatus204 = z.undefined();
-export const PullZonePublicAddHostnameResponseStatus401 = z.undefined();
-export const PullZonePublicAddHostnameResponseStatus404 = z.undefined();
-export const PullZonePublicAddHostnameResponseStatus500 = z.undefined();
+export const PullZonePublicAddHostnameResponseStatus401 = z.unknown();
+export const PullZonePublicAddHostnameResponseStatus404 = z.unknown();
+export const PullZonePublicAddHostnameResponseStatus500 = z.unknown();
 const PullZonePublicAddHostnameSuccessSchemas = {
     "204": { schema: PullZonePublicAddHostnameResponseStatus204, kind: "empty" },
   } as const;
@@ -1291,9 +1291,9 @@ export type PullZonePublicRemoveHostnameInput = z.infer<typeof PullZonePublicRem
 
 export const PullZonePublicRemoveHostnameResponseStatus204 = z.undefined();
 export const PullZonePublicRemoveHostnameResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveHostnameResponseStatus401 = z.undefined();
-export const PullZonePublicRemoveHostnameResponseStatus404 = z.undefined();
-export const PullZonePublicRemoveHostnameResponseStatus500 = z.undefined();
+export const PullZonePublicRemoveHostnameResponseStatus401 = z.unknown();
+export const PullZonePublicRemoveHostnameResponseStatus404 = z.unknown();
+export const PullZonePublicRemoveHostnameResponseStatus500 = z.unknown();
 const PullZonePublicRemoveHostnameSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveHostnameResponseStatus204, kind: "empty" },
   } as const;
@@ -1331,9 +1331,9 @@ export type PullZonePublicSetForceSSLInput = z.infer<typeof PullZonePublicSetFor
 
 export const PullZonePublicSetForceSSLResponseStatus204 = z.undefined();
 export const PullZonePublicSetForceSSLResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicSetForceSSLResponseStatus401 = z.undefined();
-export const PullZonePublicSetForceSSLResponseStatus404 = z.undefined();
-export const PullZonePublicSetForceSSLResponseStatus500 = z.undefined();
+export const PullZonePublicSetForceSSLResponseStatus401 = z.unknown();
+export const PullZonePublicSetForceSSLResponseStatus404 = z.unknown();
+export const PullZonePublicSetForceSSLResponseStatus500 = z.unknown();
 const PullZonePublicSetForceSSLSuccessSchemas = {
     "204": { schema: PullZonePublicSetForceSSLResponseStatus204, kind: "empty" },
   } as const;
@@ -1371,9 +1371,9 @@ export type ResetSecurityKeyEndpointResetSecurityKeyInput = z.infer<typeof Reset
 
 export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus204 = z.undefined();
 export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus400 = Schemas.ApiErrorData;
-export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus401 = z.undefined();
-export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus404 = z.undefined();
-export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus500 = z.undefined();
+export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus401 = z.unknown();
+export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus404 = z.unknown();
+export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus500 = z.unknown();
 const ResetSecurityKeyEndpointResetSecurityKeySuccessSchemas = {
     "204": { schema: ResetSecurityKeyEndpointResetSecurityKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -1411,9 +1411,9 @@ export type PullZonePublicAddAllowedReferrerInput = z.infer<typeof PullZonePubli
 
 export const PullZonePublicAddAllowedReferrerResponseStatus204 = z.undefined();
 export const PullZonePublicAddAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddAllowedReferrerResponseStatus401 = z.undefined();
-export const PullZonePublicAddAllowedReferrerResponseStatus404 = z.undefined();
-export const PullZonePublicAddAllowedReferrerResponseStatus500 = z.undefined();
+export const PullZonePublicAddAllowedReferrerResponseStatus401 = z.unknown();
+export const PullZonePublicAddAllowedReferrerResponseStatus404 = z.unknown();
+export const PullZonePublicAddAllowedReferrerResponseStatus500 = z.unknown();
 const PullZonePublicAddAllowedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicAddAllowedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -1451,9 +1451,9 @@ export type PullZonePublicRemoveAllowedReferrerInput = z.infer<typeof PullZonePu
 
 export const PullZonePublicRemoveAllowedReferrerResponseStatus204 = z.undefined();
 export const PullZonePublicRemoveAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveAllowedReferrerResponseStatus401 = z.undefined();
-export const PullZonePublicRemoveAllowedReferrerResponseStatus404 = z.undefined();
-export const PullZonePublicRemoveAllowedReferrerResponseStatus500 = z.undefined();
+export const PullZonePublicRemoveAllowedReferrerResponseStatus401 = z.unknown();
+export const PullZonePublicRemoveAllowedReferrerResponseStatus404 = z.unknown();
+export const PullZonePublicRemoveAllowedReferrerResponseStatus500 = z.unknown();
 const PullZonePublicRemoveAllowedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveAllowedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -1491,9 +1491,9 @@ export type PullZonePublicAddBlockedReferrerInput = z.infer<typeof PullZonePubli
 
 export const PullZonePublicAddBlockedReferrerResponseStatus204 = z.undefined();
 export const PullZonePublicAddBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddBlockedReferrerResponseStatus401 = z.undefined();
-export const PullZonePublicAddBlockedReferrerResponseStatus404 = z.undefined();
-export const PullZonePublicAddBlockedReferrerResponseStatus500 = z.undefined();
+export const PullZonePublicAddBlockedReferrerResponseStatus401 = z.unknown();
+export const PullZonePublicAddBlockedReferrerResponseStatus404 = z.unknown();
+export const PullZonePublicAddBlockedReferrerResponseStatus500 = z.unknown();
 const PullZonePublicAddBlockedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicAddBlockedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -1531,9 +1531,9 @@ export type PullZonePublicRemoveBlockedReferrerInput = z.infer<typeof PullZonePu
 
 export const PullZonePublicRemoveBlockedReferrerResponseStatus204 = z.undefined();
 export const PullZonePublicRemoveBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveBlockedReferrerResponseStatus401 = z.undefined();
-export const PullZonePublicRemoveBlockedReferrerResponseStatus404 = z.undefined();
-export const PullZonePublicRemoveBlockedReferrerResponseStatus500 = z.undefined();
+export const PullZonePublicRemoveBlockedReferrerResponseStatus401 = z.unknown();
+export const PullZonePublicRemoveBlockedReferrerResponseStatus404 = z.unknown();
+export const PullZonePublicRemoveBlockedReferrerResponseStatus500 = z.unknown();
 const PullZonePublicRemoveBlockedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveBlockedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -1571,9 +1571,9 @@ export type PullZonePublicAddBlockedIpInput = z.infer<typeof PullZonePublicAddBl
 
 export const PullZonePublicAddBlockedIpResponseStatus204 = z.undefined();
 export const PullZonePublicAddBlockedIpResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddBlockedIpResponseStatus401 = z.undefined();
-export const PullZonePublicAddBlockedIpResponseStatus404 = z.undefined();
-export const PullZonePublicAddBlockedIpResponseStatus500 = z.undefined();
+export const PullZonePublicAddBlockedIpResponseStatus401 = z.unknown();
+export const PullZonePublicAddBlockedIpResponseStatus404 = z.unknown();
+export const PullZonePublicAddBlockedIpResponseStatus500 = z.unknown();
 const PullZonePublicAddBlockedIpSuccessSchemas = {
     "204": { schema: PullZonePublicAddBlockedIpResponseStatus204, kind: "empty" },
   } as const;
@@ -1611,9 +1611,9 @@ export type PullZonePublicRemoveBlockedIpInput = z.infer<typeof PullZonePublicRe
 
 export const PullZonePublicRemoveBlockedIpResponseStatus204 = z.undefined();
 export const PullZonePublicRemoveBlockedIpResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveBlockedIpResponseStatus401 = z.undefined();
-export const PullZonePublicRemoveBlockedIpResponseStatus404 = z.undefined();
-export const PullZonePublicRemoveBlockedIpResponseStatus500 = z.undefined();
+export const PullZonePublicRemoveBlockedIpResponseStatus401 = z.unknown();
+export const PullZonePublicRemoveBlockedIpResponseStatus404 = z.unknown();
+export const PullZonePublicRemoveBlockedIpResponseStatus500 = z.unknown();
 const PullZonePublicRemoveBlockedIpSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveBlockedIpResponseStatus204, kind: "empty" },
   } as const;
@@ -1651,8 +1651,8 @@ export const PurgePublicIndexPostInput = z.object({
 export type PurgePublicIndexPostInput = z.infer<typeof PurgePublicIndexPostInput>;
 
 export const PurgePublicIndexPostResponseStatus200 = z.undefined();
-export const PurgePublicIndexPostResponseStatus401 = z.undefined();
-export const PurgePublicIndexPostResponseStatus500 = z.undefined();
+export const PurgePublicIndexPostResponseStatus401 = z.unknown();
+export const PurgePublicIndexPostResponseStatus500 = z.unknown();
 const PurgePublicIndexPostSuccessSchemas = {
     "200": { schema: PurgePublicIndexPostResponseStatus200, kind: "empty" },
   } as const;
@@ -1677,7 +1677,7 @@ const purgePublicIndexPostOperation: OperationDescriptor<typeof PurgePublicIndex
     error: PurgePublicIndexPostErrorSchemas,
   };
 export const RegionPublicIndexResponseStatus200 = z.array(Schemas.RegionModel);
-export const RegionPublicIndexResponseStatus500 = z.undefined();
+export const RegionPublicIndexResponseStatus500 = z.unknown();
 const RegionPublicIndexSuccessSchemas = {
     "200": { schema: RegionPublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -1700,7 +1700,7 @@ const regionPublicIndexOperation: OperationDescriptor<typeof RegionPublicIndexSu
     error: RegionPublicIndexErrorSchemas,
   };
 export const StorageZonePublicGetStorageZoneRegionsResponseStatus200 = z.array(Schemas.StorageRegionModel);
-export const StorageZonePublicGetStorageZoneRegionsResponseStatus500 = z.undefined();
+export const StorageZonePublicGetStorageZoneRegionsResponseStatus500 = z.unknown();
 const StorageZonePublicGetStorageZoneRegionsSuccessSchemas = {
     "200": { schema: StorageZonePublicGetStorageZoneRegionsResponseStatus200, kind: "json" },
   } as const;
@@ -1734,8 +1734,8 @@ export const StorageZonePublicIndexAllInput = z.object({
 export type StorageZonePublicIndexAllInput = z.infer<typeof StorageZonePublicIndexAllInput>;
 
 export const StorageZonePublicIndexAllResponseStatus200 = z.array(Schemas.StorageZoneModel);
-export const StorageZonePublicIndexAllResponseStatus401 = z.undefined();
-export const StorageZonePublicIndexAllResponseStatus500 = z.undefined();
+export const StorageZonePublicIndexAllResponseStatus401 = z.unknown();
+export const StorageZonePublicIndexAllResponseStatus500 = z.unknown();
 const StorageZonePublicIndexAllSuccessSchemas = {
     "200": { schema: StorageZonePublicIndexAllResponseStatus200, kind: "json" },
   } as const;
@@ -1767,8 +1767,8 @@ export type StorageZonePublicAddInput = z.infer<typeof StorageZonePublicAddInput
 
 export const StorageZonePublicAddResponseStatus201 = Schemas.StorageZoneModel;
 export const StorageZonePublicAddResponseStatus400 = Schemas.ApiErrorData;
-export const StorageZonePublicAddResponseStatus401 = z.undefined();
-export const StorageZonePublicAddResponseStatus500 = z.undefined();
+export const StorageZonePublicAddResponseStatus401 = z.unknown();
+export const StorageZonePublicAddResponseStatus500 = z.unknown();
 const StorageZonePublicAddSuccessSchemas = {
     "201": { schema: StorageZonePublicAddResponseStatus201, kind: "json" },
   } as const;
@@ -1802,8 +1802,8 @@ export type StorageZonePublicCheckAvailabilityInput = z.infer<typeof StorageZone
 
 export const StorageZonePublicCheckAvailabilityResponseStatus200 = z.undefined();
 export const StorageZonePublicCheckAvailabilityResponseStatus400 = Schemas.ApiErrorData;
-export const StorageZonePublicCheckAvailabilityResponseStatus401 = z.undefined();
-export const StorageZonePublicCheckAvailabilityResponseStatus500 = z.undefined();
+export const StorageZonePublicCheckAvailabilityResponseStatus401 = z.unknown();
+export const StorageZonePublicCheckAvailabilityResponseStatus500 = z.unknown();
 const StorageZonePublicCheckAvailabilitySuccessSchemas = {
     "200": { schema: StorageZonePublicCheckAvailabilityResponseStatus200, kind: "empty" },
   } as const;
@@ -1838,9 +1838,9 @@ export const StorageZonePublicIndexInput = z.object({
 export type StorageZonePublicIndexInput = z.infer<typeof StorageZonePublicIndexInput>;
 
 export const StorageZonePublicIndexResponseStatus200 = Schemas.StorageZoneModel;
-export const StorageZonePublicIndexResponseStatus401 = z.undefined();
-export const StorageZonePublicIndexResponseStatus404 = z.undefined();
-export const StorageZonePublicIndexResponseStatus500 = z.undefined();
+export const StorageZonePublicIndexResponseStatus401 = z.unknown();
+export const StorageZonePublicIndexResponseStatus404 = z.unknown();
+export const StorageZonePublicIndexResponseStatus500 = z.unknown();
 const StorageZonePublicIndexSuccessSchemas = {
     "200": { schema: StorageZonePublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -1876,9 +1876,9 @@ export type StorageZonePublicUpdateInput = z.infer<typeof StorageZonePublicUpdat
 
 export const StorageZonePublicUpdateResponseStatus204 = z.undefined();
 export const StorageZonePublicUpdateResponseStatus400 = Schemas.ApiErrorData;
-export const StorageZonePublicUpdateResponseStatus401 = z.undefined();
-export const StorageZonePublicUpdateResponseStatus404 = z.undefined();
-export const StorageZonePublicUpdateResponseStatus500 = z.undefined();
+export const StorageZonePublicUpdateResponseStatus401 = z.unknown();
+export const StorageZonePublicUpdateResponseStatus404 = z.unknown();
+export const StorageZonePublicUpdateResponseStatus500 = z.unknown();
 const StorageZonePublicUpdateSuccessSchemas = {
     "204": { schema: StorageZonePublicUpdateResponseStatus204, kind: "empty" },
   } as const;
@@ -1917,9 +1917,9 @@ export const StorageZonePublicDeleteInput = z.object({
 export type StorageZonePublicDeleteInput = z.infer<typeof StorageZonePublicDeleteInput>;
 
 export const StorageZonePublicDeleteResponseStatus204 = z.undefined();
-export const StorageZonePublicDeleteResponseStatus401 = z.undefined();
-export const StorageZonePublicDeleteResponseStatus404 = z.undefined();
-export const StorageZonePublicDeleteResponseStatus500 = z.undefined();
+export const StorageZonePublicDeleteResponseStatus401 = z.unknown();
+export const StorageZonePublicDeleteResponseStatus404 = z.unknown();
+export const StorageZonePublicDeleteResponseStatus500 = z.unknown();
 const StorageZonePublicDeleteSuccessSchemas = {
     "204": { schema: StorageZonePublicDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -1953,9 +1953,9 @@ export const StorageZonePublicResetPasswordInput = z.object({
 export type StorageZonePublicResetPasswordInput = z.infer<typeof StorageZonePublicResetPasswordInput>;
 
 export const StorageZonePublicResetPasswordResponseStatus204 = z.undefined();
-export const StorageZonePublicResetPasswordResponseStatus401 = z.undefined();
-export const StorageZonePublicResetPasswordResponseStatus404 = z.undefined();
-export const StorageZonePublicResetPasswordResponseStatus500 = z.undefined();
+export const StorageZonePublicResetPasswordResponseStatus401 = z.unknown();
+export const StorageZonePublicResetPasswordResponseStatus404 = z.unknown();
+export const StorageZonePublicResetPasswordResponseStatus500 = z.unknown();
 const StorageZonePublicResetPasswordSuccessSchemas = {
     "204": { schema: StorageZonePublicResetPasswordResponseStatus204, kind: "empty" },
   } as const;
@@ -1989,9 +1989,9 @@ export const StorageZonePublicResetReadOnlyPasswordInput = z.object({
 export type StorageZonePublicResetReadOnlyPasswordInput = z.infer<typeof StorageZonePublicResetReadOnlyPasswordInput>;
 
 export const StorageZonePublicResetReadOnlyPasswordResponseStatus204 = z.undefined();
-export const StorageZonePublicResetReadOnlyPasswordResponseStatus401 = z.undefined();
-export const StorageZonePublicResetReadOnlyPasswordResponseStatus404 = z.undefined();
-export const StorageZonePublicResetReadOnlyPasswordResponseStatus500 = z.undefined();
+export const StorageZonePublicResetReadOnlyPasswordResponseStatus401 = z.unknown();
+export const StorageZonePublicResetReadOnlyPasswordResponseStatus404 = z.unknown();
+export const StorageZonePublicResetReadOnlyPasswordResponseStatus500 = z.unknown();
 const StorageZonePublicResetReadOnlyPasswordSuccessSchemas = {
     "204": { schema: StorageZonePublicResetReadOnlyPasswordResponseStatus204, kind: "empty" },
   } as const;
@@ -2027,9 +2027,9 @@ export type AddAllowedReferrerEndpointAddAllowedReferrerInput = z.infer<typeof A
 
 export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus200 = z.undefined();
 export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus401 = z.undefined();
-export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus404 = z.undefined();
-export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus500 = z.undefined();
+export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus401 = z.unknown();
+export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus404 = z.unknown();
+export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus500 = z.unknown();
 const AddAllowedReferrerEndpointAddAllowedReferrerSuccessSchemas = {
     "200": { schema: AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -2067,9 +2067,9 @@ export type AddBlockedReferrerEndpointAddBlockedReferrerInput = z.infer<typeof A
 
 export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus200 = z.undefined();
 export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus401 = z.undefined();
-export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus404 = z.undefined();
-export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus500 = z.undefined();
+export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus401 = z.unknown();
+export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus404 = z.unknown();
+export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus500 = z.unknown();
 const AddBlockedReferrerEndpointAddBlockedReferrerSuccessSchemas = {
     "200": { schema: AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -2107,8 +2107,8 @@ export const ListVideoLibrariesEndpointListVideoLibrariesInput = z.object({
 export type ListVideoLibrariesEndpointListVideoLibrariesInput = z.infer<typeof ListVideoLibrariesEndpointListVideoLibrariesInput>;
 
 export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200 = Schemas.PaginationListModelOfVideoLibraryModel;
-export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus401 = z.undefined();
-export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus500 = z.undefined();
+export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus401 = z.unknown();
+export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus500 = z.unknown();
 const ListVideoLibrariesEndpointListVideoLibrariesSuccessSchemas = {
     "200": { schema: ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200, kind: "json" },
   } as const;
@@ -2140,8 +2140,8 @@ export type AddVideoLibraryEndpointAddVideoLibraryInput = z.infer<typeof AddVide
 
 export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus201 = Schemas.VideoLibraryModel;
 export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus400 = Schemas.ApiErrorData;
-export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus401 = z.undefined();
-export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus500 = z.undefined();
+export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus401 = z.unknown();
+export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus500 = z.unknown();
 const AddVideoLibraryEndpointAddVideoLibrarySuccessSchemas = {
     "201": { schema: AddVideoLibraryEndpointAddVideoLibraryResponseStatus201, kind: "json" },
   } as const;
@@ -2176,10 +2176,10 @@ export const AddWatermarkEndpointAddWatermarkInput = z.object({
 export type AddWatermarkEndpointAddWatermarkInput = z.infer<typeof AddWatermarkEndpointAddWatermarkInput>;
 
 export const AddWatermarkEndpointAddWatermarkResponseStatus204 = z.undefined();
-export const AddWatermarkEndpointAddWatermarkResponseStatus401 = z.undefined();
-export const AddWatermarkEndpointAddWatermarkResponseStatus404 = z.undefined();
-export const AddWatermarkEndpointAddWatermarkResponseStatus413 = z.undefined();
-export const AddWatermarkEndpointAddWatermarkResponseStatus500 = z.undefined();
+export const AddWatermarkEndpointAddWatermarkResponseStatus401 = z.unknown();
+export const AddWatermarkEndpointAddWatermarkResponseStatus404 = z.unknown();
+export const AddWatermarkEndpointAddWatermarkResponseStatus413 = z.unknown();
+export const AddWatermarkEndpointAddWatermarkResponseStatus500 = z.unknown();
 const AddWatermarkEndpointAddWatermarkSuccessSchemas = {
     "204": { schema: AddWatermarkEndpointAddWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -2214,9 +2214,9 @@ export const DeleteWatermarkEndpointDeleteWatermarkInput = z.object({
 export type DeleteWatermarkEndpointDeleteWatermarkInput = z.infer<typeof DeleteWatermarkEndpointDeleteWatermarkInput>;
 
 export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus204 = z.undefined();
-export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus401 = z.undefined();
-export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus404 = z.undefined();
-export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus500 = z.undefined();
+export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus401 = z.unknown();
+export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus404 = z.unknown();
+export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus500 = z.unknown();
 const DeleteWatermarkEndpointDeleteWatermarkSuccessSchemas = {
     "204": { schema: DeleteWatermarkEndpointDeleteWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -2253,7 +2253,7 @@ export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus200 = Schemas.V
 export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus401 = Schemas.ApiErrorData;
 export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus403 = Schemas.ApiErrorData;
 export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus404 = Schemas.ApiErrorData;
-export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus500 = z.undefined();
+export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus500 = z.unknown();
 const GetVideoLibraryEndpointGetVideoLibrarySuccessSchemas = {
     "200": { schema: GetVideoLibraryEndpointGetVideoLibraryResponseStatus200, kind: "json" },
   } as const;
@@ -2290,9 +2290,9 @@ export type UpdateVideoLibraryEndpointUpdateVideoLibraryInput = z.infer<typeof U
 
 export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus200 = Schemas.VideoLibraryModel;
 export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus400 = Schemas.ApiErrorData;
-export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus401 = z.undefined();
-export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus404 = z.undefined();
-export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus500 = z.undefined();
+export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus401 = z.unknown();
+export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus404 = z.unknown();
+export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus500 = z.unknown();
 const UpdateVideoLibraryEndpointUpdateVideoLibrarySuccessSchemas = {
     "200": { schema: UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus200, kind: "json" },
   } as const;
@@ -2328,9 +2328,9 @@ export const DeleteVideoLibraryEndpointDeleteVideoLibraryInput = z.object({
 export type DeleteVideoLibraryEndpointDeleteVideoLibraryInput = z.infer<typeof DeleteVideoLibraryEndpointDeleteVideoLibraryInput>;
 
 export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus204 = z.undefined();
-export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus401 = z.undefined();
-export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus404 = z.undefined();
-export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus500 = z.undefined();
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus401 = z.unknown();
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus404 = z.unknown();
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus500 = z.unknown();
 const DeleteVideoLibraryEndpointDeleteVideoLibrarySuccessSchemas = {
     "204": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus204, kind: "empty" },
   } as const;
@@ -2356,8 +2356,8 @@ const deleteVideoLibraryEndpointDeleteVideoLibraryOperation: OperationDescriptor
     error: DeleteVideoLibraryEndpointDeleteVideoLibraryErrorSchemas,
   };
 export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus200 = z.array(Schemas.VideoLibraryLanguage);
-export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus401 = z.undefined();
-export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus500 = z.undefined();
+export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus401 = z.unknown();
+export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus500 = z.unknown();
 const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesSuccessSchemas = {
     "200": { schema: GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus200, kind: "json" },
   } as const;
@@ -2391,9 +2391,9 @@ export type RemoveAllowedReferrerEndpointRemoveAllowedReferrerInput = z.infer<ty
 
 export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus200 = z.undefined();
 export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus401 = z.undefined();
-export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus404 = z.undefined();
-export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus500 = z.undefined();
+export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus401 = z.unknown();
+export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus404 = z.unknown();
+export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus500 = z.unknown();
 const RemoveAllowedReferrerEndpointRemoveAllowedReferrerSuccessSchemas = {
     "200": { schema: RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -2431,9 +2431,9 @@ export type RemoveBlockedReferrerEndpointRemoveBlockedReferrerInput = z.infer<ty
 
 export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus200 = z.undefined();
 export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus401 = z.undefined();
-export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus404 = z.undefined();
-export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus500 = z.undefined();
+export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus401 = z.unknown();
+export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus404 = z.unknown();
+export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus500 = z.unknown();
 const RemoveBlockedReferrerEndpointRemoveBlockedReferrerSuccessSchemas = {
     "200": { schema: RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -2469,9 +2469,9 @@ export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput = z.obj
 export type ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput = z.infer<typeof ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput>;
 
 export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus204 = z.undefined();
-export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus401 = z.undefined();
-export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus404 = z.undefined();
-export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus500 = z.undefined();
+export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus401 = z.unknown();
+export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus404 = z.unknown();
+export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus500 = z.unknown();
 const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeySuccessSchemas = {
     "204": { schema: ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -2505,9 +2505,9 @@ export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApi
 export type ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyInput = z.infer<typeof ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyInput>;
 
 export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus204 = z.undefined();
-export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus401 = z.undefined();
-export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus404 = z.undefined();
-export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus500 = z.undefined();
+export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus401 = z.unknown();
+export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus404 = z.unknown();
+export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus500 = z.unknown();
 const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeySuccessSchemas = {
     "204": { schema: ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -2544,7 +2544,7 @@ export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebho
 export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus401 = Schemas.ApiErrorData;
 export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus403 = Schemas.ApiErrorData;
 export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus404 = Schemas.ApiErrorData;
-export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus500 = z.undefined();
+export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus500 = z.unknown();
 const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretSuccessSchemas = {
     "204": { schema: ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus204, kind: "empty" },
   } as const;
@@ -2583,9 +2583,9 @@ export const GetTranscribingStatisticsEndpointStatisticsInput = z.object({
 export type GetTranscribingStatisticsEndpointStatisticsInput = z.infer<typeof GetTranscribingStatisticsEndpointStatisticsInput>;
 
 export const GetTranscribingStatisticsEndpointStatisticsResponseStatus200 = Schemas.VideoLibraryTranscriptionStatisticsModel;
-export const GetTranscribingStatisticsEndpointStatisticsResponseStatus401 = z.undefined();
-export const GetTranscribingStatisticsEndpointStatisticsResponseStatus404 = z.undefined();
-export const GetTranscribingStatisticsEndpointStatisticsResponseStatus500 = z.undefined();
+export const GetTranscribingStatisticsEndpointStatisticsResponseStatus401 = z.unknown();
+export const GetTranscribingStatisticsEndpointStatisticsResponseStatus404 = z.unknown();
+export const GetTranscribingStatisticsEndpointStatisticsResponseStatus500 = z.unknown();
 const GetTranscribingStatisticsEndpointStatisticsSuccessSchemas = {
     "200": { schema: GetTranscribingStatisticsEndpointStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2619,11 +2619,11 @@ export const AddLiveThumbnailEndpointAddThumbnailInput = z.object({
 export type AddLiveThumbnailEndpointAddThumbnailInput = z.infer<typeof AddLiveThumbnailEndpointAddThumbnailInput>;
 
 export const AddLiveThumbnailEndpointAddThumbnailResponseStatus204 = z.undefined();
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus400 = z.undefined();
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus401 = z.undefined();
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus404 = z.undefined();
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus413 = z.undefined();
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus500 = z.undefined();
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus400 = z.unknown();
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus401 = z.unknown();
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus404 = z.unknown();
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus413 = z.unknown();
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus500 = z.unknown();
 const AddLiveThumbnailEndpointAddThumbnailSuccessSchemas = {
     "204": { schema: AddLiveThumbnailEndpointAddThumbnailResponseStatus204, kind: "empty" },
   } as const;
@@ -2659,9 +2659,9 @@ export const DeleteLiveThumbnailEndpointDeleteThumbnailInput = z.object({
 export type DeleteLiveThumbnailEndpointDeleteThumbnailInput = z.infer<typeof DeleteLiveThumbnailEndpointDeleteThumbnailInput>;
 
 export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus204 = z.undefined();
-export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus401 = z.undefined();
-export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus404 = z.undefined();
-export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus500 = z.undefined();
+export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus401 = z.unknown();
+export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus404 = z.unknown();
+export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus500 = z.unknown();
 const DeleteLiveThumbnailEndpointDeleteThumbnailSuccessSchemas = {
     "204": { schema: DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus204, kind: "empty" },
   } as const;
@@ -2695,11 +2695,11 @@ export const AddLiveWatermarkEndpointAddWatermarkInput = z.object({
 export type AddLiveWatermarkEndpointAddWatermarkInput = z.infer<typeof AddLiveWatermarkEndpointAddWatermarkInput>;
 
 export const AddLiveWatermarkEndpointAddWatermarkResponseStatus204 = z.undefined();
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus400 = z.undefined();
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus401 = z.undefined();
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus404 = z.undefined();
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus413 = z.undefined();
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus500 = z.undefined();
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus400 = z.unknown();
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus401 = z.unknown();
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus404 = z.unknown();
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus413 = z.unknown();
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus500 = z.unknown();
 const AddLiveWatermarkEndpointAddWatermarkSuccessSchemas = {
     "204": { schema: AddLiveWatermarkEndpointAddWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -2735,9 +2735,9 @@ export const DeleteLiveWatermarkEndpointDeleteWatermarkInput = z.object({
 export type DeleteLiveWatermarkEndpointDeleteWatermarkInput = z.infer<typeof DeleteLiveWatermarkEndpointDeleteWatermarkInput>;
 
 export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus204 = z.undefined();
-export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus401 = z.undefined();
-export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus404 = z.undefined();
-export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus500 = z.undefined();
+export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus401 = z.unknown();
+export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus404 = z.unknown();
+export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus500 = z.unknown();
 const DeleteLiveWatermarkEndpointDeleteWatermarkSuccessSchemas = {
     "204": { schema: DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -2774,7 +2774,7 @@ export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyRes
 export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus401 = Schemas.ApiErrorData;
 export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus403 = Schemas.ApiErrorData;
 export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus404 = Schemas.ApiErrorData;
-export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus500 = z.undefined();
+export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus500 = z.unknown();
 const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeySuccessSchemas = {
     "204": { schema: ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -2813,9 +2813,9 @@ export const GetDrmStatisticsEndpointStatisticsInput = z.object({
 export type GetDrmStatisticsEndpointStatisticsInput = z.infer<typeof GetDrmStatisticsEndpointStatisticsInput>;
 
 export const GetDrmStatisticsEndpointStatisticsResponseStatus200 = Schemas.VideoLibraryDrmStatisticsModel;
-export const GetDrmStatisticsEndpointStatisticsResponseStatus401 = z.undefined();
-export const GetDrmStatisticsEndpointStatisticsResponseStatus404 = z.undefined();
-export const GetDrmStatisticsEndpointStatisticsResponseStatus500 = z.undefined();
+export const GetDrmStatisticsEndpointStatisticsResponseStatus401 = z.unknown();
+export const GetDrmStatisticsEndpointStatisticsResponseStatus404 = z.unknown();
+export const GetDrmStatisticsEndpointStatisticsResponseStatus500 = z.unknown();
 const GetDrmStatisticsEndpointStatisticsSuccessSchemas = {
     "200": { schema: GetDrmStatisticsEndpointStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2848,8 +2848,8 @@ export type CloseAccountEndpointCloseAccountInput = z.infer<typeof CloseAccountE
 
 export const CloseAccountEndpointCloseAccountResponseStatus200 = Schemas.CloseAccountResponseModel;
 export const CloseAccountEndpointCloseAccountResponseStatus400 = Schemas.CloseAccountResponseModel;
-export const CloseAccountEndpointCloseAccountResponseStatus401 = z.undefined();
-export const CloseAccountEndpointCloseAccountResponseStatus500 = z.undefined();
+export const CloseAccountEndpointCloseAccountResponseStatus401 = z.unknown();
+export const CloseAccountEndpointCloseAccountResponseStatus500 = z.unknown();
 const CloseAccountEndpointCloseAccountSuccessSchemas = {
     "200": { schema: CloseAccountEndpointCloseAccountResponseStatus200, kind: "json" },
   } as const;
@@ -2894,8 +2894,8 @@ export type GetUserAuditLogEndpointGetUserAuditLogInput = z.infer<typeof GetUser
 
 export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus200 = Schemas.GetUserAuditLogResponse;
 export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus400 = Schemas.ApiErrorData;
-export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus401 = z.undefined();
-export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus500 = z.undefined();
+export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus401 = z.unknown();
+export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus500 = z.unknown();
 const GetUserAuditLogEndpointGetUserAuditLogSuccessSchemas = {
     "200": { schema: GetUserAuditLogEndpointGetUserAuditLogResponseStatus200, kind: "json" },
   } as const;
@@ -2935,10 +2935,10 @@ export type GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsInp
 
 export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus200 = Schemas.StorageZoneEgressStatisticsModel;
 export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus401 = z.undefined();
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus403 = z.undefined();
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus404 = z.undefined();
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus500 = z.undefined();
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus401 = z.unknown();
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus403 = z.unknown();
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus404 = z.unknown();
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus500 = z.unknown();
 const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsSuccessSchemas = {
     "200": { schema: GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2978,10 +2978,10 @@ export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput = z.obje
 export type GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput = z.infer<typeof GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput>;
 
 export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus200 = Schemas.StorageZoneStatisticsModel;
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus401 = z.undefined();
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus403 = z.undefined();
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus404 = z.undefined();
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus500 = z.undefined();
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus401 = z.unknown();
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus403 = z.unknown();
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus404 = z.unknown();
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus500 = z.unknown();
 const GetStoragezoneStatisticsEndpointStorageZoneStatisticsSuccessSchemas = {
     "200": { schema: GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3022,8 +3022,8 @@ export type GetOptimizerStatisticsEndpointGetOptimizerStatisticsInput = z.infer<
 
 export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus200 = Schemas.OptimizerStatisticsModel;
 export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus401 = z.undefined();
-export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus500 = z.undefined();
+export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus401 = z.unknown();
+export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus500 = z.unknown();
 const GetOptimizerStatisticsEndpointGetOptimizerStatisticsSuccessSchemas = {
     "200": { schema: GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3062,8 +3062,8 @@ export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurre
 export type GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsInput = z.infer<typeof GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsInput>;
 
 export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus200 = Schemas.OriginShieldConcurrencyStatisticsModel;
-export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus401 = z.undefined();
-export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus500 = z.undefined();
+export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus401 = z.unknown();
+export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus500 = z.unknown();
 const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsSuccessSchemas = {
     "200": { schema: GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3101,8 +3101,8 @@ export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput = z.object({
 export type GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput = z.infer<typeof GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput>;
 
 export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus200 = Schemas.SafeHopStatisticsModel;
-export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus401 = z.undefined();
-export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus500 = z.undefined();
+export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus401 = z.unknown();
+export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus500 = z.unknown();
 const GetSafeHopStatisticsEndpointGetSafeHopStatisticsSuccessSchemas = {
     "200": { schema: GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3148,8 +3148,8 @@ export const StatisticsPublicGetStatisticsInput = z.object({
 export type StatisticsPublicGetStatisticsInput = z.infer<typeof StatisticsPublicGetStatisticsInput>;
 
 export const StatisticsPublicGetStatisticsResponseStatus200 = Schemas.StatisticsModel;
-export const StatisticsPublicGetStatisticsResponseStatus401 = z.undefined();
-export const StatisticsPublicGetStatisticsResponseStatus500 = z.undefined();
+export const StatisticsPublicGetStatisticsResponseStatus401 = z.unknown();
+export const StatisticsPublicGetStatisticsResponseStatus500 = z.unknown();
 const StatisticsPublicGetStatisticsSuccessSchemas = {
     "200": { schema: StatisticsPublicGetStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3184,9 +3184,9 @@ export const SearchPublicGlobalSearchEndpointInput = z.object({
 export type SearchPublicGlobalSearchEndpointInput = z.infer<typeof SearchPublicGlobalSearchEndpointInput>;
 
 export const SearchPublicGlobalSearchEndpointResponseStatus200 = Schemas.SearchResultsModel;
-export const SearchPublicGlobalSearchEndpointResponseStatus401 = z.undefined();
-export const SearchPublicGlobalSearchEndpointResponseStatus429 = z.undefined();
-export const SearchPublicGlobalSearchEndpointResponseStatus500 = z.undefined();
+export const SearchPublicGlobalSearchEndpointResponseStatus401 = z.unknown();
+export const SearchPublicGlobalSearchEndpointResponseStatus429 = z.unknown();
+export const SearchPublicGlobalSearchEndpointResponseStatus500 = z.unknown();
 const SearchPublicGlobalSearchEndpointSuccessSchemas = {
     "200": { schema: SearchPublicGlobalSearchEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -3226,7 +3226,7 @@ export type GetPriceEstimationEndpointGetPriceEstimationInput = z.infer<typeof G
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus200 = Schemas.PriceEstimationModel;
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus400 = Schemas.ApiErrorData;
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus401 = Schemas.ApiErrorData;
-export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus403 = z.undefined();
+export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus403 = z.unknown();
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus404 = Schemas.ApiErrorData;
 const GetPriceEstimationEndpointGetPriceEstimationSuccessSchemas = {
     "200": { schema: GetPriceEstimationEndpointGetPriceEstimationResponseStatus200, kind: "json" },
@@ -3265,9 +3265,9 @@ export type LoadBalancerOriginEndpointAddOriginInput = z.infer<typeof LoadBalanc
 
 export const LoadBalancerOriginEndpointAddOriginResponseStatus200 = Schemas.LoadBalancerOriginModel;
 export const LoadBalancerOriginEndpointAddOriginResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointAddOriginResponseStatus401 = z.undefined();
+export const LoadBalancerOriginEndpointAddOriginResponseStatus401 = z.unknown();
 export const LoadBalancerOriginEndpointAddOriginResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointAddOriginResponseStatus500 = z.undefined();
+export const LoadBalancerOriginEndpointAddOriginResponseStatus500 = z.unknown();
 const LoadBalancerOriginEndpointAddOriginSuccessSchemas = {
     "200": { schema: LoadBalancerOriginEndpointAddOriginResponseStatus200, kind: "json" },
   } as const;
@@ -3307,9 +3307,9 @@ export type LoadBalancerOriginEndpointUpdateOriginInput = z.infer<typeof LoadBal
 
 export const LoadBalancerOriginEndpointUpdateOriginResponseStatus200 = Schemas.LoadBalancerOriginModel;
 export const LoadBalancerOriginEndpointUpdateOriginResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointUpdateOriginResponseStatus401 = z.undefined();
+export const LoadBalancerOriginEndpointUpdateOriginResponseStatus401 = z.unknown();
 export const LoadBalancerOriginEndpointUpdateOriginResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointUpdateOriginResponseStatus500 = z.undefined();
+export const LoadBalancerOriginEndpointUpdateOriginResponseStatus500 = z.unknown();
 const LoadBalancerOriginEndpointUpdateOriginSuccessSchemas = {
     "200": { schema: LoadBalancerOriginEndpointUpdateOriginResponseStatus200, kind: "json" },
   } as const;
@@ -3347,9 +3347,9 @@ export const LoadBalancerOriginEndpointDeleteOriginInput = z.object({
 export type LoadBalancerOriginEndpointDeleteOriginInput = z.infer<typeof LoadBalancerOriginEndpointDeleteOriginInput>;
 
 export const LoadBalancerOriginEndpointDeleteOriginResponseStatus204 = z.undefined();
-export const LoadBalancerOriginEndpointDeleteOriginResponseStatus401 = z.undefined();
+export const LoadBalancerOriginEndpointDeleteOriginResponseStatus401 = z.unknown();
 export const LoadBalancerOriginEndpointDeleteOriginResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointDeleteOriginResponseStatus500 = z.undefined();
+export const LoadBalancerOriginEndpointDeleteOriginResponseStatus500 = z.unknown();
 const LoadBalancerOriginEndpointDeleteOriginSuccessSchemas = {
     "204": { schema: LoadBalancerOriginEndpointDeleteOriginResponseStatus204, kind: "empty" },
   } as const;
@@ -3385,9 +3385,9 @@ export type LoadBalancerOriginGroupEndpointAddOriginGroupInput = z.infer<typeof 
 
 export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus200 = Schemas.LoadBalancerOriginGroupModel;
 export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus401 = z.undefined();
+export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus401 = z.unknown();
 export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus500 = z.undefined();
+export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus500 = z.unknown();
 const LoadBalancerOriginGroupEndpointAddOriginGroupSuccessSchemas = {
     "200": { schema: LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus200, kind: "json" },
   } as const;
@@ -3426,9 +3426,9 @@ export type LoadBalancerOriginGroupEndpointUpdateOriginGroupInput = z.infer<type
 
 export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus200 = Schemas.LoadBalancerOriginGroupModel;
 export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus401 = z.undefined();
+export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus401 = z.unknown();
 export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus500 = z.undefined();
+export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus500 = z.unknown();
 const LoadBalancerOriginGroupEndpointUpdateOriginGroupSuccessSchemas = {
     "200": { schema: LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus200, kind: "json" },
   } as const;
@@ -3465,9 +3465,9 @@ export const LoadBalancerOriginGroupEndpointDeleteOriginGroupInput = z.object({
 export type LoadBalancerOriginGroupEndpointDeleteOriginGroupInput = z.infer<typeof LoadBalancerOriginGroupEndpointDeleteOriginGroupInput>;
 
 export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus204 = z.undefined();
-export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus401 = z.undefined();
+export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus401 = z.unknown();
 export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus500 = z.undefined();
+export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus500 = z.unknown();
 const LoadBalancerOriginGroupEndpointDeleteOriginGroupSuccessSchemas = {
     "204": { schema: LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus204, kind: "empty" },
   } as const;
@@ -3502,8 +3502,8 @@ export const LoadBalancerProfileEndpointGetLoadBalancersInput = z.object({
 export type LoadBalancerProfileEndpointGetLoadBalancersInput = z.infer<typeof LoadBalancerProfileEndpointGetLoadBalancersInput>;
 
 export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus200 = z.array(Schemas.LoadBalancerProfileModel);
-export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus401 = z.undefined();
-export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus500 = z.undefined();
+export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus401 = z.unknown();
+export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus500 = z.unknown();
 const LoadBalancerProfileEndpointGetLoadBalancersSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointGetLoadBalancersResponseStatus200, kind: "json" },
   } as const;
@@ -3535,9 +3535,9 @@ export type LoadBalancerProfileEndpointCreateLoadBalancerProfileInput = z.infer<
 
 export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus200 = Schemas.LoadBalancerProfileModel;
 export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus401 = z.undefined();
+export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus401 = z.unknown();
 export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus500 = z.undefined();
+export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus500 = z.unknown();
 const LoadBalancerProfileEndpointCreateLoadBalancerProfileSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus200, kind: "json" },
   } as const;
@@ -3573,9 +3573,9 @@ export const LoadBalancerProfileEndpointGetLoadBalancerInput = z.object({
 export type LoadBalancerProfileEndpointGetLoadBalancerInput = z.infer<typeof LoadBalancerProfileEndpointGetLoadBalancerInput>;
 
 export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus200 = Schemas.LoadBalancerProfileModel;
-export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus401 = z.undefined();
+export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus401 = z.unknown();
 export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus500 = z.undefined();
+export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus500 = z.unknown();
 const LoadBalancerProfileEndpointGetLoadBalancerSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointGetLoadBalancerResponseStatus200, kind: "json" },
   } as const;
@@ -3611,9 +3611,9 @@ export type LoadBalancerProfileEndpointUpdateLoadBalancerProfileInput = z.infer<
 
 export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus200 = Schemas.LoadBalancerProfileModel;
 export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus401 = z.undefined();
+export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus401 = z.unknown();
 export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus500 = z.undefined();
+export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus500 = z.unknown();
 const LoadBalancerProfileEndpointUpdateLoadBalancerProfileSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus200, kind: "json" },
   } as const;
@@ -3650,9 +3650,9 @@ export type LoadBalancerProfileEndpointDeleteLoadBalancerProfileInput = z.infer<
 
 export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus204 = z.undefined();
 export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus401 = z.undefined();
+export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus401 = z.unknown();
 export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus500 = z.undefined();
+export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus500 = z.unknown();
 const LoadBalancerProfileEndpointDeleteLoadBalancerProfileSuccessSchemas = {
     "204": { schema: LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus204, kind: "empty" },
   } as const;
@@ -3694,10 +3694,10 @@ export type LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsInput = z.inf
 
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus200 = Schemas.LoadBalancerStatisticsModel;
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus401 = z.undefined();
+export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus401 = z.unknown();
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus404 = Schemas.ApiErrorData;
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus429 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus500 = z.undefined();
+export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus500 = z.unknown();
 const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsSuccessSchemas = {
     "200": { schema: LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3738,9 +3738,9 @@ export type LoadBalancerStatisticsEndpointGetAttachedPullZonesInput = z.infer<ty
 
 export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus200 = z.array(Schemas.LoadBalancerAttachedZoneModel);
 export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus401 = z.undefined();
+export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus401 = z.unknown();
 export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus500 = z.undefined();
+export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus500 = z.unknown();
 const LoadBalancerStatisticsEndpointGetAttachedPullZonesSuccessSchemas = {
     "200": { schema: LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus200, kind: "json" },
   } as const;
@@ -3777,8 +3777,8 @@ export type LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsInput 
 
 export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus200 = z.array(Schemas.LoadBalancerAccountSummaryModel);
 export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus401 = z.undefined();
-export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus500 = z.undefined();
+export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus401 = z.unknown();
+export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus500 = z.unknown();
 const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsSuccessSchemas = {
     "200": { schema: LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3817,9 +3817,9 @@ export type LoadBalancerUsageEndpointGetLoadBalancerUsageInput = z.infer<typeof 
 
 export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus200 = Schemas.LoadBalancerUsageModel;
 export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus401 = z.undefined();
+export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus401 = z.unknown();
 export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus500 = z.undefined();
+export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus500 = z.unknown();
 const LoadBalancerUsageEndpointGetLoadBalancerUsageSuccessSchemas = {
     "200": { schema: LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus200, kind: "json" },
   } as const;
@@ -3858,9 +3858,9 @@ export const GetDnsZoneStatisticsEndpointStatisticsInput = z.object({
 export type GetDnsZoneStatisticsEndpointStatisticsInput = z.infer<typeof GetDnsZoneStatisticsEndpointStatisticsInput>;
 
 export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus200 = Schemas.DnsZoneStatisticsModel;
-export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus401 = z.undefined();
-export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus404 = z.undefined();
-export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus500 = z.undefined();
+export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus401 = z.unknown();
+export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus404 = z.unknown();
+export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus500 = z.unknown();
 const GetDnsZoneStatisticsEndpointStatisticsSuccessSchemas = {
     "200": { schema: GetDnsZoneStatisticsEndpointStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3894,9 +3894,9 @@ export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput = z.object({
 export type ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput = z.infer<typeof ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput>;
 
 export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus200 = Schemas.DnsSecDsRecordModel;
-export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus401 = z.undefined();
-export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus404 = z.undefined();
-export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus500 = z.undefined();
+export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus401 = z.unknown();
+export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus404 = z.unknown();
+export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus500 = z.unknown();
 const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneSuccessSchemas = {
     "200": { schema: ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus200, kind: "json" },
   } as const;
@@ -3930,9 +3930,9 @@ export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput = z.object({
 export type ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput = z.infer<typeof ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput>;
 
 export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus200 = Schemas.DnsSecDsRecordModel;
-export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus401 = z.undefined();
-export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus404 = z.undefined();
-export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus500 = z.undefined();
+export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus401 = z.unknown();
+export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus404 = z.unknown();
+export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus500 = z.unknown();
 const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneSuccessSchemas = {
     "200": { schema: ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus200, kind: "json" },
   } as const;
@@ -3964,9 +3964,9 @@ export const TriggerDnsZoneRecordScanEndpointTriggerScanInput = z.object({
 export type TriggerDnsZoneRecordScanEndpointTriggerScanInput = z.infer<typeof TriggerDnsZoneRecordScanEndpointTriggerScanInput>;
 
 export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus200 = Schemas.DnsZoneRecordScanTriggerResponse;
-export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus400 = z.undefined();
-export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus401 = z.undefined();
-export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus404 = z.undefined();
+export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus400 = z.unknown();
+export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus401 = z.unknown();
+export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus404 = z.unknown();
 const TriggerDnsZoneRecordScanEndpointTriggerScanSuccessSchemas = {
     "200": { schema: TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus200, kind: "json" },
   } as const;
@@ -4001,8 +4001,8 @@ export const TriggerDnsZoneRecordScanEndpointGetLatestScanInput = z.object({
 export type TriggerDnsZoneRecordScanEndpointGetLatestScanInput = z.infer<typeof TriggerDnsZoneRecordScanEndpointGetLatestScanInput>;
 
 export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus200 = Schemas.DnsZoneRecordScanJobResponse;
-export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus401 = z.undefined();
-export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus404 = z.undefined();
+export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus401 = z.unknown();
+export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus404 = z.unknown();
 const TriggerDnsZoneRecordScanEndpointGetLatestScanSuccessSchemas = {
     "200": { schema: TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus200, kind: "json" },
   } as const;
@@ -4027,8 +4027,8 @@ const triggerDnsZoneRecordScanEndpointGetLatestScanOperation: OperationDescripto
     error: TriggerDnsZoneRecordScanEndpointGetLatestScanErrorSchemas,
   };
 export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus200 = Schemas.BillingModel;
-export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus401 = z.undefined();
-export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus500 = z.undefined();
+export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus401 = z.unknown();
+export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus500 = z.unknown();
 const GetBillingDetailsEndpointGetBillingDetailsSuccessSchemas = {
     "200": { schema: GetBillingDetailsEndpointGetBillingDetailsResponseStatus200, kind: "json" },
   } as const;
@@ -4060,7 +4060,7 @@ export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoi
 export type DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfInput = z.infer<typeof DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfInput>;
 
 export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus200 = z.instanceof(Uint8Array);
-export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus404 = z.undefined();
+export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus404 = z.unknown();
 const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfSuccessSchemas = {
     "200": { schema: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus200, kind: "binary" },
   } as const;
@@ -4084,8 +4084,8 @@ const downloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfOp
     error: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfErrorSchemas,
   };
 export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus200 = z.array(Schemas.PaymentRequestModel);
-export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus401 = z.undefined();
-export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus500 = z.undefined();
+export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus401 = z.unknown();
+export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus500 = z.unknown();
 const GetPaymentRequestsEndpointGetPaymentRequestsSuccessSchemas = {
     "200": { schema: GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus200, kind: "json" },
   } as const;
@@ -4117,9 +4117,9 @@ export const BillingSummaryPublicGetBillingSummaryPdfInput = z.object({
 export type BillingSummaryPublicGetBillingSummaryPdfInput = z.infer<typeof BillingSummaryPublicGetBillingSummaryPdfInput>;
 
 export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus200 = z.undefined();
-export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus403 = z.undefined();
-export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus404 = z.undefined();
-export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus503 = z.undefined();
+export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus403 = z.unknown();
+export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus404 = z.unknown();
+export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus503 = z.unknown();
 const BillingSummaryPublicGetBillingSummaryPdfSuccessSchemas = {
     "200": { schema: BillingSummaryPublicGetBillingSummaryPdfResponseStatus200, kind: "empty" },
   } as const;
@@ -4145,8 +4145,8 @@ const billingSummaryPublicGetBillingSummaryPdfOperation: OperationDescriptor<typ
     error: BillingSummaryPublicGetBillingSummaryPdfErrorSchemas,
   };
 export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus200 = z.array(Schemas.BillingSummaryItem);
-export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus401 = z.undefined();
-export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus500 = z.undefined();
+export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus401 = z.unknown();
+export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus500 = z.unknown();
 const GetBillingSummaryEndpointGetSummaryEndpointSuccessSchemas = {
     "200": { schema: GetBillingSummaryEndpointGetSummaryEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -4179,8 +4179,8 @@ export const ApiKeyPublicGetApiKeysByAccountEndpointInput = z.object({
 export type ApiKeyPublicGetApiKeysByAccountEndpointInput = z.infer<typeof ApiKeyPublicGetApiKeysByAccountEndpointInput>;
 
 export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus200 = Schemas.PaginationListModelOfApiKeyModel;
-export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus401 = z.undefined();
-export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus500 = z.undefined();
+export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus401 = z.unknown();
+export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus500 = z.unknown();
 const ApiKeyPublicGetApiKeysByAccountEndpointSuccessSchemas = {
     "200": { schema: ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -4205,8 +4205,8 @@ const apiKeyPublicGetApiKeysByAccountEndpointOperation: OperationDescriptor<type
     error: ApiKeyPublicGetApiKeysByAccountEndpointErrorSchemas,
   };
 export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus200 = Schemas.BillingAffiliateDetailsModel;
-export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus401 = z.undefined();
-export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus500 = z.undefined();
+export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus401 = z.unknown();
+export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus500 = z.unknown();
 const GetAffiliateDetailsEndpointAffiliateDetailsSuccessSchemas = {
     "200": { schema: GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus200, kind: "json" },
   } as const;

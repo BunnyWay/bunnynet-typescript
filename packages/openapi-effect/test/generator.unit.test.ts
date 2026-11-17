@@ -1,5 +1,8 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { Effect, Either } from "effect";
 import { describe, expect, it } from "vitest";
-import { generateFromSpec } from "../src/index.ts";
+import { generateFromSpec, type GenerateOptions } from "../src/index.ts";
 import type { OpenApiSpec } from "../src/openapi.ts";
 
 describe("generateFromSpec", () => {
@@ -579,5 +582,123 @@ describe("generateFromSpec", () => {
     expect(result.warnings).toContain(
       "Operation invoicePdf documents no success response; a 2xx reply fails as an unexpected status until a spec patch adds one.",
     );
+  });
+});
+
+/**
+ * One operation with a typed error, an error and a `default` declared
+ * without content, and a success declared without content.
+ */
+const withEmptyStatuses: OpenApiSpec = {
+  openapi: "3.0.0",
+  paths: {
+    "/things/{id}": {
+      put: {
+        operationId: "putThing",
+        parameters: [{
+          name: "id",
+          in: "path",
+          required: true,
+          schema: { type: "string" },
+        }],
+        responses: {
+          "204": { description: "stored" },
+          "400": {
+            description: "invalid",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: { Message: { type: "string" } },
+                },
+              },
+            },
+          },
+          "409": { description: "conflict" },
+          default: { description: "anything else" },
+        },
+      },
+    },
+  },
+};
+
+describe("a status declared without content", () => {
+  const modes: ReadonlyArray<GenerateOptions | undefined> = [
+    undefined,
+    { service: { name: "Things" } },
+    { service: { name: "Things" }, target: "effect-v4" },
+  ];
+  for (const options of modes) {
+    const mode = options === undefined
+      ? "legacy"
+      : `service, ${options.target ?? "effect"}`;
+
+    it(`types an error one Unknown and a success one Undefined (${mode})`, () => {
+      const { client } = generateFromSpec(withEmptyStatuses, options);
+      expect(client).toContain(
+        "export const PutThingResponseStatus409 = Schema.Unknown;",
+      );
+      expect(client).toContain(
+        "export const PutThingResponseDefault = Schema.Unknown;",
+      );
+      expect(client).toContain(
+        "export const PutThingResponseStatus204 = Schema.Undefined;",
+      );
+      expect(client).toMatch(
+        /"409": \{ schema: PutThingResponseStatus409, kind: "empty" \}/,
+      );
+    });
+  }
+
+  it("carries an error body through the legacy client, and drops none of the error", async () => {
+    const { client, schemas } = generateFromSpec(withEmptyStatuses);
+    const dir = await mkdtemp(join(import.meta.dirname, ".legacy-"));
+    try {
+      await writeFile(join(dir, "client.ts"), client);
+      await writeFile(join(dir, "schemas.ts"), schemas);
+      const { makeClient } = await import(join(dir, "client.ts"));
+      const answering = (reply: () => Response) =>
+        makeClient({
+          baseUrl: "https://api.example.test",
+          fetch: () => Promise.resolve(reply()),
+        }).putThing({ path: { id: "a" } }) as Effect.Effect<unknown, unknown>;
+      const failure = async (reply: () => Response) =>
+        (await Effect.runPromise(
+          Effect.either(answering(reply)),
+        ) as Either.Left<
+          unknown,
+          unknown
+        >).left;
+
+      expect(
+        await failure(() =>
+          new Response(JSON.stringify({ Message: "taken" }), {
+            status: 409,
+            headers: { "content-type": "application/json" },
+          })
+        ),
+      ).toEqual({
+        _tag: "HttpError",
+        response: { status: 409, value: { Message: "taken" } },
+      });
+      expect(
+        await failure(() => new Response("upstream timeout", { status: 409 })),
+      ).toEqual({
+        _tag: "HttpError",
+        response: { status: 409, value: "upstream timeout" },
+      });
+      expect(await failure(() => new Response(null, { status: 409 })))
+        .toEqual({
+          _tag: "HttpError",
+          response: { status: 409, value: undefined },
+        });
+      expect(
+        await Effect.runPromise(
+          answering(() => new Response(null, { status: 204 })),
+        ),
+      ).toEqual({ status: 204, value: undefined });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

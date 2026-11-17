@@ -343,6 +343,21 @@ const tryParseJson = (text: string | undefined): unknown => {
   }
 };
 
+/**
+ * The body of an error status the spec declares without content: the text,
+ * parsed when it is JSON, decoded by the status's schema. `undefined` when
+ * it cannot be read or the schema rejects it (a client generated with
+ * `z.undefined()` for that status).
+ */
+const undeclaredErrorBody = async (
+  response: Response,
+  schema: ResponseEntry["schema"],
+): Promise<unknown> => {
+  const text = await response.text().catch(() => undefined);
+  const parsed = z.safeDecode(schema, tryParseJson(text));
+  return parsed.success ? parsed.data : undefined;
+};
+
 const lookup = (
   spec: ResponseSpec | undefined,
   status: number,
@@ -402,6 +417,13 @@ export const executeOperation = async <
       operation: op.name,
       status,
       body: tryParseJson(text),
+    });
+  }
+  if (successEntry === undefined && entry.kind === "empty") {
+    const value = await undeclaredErrorBody(response, entry.schema);
+    throw new BunnyResponseError({
+      operation: op.name,
+      response: { status, value },
     });
   }
   let raw: unknown;

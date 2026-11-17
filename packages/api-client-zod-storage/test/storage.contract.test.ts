@@ -20,6 +20,13 @@ const contract: ClientContract<BunnyStorage> = {
       body: [{ ObjectName: "file.txt", Length: 3, IsDirectory: false }],
     },
   },
+  emptyError: {
+    call: (storage) =>
+      storage.deleteStorageZoneNamePathFileName({
+        path: { storageZoneName: "zone", path: "dir", fileName: "f.txt" },
+      }),
+    status: 400,
+  },
 };
 
 describe("BunnyStorage (zod) contract", () => {

@@ -19,6 +19,13 @@ const contract: ServiceContract<BunnyCore> = {
     success: { status: 200, body: { Id: 7, Name: "zone" } },
     error: { status: 404 },
   },
+  emptyError: {
+    call: Effect.flatMap(
+      BunnyCore,
+      (core) => core.pullZonePublicIndex({ path: { id: 7 } }),
+    ),
+    status: 500,
+  },
 };
 
 describe("BunnyCore contract", () => {

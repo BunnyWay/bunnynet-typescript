@@ -19,6 +19,14 @@ const contract: ServiceContract<BunnyCompute> = {
     success: { status: 200, body: { Id: 7, Name: "script", ScriptType: 1 } },
     error: { status: 404 },
   },
+  emptyError: {
+    call: Effect.flatMap(
+      BunnyCompute,
+      (compute) =>
+        compute.getEdgeScriptByIdEndpointGetEdgeScriptById({ path: { id: 7 } }),
+    ),
+    status: 500,
+  },
 };
 
 describe("BunnyCompute contract", () => {

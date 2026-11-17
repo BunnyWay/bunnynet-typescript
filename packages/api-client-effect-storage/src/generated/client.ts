@@ -57,7 +57,7 @@ export const PutStorageZoneNamePathFileNameInput = Schema.Struct({
 export type PutStorageZoneNamePathFileNameInput = SchemaType<typeof PutStorageZoneNamePathFileNameInput>;
 
 export const PutStorageZoneNamePathFileNameResponseStatus201 = Schema.Undefined;
-export const PutStorageZoneNamePathFileNameResponseStatus400 = Schema.Undefined;
+export const PutStorageZoneNamePathFileNameResponseStatus400 = Schema.Unknown;
 const PutStorageZoneNamePathFileNameSuccessSchemas = {
     "201": { schema: PutStorageZoneNamePathFileNameResponseStatus201, kind: "empty" },
   } as const;
@@ -98,7 +98,7 @@ export const DeleteStorageZoneNamePathFileNameInput = Schema.Struct({
 export type DeleteStorageZoneNamePathFileNameInput = SchemaType<typeof DeleteStorageZoneNamePathFileNameInput>;
 
 export const DeleteStorageZoneNamePathFileNameResponseStatus200 = Schema.Undefined;
-export const DeleteStorageZoneNamePathFileNameResponseStatus400 = Schema.Undefined;
+export const DeleteStorageZoneNamePathFileNameResponseStatus400 = Schema.Unknown;
 const DeleteStorageZoneNamePathFileNameSuccessSchemas = {
     "200": { schema: DeleteStorageZoneNamePathFileNameResponseStatus200, kind: "empty" },
   } as const;

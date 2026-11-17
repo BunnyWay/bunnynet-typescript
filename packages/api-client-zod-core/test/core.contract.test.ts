@@ -15,6 +15,10 @@ const contract: ClientContract<BunnyCore> = {
     success: { status: 200, body: { Id: 7, Name: "zone" } },
     error: { status: 404 },
   },
+  emptyError: {
+    call: (core) => core.pullZonePublicIndex({ path: { id: 7 } }),
+    status: 500,
+  },
 };
 
 describe("BunnyCore (zod) contract", () => {

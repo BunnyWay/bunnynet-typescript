@@ -17,6 +17,7 @@ import {
   type ClientContext,
   executeOperation,
   type OperationDescriptor,
+  type ResponseSpec,
 } from "../mod.ts";
 
 /** Records the outgoing request and answers with a canned Response. */
@@ -251,6 +252,108 @@ describe("executeOperation", () => {
     const ctx = ctxWith(stubHttp(() => json(200, {})).client);
     expect(JSON.stringify(ctx.credentials)).not.toContain("secret-key");
     expect(String(ctx.credentials.accessKey)).not.toContain("secret-key");
+  });
+});
+
+/**
+ * An error status the spec declares without content. A generated client
+ * types it `Schema.Unknown`; one generated before that carries
+ * `Schema.Undefined`.
+ */
+describe("an error status declared without content", () => {
+  const withEmptyErrors = <
+    S extends Schema.Codec<unknown, unknown, never, never>,
+  >(schema: S) => ({
+    ...getZone,
+    success: {
+      200: { schema: Zone, kind: "json" },
+      204: { schema: Schema.Undefined, kind: "empty" },
+    },
+    error: {
+      404: { schema: ApiError, kind: "json" },
+      500: { schema, kind: "empty" },
+    },
+  } as const);
+  const current = withEmptyErrors(Schema.Unknown);
+  const old = withEmptyErrors(Schema.Undefined);
+
+  const failure = async <
+    S extends ResponseSpec,
+    E extends ResponseSpec | undefined,
+  >(
+    op: OperationDescriptor<S, E>,
+    reply: Response,
+  ) => {
+    const { client } = stubHttp(() => reply);
+    const result = await run(
+      executeOperation(ctxWith(client), op, { path: { id: 1 } }),
+    );
+    return (result as Result.Failure<unknown, unknown>).failure;
+  };
+
+  it("carries a JSON body, parsed, in value", async () => {
+    const error = await failure(
+      current,
+      json(500, { Message: "Database is down for maintenance." }),
+    );
+    expect(error).toBeInstanceOf(BunnyResponseError);
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: { Message: "Database is down for maintenance." },
+    });
+  });
+
+  it("carries undefined when the body is empty", async () => {
+    const error = await failure(current, new Response(null, { status: 500 }));
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: undefined,
+    });
+  });
+
+  it("carries a body that is not JSON as its text", async () => {
+    const error = await failure(
+      current,
+      new Response("upstream timeout", {
+        status: 500,
+        headers: { "content-type": "text/plain" },
+      }),
+    );
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: "upstream timeout",
+    });
+  });
+
+  it("drops the body, not the error, on a client typed Schema.Undefined", async () => {
+    const error = await failure(old, json(500, { Message: "down" }));
+    expect(error).toBeInstanceOf(BunnyResponseError);
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: undefined,
+    });
+  });
+
+  it("carries undefined for an empty body on a client typed Schema.Undefined", async () => {
+    const error = await failure(old, new Response(null, { status: 500 }));
+    expect((error as BunnyResponseError).response).toEqual({
+      status: 500,
+      value: undefined,
+    });
+  });
+
+  it("leaves a typed error status that fails its schema a BunnyDecodeError", async () => {
+    const error = await failure(current, json(404, { ErrorKey: 7 }));
+    expect(error).toBeInstanceOf(BunnyDecodeError);
+    expect((error as BunnyDecodeError).status).toBe(404);
+  });
+
+  it("leaves a success declared without content undefined", async () => {
+    const { client } = stubHttp(() => new Response(null, { status: 204 }));
+    const result = await run(
+      executeOperation(ctxWith(client), current, { path: { id: 1 } }),
+    );
+    expect(result).toEqual(Result.succeed({ status: 204, value: undefined }));
   });
 });
 

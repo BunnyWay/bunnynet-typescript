@@ -51,7 +51,9 @@ on the tag both narrow them:
 - `BunnyInputError`: the input was rejected by the operation's schema and
   nothing was sent.
 - `BunnyResponseError`: a documented error status, with `response` holding the
-  status and the body decoded by that status's schema.
+  status and the body decoded by that status's schema. A status the spec
+  declares without content carries the body the API sent anyway, parsed when it
+  is JSON.
 - `BunnyDecodeError`: a documented status whose body the schema rejects. This is
   the signal that the live API drifted from its spec.
 - `BunnyUnexpectedStatusError`: a status the spec doesn't document, with the raw

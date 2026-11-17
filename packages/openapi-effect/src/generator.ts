@@ -16,7 +16,12 @@ import {
   type ResponseKind,
   responseMapKey,
 } from "./openapi.ts";
-import { quoteKey, toCamelIdentifier, toPascalIdentifier } from "./utils.ts";
+import {
+  isSuccessStatus,
+  quoteKey,
+  toCamelIdentifier,
+  toPascalIdentifier,
+} from "./utils.ts";
 import {
   IndentationText,
   NewLineKind,
@@ -1387,6 +1392,19 @@ ${securityFields}
       ],
     });
     addFunction({
+      name: "tryParseJson",
+      parameters: [{ name: "text", type: "string | undefined" }],
+      returnType: "unknown",
+      statements: [
+        'if (text === undefined || text === "") return undefined',
+        "try {",
+        "  return JSON.parse(text)",
+        "} catch {",
+        "  return text",
+        "}",
+      ],
+    });
+    addFunction({
       name: "decodeResponse",
       typeParameters: [
         "TSuccess extends ResponseSpec",
@@ -1411,7 +1429,11 @@ ${securityFields}
         "      throw new Error(`Unexpected status: ${response.status}`)",
         "    }",
         "    let raw: unknown = undefined",
-        '    if (entry.kind === "json") {',
+        '    if (entry.kind === "empty" && !successEntry) {',
+        "      // An error declared without content: its body, parsed when it is JSON;",
+        "      // dropped below when its schema rejects it.",
+        "      raw = tryParseJson(await response.text().catch(() => undefined))",
+        '    } else if (entry.kind === "json") {',
         "      raw = await response.json()",
         '    } else if (entry.kind === "text") {',
         "      raw = await response.text()",
@@ -1434,7 +1456,10 @@ ${securityFields}
         "        })()",
         "      : Schema.decodeUnknown(schema)(raw).pipe(",
         "          Effect.map((value) => ({ status, value })),",
-        '          Effect.mapError((error) => ({ _tag: "ResponseDecodeError" as const, status, error }))',
+        '          Effect.mapError((error) => ({ _tag: "ResponseDecodeError" as const, status, error })),',
+        '          (decoding) => kind === "empty" && isError',
+        "            ? Effect.orElseSucceed(decoding, () => ({ status, value: undefined }))",
+        "            : decoding",
         "        ).pipe(",
         "          Effect.flatMap((decoded) =>",
         "            isError",
@@ -1527,10 +1552,18 @@ ${securityFields}
         ? "Default"
         : `Status${response.status}`;
       const name = `${opPascal}Response${toPascalIdentifier(statusLabel)}`;
-      const expression = response.schema
+      const kind = inferResponseKind(response.contentType, response.schema);
+      // An error declared without content can still answer with a body
+      // (Bunny's API does, with its error shapes); the runtimes read it, so its
+      // type admits it. A success
+      // without content has nothing to read.
+      const expression = kind === "empty"
+        ? isSuccessStatus(response.status)
+          ? "Schema.Undefined"
+          : "Schema.Unknown"
+        : response.schema
         ? schemaToExpression(response.schema, context)
         : "Schema.Undefined";
-      const kind = inferResponseKind(response.contentType, response.schema);
       if (
         response.contentType && kind === "json" &&
         !response.contentType.includes("json")

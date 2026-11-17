@@ -40,15 +40,16 @@ exit 2 when it is missing), or trigger the workflow with a name.
 <spec major>.<minor>.<fetch time, UTC, YYYYMMDDHHmm>        1.0.202610290109
 ```
 
-| Event                                  | Example                                                            |
-| -------------------------------------- | ------------------------------------------------------------------ |
-| First record                           | spec `1.0`, fetched 2026-10-29 01:09 UTC → `1.0.202610290109`      |
-| Upstream republishes identical content | hash unchanged → nothing moves                                     |
-| Content changed, nothing breaking      | `1.0.202610290109` → `1.0.202611020830`                            |
-| Content changed, something breaking    | `1.0.202611020830` → `1.1.202611150945`                            |
-| Two changes within one minute          | `1.1.202611150945` → `1.1.202611150946`                            |
-| Bunny bumps `info.version` to `1.3`    | `1.1.…` → `1.3.<time>`; a breaking change after that gives `1.4.…` |
-| Bunny bumps to `2.0`                   | fresh line `2.0.<time>`, whatever the minor was before             |
+| Event                                             | Example                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------ |
+| First record                                      | spec `1.0`, fetched 2026-10-29 01:09 UTC → `1.0.202610290109`      |
+| Upstream republishes identical content            | hash unchanged → nothing moves                                     |
+| Content changed, nothing breaking                 | `1.0.202610290109` → `1.0.202611020830`                            |
+| Content changed, something breaking               | `1.0.202611020830` → `1.1.202611150945`                            |
+| Two changes within one minute                     | `1.1.202611150945` → `1.1.202611150946`                            |
+| Bunny bumps `info.version` to `1.3`               | `1.1.…` → `1.3.<time>`; a breaking change after that gives `1.4.…` |
+| Bunny bumps to `2.0`                              | fresh line `2.0.<time>`, whatever the minor was before             |
+| Generator change, breaking (`restamp --breaking`) | `1.0.202611131919` → `1.1.202611171049`                            |
 
 `record` writes the version to the `package.json` of every package of the spec
 and to `packageVersion` in `specs.json`. `pnpm specs:verify` (every CI push,
@@ -72,12 +73,14 @@ the spec moved in parts the generator does not read. `restamp` adds a section
 saying the code did not change, or, with
 `--changed packages/<dir> --body <text>`, the given text for the packages whose
 code moved and a "republished with its siblings" sentence for the others, since
-one spec entry has one version and all its packages move together. The file
-ships in the tarball. One exception to "changesets never touch these files":
-when a runtime major takes a client's peer range out of range,
-`changeset version` bumps the client and writes its own section before `restamp`
-replaces the version, so a heading for a version that was never published stays
-in the file as history.
+one spec entry has one version and all its packages move together. With
+`--breaking` (which needs `--changed` and `--body`) the minor rises and the
+moved packages' section opens with the same "Breaking: the minor was raised"
+line a breaking sync writes. The file ships in the tarball. One exception to
+"changesets never touch these files": when a runtime major takes a client's peer
+range out of range, `changeset version` bumps the client and writes its own
+section before `restamp` replaces the version, so a heading for a version that
+was never published stays in the file as history.
 
 ## When the spec major moves
 
@@ -132,15 +135,21 @@ Documentation, one line per operation or schema.
 
 A shared schema referenced from many operations is reported once per direction.
 
+The same rules judge a generator change that moves the emitted code without a
+spec change: an output it widens is breaking (2026-11-17: error statuses
+declared without content went from `undefined` to `unknown`), and the clients
+republish with `pnpm specs:restamp <name> --breaking`.
+
 ## Files
 
-| File                                      | Role                                                                                          |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `specs.json`                              | registry: url, packages (one per flavour), hash, `specVersion`, `fetchedAt`, `packageVersion` |
-| `specs/<name>.json`                       | canonical snapshot (sorted keys), the diff baseline                                           |
-| `specs/patches/<name>.json`               | merge patch applied before generation, for defects in the upstream spec                       |
-| `scripts/specs.ts`                        | `check`, `record`, `sync`, `restamp`, `adopt` (first version of a new flavour)                |
-| `scripts/changelog.ts`                    | the CHANGELOG.md sections the sync writes, unit-tested                                        |
-| `scripts/version.ts`                      | the version arithmetic, unit-tested                                                           |
-| `packages/openapi-effect/src/breaking.ts` | the rules, one test each in `test/breaking.test.ts`                                           |
-| `.github/workflows/specs-sync.yml`        | the daily job, one PR per spec                                                                |
+| File                                      | Role                                                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `specs.json`                              | registry: url, packages (one per flavour), hash, `specVersion`, `fetchedAt`, `packageVersion`                  |
+| `specs/<name>.json`                       | canonical snapshot (sorted keys), the diff baseline                                                            |
+| `specs/patches/<name>.json`               | merge patch applied before generation, for defects in the upstream spec                                        |
+| `scripts/specs.ts`                        | `check`, `record`, `sync`, `restamp` (`--breaking` raises the minor), `adopt` (first version of a new flavour) |
+| `scripts/changelog.ts`                    | the CHANGELOG.md sections the sync writes, unit-tested                                                         |
+| `scripts/version.ts`                      | the version arithmetic, unit-tested                                                                            |
+| `scripts/restamp.ts`                      | what a restamp writes (versions, changelog sections, refusals), unit-tested                                    |
+| `packages/openapi-effect/src/breaking.ts` | the rules, one test each in `test/breaking.test.ts`                                                            |
+| `.github/workflows/specs-sync.yml`        | the daily job, one PR per spec                                                                                 |

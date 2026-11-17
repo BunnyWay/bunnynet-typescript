@@ -15,9 +15,9 @@ export const GetEdgeScriptCodeEndpointGetCodeInput = z.object({
 export type GetEdgeScriptCodeEndpointGetCodeInput = z.infer<typeof GetEdgeScriptCodeEndpointGetCodeInput>;
 
 export const GetEdgeScriptCodeEndpointGetCodeResponseStatus200 = Schemas.EdgeScriptCodeModel;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus401 = z.undefined();
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus404 = z.undefined();
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus500 = z.undefined();
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus401 = z.unknown();
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus404 = z.unknown();
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus500 = z.unknown();
 const GetEdgeScriptCodeEndpointGetCodeSuccessSchemas = {
     "200": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus200, kind: "json" },
   } as const;
@@ -52,9 +52,9 @@ export const UploadEdgeScriptCodeEndpointSetCodeInput = z.object({
 export type UploadEdgeScriptCodeEndpointSetCodeInput = z.infer<typeof UploadEdgeScriptCodeEndpointSetCodeInput>;
 
 export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus204 = z.undefined();
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus401 = z.undefined();
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus404 = z.undefined();
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus500 = z.undefined();
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus401 = z.unknown();
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus404 = z.unknown();
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus500 = z.unknown();
 const UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas = {
     "204": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus204, kind: "empty" },
   } as const;
@@ -89,9 +89,9 @@ export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput = z.object({
 export type GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput = z.infer<typeof GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput>;
 
 export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus200 = Schemas.EdgeScriptModel;
-export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus401 = z.undefined();
-export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus404 = z.undefined();
-export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus500 = z.undefined();
+export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus401 = z.unknown();
+export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus404 = z.unknown();
+export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus500 = z.unknown();
 const GetEdgeScriptByIdEndpointGetEdgeScriptByIdSuccessSchemas = {
     "200": { schema: GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus200, kind: "json" },
   } as const;
@@ -126,9 +126,9 @@ export const UpdateEdgeScriptEndpointUpdateInput = z.object({
 export type UpdateEdgeScriptEndpointUpdateInput = z.infer<typeof UpdateEdgeScriptEndpointUpdateInput>;
 
 export const UpdateEdgeScriptEndpointUpdateResponseStatus200 = Schemas.EdgeScriptModel;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus401 = z.undefined();
-export const UpdateEdgeScriptEndpointUpdateResponseStatus404 = z.undefined();
-export const UpdateEdgeScriptEndpointUpdateResponseStatus500 = z.undefined();
+export const UpdateEdgeScriptEndpointUpdateResponseStatus401 = z.unknown();
+export const UpdateEdgeScriptEndpointUpdateResponseStatus404 = z.unknown();
+export const UpdateEdgeScriptEndpointUpdateResponseStatus500 = z.unknown();
 const UpdateEdgeScriptEndpointUpdateSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus200, kind: "json" },
   } as const;
@@ -167,9 +167,9 @@ export type DeleteEdgeScriptEndpointDeleteInput = z.infer<typeof DeleteEdgeScrip
 
 export const DeleteEdgeScriptEndpointDeleteResponseStatus204 = z.undefined();
 export const DeleteEdgeScriptEndpointDeleteResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptEndpointDeleteResponseStatus401 = z.undefined();
-export const DeleteEdgeScriptEndpointDeleteResponseStatus404 = z.undefined();
-export const DeleteEdgeScriptEndpointDeleteResponseStatus500 = z.undefined();
+export const DeleteEdgeScriptEndpointDeleteResponseStatus401 = z.unknown();
+export const DeleteEdgeScriptEndpointDeleteResponseStatus404 = z.unknown();
+export const DeleteEdgeScriptEndpointDeleteResponseStatus500 = z.unknown();
 const DeleteEdgeScriptEndpointDeleteSuccessSchemas = {
     "204": { schema: DeleteEdgeScriptEndpointDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -210,9 +210,9 @@ export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = 
 export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = z.infer<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput>;
 
 export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200 = Schemas.EdgeScriptStatisticsModel;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401 = z.undefined();
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404 = z.undefined();
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500 = z.undefined();
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401 = z.unknown();
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404 = z.unknown();
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500 = z.unknown();
 const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas = {
     "200": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -251,8 +251,8 @@ export const ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = z.object({
 export type ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = z.infer<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountInput>;
 
 export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptModel;
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401 = z.undefined();
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500 = z.undefined();
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401 = z.unknown();
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500 = z.unknown();
 const ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas = {
     "200": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200, kind: "json" },
   } as const;
@@ -284,8 +284,8 @@ export type CreateEdgeScriptEndpointAddScriptInput = z.infer<typeof CreateEdgeSc
 
 export const CreateEdgeScriptEndpointAddScriptResponseStatus201 = Schemas.EdgeScriptModel;
 export const CreateEdgeScriptEndpointAddScriptResponseStatus400 = Schemas.ApiErrorData;
-export const CreateEdgeScriptEndpointAddScriptResponseStatus401 = z.undefined();
-export const CreateEdgeScriptEndpointAddScriptResponseStatus500 = z.undefined();
+export const CreateEdgeScriptEndpointAddScriptResponseStatus401 = z.unknown();
+export const CreateEdgeScriptEndpointAddScriptResponseStatus500 = z.unknown();
 const CreateEdgeScriptEndpointAddScriptSuccessSchemas = {
     "201": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus201, kind: "json" },
   } as const;
@@ -320,9 +320,9 @@ export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyI
 export type RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput = z.infer<typeof RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput>;
 
 export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus204 = z.undefined();
-export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus401 = z.undefined();
-export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus404 = z.undefined();
-export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus500 = z.undefined();
+export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus401 = z.unknown();
+export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus404 = z.unknown();
+export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus500 = z.unknown();
 const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeySuccessSchemas = {
     "204": { schema: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -357,9 +357,9 @@ export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = z.object(
 export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = z.infer<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput>;
 
 export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401 = z.undefined();
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404 = z.undefined();
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500 = z.undefined();
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401 = z.unknown();
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404 = z.unknown();
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500 = z.unknown();
 const AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas = {
     "200": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200, kind: "json" },
   } as const;
@@ -395,9 +395,9 @@ export const GetEdgeScriptVariableEndpointGetVariableInput = z.object({
 export type GetEdgeScriptVariableEndpointGetVariableInput = z.infer<typeof GetEdgeScriptVariableEndpointGetVariableInput>;
 
 export const GetEdgeScriptVariableEndpointGetVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus401 = z.undefined();
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus404 = z.undefined();
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus500 = z.undefined();
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus401 = z.unknown();
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus404 = z.unknown();
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus500 = z.unknown();
 const GetEdgeScriptVariableEndpointGetVariableSuccessSchemas = {
     "200": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus200, kind: "json" },
   } as const;
@@ -433,9 +433,9 @@ export const UpdateEdgeScriptVariableEndpointUpdateVariableInput = z.object({
 export type UpdateEdgeScriptVariableEndpointUpdateVariableInput = z.infer<typeof UpdateEdgeScriptVariableEndpointUpdateVariableInput>;
 
 export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401 = z.undefined();
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404 = z.undefined();
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500 = z.undefined();
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401 = z.unknown();
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404 = z.unknown();
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500 = z.unknown();
 const UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200, kind: "json" },
   } as const;
@@ -472,9 +472,9 @@ export type DeleteEdgeScriptVariableEndpointDeleteVariableInput = z.infer<typeof
 
 export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204 = z.undefined();
 export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401 = z.undefined();
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404 = z.undefined();
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500 = z.undefined();
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401 = z.unknown();
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404 = z.unknown();
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500 = z.unknown();
 const DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas = {
     "204": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204, kind: "empty" },
   } as const;
@@ -511,9 +511,9 @@ export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = z.in
 
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schemas.EdgeScriptVariableModel;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = z.undefined();
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = z.undefined();
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = z.undefined();
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = z.unknown();
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = z.unknown();
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = z.unknown();
 const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas = {
     "200": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200, kind: "json" },
     "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "json" },
@@ -549,8 +549,8 @@ export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput = z.object(
 export type ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput = z.infer<typeof ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput>;
 
 export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus200 = Schemas.ListEdgeScriptSecretsModel;
-export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus401 = z.undefined();
-export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus500 = z.undefined();
+export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus401 = z.unknown();
+export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus500 = z.unknown();
 const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsSuccessSchemas = {
     "200": { schema: ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus200, kind: "json" },
   } as const;
@@ -585,9 +585,9 @@ export type AddEdgeScriptSecretEndpointAddEdgeScriptSecretInput = z.infer<typeof
 
 export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus200 = Schemas.EdgeScriptSecretModel;
 export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus400 = Schemas.ApiErrorData;
-export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus401 = z.undefined();
-export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus404 = z.undefined();
-export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus500 = z.undefined();
+export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus401 = z.unknown();
+export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus404 = z.unknown();
+export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus500 = z.unknown();
 const AddEdgeScriptSecretEndpointAddEdgeScriptSecretSuccessSchemas = {
     "200": { schema: AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus200, kind: "json" },
   } as const;
@@ -626,9 +626,9 @@ export type UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretInput = z.infer<
 export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus200 = Schemas.EdgeScriptSecretModel;
 export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus204 = z.undefined();
 export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus400 = Schemas.ApiErrorData;
-export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus401 = z.undefined();
-export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus404 = z.undefined();
-export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus500 = z.undefined();
+export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus401 = z.unknown();
+export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus404 = z.unknown();
+export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus500 = z.unknown();
 const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretSuccessSchemas = {
     "200": { schema: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus200, kind: "json" },
     "204": { schema: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus204, kind: "empty" },
@@ -668,9 +668,9 @@ export type UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretInput = z.infer<
 
 export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus200 = Schemas.EdgeScriptSecretModel;
 export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus400 = Schemas.ApiErrorData;
-export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus401 = z.undefined();
-export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus404 = z.undefined();
-export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus500 = z.undefined();
+export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus401 = z.unknown();
+export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus404 = z.unknown();
+export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus500 = z.unknown();
 const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus200, kind: "json" },
   } as const;
@@ -708,9 +708,9 @@ export type DeleteEdgeScriptSecretEndpointDeleteSecretInput = z.infer<typeof Del
 
 export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus204 = z.undefined();
 export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus401 = z.undefined();
-export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus404 = z.undefined();
-export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus500 = z.undefined();
+export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus401 = z.unknown();
+export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus404 = z.unknown();
+export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus500 = z.unknown();
 const DeleteEdgeScriptSecretEndpointDeleteSecretSuccessSchemas = {
     "204": { schema: DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus204, kind: "empty" },
   } as const;
@@ -745,9 +745,9 @@ export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint
 export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput = z.infer<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput>;
 
 export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200 = Schemas.EdgeScriptReleaseModel;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401 = z.undefined();
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404 = z.undefined();
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500 = z.undefined();
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401 = z.unknown();
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404 = z.unknown();
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500 = z.unknown();
 const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas = {
     "200": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -785,9 +785,9 @@ export const GetEdgeScriptReleaseEndpointGetReleasesInput = z.object({
 export type GetEdgeScriptReleaseEndpointGetReleasesInput = z.infer<typeof GetEdgeScriptReleaseEndpointGetReleasesInput>;
 
 export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptReleaseModel;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401 = z.undefined();
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404 = z.undefined();
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500 = z.undefined();
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401 = z.unknown();
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404 = z.unknown();
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500 = z.unknown();
 const GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas = {
     "200": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200, kind: "json" },
   } as const;
@@ -823,10 +823,10 @@ export const PublishEdgeScriptReleaseEndpointPublishInput = z.object({
 export type PublishEdgeScriptReleaseEndpointPublishInput = z.infer<typeof PublishEdgeScriptReleaseEndpointPublishInput>;
 
 export const PublishEdgeScriptReleaseEndpointPublishResponseStatus204 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus400 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus401 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus404 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus500 = z.undefined();
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus400 = z.unknown();
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus401 = z.unknown();
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus404 = z.unknown();
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus500 = z.unknown();
 const PublishEdgeScriptReleaseEndpointPublishSuccessSchemas = {
     "204": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus204, kind: "empty" },
   } as const;
@@ -864,10 +864,10 @@ export const PublishEdgeScriptReleaseEndpointPublish2Input = z.object({
 export type PublishEdgeScriptReleaseEndpointPublish2Input = z.infer<typeof PublishEdgeScriptReleaseEndpointPublish2Input>;
 
 export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404 = z.undefined();
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500 = z.undefined();
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400 = z.unknown();
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401 = z.unknown();
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404 = z.unknown();
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500 = z.unknown();
 const PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas = {
     "204": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204, kind: "empty" },
   } as const;

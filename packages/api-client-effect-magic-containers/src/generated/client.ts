@@ -179,7 +179,7 @@ export const GetApplicationUsageSummaryInput = Schema.Struct({
 export type GetApplicationUsageSummaryInput = SchemaType<typeof GetApplicationUsageSummaryInput>;
 
 export const GetApplicationUsageSummaryResponseStatus200 = Schemas.UsageSummary;
-export const GetApplicationUsageSummaryResponseStatus401 = Schema.Undefined;
+export const GetApplicationUsageSummaryResponseStatus401 = Schema.Unknown;
 export const GetApplicationUsageSummaryResponseStatus404 = Schemas.ErrorDetails;
 export const GetApplicationUsageSummaryResponseStatus500 = Schemas.ErrorDetails;
 const GetApplicationUsageSummarySuccessSchemas = {
@@ -215,7 +215,7 @@ export const GetApplicationOverviewInput = Schema.Struct({
 export type GetApplicationOverviewInput = SchemaType<typeof GetApplicationOverviewInput>;
 
 export const GetApplicationOverviewResponseStatus200 = Schemas.Overview;
-export const GetApplicationOverviewResponseStatus401 = Schema.Undefined;
+export const GetApplicationOverviewResponseStatus401 = Schema.Unknown;
 export const GetApplicationOverviewResponseStatus404 = Schemas.ErrorDetails;
 export const GetApplicationOverviewResponseStatus500 = Schemas.ErrorDetails;
 const GetApplicationOverviewSuccessSchemas = {
@@ -1871,7 +1871,7 @@ export type DeleteVolumeInstanceInput = SchemaType<typeof DeleteVolumeInstanceIn
 
 export const DeleteVolumeInstanceResponseStatus200 = Schemas.DeleteVolumeInstanceResponse;
 export const DeleteVolumeInstanceResponseStatus400 = Schemas.ErrorDetails;
-export const DeleteVolumeInstanceResponseStatus401 = Schema.Undefined;
+export const DeleteVolumeInstanceResponseStatus401 = Schema.Unknown;
 export const DeleteVolumeInstanceResponseStatus404 = Schemas.ErrorDetails;
 export const DeleteVolumeInstanceResponseStatus500 = Schemas.ErrorDetails;
 const DeleteVolumeInstanceSuccessSchemas = {
@@ -1900,8 +1900,8 @@ const deleteVolumeInstanceOperation: OperationDescriptor<typeof DeleteVolumeInst
     error: DeleteVolumeInstanceErrorSchemas,
   };
 export const ListLogForwardingConfigurationsResponseStatus200 = Schemas.ListLogForwardingResponse;
-export const ListLogForwardingConfigurationsResponseStatus401 = Schema.Undefined;
-export const ListLogForwardingConfigurationsResponseStatus500 = Schema.Undefined;
+export const ListLogForwardingConfigurationsResponseStatus401 = Schema.Unknown;
+export const ListLogForwardingConfigurationsResponseStatus500 = Schema.Unknown;
 const ListLogForwardingConfigurationsSuccessSchemas = {
     "200": { schema: ListLogForwardingConfigurationsResponseStatus200, kind: "json" },
   } as const;
@@ -1931,9 +1931,9 @@ export const CreateLogForwardingConfigurationInput = Schema.Struct({
 export type CreateLogForwardingConfigurationInput = SchemaType<typeof CreateLogForwardingConfigurationInput>;
 
 export const CreateLogForwardingConfigurationResponseStatus201 = Schemas.LogForwardingConfiguration;
-export const CreateLogForwardingConfigurationResponseStatus400 = Schema.Undefined;
-export const CreateLogForwardingConfigurationResponseStatus401 = Schema.Undefined;
-export const CreateLogForwardingConfigurationResponseStatus500 = Schema.Undefined;
+export const CreateLogForwardingConfigurationResponseStatus400 = Schema.Unknown;
+export const CreateLogForwardingConfigurationResponseStatus401 = Schema.Unknown;
+export const CreateLogForwardingConfigurationResponseStatus500 = Schema.Unknown;
 const CreateLogForwardingConfigurationSuccessSchemas = {
     "201": { schema: CreateLogForwardingConfigurationResponseStatus201, kind: "json" },
   } as const;
@@ -1968,9 +1968,9 @@ export const GetLogForwardingConfigurationInput = Schema.Struct({
 export type GetLogForwardingConfigurationInput = SchemaType<typeof GetLogForwardingConfigurationInput>;
 
 export const GetLogForwardingConfigurationResponseStatus200 = Schemas.LogForwardingConfiguration;
-export const GetLogForwardingConfigurationResponseStatus401 = Schema.Undefined;
-export const GetLogForwardingConfigurationResponseStatus404 = Schema.Undefined;
-export const GetLogForwardingConfigurationResponseStatus500 = Schema.Undefined;
+export const GetLogForwardingConfigurationResponseStatus401 = Schema.Unknown;
+export const GetLogForwardingConfigurationResponseStatus404 = Schema.Unknown;
+export const GetLogForwardingConfigurationResponseStatus500 = Schema.Unknown;
 const GetLogForwardingConfigurationSuccessSchemas = {
     "200": { schema: GetLogForwardingConfigurationResponseStatus200, kind: "json" },
   } as const;
@@ -2005,10 +2005,10 @@ export const UpdateLogForwardingConfigurationInput = Schema.Struct({
 export type UpdateLogForwardingConfigurationInput = SchemaType<typeof UpdateLogForwardingConfigurationInput>;
 
 export const UpdateLogForwardingConfigurationResponseStatus200 = Schemas.LogForwardingConfiguration;
-export const UpdateLogForwardingConfigurationResponseStatus400 = Schema.Undefined;
-export const UpdateLogForwardingConfigurationResponseStatus403 = Schema.Undefined;
-export const UpdateLogForwardingConfigurationResponseStatus404 = Schema.Undefined;
-export const UpdateLogForwardingConfigurationResponseStatus500 = Schema.Undefined;
+export const UpdateLogForwardingConfigurationResponseStatus400 = Schema.Unknown;
+export const UpdateLogForwardingConfigurationResponseStatus403 = Schema.Unknown;
+export const UpdateLogForwardingConfigurationResponseStatus404 = Schema.Unknown;
+export const UpdateLogForwardingConfigurationResponseStatus500 = Schema.Unknown;
 const UpdateLogForwardingConfigurationSuccessSchemas = {
     "200": { schema: UpdateLogForwardingConfigurationResponseStatus200, kind: "json" },
   } as const;
@@ -2044,9 +2044,9 @@ export const DeleteLogForwardingConfigurationInput = Schema.Struct({
 export type DeleteLogForwardingConfigurationInput = SchemaType<typeof DeleteLogForwardingConfigurationInput>;
 
 export const DeleteLogForwardingConfigurationResponseStatus204 = Schema.Undefined;
-export const DeleteLogForwardingConfigurationResponseStatus401 = Schema.Undefined;
-export const DeleteLogForwardingConfigurationResponseStatus404 = Schema.Undefined;
-export const DeleteLogForwardingConfigurationResponseStatus500 = Schema.Undefined;
+export const DeleteLogForwardingConfigurationResponseStatus401 = Schema.Unknown;
+export const DeleteLogForwardingConfigurationResponseStatus404 = Schema.Unknown;
+export const DeleteLogForwardingConfigurationResponseStatus500 = Schema.Unknown;
 const DeleteLogForwardingConfigurationSuccessSchemas = {
     "204": { schema: DeleteLogForwardingConfigurationResponseStatus204, kind: "empty" },
   } as const;

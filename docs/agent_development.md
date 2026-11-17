@@ -34,6 +34,7 @@ pnpm specs:check        # detect upstream OpenAPI drift against specs.json
 pnpm specs:sync <name>  # regenerate one client, record the new hash, derive the version
 pnpm specs:restamp      # re-derive the generated clients' versions without a spec change
                         #   [--changed packages/<dir>]... --body <text>: which packages' code moved, and what their changelog says
+                        #   [--breaking]: raise the minor, when what moved breaks a consumer
 pnpm specs:adopt <name> # give a new flavour's packages (version 0.0.0) the entry's version
 pnpm changeset          # describe a user-visible change
 
@@ -66,6 +67,7 @@ examples/codegen-gate-<target>/  # private members whose tsc type-checks the sta
 scripts/
 ├── specs.ts                     # spec drift detection, sync, restamp and version derivation
 ├── changelog.ts                 # CHANGELOG.md sections of the generated clients
+├── restamp.ts                   # what a restamp writes, decided before any file is touched
 ├── version.ts                   # the derived version scheme
 ├── canonical.ts                 # sorted-keys, minified spec form behind the hash
 ├── fix-dts-extensions.ts        # post-build .d.ts specifier fix
@@ -238,11 +240,13 @@ version:
   `specs:verify` green. The other reason to restamp is a generator change that
   moved one flavour's emitted code without a spec change (an Effect 4 minor
   moving something `effect/http` exports, say): regenerate, then
-  `pnpm specs:restamp <name> --changed packages/<dir> --body "<what moved>"`.
-  The registry holds one version per spec, so every package of the entry
-  republishes; the packages named in `--changed` get the body as their changelog
-  section and the others a sentence saying they republish without a code change,
-  so no changelog lies.
+  `pnpm specs:restamp <name> --changed packages/<dir> --body "<what moved>"`,
+  with `--breaking` when the move breaks a consumer by the rules of
+  [spec-sync.md](./spec-sync.md#what-counts-as-breaking) (the minor rises and
+  the changelog says so). The registry holds one version per spec, so every
+  package of the entry republishes; the packages named in `--changed` get the
+  body as their changelog section and the others a sentence saying they
+  republish without a code change, so no changelog lies.
 
 ## Publishing
 

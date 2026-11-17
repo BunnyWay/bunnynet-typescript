@@ -54,7 +54,7 @@ export const PutStorageZoneNamePathFileNameInput = z.object({
 export type PutStorageZoneNamePathFileNameInput = z.infer<typeof PutStorageZoneNamePathFileNameInput>;
 
 export const PutStorageZoneNamePathFileNameResponseStatus201 = z.undefined();
-export const PutStorageZoneNamePathFileNameResponseStatus400 = z.undefined();
+export const PutStorageZoneNamePathFileNameResponseStatus400 = z.unknown();
 const PutStorageZoneNamePathFileNameSuccessSchemas = {
     "201": { schema: PutStorageZoneNamePathFileNameResponseStatus201, kind: "empty" },
   } as const;
@@ -95,7 +95,7 @@ export const DeleteStorageZoneNamePathFileNameInput = z.object({
 export type DeleteStorageZoneNamePathFileNameInput = z.infer<typeof DeleteStorageZoneNamePathFileNameInput>;
 
 export const DeleteStorageZoneNamePathFileNameResponseStatus200 = z.undefined();
-export const DeleteStorageZoneNamePathFileNameResponseStatus400 = z.undefined();
+export const DeleteStorageZoneNamePathFileNameResponseStatus400 = z.unknown();
 const DeleteStorageZoneNamePathFileNameSuccessSchemas = {
     "200": { schema: DeleteStorageZoneNamePathFileNameResponseStatus200, kind: "empty" },
   } as const;

@@ -54,7 +54,9 @@ unchanged. Effect 4 emits services only: the legacy `makeClient` mode below is
 rejected for it. The generated code carries no transport logic: retries,
 timeouts and tracing are whatever the `HttpClient` layer does. Every method
 returns `{ status, value }` typed by the documented success statuses and fails
-with a typed error per documented error status.
+with a typed error per documented error status. An error status the spec
+declares without content is typed `Schema.Unknown`: the runtime, and the
+standalone client, carry the body the API sends for it.
 
 Without `--service`, the client is a self-contained `makeClient(config)` with
 its own `fetch` transport, auth, timeout, retry and interceptors. See

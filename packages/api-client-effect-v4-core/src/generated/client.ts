@@ -19,8 +19,8 @@ export const ApiKeyPublicGetApiKeysByAccountEndpointInput = Schema.Struct({
 export type ApiKeyPublicGetApiKeysByAccountEndpointInput = SchemaType<typeof ApiKeyPublicGetApiKeysByAccountEndpointInput>;
 
 export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus200 = Schemas.PaginationListModelOfApiKeyModel;
-export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus401 = Schema.Undefined;
-export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus500 = Schema.Undefined;
+export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus401 = Schema.Unknown;
+export const ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus500 = Schema.Unknown;
 const ApiKeyPublicGetApiKeysByAccountEndpointSuccessSchemas = {
     "200": { schema: ApiKeyPublicGetApiKeysByAccountEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -45,8 +45,8 @@ const apiKeyPublicGetApiKeysByAccountEndpointOperation: OperationDescriptor<type
     error: ApiKeyPublicGetApiKeysByAccountEndpointErrorSchemas,
   };
 export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus200 = Schemas.BillingModel;
-export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus401 = Schema.Undefined;
-export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus500 = Schema.Undefined;
+export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus401 = Schema.Unknown;
+export const GetBillingDetailsEndpointGetBillingDetailsResponseStatus500 = Schema.Unknown;
 const GetBillingDetailsEndpointGetBillingDetailsSuccessSchemas = {
     "200": { schema: GetBillingDetailsEndpointGetBillingDetailsResponseStatus200, kind: "json" },
   } as const;
@@ -70,8 +70,8 @@ const getBillingDetailsEndpointGetBillingDetailsOperation: OperationDescriptor<t
     error: GetBillingDetailsEndpointGetBillingDetailsErrorSchemas,
   };
 export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus200 = Schemas.BillingAffiliateDetailsModel;
-export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus401 = Schema.Undefined;
-export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus500 = Schema.Undefined;
+export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus401 = Schema.Unknown;
+export const GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus500 = Schema.Unknown;
 const GetAffiliateDetailsEndpointAffiliateDetailsSuccessSchemas = {
     "200": { schema: GetAffiliateDetailsEndpointAffiliateDetailsResponseStatus200, kind: "json" },
   } as const;
@@ -103,7 +103,7 @@ export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoi
 export type DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfInput = SchemaType<typeof DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfInput>;
 
 export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus200 = Schema.Uint8Array;
-export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus404 = Schema.Undefined;
+export const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus404 = Schema.Unknown;
 const DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfSuccessSchemas = {
     "200": { schema: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfResponseStatus200, kind: "binary" },
   } as const;
@@ -127,8 +127,8 @@ const downloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfOp
     error: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfErrorSchemas,
   };
 export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus200 = Schema.Array(Schemas.PaymentRequestModel);
-export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus401 = Schema.Undefined;
-export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus500 = Schema.Undefined;
+export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus401 = Schema.Unknown;
+export const GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus500 = Schema.Unknown;
 const GetPaymentRequestsEndpointGetPaymentRequestsSuccessSchemas = {
     "200": { schema: GetPaymentRequestsEndpointGetPaymentRequestsResponseStatus200, kind: "json" },
   } as const;
@@ -152,8 +152,8 @@ const getPaymentRequestsEndpointGetPaymentRequestsOperation: OperationDescriptor
     error: GetPaymentRequestsEndpointGetPaymentRequestsErrorSchemas,
   };
 export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus200 = Schema.Array(Schemas.BillingSummaryItem);
-export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus401 = Schema.Undefined;
-export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus500 = Schema.Undefined;
+export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus401 = Schema.Unknown;
+export const GetBillingSummaryEndpointGetSummaryEndpointResponseStatus500 = Schema.Unknown;
 const GetBillingSummaryEndpointGetSummaryEndpointSuccessSchemas = {
     "200": { schema: GetBillingSummaryEndpointGetSummaryEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -185,9 +185,9 @@ export const BillingSummaryPublicGetBillingSummaryPdfInput = Schema.Struct({
 export type BillingSummaryPublicGetBillingSummaryPdfInput = SchemaType<typeof BillingSummaryPublicGetBillingSummaryPdfInput>;
 
 export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus200 = Schema.Undefined;
-export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus403 = Schema.Undefined;
-export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus404 = Schema.Undefined;
-export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus503 = Schema.Undefined;
+export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus403 = Schema.Unknown;
+export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus404 = Schema.Unknown;
+export const BillingSummaryPublicGetBillingSummaryPdfResponseStatus503 = Schema.Unknown;
 const BillingSummaryPublicGetBillingSummaryPdfSuccessSchemas = {
     "200": { schema: BillingSummaryPublicGetBillingSummaryPdfResponseStatus200, kind: "empty" },
   } as const;
@@ -213,8 +213,8 @@ const billingSummaryPublicGetBillingSummaryPdfOperation: OperationDescriptor<typ
     error: BillingSummaryPublicGetBillingSummaryPdfErrorSchemas,
   };
 export const CountriesPublicGetCountryListResponseStatus200 = Schema.Array(Schemas.CountryModel);
-export const CountriesPublicGetCountryListResponseStatus401 = Schema.Undefined;
-export const CountriesPublicGetCountryListResponseStatus500 = Schema.Undefined;
+export const CountriesPublicGetCountryListResponseStatus401 = Schema.Unknown;
+export const CountriesPublicGetCountryListResponseStatus500 = Schema.Unknown;
 const CountriesPublicGetCountryListSuccessSchemas = {
     "200": { schema: CountriesPublicGetCountryListResponseStatus200, kind: "json" },
   } as const;
@@ -249,8 +249,8 @@ export const DnsZonePublicIndexInput = Schema.Struct({
 export type DnsZonePublicIndexInput = SchemaType<typeof DnsZonePublicIndexInput>;
 
 export const DnsZonePublicIndexResponseStatus200 = Schemas.PaginationListModelOfDnsZoneModel;
-export const DnsZonePublicIndexResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicIndexResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicIndexResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicIndexResponseStatus500 = Schema.Unknown;
 const DnsZonePublicIndexSuccessSchemas = {
     "200": { schema: DnsZonePublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -282,8 +282,8 @@ export type DnsZonePublicAddInput = SchemaType<typeof DnsZonePublicAddInput>;
 
 export const DnsZonePublicAddResponseStatus201 = Schema.Undefined;
 export const DnsZonePublicAddResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicAddResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicAddResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicAddResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicAddResponseStatus500 = Schema.Unknown;
 const DnsZonePublicAddSuccessSchemas = {
     "201": { schema: DnsZonePublicAddResponseStatus201, kind: "empty" },
   } as const;
@@ -317,8 +317,8 @@ export type DnsZonePublicCheckAvailabilityInput = SchemaType<typeof DnsZonePubli
 
 export const DnsZonePublicCheckAvailabilityResponseStatus200 = Schema.Undefined;
 export const DnsZonePublicCheckAvailabilityResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicCheckAvailabilityResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicCheckAvailabilityResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicCheckAvailabilityResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicCheckAvailabilityResponseStatus500 = Schema.Unknown;
 const DnsZonePublicCheckAvailabilitySuccessSchemas = {
     "200": { schema: DnsZonePublicCheckAvailabilityResponseStatus200, kind: "empty" },
   } as const;
@@ -351,9 +351,9 @@ export const TriggerDnsZoneRecordScanEndpointTriggerScanInput = Schema.Struct({
 export type TriggerDnsZoneRecordScanEndpointTriggerScanInput = SchemaType<typeof TriggerDnsZoneRecordScanEndpointTriggerScanInput>;
 
 export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus200 = Schemas.DnsZoneRecordScanTriggerResponse;
-export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus400 = Schema.Undefined;
-export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus401 = Schema.Undefined;
-export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus404 = Schema.Undefined;
+export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus400 = Schema.Unknown;
+export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus401 = Schema.Unknown;
+export const TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus404 = Schema.Unknown;
 const TriggerDnsZoneRecordScanEndpointTriggerScanSuccessSchemas = {
     "200": { schema: TriggerDnsZoneRecordScanEndpointTriggerScanResponseStatus200, kind: "json" },
   } as const;
@@ -391,9 +391,9 @@ export const DnsZonePublicIndex2Input = Schema.Struct({
 export type DnsZonePublicIndex2Input = SchemaType<typeof DnsZonePublicIndex2Input>;
 
 export const DnsZonePublicIndex2ResponseStatus200 = Schemas.DnsZoneModel;
-export const DnsZonePublicIndex2ResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicIndex2ResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicIndex2ResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicIndex2ResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicIndex2ResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicIndex2ResponseStatus500 = Schema.Unknown;
 const DnsZonePublicIndex2SuccessSchemas = {
     "200": { schema: DnsZonePublicIndex2ResponseStatus200, kind: "json" },
   } as const;
@@ -428,9 +428,9 @@ export const DnsZonePublicUpdateInput = Schema.Struct({
 export type DnsZonePublicUpdateInput = SchemaType<typeof DnsZonePublicUpdateInput>;
 
 export const DnsZonePublicUpdateResponseStatus200 = Schemas.DnsZoneModel;
-export const DnsZonePublicUpdateResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicUpdateResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicUpdateResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicUpdateResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicUpdateResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicUpdateResponseStatus500 = Schema.Unknown;
 const DnsZonePublicUpdateSuccessSchemas = {
     "200": { schema: DnsZonePublicUpdateResponseStatus200, kind: "json" },
   } as const;
@@ -466,10 +466,10 @@ export type DnsZonePublicDeleteInput = SchemaType<typeof DnsZonePublicDeleteInpu
 
 export const DnsZonePublicDeleteResponseStatus204 = Schema.Undefined;
 export const DnsZonePublicDeleteResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicDeleteResponseStatus404 = Schema.Undefined;
+export const DnsZonePublicDeleteResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicDeleteResponseStatus404 = Schema.Unknown;
 export const DnsZonePublicDeleteResponseStatus409 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicDeleteResponseStatus500 = Schema.Unknown;
 const DnsZonePublicDeleteSuccessSchemas = {
     "204": { schema: DnsZonePublicDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -505,9 +505,9 @@ export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput = Schema.Struct
 export type ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput = SchemaType<typeof ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput>;
 
 export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus200 = Schemas.DnsSecDsRecordModel;
-export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus401 = Schema.Undefined;
-export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus404 = Schema.Undefined;
-export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus500 = Schema.Undefined;
+export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus401 = Schema.Unknown;
+export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus404 = Schema.Unknown;
+export const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus500 = Schema.Unknown;
 const ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneSuccessSchemas = {
     "200": { schema: ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneResponseStatus200, kind: "json" },
   } as const;
@@ -541,9 +541,9 @@ export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput = Schema.Struc
 export type ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput = SchemaType<typeof ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput>;
 
 export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus200 = Schemas.DnsSecDsRecordModel;
-export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus401 = Schema.Undefined;
-export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus404 = Schema.Undefined;
-export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus500 = Schema.Undefined;
+export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus401 = Schema.Unknown;
+export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus404 = Schema.Unknown;
+export const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus500 = Schema.Unknown;
 const ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneSuccessSchemas = {
     "200": { schema: ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneResponseStatus200, kind: "json" },
   } as const;
@@ -608,9 +608,9 @@ export const GetDnsZoneStatisticsEndpointStatisticsInput = Schema.Struct({
 export type GetDnsZoneStatisticsEndpointStatisticsInput = SchemaType<typeof GetDnsZoneStatisticsEndpointStatisticsInput>;
 
 export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus200 = Schemas.DnsZoneStatisticsModel;
-export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus401 = Schema.Undefined;
-export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus404 = Schema.Undefined;
-export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus500 = Schema.Undefined;
+export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus401 = Schema.Unknown;
+export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus404 = Schema.Unknown;
+export const GetDnsZoneStatisticsEndpointStatisticsResponseStatus500 = Schema.Unknown;
 const GetDnsZoneStatisticsEndpointStatisticsSuccessSchemas = {
     "200": { schema: GetDnsZoneStatisticsEndpointStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -646,9 +646,9 @@ export type DnsZonePublicIssueWildcardCertificateInput = SchemaType<typeof DnsZo
 
 export const DnsZonePublicIssueWildcardCertificateResponseStatus200 = Schema.Undefined;
 export const DnsZonePublicIssueWildcardCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicIssueWildcardCertificateResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicIssueWildcardCertificateResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicIssueWildcardCertificateResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicIssueWildcardCertificateResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicIssueWildcardCertificateResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicIssueWildcardCertificateResponseStatus500 = Schema.Unknown;
 const DnsZonePublicIssueWildcardCertificateSuccessSchemas = {
     "200": { schema: DnsZonePublicIssueWildcardCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -685,9 +685,9 @@ export type DnsZonePublicImportInput = SchemaType<typeof DnsZonePublicImportInpu
 
 export const DnsZonePublicImportResponseStatus200 = Schemas.DnsZoneImportResultModel;
 export const DnsZonePublicImportResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicImportResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicImportResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicImportResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicImportResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicImportResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicImportResponseStatus500 = Schema.Unknown;
 const DnsZonePublicImportSuccessSchemas = {
     "200": { schema: DnsZonePublicImportResponseStatus200, kind: "json" },
   } as const;
@@ -729,9 +729,9 @@ export type DnsZonePublicListDnsZoneRecordsInput = SchemaType<typeof DnsZonePubl
 
 export const DnsZonePublicListDnsZoneRecordsResponseStatus200 = Schemas.PaginationListModelOfDnsRecordModel;
 export const DnsZonePublicListDnsZoneRecordsResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicListDnsZoneRecordsResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicListDnsZoneRecordsResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicListDnsZoneRecordsResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicListDnsZoneRecordsResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicListDnsZoneRecordsResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicListDnsZoneRecordsResponseStatus500 = Schema.Unknown;
 const DnsZonePublicListDnsZoneRecordsSuccessSchemas = {
     "200": { schema: DnsZonePublicListDnsZoneRecordsResponseStatus200, kind: "json" },
   } as const;
@@ -768,9 +768,9 @@ export type DnsZonePublicAddRecordInput = SchemaType<typeof DnsZonePublicAddReco
 
 export const DnsZonePublicAddRecordResponseStatus201 = Schemas.DnsRecordModel;
 export const DnsZonePublicAddRecordResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicAddRecordResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicAddRecordResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicAddRecordResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicAddRecordResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicAddRecordResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicAddRecordResponseStatus500 = Schema.Unknown;
 const DnsZonePublicAddRecordSuccessSchemas = {
     "201": { schema: DnsZonePublicAddRecordResponseStatus201, kind: "json" },
   } as const;
@@ -806,8 +806,8 @@ export const TriggerDnsZoneRecordScanEndpointGetLatestScanInput = Schema.Struct(
 export type TriggerDnsZoneRecordScanEndpointGetLatestScanInput = SchemaType<typeof TriggerDnsZoneRecordScanEndpointGetLatestScanInput>;
 
 export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus200 = Schemas.DnsZoneRecordScanJobResponse;
-export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus401 = Schema.Undefined;
-export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus404 = Schema.Undefined;
+export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus401 = Schema.Unknown;
+export const TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus404 = Schema.Unknown;
 const TriggerDnsZoneRecordScanEndpointGetLatestScanSuccessSchemas = {
     "200": { schema: TriggerDnsZoneRecordScanEndpointGetLatestScanResponseStatus200, kind: "json" },
   } as const;
@@ -843,9 +843,9 @@ export type DnsZonePublicUpdateRecordInput = SchemaType<typeof DnsZonePublicUpda
 
 export const DnsZonePublicUpdateRecordResponseStatus204 = Schema.Undefined;
 export const DnsZonePublicUpdateRecordResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicUpdateRecordResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicUpdateRecordResponseStatus404 = Schema.Undefined;
-export const DnsZonePublicUpdateRecordResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicUpdateRecordResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicUpdateRecordResponseStatus404 = Schema.Unknown;
+export const DnsZonePublicUpdateRecordResponseStatus500 = Schema.Unknown;
 const DnsZonePublicUpdateRecordSuccessSchemas = {
     "204": { schema: DnsZonePublicUpdateRecordResponseStatus204, kind: "empty" },
   } as const;
@@ -883,10 +883,10 @@ export type DnsZonePublicDeleteRecordInput = SchemaType<typeof DnsZonePublicDele
 
 export const DnsZonePublicDeleteRecordResponseStatus204 = Schema.Undefined;
 export const DnsZonePublicDeleteRecordResponseStatus400 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteRecordResponseStatus401 = Schema.Undefined;
-export const DnsZonePublicDeleteRecordResponseStatus404 = Schema.Undefined;
+export const DnsZonePublicDeleteRecordResponseStatus401 = Schema.Unknown;
+export const DnsZonePublicDeleteRecordResponseStatus404 = Schema.Unknown;
 export const DnsZonePublicDeleteRecordResponseStatus409 = Schemas.ApiErrorData;
-export const DnsZonePublicDeleteRecordResponseStatus500 = Schema.Undefined;
+export const DnsZonePublicDeleteRecordResponseStatus500 = Schema.Unknown;
 const DnsZonePublicDeleteRecordSuccessSchemas = {
     "204": { schema: DnsZonePublicDeleteRecordResponseStatus204, kind: "empty" },
   } as const;
@@ -923,8 +923,8 @@ export const LoadBalancerProfileEndpointGetLoadBalancersInput = Schema.Struct({
 export type LoadBalancerProfileEndpointGetLoadBalancersInput = SchemaType<typeof LoadBalancerProfileEndpointGetLoadBalancersInput>;
 
 export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus200 = Schema.Array(Schemas.LoadBalancerProfileModel);
-export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus401 = Schema.Undefined;
-export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus500 = Schema.Undefined;
+export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus401 = Schema.Unknown;
+export const LoadBalancerProfileEndpointGetLoadBalancersResponseStatus500 = Schema.Unknown;
 const LoadBalancerProfileEndpointGetLoadBalancersSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointGetLoadBalancersResponseStatus200, kind: "json" },
   } as const;
@@ -956,9 +956,9 @@ export type LoadBalancerProfileEndpointCreateLoadBalancerProfileInput = SchemaTy
 
 export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus200 = Schemas.LoadBalancerProfileModel;
 export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus401 = Schema.Undefined;
+export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus401 = Schema.Unknown;
 export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus500 = Schema.Undefined;
+export const LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus500 = Schema.Unknown;
 const LoadBalancerProfileEndpointCreateLoadBalancerProfileSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointCreateLoadBalancerProfileResponseStatus200, kind: "json" },
   } as const;
@@ -996,8 +996,8 @@ export type LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsInput 
 
 export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus200 = Schema.Array(Schemas.LoadBalancerAccountSummaryModel);
 export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus401 = Schema.Undefined;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus500 = Schema.Undefined;
+export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus401 = Schema.Unknown;
+export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus500 = Schema.Unknown;
 const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsSuccessSchemas = {
     "200": { schema: LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -1031,9 +1031,9 @@ export const LoadBalancerProfileEndpointGetLoadBalancerInput = Schema.Struct({
 export type LoadBalancerProfileEndpointGetLoadBalancerInput = SchemaType<typeof LoadBalancerProfileEndpointGetLoadBalancerInput>;
 
 export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus200 = Schemas.LoadBalancerProfileModel;
-export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus401 = Schema.Undefined;
+export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus401 = Schema.Unknown;
 export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus500 = Schema.Undefined;
+export const LoadBalancerProfileEndpointGetLoadBalancerResponseStatus500 = Schema.Unknown;
 const LoadBalancerProfileEndpointGetLoadBalancerSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointGetLoadBalancerResponseStatus200, kind: "json" },
   } as const;
@@ -1069,9 +1069,9 @@ export type LoadBalancerProfileEndpointUpdateLoadBalancerProfileInput = SchemaTy
 
 export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus200 = Schemas.LoadBalancerProfileModel;
 export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus401 = Schema.Undefined;
+export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus401 = Schema.Unknown;
 export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus500 = Schema.Undefined;
+export const LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus500 = Schema.Unknown;
 const LoadBalancerProfileEndpointUpdateLoadBalancerProfileSuccessSchemas = {
     "200": { schema: LoadBalancerProfileEndpointUpdateLoadBalancerProfileResponseStatus200, kind: "json" },
   } as const;
@@ -1108,9 +1108,9 @@ export type LoadBalancerProfileEndpointDeleteLoadBalancerProfileInput = SchemaTy
 
 export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus204 = Schema.Undefined;
 export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus401 = Schema.Undefined;
+export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus401 = Schema.Unknown;
 export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus500 = Schema.Undefined;
+export const LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus500 = Schema.Unknown;
 const LoadBalancerProfileEndpointDeleteLoadBalancerProfileSuccessSchemas = {
     "204": { schema: LoadBalancerProfileEndpointDeleteLoadBalancerProfileResponseStatus204, kind: "empty" },
   } as const;
@@ -1147,9 +1147,9 @@ export type LoadBalancerOriginGroupEndpointAddOriginGroupInput = SchemaType<type
 
 export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus200 = Schemas.LoadBalancerOriginGroupModel;
 export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus401 = Schema.Undefined;
+export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus401 = Schema.Unknown;
 export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus500 = Schema.Undefined;
+export const LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus500 = Schema.Unknown;
 const LoadBalancerOriginGroupEndpointAddOriginGroupSuccessSchemas = {
     "200": { schema: LoadBalancerOriginGroupEndpointAddOriginGroupResponseStatus200, kind: "json" },
   } as const;
@@ -1188,9 +1188,9 @@ export type LoadBalancerOriginGroupEndpointUpdateOriginGroupInput = SchemaType<t
 
 export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus200 = Schemas.LoadBalancerOriginGroupModel;
 export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus401 = Schema.Undefined;
+export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus401 = Schema.Unknown;
 export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus500 = Schema.Undefined;
+export const LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus500 = Schema.Unknown;
 const LoadBalancerOriginGroupEndpointUpdateOriginGroupSuccessSchemas = {
     "200": { schema: LoadBalancerOriginGroupEndpointUpdateOriginGroupResponseStatus200, kind: "json" },
   } as const;
@@ -1227,9 +1227,9 @@ export const LoadBalancerOriginGroupEndpointDeleteOriginGroupInput = Schema.Stru
 export type LoadBalancerOriginGroupEndpointDeleteOriginGroupInput = SchemaType<typeof LoadBalancerOriginGroupEndpointDeleteOriginGroupInput>;
 
 export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus204 = Schema.Undefined;
-export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus401 = Schema.Undefined;
+export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus401 = Schema.Unknown;
 export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus500 = Schema.Undefined;
+export const LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus500 = Schema.Unknown;
 const LoadBalancerOriginGroupEndpointDeleteOriginGroupSuccessSchemas = {
     "204": { schema: LoadBalancerOriginGroupEndpointDeleteOriginGroupResponseStatus204, kind: "empty" },
   } as const;
@@ -1266,9 +1266,9 @@ export type LoadBalancerOriginEndpointAddOriginInput = SchemaType<typeof LoadBal
 
 export const LoadBalancerOriginEndpointAddOriginResponseStatus200 = Schemas.LoadBalancerOriginModel;
 export const LoadBalancerOriginEndpointAddOriginResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointAddOriginResponseStatus401 = Schema.Undefined;
+export const LoadBalancerOriginEndpointAddOriginResponseStatus401 = Schema.Unknown;
 export const LoadBalancerOriginEndpointAddOriginResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointAddOriginResponseStatus500 = Schema.Undefined;
+export const LoadBalancerOriginEndpointAddOriginResponseStatus500 = Schema.Unknown;
 const LoadBalancerOriginEndpointAddOriginSuccessSchemas = {
     "200": { schema: LoadBalancerOriginEndpointAddOriginResponseStatus200, kind: "json" },
   } as const;
@@ -1308,9 +1308,9 @@ export type LoadBalancerOriginEndpointUpdateOriginInput = SchemaType<typeof Load
 
 export const LoadBalancerOriginEndpointUpdateOriginResponseStatus200 = Schemas.LoadBalancerOriginModel;
 export const LoadBalancerOriginEndpointUpdateOriginResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointUpdateOriginResponseStatus401 = Schema.Undefined;
+export const LoadBalancerOriginEndpointUpdateOriginResponseStatus401 = Schema.Unknown;
 export const LoadBalancerOriginEndpointUpdateOriginResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointUpdateOriginResponseStatus500 = Schema.Undefined;
+export const LoadBalancerOriginEndpointUpdateOriginResponseStatus500 = Schema.Unknown;
 const LoadBalancerOriginEndpointUpdateOriginSuccessSchemas = {
     "200": { schema: LoadBalancerOriginEndpointUpdateOriginResponseStatus200, kind: "json" },
   } as const;
@@ -1348,9 +1348,9 @@ export const LoadBalancerOriginEndpointDeleteOriginInput = Schema.Struct({
 export type LoadBalancerOriginEndpointDeleteOriginInput = SchemaType<typeof LoadBalancerOriginEndpointDeleteOriginInput>;
 
 export const LoadBalancerOriginEndpointDeleteOriginResponseStatus204 = Schema.Undefined;
-export const LoadBalancerOriginEndpointDeleteOriginResponseStatus401 = Schema.Undefined;
+export const LoadBalancerOriginEndpointDeleteOriginResponseStatus401 = Schema.Unknown;
 export const LoadBalancerOriginEndpointDeleteOriginResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerOriginEndpointDeleteOriginResponseStatus500 = Schema.Undefined;
+export const LoadBalancerOriginEndpointDeleteOriginResponseStatus500 = Schema.Unknown;
 const LoadBalancerOriginEndpointDeleteOriginSuccessSchemas = {
     "204": { schema: LoadBalancerOriginEndpointDeleteOriginResponseStatus204, kind: "empty" },
   } as const;
@@ -1389,9 +1389,9 @@ export type LoadBalancerStatisticsEndpointGetAttachedPullZonesInput = SchemaType
 
 export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus200 = Schema.Array(Schemas.LoadBalancerAttachedZoneModel);
 export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus401 = Schema.Undefined;
+export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus401 = Schema.Unknown;
 export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus500 = Schema.Undefined;
+export const LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus500 = Schema.Unknown;
 const LoadBalancerStatisticsEndpointGetAttachedPullZonesSuccessSchemas = {
     "200": { schema: LoadBalancerStatisticsEndpointGetAttachedPullZonesResponseStatus200, kind: "json" },
   } as const;
@@ -1433,10 +1433,10 @@ export type LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsInput = Schem
 
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus200 = Schemas.LoadBalancerStatisticsModel;
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus401 = Schema.Undefined;
+export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus401 = Schema.Unknown;
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus404 = Schemas.ApiErrorData;
 export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus429 = Schemas.ApiErrorData;
-export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus500 = Schema.Undefined;
+export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus500 = Schema.Unknown;
 const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsSuccessSchemas = {
     "200": { schema: LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -1477,9 +1477,9 @@ export type LoadBalancerUsageEndpointGetLoadBalancerUsageInput = SchemaType<type
 
 export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus200 = Schemas.LoadBalancerUsageModel;
 export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus400 = Schemas.ApiErrorData;
-export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus401 = Schema.Undefined;
+export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus401 = Schema.Unknown;
 export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus404 = Schemas.ApiErrorData;
-export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus500 = Schema.Undefined;
+export const LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus500 = Schema.Unknown;
 const LoadBalancerUsageEndpointGetLoadBalancerUsageSuccessSchemas = {
     "200": { schema: LoadBalancerUsageEndpointGetLoadBalancerUsageResponseStatus200, kind: "json" },
   } as const;
@@ -1517,8 +1517,8 @@ export const PullZonePublicIndexAllInput = Schema.Struct({
 export type PullZonePublicIndexAllInput = SchemaType<typeof PullZonePublicIndexAllInput>;
 
 export const PullZonePublicIndexAllResponseStatus200 = Schema.Array(Schemas.PullZoneModel);
-export const PullZonePublicIndexAllResponseStatus401 = Schema.Undefined;
-export const PullZonePublicIndexAllResponseStatus500 = Schema.Undefined;
+export const PullZonePublicIndexAllResponseStatus401 = Schema.Unknown;
+export const PullZonePublicIndexAllResponseStatus500 = Schema.Unknown;
 const PullZonePublicIndexAllSuccessSchemas = {
     "200": { schema: PullZonePublicIndexAllResponseStatus200, kind: "json" },
   } as const;
@@ -1550,8 +1550,8 @@ export type PullZonePublicAddInput = SchemaType<typeof PullZonePublicAddInput>;
 
 export const PullZonePublicAddResponseStatus201 = Schema.Undefined;
 export const PullZonePublicAddResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddSuccessSchemas = {
     "201": { schema: PullZonePublicAddResponseStatus201, kind: "empty" },
   } as const;
@@ -1585,8 +1585,8 @@ export type PullZonePublicCheckAvailabilityInput = SchemaType<typeof PullZonePub
 
 export const PullZonePublicCheckAvailabilityResponseStatus200 = Schema.Undefined;
 export const PullZonePublicCheckAvailabilityResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicCheckAvailabilityResponseStatus401 = Schema.Undefined;
-export const PullZonePublicCheckAvailabilityResponseStatus500 = Schema.Undefined;
+export const PullZonePublicCheckAvailabilityResponseStatus401 = Schema.Unknown;
+export const PullZonePublicCheckAvailabilityResponseStatus500 = Schema.Unknown;
 const PullZonePublicCheckAvailabilitySuccessSchemas = {
     "200": { schema: PullZonePublicCheckAvailabilityResponseStatus200, kind: "empty" },
   } as const;
@@ -1620,10 +1620,10 @@ export type PullZonePublicCompleteExternalDnsCertificateInput = SchemaType<typeo
 
 export const PullZonePublicCompleteExternalDnsCertificateResponseStatus200 = Schema.Undefined;
 export const PullZonePublicCompleteExternalDnsCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalDnsCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicCompleteExternalDnsCertificateResponseStatus404 = Schema.Undefined;
+export const PullZonePublicCompleteExternalDnsCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicCompleteExternalDnsCertificateResponseStatus404 = Schema.Unknown;
 export const PullZonePublicCompleteExternalDnsCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalDnsCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicCompleteExternalDnsCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicCompleteExternalDnsCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicCompleteExternalDnsCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -1659,10 +1659,10 @@ export type PullZonePublicCompleteExternalHttpCertificateInput = SchemaType<type
 
 export const PullZonePublicCompleteExternalHttpCertificateResponseStatus200 = Schema.Undefined;
 export const PullZonePublicCompleteExternalHttpCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalHttpCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicCompleteExternalHttpCertificateResponseStatus404 = Schema.Undefined;
+export const PullZonePublicCompleteExternalHttpCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicCompleteExternalHttpCertificateResponseStatus404 = Schema.Unknown;
 export const PullZonePublicCompleteExternalHttpCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicCompleteExternalHttpCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicCompleteExternalHttpCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicCompleteExternalHttpCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicCompleteExternalHttpCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -1691,8 +1691,8 @@ const pullZonePublicCompleteExternalHttpCertificateOperation: OperationDescripto
     error: PullZonePublicCompleteExternalHttpCertificateErrorSchemas,
   };
 export const PullZonePublicCountResponseStatus200 = Schemas.PullZoneCountModel;
-export const PullZonePublicCountResponseStatus401 = Schema.Undefined;
-export const PullZonePublicCountResponseStatus500 = Schema.Undefined;
+export const PullZonePublicCountResponseStatus401 = Schema.Unknown;
+export const PullZonePublicCountResponseStatus500 = Schema.Unknown;
 const PullZonePublicCountSuccessSchemas = {
     "200": { schema: PullZonePublicCountResponseStatus200, kind: "json" },
   } as const;
@@ -1726,9 +1726,9 @@ export type PullZonePublicLoadFreeCertificateInput = SchemaType<typeof PullZoneP
 
 export const PullZonePublicLoadFreeCertificateResponseStatus200 = Schema.Undefined;
 export const PullZonePublicLoadFreeCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicLoadFreeCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicLoadFreeCertificateResponseStatus404 = Schema.Undefined;
-export const PullZonePublicLoadFreeCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicLoadFreeCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicLoadFreeCertificateResponseStatus404 = Schema.Unknown;
+export const PullZonePublicLoadFreeCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicLoadFreeCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicLoadFreeCertificateResponseStatus200, kind: "empty" },
   } as const;
@@ -1762,10 +1762,10 @@ export type PullZonePublicRequestExternalDnsCertificateInput = SchemaType<typeof
 
 export const PullZonePublicRequestExternalDnsCertificateResponseStatus200 = Schema.Unknown;
 export const PullZonePublicRequestExternalDnsCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalDnsCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRequestExternalDnsCertificateResponseStatus404 = Schema.Undefined;
+export const PullZonePublicRequestExternalDnsCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRequestExternalDnsCertificateResponseStatus404 = Schema.Unknown;
 export const PullZonePublicRequestExternalDnsCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalDnsCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRequestExternalDnsCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicRequestExternalDnsCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicRequestExternalDnsCertificateResponseStatus200, kind: "json" },
   } as const;
@@ -1801,10 +1801,10 @@ export type PullZonePublicRequestExternalHttpCertificateInput = SchemaType<typeo
 
 export const PullZonePublicRequestExternalHttpCertificateResponseStatus200 = Schema.Unknown;
 export const PullZonePublicRequestExternalHttpCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalHttpCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRequestExternalHttpCertificateResponseStatus404 = Schema.Undefined;
+export const PullZonePublicRequestExternalHttpCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRequestExternalHttpCertificateResponseStatus404 = Schema.Unknown;
 export const PullZonePublicRequestExternalHttpCertificateResponseStatus429 = Schemas.ApiErrorData;
-export const PullZonePublicRequestExternalHttpCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRequestExternalHttpCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicRequestExternalHttpCertificateSuccessSchemas = {
     "200": { schema: PullZonePublicRequestExternalHttpCertificateResponseStatus200, kind: "json" },
   } as const;
@@ -1844,9 +1844,9 @@ export const PullZonePublicIndexInput = Schema.Struct({
 export type PullZonePublicIndexInput = SchemaType<typeof PullZonePublicIndexInput>;
 
 export const PullZonePublicIndexResponseStatus200 = Schemas.PullZoneModel;
-export const PullZonePublicIndexResponseStatus401 = Schema.Undefined;
-export const PullZonePublicIndexResponseStatus404 = Schema.Undefined;
-export const PullZonePublicIndexResponseStatus500 = Schema.Undefined;
+export const PullZonePublicIndexResponseStatus401 = Schema.Unknown;
+export const PullZonePublicIndexResponseStatus404 = Schema.Unknown;
+export const PullZonePublicIndexResponseStatus500 = Schema.Unknown;
 const PullZonePublicIndexSuccessSchemas = {
     "200": { schema: PullZonePublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -1882,9 +1882,9 @@ export type PullZonePublicUpdatePullZoneInput = SchemaType<typeof PullZonePublic
 
 export const PullZonePublicUpdatePullZoneResponseStatus200 = Schemas.PullZoneModel;
 export const PullZonePublicUpdatePullZoneResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicUpdatePullZoneResponseStatus401 = Schema.Undefined;
-export const PullZonePublicUpdatePullZoneResponseStatus404 = Schema.Undefined;
-export const PullZonePublicUpdatePullZoneResponseStatus500 = Schema.Undefined;
+export const PullZonePublicUpdatePullZoneResponseStatus401 = Schema.Unknown;
+export const PullZonePublicUpdatePullZoneResponseStatus404 = Schema.Unknown;
+export const PullZonePublicUpdatePullZoneResponseStatus500 = Schema.Unknown;
 const PullZonePublicUpdatePullZoneSuccessSchemas = {
     "200": { schema: PullZonePublicUpdatePullZoneResponseStatus200, kind: "json" },
   } as const;
@@ -1920,9 +1920,9 @@ export const PullZonePublicDeleteInput = Schema.Struct({
 export type PullZonePublicDeleteInput = SchemaType<typeof PullZonePublicDeleteInput>;
 
 export const PullZonePublicDeleteResponseStatus204 = Schema.Undefined;
-export const PullZonePublicDeleteResponseStatus401 = Schema.Undefined;
-export const PullZonePublicDeleteResponseStatus404 = Schema.Undefined;
-export const PullZonePublicDeleteResponseStatus500 = Schema.Undefined;
+export const PullZonePublicDeleteResponseStatus401 = Schema.Unknown;
+export const PullZonePublicDeleteResponseStatus404 = Schema.Unknown;
+export const PullZonePublicDeleteResponseStatus500 = Schema.Unknown;
 const PullZonePublicDeleteSuccessSchemas = {
     "204": { schema: PullZonePublicDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -1958,9 +1958,9 @@ export type PullZonePublicAddAllowedReferrerInput = SchemaType<typeof PullZonePu
 
 export const PullZonePublicAddAllowedReferrerResponseStatus204 = Schema.Undefined;
 export const PullZonePublicAddAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddAllowedReferrerResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddAllowedReferrerResponseStatus404 = Schema.Undefined;
-export const PullZonePublicAddAllowedReferrerResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddAllowedReferrerResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddAllowedReferrerResponseStatus404 = Schema.Unknown;
+export const PullZonePublicAddAllowedReferrerResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddAllowedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicAddAllowedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -1998,9 +1998,9 @@ export type PullZonePublicAddBlockedIpInput = SchemaType<typeof PullZonePublicAd
 
 export const PullZonePublicAddBlockedIpResponseStatus204 = Schema.Undefined;
 export const PullZonePublicAddBlockedIpResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddBlockedIpResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddBlockedIpResponseStatus404 = Schema.Undefined;
-export const PullZonePublicAddBlockedIpResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddBlockedIpResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddBlockedIpResponseStatus404 = Schema.Unknown;
+export const PullZonePublicAddBlockedIpResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddBlockedIpSuccessSchemas = {
     "204": { schema: PullZonePublicAddBlockedIpResponseStatus204, kind: "empty" },
   } as const;
@@ -2038,9 +2038,9 @@ export type PullZonePublicAddBlockedReferrerInput = SchemaType<typeof PullZonePu
 
 export const PullZonePublicAddBlockedReferrerResponseStatus204 = Schema.Undefined;
 export const PullZonePublicAddBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddBlockedReferrerResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddBlockedReferrerResponseStatus404 = Schema.Undefined;
-export const PullZonePublicAddBlockedReferrerResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddBlockedReferrerResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddBlockedReferrerResponseStatus404 = Schema.Unknown;
+export const PullZonePublicAddBlockedReferrerResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddBlockedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicAddBlockedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -2078,9 +2078,9 @@ export type PullZonePublicAddCertificateInput = SchemaType<typeof PullZonePublic
 
 export const PullZonePublicAddCertificateResponseStatus204 = Schema.Undefined;
 export const PullZonePublicAddCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicAddCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddCertificateResponseStatus404 = Schema.Undefined;
-export const PullZonePublicAddCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddCertificateResponseStatus404 = Schema.Unknown;
+export const PullZonePublicAddCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddCertificateSuccessSchemas = {
     "204": { schema: PullZonePublicAddCertificateResponseStatus204, kind: "empty" },
   } as const;
@@ -2117,9 +2117,9 @@ export const PullZonePublicAddHostnameInput = Schema.Struct({
 export type PullZonePublicAddHostnameInput = SchemaType<typeof PullZonePublicAddHostnameInput>;
 
 export const PullZonePublicAddHostnameResponseStatus204 = Schema.Undefined;
-export const PullZonePublicAddHostnameResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddHostnameResponseStatus404 = Schema.Undefined;
-export const PullZonePublicAddHostnameResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddHostnameResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddHostnameResponseStatus404 = Schema.Unknown;
+export const PullZonePublicAddHostnameResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddHostnameSuccessSchemas = {
     "204": { schema: PullZonePublicAddHostnameResponseStatus204, kind: "empty" },
   } as const;
@@ -2155,9 +2155,9 @@ export const PullZonePublicPurgeCachePostByTagInput = Schema.Struct({
 export type PullZonePublicPurgeCachePostByTagInput = SchemaType<typeof PullZonePublicPurgeCachePostByTagInput>;
 
 export const PullZonePublicPurgeCachePostByTagResponseStatus204 = Schema.Undefined;
-export const PullZonePublicPurgeCachePostByTagResponseStatus401 = Schema.Undefined;
-export const PullZonePublicPurgeCachePostByTagResponseStatus404 = Schema.Undefined;
-export const PullZonePublicPurgeCachePostByTagResponseStatus500 = Schema.Undefined;
+export const PullZonePublicPurgeCachePostByTagResponseStatus401 = Schema.Unknown;
+export const PullZonePublicPurgeCachePostByTagResponseStatus404 = Schema.Unknown;
+export const PullZonePublicPurgeCachePostByTagResponseStatus500 = Schema.Unknown;
 const PullZonePublicPurgeCachePostByTagSuccessSchemas = {
     "204": { schema: PullZonePublicPurgeCachePostByTagResponseStatus204, kind: "empty" },
   } as const;
@@ -2194,9 +2194,9 @@ export type PullZonePublicRemoveAllowedReferrerInput = SchemaType<typeof PullZon
 
 export const PullZonePublicRemoveAllowedReferrerResponseStatus204 = Schema.Undefined;
 export const PullZonePublicRemoveAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveAllowedReferrerResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRemoveAllowedReferrerResponseStatus404 = Schema.Undefined;
-export const PullZonePublicRemoveAllowedReferrerResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRemoveAllowedReferrerResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRemoveAllowedReferrerResponseStatus404 = Schema.Unknown;
+export const PullZonePublicRemoveAllowedReferrerResponseStatus500 = Schema.Unknown;
 const PullZonePublicRemoveAllowedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveAllowedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -2234,9 +2234,9 @@ export type PullZonePublicRemoveBlockedIpInput = SchemaType<typeof PullZonePubli
 
 export const PullZonePublicRemoveBlockedIpResponseStatus204 = Schema.Undefined;
 export const PullZonePublicRemoveBlockedIpResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveBlockedIpResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRemoveBlockedIpResponseStatus404 = Schema.Undefined;
-export const PullZonePublicRemoveBlockedIpResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRemoveBlockedIpResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRemoveBlockedIpResponseStatus404 = Schema.Unknown;
+export const PullZonePublicRemoveBlockedIpResponseStatus500 = Schema.Unknown;
 const PullZonePublicRemoveBlockedIpSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveBlockedIpResponseStatus204, kind: "empty" },
   } as const;
@@ -2274,9 +2274,9 @@ export type PullZonePublicRemoveBlockedReferrerInput = SchemaType<typeof PullZon
 
 export const PullZonePublicRemoveBlockedReferrerResponseStatus204 = Schema.Undefined;
 export const PullZonePublicRemoveBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveBlockedReferrerResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRemoveBlockedReferrerResponseStatus404 = Schema.Undefined;
-export const PullZonePublicRemoveBlockedReferrerResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRemoveBlockedReferrerResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRemoveBlockedReferrerResponseStatus404 = Schema.Unknown;
+export const PullZonePublicRemoveBlockedReferrerResponseStatus500 = Schema.Unknown;
 const PullZonePublicRemoveBlockedReferrerSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveBlockedReferrerResponseStatus204, kind: "empty" },
   } as const;
@@ -2314,9 +2314,9 @@ export type PullZonePublicRemoveCertificateInput = SchemaType<typeof PullZonePub
 
 export const PullZonePublicRemoveCertificateResponseStatus204 = Schema.Undefined;
 export const PullZonePublicRemoveCertificateResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveCertificateResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRemoveCertificateResponseStatus404 = Schema.Undefined;
-export const PullZonePublicRemoveCertificateResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRemoveCertificateResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRemoveCertificateResponseStatus404 = Schema.Unknown;
+export const PullZonePublicRemoveCertificateResponseStatus500 = Schema.Unknown;
 const PullZonePublicRemoveCertificateSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveCertificateResponseStatus204, kind: "empty" },
   } as const;
@@ -2354,9 +2354,9 @@ export type PullZonePublicRemoveHostnameInput = SchemaType<typeof PullZonePublic
 
 export const PullZonePublicRemoveHostnameResponseStatus204 = Schema.Undefined;
 export const PullZonePublicRemoveHostnameResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicRemoveHostnameResponseStatus401 = Schema.Undefined;
-export const PullZonePublicRemoveHostnameResponseStatus404 = Schema.Undefined;
-export const PullZonePublicRemoveHostnameResponseStatus500 = Schema.Undefined;
+export const PullZonePublicRemoveHostnameResponseStatus401 = Schema.Unknown;
+export const PullZonePublicRemoveHostnameResponseStatus404 = Schema.Unknown;
+export const PullZonePublicRemoveHostnameResponseStatus500 = Schema.Unknown;
 const PullZonePublicRemoveHostnameSuccessSchemas = {
     "204": { schema: PullZonePublicRemoveHostnameResponseStatus204, kind: "empty" },
   } as const;
@@ -2394,9 +2394,9 @@ export type ResetSecurityKeyEndpointResetSecurityKeyInput = SchemaType<typeof Re
 
 export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus204 = Schema.Undefined;
 export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus400 = Schemas.ApiErrorData;
-export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus401 = Schema.Undefined;
-export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus404 = Schema.Undefined;
-export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus500 = Schema.Undefined;
+export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus401 = Schema.Unknown;
+export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus404 = Schema.Unknown;
+export const ResetSecurityKeyEndpointResetSecurityKeyResponseStatus500 = Schema.Unknown;
 const ResetSecurityKeyEndpointResetSecurityKeySuccessSchemas = {
     "204": { schema: ResetSecurityKeyEndpointResetSecurityKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -2434,9 +2434,9 @@ export type PullZonePublicSetForceSSLInput = SchemaType<typeof PullZonePublicSet
 
 export const PullZonePublicSetForceSSLResponseStatus204 = Schema.Undefined;
 export const PullZonePublicSetForceSSLResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicSetForceSSLResponseStatus401 = Schema.Undefined;
-export const PullZonePublicSetForceSSLResponseStatus404 = Schema.Undefined;
-export const PullZonePublicSetForceSSLResponseStatus500 = Schema.Undefined;
+export const PullZonePublicSetForceSSLResponseStatus401 = Schema.Unknown;
+export const PullZonePublicSetForceSSLResponseStatus404 = Schema.Unknown;
+export const PullZonePublicSetForceSSLResponseStatus500 = Schema.Unknown;
 const PullZonePublicSetForceSSLSuccessSchemas = {
     "204": { schema: PullZonePublicSetForceSSLResponseStatus204, kind: "empty" },
   } as const;
@@ -2474,9 +2474,9 @@ export type PullZonePublicUpdatePrivateKeyTypeInput = SchemaType<typeof PullZone
 
 export const PullZonePublicUpdatePrivateKeyTypeResponseStatus200 = Schema.Undefined;
 export const PullZonePublicUpdatePrivateKeyTypeResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicUpdatePrivateKeyTypeResponseStatus401 = Schema.Undefined;
-export const PullZonePublicUpdatePrivateKeyTypeResponseStatus404 = Schema.Undefined;
-export const PullZonePublicUpdatePrivateKeyTypeResponseStatus500 = Schema.Undefined;
+export const PullZonePublicUpdatePrivateKeyTypeResponseStatus401 = Schema.Unknown;
+export const PullZonePublicUpdatePrivateKeyTypeResponseStatus404 = Schema.Unknown;
+export const PullZonePublicUpdatePrivateKeyTypeResponseStatus500 = Schema.Unknown;
 const PullZonePublicUpdatePrivateKeyTypeSuccessSchemas = {
     "200": { schema: PullZonePublicUpdatePrivateKeyTypeResponseStatus200, kind: "empty" },
   } as const;
@@ -2513,9 +2513,9 @@ export const PullZonePublicAddEdgeRuleInput = Schema.Struct({
 export type PullZonePublicAddEdgeRuleInput = SchemaType<typeof PullZonePublicAddEdgeRuleInput>;
 
 export const PullZonePublicAddEdgeRuleResponseStatus201 = Schema.Undefined;
-export const PullZonePublicAddEdgeRuleResponseStatus401 = Schema.Undefined;
-export const PullZonePublicAddEdgeRuleResponseStatus404 = Schema.Undefined;
-export const PullZonePublicAddEdgeRuleResponseStatus500 = Schema.Undefined;
+export const PullZonePublicAddEdgeRuleResponseStatus401 = Schema.Unknown;
+export const PullZonePublicAddEdgeRuleResponseStatus404 = Schema.Unknown;
+export const PullZonePublicAddEdgeRuleResponseStatus500 = Schema.Unknown;
 const PullZonePublicAddEdgeRuleSuccessSchemas = {
     "201": { schema: PullZonePublicAddEdgeRuleResponseStatus201, kind: "empty" },
   } as const;
@@ -2551,9 +2551,9 @@ export const PullZonePublicDeleteEdgeRuleInput = Schema.Struct({
 export type PullZonePublicDeleteEdgeRuleInput = SchemaType<typeof PullZonePublicDeleteEdgeRuleInput>;
 
 export const PullZonePublicDeleteEdgeRuleResponseStatus204 = Schema.Undefined;
-export const PullZonePublicDeleteEdgeRuleResponseStatus401 = Schema.Undefined;
-export const PullZonePublicDeleteEdgeRuleResponseStatus404 = Schema.Undefined;
-export const PullZonePublicDeleteEdgeRuleResponseStatus500 = Schema.Undefined;
+export const PullZonePublicDeleteEdgeRuleResponseStatus401 = Schema.Unknown;
+export const PullZonePublicDeleteEdgeRuleResponseStatus404 = Schema.Unknown;
+export const PullZonePublicDeleteEdgeRuleResponseStatus500 = Schema.Unknown;
 const PullZonePublicDeleteEdgeRuleSuccessSchemas = {
     "204": { schema: PullZonePublicDeleteEdgeRuleResponseStatus204, kind: "empty" },
   } as const;
@@ -2590,9 +2590,9 @@ export type PullZonePublicSetEdgeRuleEnabledInput = SchemaType<typeof PullZonePu
 
 export const PullZonePublicSetEdgeRuleEnabledResponseStatus204 = Schema.Undefined;
 export const PullZonePublicSetEdgeRuleEnabledResponseStatus400 = Schemas.ApiErrorData;
-export const PullZonePublicSetEdgeRuleEnabledResponseStatus401 = Schema.Undefined;
-export const PullZonePublicSetEdgeRuleEnabledResponseStatus404 = Schema.Undefined;
-export const PullZonePublicSetEdgeRuleEnabledResponseStatus500 = Schema.Undefined;
+export const PullZonePublicSetEdgeRuleEnabledResponseStatus401 = Schema.Unknown;
+export const PullZonePublicSetEdgeRuleEnabledResponseStatus404 = Schema.Unknown;
+export const PullZonePublicSetEdgeRuleEnabledResponseStatus500 = Schema.Unknown;
 const PullZonePublicSetEdgeRuleEnabledSuccessSchemas = {
     "204": { schema: PullZonePublicSetEdgeRuleEnabledResponseStatus204, kind: "empty" },
   } as const;
@@ -2634,8 +2634,8 @@ export type GetOptimizerStatisticsEndpointGetOptimizerStatisticsInput = SchemaTy
 
 export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus200 = Schemas.OptimizerStatisticsModel;
 export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus401 = Schema.Undefined;
-export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus500 = Schema.Undefined;
+export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus401 = Schema.Unknown;
+export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus500 = Schema.Unknown;
 const GetOptimizerStatisticsEndpointGetOptimizerStatisticsSuccessSchemas = {
     "200": { schema: GetOptimizerStatisticsEndpointGetOptimizerStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2674,8 +2674,8 @@ export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurre
 export type GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsInput = SchemaType<typeof GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsInput>;
 
 export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus200 = Schemas.OriginShieldConcurrencyStatisticsModel;
-export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus401 = Schema.Undefined;
-export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus500 = Schema.Undefined;
+export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus401 = Schema.Unknown;
+export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus500 = Schema.Unknown;
 const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsSuccessSchemas = {
     "200": { schema: GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2713,8 +2713,8 @@ export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput = Schema.Stru
 export type GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput = SchemaType<typeof GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput>;
 
 export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus200 = Schemas.SafeHopStatisticsModel;
-export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus401 = Schema.Undefined;
-export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus500 = Schema.Undefined;
+export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus401 = Schema.Unknown;
+export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus500 = Schema.Unknown;
 const GetSafeHopStatisticsEndpointGetSafeHopStatisticsSuccessSchemas = {
     "200": { schema: GetSafeHopStatisticsEndpointGetSafeHopStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2749,8 +2749,8 @@ export const PurgePublicIndexPostInput = Schema.Struct({
 export type PurgePublicIndexPostInput = SchemaType<typeof PurgePublicIndexPostInput>;
 
 export const PurgePublicIndexPostResponseStatus200 = Schema.Undefined;
-export const PurgePublicIndexPostResponseStatus401 = Schema.Undefined;
-export const PurgePublicIndexPostResponseStatus500 = Schema.Undefined;
+export const PurgePublicIndexPostResponseStatus401 = Schema.Unknown;
+export const PurgePublicIndexPostResponseStatus500 = Schema.Unknown;
 const PurgePublicIndexPostSuccessSchemas = {
     "200": { schema: PurgePublicIndexPostResponseStatus200, kind: "empty" },
   } as const;
@@ -2775,7 +2775,7 @@ const purgePublicIndexPostOperation: OperationDescriptor<typeof PurgePublicIndex
     error: PurgePublicIndexPostErrorSchemas,
   };
 export const RegionPublicIndexResponseStatus200 = Schema.Array(Schemas.RegionModel);
-export const RegionPublicIndexResponseStatus500 = Schema.Undefined;
+export const RegionPublicIndexResponseStatus500 = Schema.Unknown;
 const RegionPublicIndexSuccessSchemas = {
     "200": { schema: RegionPublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -2808,9 +2808,9 @@ export const SearchPublicGlobalSearchEndpointInput = Schema.Struct({
 export type SearchPublicGlobalSearchEndpointInput = SchemaType<typeof SearchPublicGlobalSearchEndpointInput>;
 
 export const SearchPublicGlobalSearchEndpointResponseStatus200 = Schemas.SearchResultsModel;
-export const SearchPublicGlobalSearchEndpointResponseStatus401 = Schema.Undefined;
-export const SearchPublicGlobalSearchEndpointResponseStatus429 = Schema.Undefined;
-export const SearchPublicGlobalSearchEndpointResponseStatus500 = Schema.Undefined;
+export const SearchPublicGlobalSearchEndpointResponseStatus401 = Schema.Unknown;
+export const SearchPublicGlobalSearchEndpointResponseStatus429 = Schema.Unknown;
+export const SearchPublicGlobalSearchEndpointResponseStatus500 = Schema.Unknown;
 const SearchPublicGlobalSearchEndpointSuccessSchemas = {
     "200": { schema: SearchPublicGlobalSearchEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -2857,8 +2857,8 @@ export const StatisticsPublicGetStatisticsInput = Schema.Struct({
 export type StatisticsPublicGetStatisticsInput = SchemaType<typeof StatisticsPublicGetStatisticsInput>;
 
 export const StatisticsPublicGetStatisticsResponseStatus200 = Schemas.StatisticsModel;
-export const StatisticsPublicGetStatisticsResponseStatus401 = Schema.Undefined;
-export const StatisticsPublicGetStatisticsResponseStatus500 = Schema.Undefined;
+export const StatisticsPublicGetStatisticsResponseStatus401 = Schema.Unknown;
+export const StatisticsPublicGetStatisticsResponseStatus500 = Schema.Unknown;
 const StatisticsPublicGetStatisticsSuccessSchemas = {
     "200": { schema: StatisticsPublicGetStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -2894,8 +2894,8 @@ export const StorageZonePublicIndexAllInput = Schema.Struct({
 export type StorageZonePublicIndexAllInput = SchemaType<typeof StorageZonePublicIndexAllInput>;
 
 export const StorageZonePublicIndexAllResponseStatus200 = Schema.Array(Schemas.StorageZoneModel);
-export const StorageZonePublicIndexAllResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicIndexAllResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicIndexAllResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicIndexAllResponseStatus500 = Schema.Unknown;
 const StorageZonePublicIndexAllSuccessSchemas = {
     "200": { schema: StorageZonePublicIndexAllResponseStatus200, kind: "json" },
   } as const;
@@ -2927,8 +2927,8 @@ export type StorageZonePublicAddInput = SchemaType<typeof StorageZonePublicAddIn
 
 export const StorageZonePublicAddResponseStatus201 = Schemas.StorageZoneModel;
 export const StorageZonePublicAddResponseStatus400 = Schemas.ApiErrorData;
-export const StorageZonePublicAddResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicAddResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicAddResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicAddResponseStatus500 = Schema.Unknown;
 const StorageZonePublicAddSuccessSchemas = {
     "201": { schema: StorageZonePublicAddResponseStatus201, kind: "json" },
   } as const;
@@ -2962,8 +2962,8 @@ export type StorageZonePublicCheckAvailabilityInput = SchemaType<typeof StorageZ
 
 export const StorageZonePublicCheckAvailabilityResponseStatus200 = Schema.Undefined;
 export const StorageZonePublicCheckAvailabilityResponseStatus400 = Schemas.ApiErrorData;
-export const StorageZonePublicCheckAvailabilityResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicCheckAvailabilityResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicCheckAvailabilityResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicCheckAvailabilityResponseStatus500 = Schema.Unknown;
 const StorageZonePublicCheckAvailabilitySuccessSchemas = {
     "200": { schema: StorageZonePublicCheckAvailabilityResponseStatus200, kind: "empty" },
   } as const;
@@ -2990,7 +2990,7 @@ const storageZonePublicCheckAvailabilityOperation: OperationDescriptor<typeof St
     error: StorageZonePublicCheckAvailabilityErrorSchemas,
   };
 export const StorageZonePublicGetStorageZoneRegionsResponseStatus200 = Schema.Array(Schemas.StorageRegionModel);
-export const StorageZonePublicGetStorageZoneRegionsResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicGetStorageZoneRegionsResponseStatus500 = Schema.Unknown;
 const StorageZonePublicGetStorageZoneRegionsSuccessSchemas = {
     "200": { schema: StorageZonePublicGetStorageZoneRegionsResponseStatus200, kind: "json" },
   } as const;
@@ -3021,9 +3021,9 @@ export const StorageZonePublicResetReadOnlyPasswordInput = Schema.Struct({
 export type StorageZonePublicResetReadOnlyPasswordInput = SchemaType<typeof StorageZonePublicResetReadOnlyPasswordInput>;
 
 export const StorageZonePublicResetReadOnlyPasswordResponseStatus204 = Schema.Undefined;
-export const StorageZonePublicResetReadOnlyPasswordResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicResetReadOnlyPasswordResponseStatus404 = Schema.Undefined;
-export const StorageZonePublicResetReadOnlyPasswordResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicResetReadOnlyPasswordResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicResetReadOnlyPasswordResponseStatus404 = Schema.Unknown;
+export const StorageZonePublicResetReadOnlyPasswordResponseStatus500 = Schema.Unknown;
 const StorageZonePublicResetReadOnlyPasswordSuccessSchemas = {
     "204": { schema: StorageZonePublicResetReadOnlyPasswordResponseStatus204, kind: "empty" },
   } as const;
@@ -3057,9 +3057,9 @@ export const StorageZonePublicIndexInput = Schema.Struct({
 export type StorageZonePublicIndexInput = SchemaType<typeof StorageZonePublicIndexInput>;
 
 export const StorageZonePublicIndexResponseStatus200 = Schemas.StorageZoneModel;
-export const StorageZonePublicIndexResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicIndexResponseStatus404 = Schema.Undefined;
-export const StorageZonePublicIndexResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicIndexResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicIndexResponseStatus404 = Schema.Unknown;
+export const StorageZonePublicIndexResponseStatus500 = Schema.Unknown;
 const StorageZonePublicIndexSuccessSchemas = {
     "200": { schema: StorageZonePublicIndexResponseStatus200, kind: "json" },
   } as const;
@@ -3095,9 +3095,9 @@ export type StorageZonePublicUpdateInput = SchemaType<typeof StorageZonePublicUp
 
 export const StorageZonePublicUpdateResponseStatus204 = Schema.Undefined;
 export const StorageZonePublicUpdateResponseStatus400 = Schemas.ApiErrorData;
-export const StorageZonePublicUpdateResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicUpdateResponseStatus404 = Schema.Undefined;
-export const StorageZonePublicUpdateResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicUpdateResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicUpdateResponseStatus404 = Schema.Unknown;
+export const StorageZonePublicUpdateResponseStatus500 = Schema.Unknown;
 const StorageZonePublicUpdateSuccessSchemas = {
     "204": { schema: StorageZonePublicUpdateResponseStatus204, kind: "empty" },
   } as const;
@@ -3136,9 +3136,9 @@ export const StorageZonePublicDeleteInput = Schema.Struct({
 export type StorageZonePublicDeleteInput = SchemaType<typeof StorageZonePublicDeleteInput>;
 
 export const StorageZonePublicDeleteResponseStatus204 = Schema.Undefined;
-export const StorageZonePublicDeleteResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicDeleteResponseStatus404 = Schema.Undefined;
-export const StorageZonePublicDeleteResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicDeleteResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicDeleteResponseStatus404 = Schema.Unknown;
+export const StorageZonePublicDeleteResponseStatus500 = Schema.Unknown;
 const StorageZonePublicDeleteSuccessSchemas = {
     "204": { schema: StorageZonePublicDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -3172,9 +3172,9 @@ export const StorageZonePublicResetPasswordInput = Schema.Struct({
 export type StorageZonePublicResetPasswordInput = SchemaType<typeof StorageZonePublicResetPasswordInput>;
 
 export const StorageZonePublicResetPasswordResponseStatus204 = Schema.Undefined;
-export const StorageZonePublicResetPasswordResponseStatus401 = Schema.Undefined;
-export const StorageZonePublicResetPasswordResponseStatus404 = Schema.Undefined;
-export const StorageZonePublicResetPasswordResponseStatus500 = Schema.Undefined;
+export const StorageZonePublicResetPasswordResponseStatus401 = Schema.Unknown;
+export const StorageZonePublicResetPasswordResponseStatus404 = Schema.Unknown;
+export const StorageZonePublicResetPasswordResponseStatus500 = Schema.Unknown;
 const StorageZonePublicResetPasswordSuccessSchemas = {
     "204": { schema: StorageZonePublicResetPasswordResponseStatus204, kind: "empty" },
   } as const;
@@ -3212,10 +3212,10 @@ export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput = Schema
 export type GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput = SchemaType<typeof GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput>;
 
 export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus200 = Schemas.StorageZoneStatisticsModel;
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus401 = Schema.Undefined;
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus403 = Schema.Undefined;
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus404 = Schema.Undefined;
-export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus500 = Schema.Undefined;
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus401 = Schema.Unknown;
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus403 = Schema.Unknown;
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus404 = Schema.Unknown;
+export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus500 = Schema.Unknown;
 const GetStoragezoneStatisticsEndpointStorageZoneStatisticsSuccessSchemas = {
     "200": { schema: GetStoragezoneStatisticsEndpointStorageZoneStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3256,10 +3256,10 @@ export type GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsInp
 
 export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus200 = Schemas.StorageZoneEgressStatisticsModel;
 export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus400 = Schemas.ApiErrorData;
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus401 = Schema.Undefined;
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus403 = Schema.Undefined;
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus404 = Schema.Undefined;
-export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus500 = Schema.Undefined;
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus401 = Schema.Unknown;
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus403 = Schema.Unknown;
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus404 = Schema.Unknown;
+export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus500 = Schema.Unknown;
 const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsSuccessSchemas = {
     "200": { schema: GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3305,8 +3305,8 @@ export type GetUserAuditLogEndpointGetUserAuditLogInput = SchemaType<typeof GetU
 
 export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus200 = Schemas.GetUserAuditLogResponse;
 export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus400 = Schemas.ApiErrorData;
-export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus401 = Schema.Undefined;
-export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus500 = Schema.Undefined;
+export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus401 = Schema.Unknown;
+export const GetUserAuditLogEndpointGetUserAuditLogResponseStatus500 = Schema.Unknown;
 const GetUserAuditLogEndpointGetUserAuditLogSuccessSchemas = {
     "200": { schema: GetUserAuditLogEndpointGetUserAuditLogResponseStatus200, kind: "json" },
   } as const;
@@ -3339,8 +3339,8 @@ export type CloseAccountEndpointCloseAccountInput = SchemaType<typeof CloseAccou
 
 export const CloseAccountEndpointCloseAccountResponseStatus200 = Schemas.CloseAccountResponseModel;
 export const CloseAccountEndpointCloseAccountResponseStatus400 = Schemas.CloseAccountResponseModel;
-export const CloseAccountEndpointCloseAccountResponseStatus401 = Schema.Undefined;
-export const CloseAccountEndpointCloseAccountResponseStatus500 = Schema.Undefined;
+export const CloseAccountEndpointCloseAccountResponseStatus401 = Schema.Unknown;
+export const CloseAccountEndpointCloseAccountResponseStatus500 = Schema.Unknown;
 const CloseAccountEndpointCloseAccountSuccessSchemas = {
     "200": { schema: CloseAccountEndpointCloseAccountResponseStatus200, kind: "json" },
   } as const;
@@ -3381,7 +3381,7 @@ export type GetPriceEstimationEndpointGetPriceEstimationInput = SchemaType<typeo
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus200 = Schemas.PriceEstimationModel;
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus400 = Schemas.ApiErrorData;
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus401 = Schemas.ApiErrorData;
-export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus403 = Schema.Undefined;
+export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus403 = Schema.Unknown;
 export const GetPriceEstimationEndpointGetPriceEstimationResponseStatus404 = Schemas.ApiErrorData;
 const GetPriceEstimationEndpointGetPriceEstimationSuccessSchemas = {
     "200": { schema: GetPriceEstimationEndpointGetPriceEstimationResponseStatus200, kind: "json" },
@@ -3419,8 +3419,8 @@ export const ListVideoLibrariesEndpointListVideoLibrariesInput = Schema.Struct({
 export type ListVideoLibrariesEndpointListVideoLibrariesInput = SchemaType<typeof ListVideoLibrariesEndpointListVideoLibrariesInput>;
 
 export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200 = Schemas.PaginationListModelOfVideoLibraryModel;
-export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus401 = Schema.Undefined;
-export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus500 = Schema.Undefined;
+export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus401 = Schema.Unknown;
+export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus500 = Schema.Unknown;
 const ListVideoLibrariesEndpointListVideoLibrariesSuccessSchemas = {
     "200": { schema: ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200, kind: "json" },
   } as const;
@@ -3452,8 +3452,8 @@ export type AddVideoLibraryEndpointAddVideoLibraryInput = SchemaType<typeof AddV
 
 export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus201 = Schemas.VideoLibraryModel;
 export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus400 = Schemas.ApiErrorData;
-export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus401 = Schema.Undefined;
-export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus500 = Schema.Undefined;
+export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus401 = Schema.Unknown;
+export const AddVideoLibraryEndpointAddVideoLibraryResponseStatus500 = Schema.Unknown;
 const AddVideoLibraryEndpointAddVideoLibrarySuccessSchemas = {
     "201": { schema: AddVideoLibraryEndpointAddVideoLibraryResponseStatus201, kind: "json" },
   } as const;
@@ -3480,8 +3480,8 @@ const addVideoLibraryEndpointAddVideoLibraryOperation: OperationDescriptor<typeo
     error: AddVideoLibraryEndpointAddVideoLibraryErrorSchemas,
   };
 export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus200 = Schema.Array(Schemas.VideoLibraryLanguage);
-export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus401 = Schema.Undefined;
-export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus500 = Schema.Undefined;
+export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus401 = Schema.Unknown;
+export const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus500 = Schema.Unknown;
 const GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesSuccessSchemas = {
     "200": { schema: GetVideoLibraryLanguagesEndpointGetVideoLibraryLanguagesResponseStatus200, kind: "json" },
   } as const;
@@ -3516,7 +3516,7 @@ export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus200 = Schemas.V
 export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus401 = Schemas.ApiErrorData;
 export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus403 = Schemas.ApiErrorData;
 export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus404 = Schemas.ApiErrorData;
-export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus500 = Schema.Undefined;
+export const GetVideoLibraryEndpointGetVideoLibraryResponseStatus500 = Schema.Unknown;
 const GetVideoLibraryEndpointGetVideoLibrarySuccessSchemas = {
     "200": { schema: GetVideoLibraryEndpointGetVideoLibraryResponseStatus200, kind: "json" },
   } as const;
@@ -3553,9 +3553,9 @@ export type UpdateVideoLibraryEndpointUpdateVideoLibraryInput = SchemaType<typeo
 
 export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus200 = Schemas.VideoLibraryModel;
 export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus400 = Schemas.ApiErrorData;
-export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus401 = Schema.Undefined;
-export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus404 = Schema.Undefined;
-export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus500 = Schema.Undefined;
+export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus401 = Schema.Unknown;
+export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus404 = Schema.Unknown;
+export const UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus500 = Schema.Unknown;
 const UpdateVideoLibraryEndpointUpdateVideoLibrarySuccessSchemas = {
     "200": { schema: UpdateVideoLibraryEndpointUpdateVideoLibraryResponseStatus200, kind: "json" },
   } as const;
@@ -3591,9 +3591,9 @@ export const DeleteVideoLibraryEndpointDeleteVideoLibraryInput = Schema.Struct({
 export type DeleteVideoLibraryEndpointDeleteVideoLibraryInput = SchemaType<typeof DeleteVideoLibraryEndpointDeleteVideoLibraryInput>;
 
 export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus204 = Schema.Undefined;
-export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus401 = Schema.Undefined;
-export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus404 = Schema.Undefined;
-export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus500 = Schema.Undefined;
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus401 = Schema.Unknown;
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus404 = Schema.Unknown;
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus500 = Schema.Unknown;
 const DeleteVideoLibraryEndpointDeleteVideoLibrarySuccessSchemas = {
     "204": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus204, kind: "empty" },
   } as const;
@@ -3629,9 +3629,9 @@ export type AddAllowedReferrerEndpointAddAllowedReferrerInput = SchemaType<typeo
 
 export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus200 = Schema.Undefined;
 export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus401 = Schema.Undefined;
-export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus404 = Schema.Undefined;
-export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus500 = Schema.Undefined;
+export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus401 = Schema.Unknown;
+export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus404 = Schema.Unknown;
+export const AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus500 = Schema.Unknown;
 const AddAllowedReferrerEndpointAddAllowedReferrerSuccessSchemas = {
     "200": { schema: AddAllowedReferrerEndpointAddAllowedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -3669,9 +3669,9 @@ export type AddBlockedReferrerEndpointAddBlockedReferrerInput = SchemaType<typeo
 
 export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus200 = Schema.Undefined;
 export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus401 = Schema.Undefined;
-export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus404 = Schema.Undefined;
-export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus500 = Schema.Undefined;
+export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus401 = Schema.Unknown;
+export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus404 = Schema.Unknown;
+export const AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus500 = Schema.Unknown;
 const AddBlockedReferrerEndpointAddBlockedReferrerSuccessSchemas = {
     "200": { schema: AddBlockedReferrerEndpointAddBlockedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -3711,9 +3711,9 @@ export const GetDrmStatisticsEndpointStatisticsInput = Schema.Struct({
 export type GetDrmStatisticsEndpointStatisticsInput = SchemaType<typeof GetDrmStatisticsEndpointStatisticsInput>;
 
 export const GetDrmStatisticsEndpointStatisticsResponseStatus200 = Schemas.VideoLibraryDrmStatisticsModel;
-export const GetDrmStatisticsEndpointStatisticsResponseStatus401 = Schema.Undefined;
-export const GetDrmStatisticsEndpointStatisticsResponseStatus404 = Schema.Undefined;
-export const GetDrmStatisticsEndpointStatisticsResponseStatus500 = Schema.Undefined;
+export const GetDrmStatisticsEndpointStatisticsResponseStatus401 = Schema.Unknown;
+export const GetDrmStatisticsEndpointStatisticsResponseStatus404 = Schema.Unknown;
+export const GetDrmStatisticsEndpointStatisticsResponseStatus500 = Schema.Unknown;
 const GetDrmStatisticsEndpointStatisticsSuccessSchemas = {
     "200": { schema: GetDrmStatisticsEndpointStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -3750,7 +3750,7 @@ export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyRes
 export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus401 = Schemas.ApiErrorData;
 export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus403 = Schemas.ApiErrorData;
 export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus404 = Schemas.ApiErrorData;
-export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus500 = Schema.Undefined;
+export const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus500 = Schema.Unknown;
 const ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeySuccessSchemas = {
     "204": { schema: ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -3785,11 +3785,11 @@ export const AddLiveThumbnailEndpointAddThumbnailInput = Schema.Struct({
 export type AddLiveThumbnailEndpointAddThumbnailInput = SchemaType<typeof AddLiveThumbnailEndpointAddThumbnailInput>;
 
 export const AddLiveThumbnailEndpointAddThumbnailResponseStatus204 = Schema.Undefined;
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus400 = Schema.Undefined;
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus401 = Schema.Undefined;
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus404 = Schema.Undefined;
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus413 = Schema.Undefined;
-export const AddLiveThumbnailEndpointAddThumbnailResponseStatus500 = Schema.Undefined;
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus400 = Schema.Unknown;
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus401 = Schema.Unknown;
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus404 = Schema.Unknown;
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus413 = Schema.Unknown;
+export const AddLiveThumbnailEndpointAddThumbnailResponseStatus500 = Schema.Unknown;
 const AddLiveThumbnailEndpointAddThumbnailSuccessSchemas = {
     "204": { schema: AddLiveThumbnailEndpointAddThumbnailResponseStatus204, kind: "empty" },
   } as const;
@@ -3825,9 +3825,9 @@ export const DeleteLiveThumbnailEndpointDeleteThumbnailInput = Schema.Struct({
 export type DeleteLiveThumbnailEndpointDeleteThumbnailInput = SchemaType<typeof DeleteLiveThumbnailEndpointDeleteThumbnailInput>;
 
 export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus204 = Schema.Undefined;
-export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus401 = Schema.Undefined;
-export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus404 = Schema.Undefined;
-export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus500 = Schema.Undefined;
+export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus401 = Schema.Unknown;
+export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus404 = Schema.Unknown;
+export const DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus500 = Schema.Unknown;
 const DeleteLiveThumbnailEndpointDeleteThumbnailSuccessSchemas = {
     "204": { schema: DeleteLiveThumbnailEndpointDeleteThumbnailResponseStatus204, kind: "empty" },
   } as const;
@@ -3861,11 +3861,11 @@ export const AddLiveWatermarkEndpointAddWatermarkInput = Schema.Struct({
 export type AddLiveWatermarkEndpointAddWatermarkInput = SchemaType<typeof AddLiveWatermarkEndpointAddWatermarkInput>;
 
 export const AddLiveWatermarkEndpointAddWatermarkResponseStatus204 = Schema.Undefined;
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus400 = Schema.Undefined;
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus401 = Schema.Undefined;
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus404 = Schema.Undefined;
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus413 = Schema.Undefined;
-export const AddLiveWatermarkEndpointAddWatermarkResponseStatus500 = Schema.Undefined;
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus400 = Schema.Unknown;
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus401 = Schema.Unknown;
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus404 = Schema.Unknown;
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus413 = Schema.Unknown;
+export const AddLiveWatermarkEndpointAddWatermarkResponseStatus500 = Schema.Unknown;
 const AddLiveWatermarkEndpointAddWatermarkSuccessSchemas = {
     "204": { schema: AddLiveWatermarkEndpointAddWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -3901,9 +3901,9 @@ export const DeleteLiveWatermarkEndpointDeleteWatermarkInput = Schema.Struct({
 export type DeleteLiveWatermarkEndpointDeleteWatermarkInput = SchemaType<typeof DeleteLiveWatermarkEndpointDeleteWatermarkInput>;
 
 export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus204 = Schema.Undefined;
-export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus401 = Schema.Undefined;
-export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus404 = Schema.Undefined;
-export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus500 = Schema.Undefined;
+export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus401 = Schema.Unknown;
+export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus404 = Schema.Unknown;
+export const DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus500 = Schema.Unknown;
 const DeleteLiveWatermarkEndpointDeleteWatermarkSuccessSchemas = {
     "204": { schema: DeleteLiveWatermarkEndpointDeleteWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -3939,9 +3939,9 @@ export type RemoveAllowedReferrerEndpointRemoveAllowedReferrerInput = SchemaType
 
 export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus200 = Schema.Undefined;
 export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus401 = Schema.Undefined;
-export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus404 = Schema.Undefined;
-export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus500 = Schema.Undefined;
+export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus401 = Schema.Unknown;
+export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus404 = Schema.Unknown;
+export const RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus500 = Schema.Unknown;
 const RemoveAllowedReferrerEndpointRemoveAllowedReferrerSuccessSchemas = {
     "200": { schema: RemoveAllowedReferrerEndpointRemoveAllowedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -3979,9 +3979,9 @@ export type RemoveBlockedReferrerEndpointRemoveBlockedReferrerInput = SchemaType
 
 export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus200 = Schema.Undefined;
 export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus400 = Schemas.ApiErrorData;
-export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus401 = Schema.Undefined;
-export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus404 = Schema.Undefined;
-export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus500 = Schema.Undefined;
+export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus401 = Schema.Unknown;
+export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus404 = Schema.Unknown;
+export const RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus500 = Schema.Unknown;
 const RemoveBlockedReferrerEndpointRemoveBlockedReferrerSuccessSchemas = {
     "200": { schema: RemoveBlockedReferrerEndpointRemoveBlockedReferrerResponseStatus200, kind: "empty" },
   } as const;
@@ -4017,9 +4017,9 @@ export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput = Schem
 export type ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput = SchemaType<typeof ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput>;
 
 export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus204 = Schema.Undefined;
-export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus401 = Schema.Undefined;
-export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus404 = Schema.Undefined;
-export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus500 = Schema.Undefined;
+export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus401 = Schema.Unknown;
+export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus404 = Schema.Unknown;
+export const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus500 = Schema.Unknown;
 const ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeySuccessSchemas = {
     "204": { schema: ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -4053,9 +4053,9 @@ export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApi
 export type ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyInput = SchemaType<typeof ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyInput>;
 
 export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus204 = Schema.Undefined;
-export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus401 = Schema.Undefined;
-export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus404 = Schema.Undefined;
-export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus500 = Schema.Undefined;
+export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus401 = Schema.Unknown;
+export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus404 = Schema.Unknown;
+export const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus500 = Schema.Unknown;
 const ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeySuccessSchemas = {
     "204": { schema: ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -4092,7 +4092,7 @@ export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebho
 export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus401 = Schemas.ApiErrorData;
 export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus403 = Schemas.ApiErrorData;
 export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus404 = Schemas.ApiErrorData;
-export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus500 = Schema.Undefined;
+export const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus500 = Schema.Unknown;
 const ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretSuccessSchemas = {
     "204": { schema: ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretResponseStatus204, kind: "empty" },
   } as const;
@@ -4131,9 +4131,9 @@ export const GetTranscribingStatisticsEndpointStatisticsInput = Schema.Struct({
 export type GetTranscribingStatisticsEndpointStatisticsInput = SchemaType<typeof GetTranscribingStatisticsEndpointStatisticsInput>;
 
 export const GetTranscribingStatisticsEndpointStatisticsResponseStatus200 = Schemas.VideoLibraryTranscriptionStatisticsModel;
-export const GetTranscribingStatisticsEndpointStatisticsResponseStatus401 = Schema.Undefined;
-export const GetTranscribingStatisticsEndpointStatisticsResponseStatus404 = Schema.Undefined;
-export const GetTranscribingStatisticsEndpointStatisticsResponseStatus500 = Schema.Undefined;
+export const GetTranscribingStatisticsEndpointStatisticsResponseStatus401 = Schema.Unknown;
+export const GetTranscribingStatisticsEndpointStatisticsResponseStatus404 = Schema.Unknown;
+export const GetTranscribingStatisticsEndpointStatisticsResponseStatus500 = Schema.Unknown;
 const GetTranscribingStatisticsEndpointStatisticsSuccessSchemas = {
     "200": { schema: GetTranscribingStatisticsEndpointStatisticsResponseStatus200, kind: "json" },
   } as const;
@@ -4167,10 +4167,10 @@ export const AddWatermarkEndpointAddWatermarkInput = Schema.Struct({
 export type AddWatermarkEndpointAddWatermarkInput = SchemaType<typeof AddWatermarkEndpointAddWatermarkInput>;
 
 export const AddWatermarkEndpointAddWatermarkResponseStatus204 = Schema.Undefined;
-export const AddWatermarkEndpointAddWatermarkResponseStatus401 = Schema.Undefined;
-export const AddWatermarkEndpointAddWatermarkResponseStatus404 = Schema.Undefined;
-export const AddWatermarkEndpointAddWatermarkResponseStatus413 = Schema.Undefined;
-export const AddWatermarkEndpointAddWatermarkResponseStatus500 = Schema.Undefined;
+export const AddWatermarkEndpointAddWatermarkResponseStatus401 = Schema.Unknown;
+export const AddWatermarkEndpointAddWatermarkResponseStatus404 = Schema.Unknown;
+export const AddWatermarkEndpointAddWatermarkResponseStatus413 = Schema.Unknown;
+export const AddWatermarkEndpointAddWatermarkResponseStatus500 = Schema.Unknown;
 const AddWatermarkEndpointAddWatermarkSuccessSchemas = {
     "204": { schema: AddWatermarkEndpointAddWatermarkResponseStatus204, kind: "empty" },
   } as const;
@@ -4205,9 +4205,9 @@ export const DeleteWatermarkEndpointDeleteWatermarkInput = Schema.Struct({
 export type DeleteWatermarkEndpointDeleteWatermarkInput = SchemaType<typeof DeleteWatermarkEndpointDeleteWatermarkInput>;
 
 export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus204 = Schema.Undefined;
-export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus401 = Schema.Undefined;
-export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus404 = Schema.Undefined;
-export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus500 = Schema.Undefined;
+export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus401 = Schema.Unknown;
+export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus404 = Schema.Unknown;
+export const DeleteWatermarkEndpointDeleteWatermarkResponseStatus500 = Schema.Unknown;
 const DeleteWatermarkEndpointDeleteWatermarkSuccessSchemas = {
     "204": { schema: DeleteWatermarkEndpointDeleteWatermarkResponseStatus204, kind: "empty" },
   } as const;

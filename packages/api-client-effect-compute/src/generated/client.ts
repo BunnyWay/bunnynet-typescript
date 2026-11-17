@@ -18,9 +18,9 @@ export const GetEdgeScriptCodeEndpointGetCodeInput = Schema.Struct({
 export type GetEdgeScriptCodeEndpointGetCodeInput = SchemaType<typeof GetEdgeScriptCodeEndpointGetCodeInput>;
 
 export const GetEdgeScriptCodeEndpointGetCodeResponseStatus200 = Schemas.EdgeScriptCodeModel;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus401 = Schema.Undefined;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus404 = Schema.Undefined;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus500 = Schema.Undefined;
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus500 = Schema.Unknown;
 const GetEdgeScriptCodeEndpointGetCodeSuccessSchemas = {
     "200": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus200, kind: "json" },
   } as const;
@@ -55,9 +55,9 @@ export const UploadEdgeScriptCodeEndpointSetCodeInput = Schema.Struct({
 export type UploadEdgeScriptCodeEndpointSetCodeInput = SchemaType<typeof UploadEdgeScriptCodeEndpointSetCodeInput>;
 
 export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus204 = Schema.Undefined;
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus401 = Schema.Undefined;
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus404 = Schema.Undefined;
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus500 = Schema.Undefined;
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus401 = Schema.Unknown;
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus404 = Schema.Unknown;
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus500 = Schema.Unknown;
 const UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas = {
     "204": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus204, kind: "empty" },
   } as const;
@@ -92,9 +92,9 @@ export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput = Schema.Struct({
 export type GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput = SchemaType<typeof GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput>;
 
 export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus200 = Schemas.EdgeScriptModel;
-export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus401 = Schema.Undefined;
-export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus404 = Schema.Undefined;
-export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus500 = Schema.Undefined;
+export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus500 = Schema.Unknown;
 const GetEdgeScriptByIdEndpointGetEdgeScriptByIdSuccessSchemas = {
     "200": { schema: GetEdgeScriptByIdEndpointGetEdgeScriptByIdResponseStatus200, kind: "json" },
   } as const;
@@ -129,9 +129,9 @@ export const UpdateEdgeScriptEndpointUpdateInput = Schema.Struct({
 export type UpdateEdgeScriptEndpointUpdateInput = SchemaType<typeof UpdateEdgeScriptEndpointUpdateInput>;
 
 export const UpdateEdgeScriptEndpointUpdateResponseStatus200 = Schemas.EdgeScriptModel;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus401 = Schema.Undefined;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus404 = Schema.Undefined;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus500 = Schema.Undefined;
+export const UpdateEdgeScriptEndpointUpdateResponseStatus401 = Schema.Unknown;
+export const UpdateEdgeScriptEndpointUpdateResponseStatus404 = Schema.Unknown;
+export const UpdateEdgeScriptEndpointUpdateResponseStatus500 = Schema.Unknown;
 const UpdateEdgeScriptEndpointUpdateSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus200, kind: "json" },
   } as const;
@@ -170,9 +170,9 @@ export type DeleteEdgeScriptEndpointDeleteInput = SchemaType<typeof DeleteEdgeSc
 
 export const DeleteEdgeScriptEndpointDeleteResponseStatus204 = Schema.Undefined;
 export const DeleteEdgeScriptEndpointDeleteResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptEndpointDeleteResponseStatus401 = Schema.Undefined;
-export const DeleteEdgeScriptEndpointDeleteResponseStatus404 = Schema.Undefined;
-export const DeleteEdgeScriptEndpointDeleteResponseStatus500 = Schema.Undefined;
+export const DeleteEdgeScriptEndpointDeleteResponseStatus401 = Schema.Unknown;
+export const DeleteEdgeScriptEndpointDeleteResponseStatus404 = Schema.Unknown;
+export const DeleteEdgeScriptEndpointDeleteResponseStatus500 = Schema.Unknown;
 const DeleteEdgeScriptEndpointDeleteSuccessSchemas = {
     "204": { schema: DeleteEdgeScriptEndpointDeleteResponseStatus204, kind: "empty" },
   } as const;
@@ -213,9 +213,9 @@ export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = 
 export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = SchemaType<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput>;
 
 export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200 = Schemas.EdgeScriptStatisticsModel;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401 = Schema.Undefined;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404 = Schema.Undefined;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500 = Schema.Undefined;
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401 = Schema.Unknown;
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404 = Schema.Unknown;
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500 = Schema.Unknown;
 const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas = {
     "200": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -254,8 +254,8 @@ export const ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = Schema.Struc
 export type ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = SchemaType<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountInput>;
 
 export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptModel;
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401 = Schema.Undefined;
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500 = Schema.Undefined;
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401 = Schema.Unknown;
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500 = Schema.Unknown;
 const ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas = {
     "200": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200, kind: "json" },
   } as const;
@@ -287,8 +287,8 @@ export type CreateEdgeScriptEndpointAddScriptInput = SchemaType<typeof CreateEdg
 
 export const CreateEdgeScriptEndpointAddScriptResponseStatus201 = Schemas.EdgeScriptModel;
 export const CreateEdgeScriptEndpointAddScriptResponseStatus400 = Schemas.ApiErrorData;
-export const CreateEdgeScriptEndpointAddScriptResponseStatus401 = Schema.Undefined;
-export const CreateEdgeScriptEndpointAddScriptResponseStatus500 = Schema.Undefined;
+export const CreateEdgeScriptEndpointAddScriptResponseStatus401 = Schema.Unknown;
+export const CreateEdgeScriptEndpointAddScriptResponseStatus500 = Schema.Unknown;
 const CreateEdgeScriptEndpointAddScriptSuccessSchemas = {
     "201": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus201, kind: "json" },
   } as const;
@@ -323,9 +323,9 @@ export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyI
 export type RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput = SchemaType<typeof RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput>;
 
 export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus204 = Schema.Undefined;
-export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus401 = Schema.Undefined;
-export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus404 = Schema.Undefined;
-export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus500 = Schema.Undefined;
+export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus401 = Schema.Unknown;
+export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus404 = Schema.Unknown;
+export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus500 = Schema.Unknown;
 const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeySuccessSchemas = {
     "204": { schema: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyResponseStatus204, kind: "empty" },
   } as const;
@@ -360,9 +360,9 @@ export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = Schema.St
 export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = SchemaType<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput>;
 
 export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401 = Schema.Undefined;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404 = Schema.Undefined;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500 = Schema.Undefined;
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401 = Schema.Unknown;
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404 = Schema.Unknown;
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500 = Schema.Unknown;
 const AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas = {
     "200": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200, kind: "json" },
   } as const;
@@ -398,9 +398,9 @@ export const GetEdgeScriptVariableEndpointGetVariableInput = Schema.Struct({
 export type GetEdgeScriptVariableEndpointGetVariableInput = SchemaType<typeof GetEdgeScriptVariableEndpointGetVariableInput>;
 
 export const GetEdgeScriptVariableEndpointGetVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus401 = Schema.Undefined;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus404 = Schema.Undefined;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus500 = Schema.Undefined;
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus500 = Schema.Unknown;
 const GetEdgeScriptVariableEndpointGetVariableSuccessSchemas = {
     "200": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus200, kind: "json" },
   } as const;
@@ -436,9 +436,9 @@ export const UpdateEdgeScriptVariableEndpointUpdateVariableInput = Schema.Struct
 export type UpdateEdgeScriptVariableEndpointUpdateVariableInput = SchemaType<typeof UpdateEdgeScriptVariableEndpointUpdateVariableInput>;
 
 export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401 = Schema.Undefined;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404 = Schema.Undefined;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500 = Schema.Undefined;
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401 = Schema.Unknown;
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404 = Schema.Unknown;
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500 = Schema.Unknown;
 const UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200, kind: "json" },
   } as const;
@@ -475,9 +475,9 @@ export type DeleteEdgeScriptVariableEndpointDeleteVariableInput = SchemaType<typ
 
 export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204 = Schema.Undefined;
 export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401 = Schema.Undefined;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404 = Schema.Undefined;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500 = Schema.Undefined;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401 = Schema.Unknown;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404 = Schema.Unknown;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500 = Schema.Unknown;
 const DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas = {
     "204": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204, kind: "empty" },
   } as const;
@@ -514,9 +514,9 @@ export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = Sche
 
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schemas.EdgeScriptVariableModel;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = Schema.Undefined;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = Schema.Undefined;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = Schema.Undefined;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = Schema.Unknown;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = Schema.Unknown;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = Schema.Unknown;
 const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas = {
     "200": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200, kind: "json" },
     "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "json" },
@@ -552,8 +552,8 @@ export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput = Schema.St
 export type ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput = SchemaType<typeof ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput>;
 
 export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus200 = Schemas.ListEdgeScriptSecretsModel;
-export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus401 = Schema.Undefined;
-export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus500 = Schema.Undefined;
+export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus401 = Schema.Unknown;
+export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus500 = Schema.Unknown;
 const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsSuccessSchemas = {
     "200": { schema: ListEdgeScriptSecretsEndpointListEdgeScriptSecretsResponseStatus200, kind: "json" },
   } as const;
@@ -588,9 +588,9 @@ export type AddEdgeScriptSecretEndpointAddEdgeScriptSecretInput = SchemaType<typ
 
 export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus200 = Schemas.EdgeScriptSecretModel;
 export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus400 = Schemas.ApiErrorData;
-export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus401 = Schema.Undefined;
-export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus404 = Schema.Undefined;
-export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus500 = Schema.Undefined;
+export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus401 = Schema.Unknown;
+export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus404 = Schema.Unknown;
+export const AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus500 = Schema.Unknown;
 const AddEdgeScriptSecretEndpointAddEdgeScriptSecretSuccessSchemas = {
     "200": { schema: AddEdgeScriptSecretEndpointAddEdgeScriptSecretResponseStatus200, kind: "json" },
   } as const;
@@ -629,9 +629,9 @@ export type UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretInput = SchemaTy
 export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus200 = Schemas.EdgeScriptSecretModel;
 export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus204 = Schema.Undefined;
 export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus400 = Schemas.ApiErrorData;
-export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus401 = Schema.Undefined;
-export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus404 = Schema.Undefined;
-export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus500 = Schema.Undefined;
+export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus401 = Schema.Unknown;
+export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus404 = Schema.Unknown;
+export const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus500 = Schema.Unknown;
 const UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretSuccessSchemas = {
     "200": { schema: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus200, kind: "json" },
     "204": { schema: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretResponseStatus204, kind: "empty" },
@@ -671,9 +671,9 @@ export type UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretInput = SchemaTy
 
 export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus200 = Schemas.EdgeScriptSecretModel;
 export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus400 = Schemas.ApiErrorData;
-export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus401 = Schema.Undefined;
-export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus404 = Schema.Undefined;
-export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus500 = Schema.Undefined;
+export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus401 = Schema.Unknown;
+export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus404 = Schema.Unknown;
+export const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus500 = Schema.Unknown;
 const UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretResponseStatus200, kind: "json" },
   } as const;
@@ -711,9 +711,9 @@ export type DeleteEdgeScriptSecretEndpointDeleteSecretInput = SchemaType<typeof 
 
 export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus204 = Schema.Undefined;
 export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus401 = Schema.Undefined;
-export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus404 = Schema.Undefined;
-export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus500 = Schema.Undefined;
+export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus401 = Schema.Unknown;
+export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus404 = Schema.Unknown;
+export const DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus500 = Schema.Unknown;
 const DeleteEdgeScriptSecretEndpointDeleteSecretSuccessSchemas = {
     "204": { schema: DeleteEdgeScriptSecretEndpointDeleteSecretResponseStatus204, kind: "empty" },
   } as const;
@@ -748,9 +748,9 @@ export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint
 export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput = SchemaType<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput>;
 
 export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200 = Schemas.EdgeScriptReleaseModel;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401 = Schema.Undefined;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404 = Schema.Undefined;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500 = Schema.Undefined;
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500 = Schema.Unknown;
 const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas = {
     "200": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200, kind: "json" },
   } as const;
@@ -788,9 +788,9 @@ export const GetEdgeScriptReleaseEndpointGetReleasesInput = Schema.Struct({
 export type GetEdgeScriptReleaseEndpointGetReleasesInput = SchemaType<typeof GetEdgeScriptReleaseEndpointGetReleasesInput>;
 
 export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptReleaseModel;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401 = Schema.Undefined;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404 = Schema.Undefined;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500 = Schema.Undefined;
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500 = Schema.Unknown;
 const GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas = {
     "200": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200, kind: "json" },
   } as const;
@@ -826,10 +826,10 @@ export const PublishEdgeScriptReleaseEndpointPublishInput = Schema.Struct({
 export type PublishEdgeScriptReleaseEndpointPublishInput = SchemaType<typeof PublishEdgeScriptReleaseEndpointPublishInput>;
 
 export const PublishEdgeScriptReleaseEndpointPublishResponseStatus204 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus400 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus401 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus404 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus500 = Schema.Undefined;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus400 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus401 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus404 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus500 = Schema.Unknown;
 const PublishEdgeScriptReleaseEndpointPublishSuccessSchemas = {
     "204": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus204, kind: "empty" },
   } as const;
@@ -867,10 +867,10 @@ export const PublishEdgeScriptReleaseEndpointPublish2Input = Schema.Struct({
 export type PublishEdgeScriptReleaseEndpointPublish2Input = SchemaType<typeof PublishEdgeScriptReleaseEndpointPublish2Input>;
 
 export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500 = Schema.Undefined;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500 = Schema.Unknown;
 const PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas = {
     "204": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204, kind: "empty" },
   } as const;
