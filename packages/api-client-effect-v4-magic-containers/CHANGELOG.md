@@ -1,5 +1,24 @@
 # @bunny.net/api-client-effect-v4-magic-containers
 
+## 1.4.202611210608
+
+Upstream release v1.12.1.0 (`info.version` 1.0.0, fetched 2026-11-21T06:08Z).
+
+No breaking changes.
+
+### Added
+
+- `VolumeInList.mounts`: optional property, VolumeMountInList[]
+- `PUT /apps/{appId}/volumes/{volumeId}/mounts`: new operation `setVolumeMounts`
+- `SetVolumeMountRequest`: new schema
+- `SetVolumeMountsRequest`: new schema
+- `SetVolumeMountsResponse`: new schema
+- `VolumeMountInList`: new schema
+
+### Documentation
+
+- `DELETE /apps/{appId}/volumes/{volumeId}`: response 400 updated
+
 ## 1.4.202611172020
 
 Republished without a code change (restamped at 2026-11-17T20:20Z): the same generated code as the previous version.

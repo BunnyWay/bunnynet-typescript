@@ -1788,6 +1788,47 @@ const deleteAllVolumeInstancesOperation: OperationDescriptor<typeof DeleteAllVol
     success: DeleteAllVolumeInstancesSuccessSchemas,
     error: DeleteAllVolumeInstancesErrorSchemas,
   };
+export const SetVolumeMountsInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String,
+      volumeId: Schema.String
+    }),
+    body: Schemas.SetVolumeMountsRequest
+  });
+
+export type SetVolumeMountsInput = SchemaType<typeof SetVolumeMountsInput>;
+
+export const SetVolumeMountsResponseStatus200 = Schemas.SetVolumeMountsResponse;
+export const SetVolumeMountsResponseStatus400 = Schemas.ErrorDetails;
+export const SetVolumeMountsResponseStatus401 = Schemas.ProblemDetails;
+export const SetVolumeMountsResponseStatus404 = Schemas.ErrorDetails;
+export const SetVolumeMountsResponseStatus500 = Schemas.ErrorDetails;
+const SetVolumeMountsSuccessSchemas = {
+    "200": { schema: SetVolumeMountsResponseStatus200, kind: "json" },
+  } as const;
+const SetVolumeMountsErrorSchemas = {
+    "400": { schema: SetVolumeMountsResponseStatus400, kind: "json" },
+    "401": { schema: SetVolumeMountsResponseStatus401, kind: "json" },
+    "404": { schema: SetVolumeMountsResponseStatus404, kind: "json" },
+    "500": { schema: SetVolumeMountsResponseStatus500, kind: "json" },
+  } as const;
+
+export type SetVolumeMountsSuccess = ResponseUnion<typeof SetVolumeMountsSuccessSchemas>;
+export type SetVolumeMountsError = ResponseUnion<typeof SetVolumeMountsErrorSchemas>;
+export type SetVolumeMountsResponse = SetVolumeMountsSuccess | SetVolumeMountsError;
+export type SetVolumeMountsFailure = OperationFailure<typeof SetVolumeMountsErrorSchemas>;
+
+const setVolumeMountsOperation: OperationDescriptor<typeof SetVolumeMountsSuccessSchemas, typeof SetVolumeMountsErrorSchemas> = {
+    name: "setVolumeMounts",
+    method: "PUT",
+    path: "/apps/{appId}/volumes/{volumeId}/mounts",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: SetVolumeMountsInput,
+    contentType: "application/json",
+    success: SetVolumeMountsSuccessSchemas,
+    error: SetVolumeMountsErrorSchemas,
+  };
 export const ListVolumesInput = Schema.Struct({
     path: Schema.Struct({
       appId: Schema.String
@@ -2120,6 +2161,7 @@ export interface BunnyMagicContainersService {
   readonly updateApplicationRegionSettings: (input: UpdateApplicationRegionSettingsInput) => Effect.Effect<UpdateApplicationRegionSettingsSuccess, UpdateApplicationRegionSettingsFailure | BunnyClientError>
   readonly updateVolume: (input: UpdateVolumeInput) => Effect.Effect<UpdateVolumeSuccess, UpdateVolumeFailure | BunnyClientError>
   readonly deleteAllVolumeInstances: (input: DeleteAllVolumeInstancesInput) => Effect.Effect<DeleteAllVolumeInstancesSuccess, DeleteAllVolumeInstancesFailure | BunnyClientError>
+  readonly setVolumeMounts: (input: SetVolumeMountsInput) => Effect.Effect<SetVolumeMountsSuccess, SetVolumeMountsFailure | BunnyClientError>
   readonly listVolumes: (input: ListVolumesInput) => Effect.Effect<ListVolumesSuccess, ListVolumesFailure | BunnyClientError>
   readonly detachVolume: (input: DetachVolumeInput) => Effect.Effect<DetachVolumeSuccess, DetachVolumeFailure | BunnyClientError>
   readonly deleteVolumeInstance: (input: DeleteVolumeInstanceInput) => Effect.Effect<DeleteVolumeInstanceSuccess, DeleteVolumeInstanceFailure | BunnyClientError>
@@ -2191,6 +2233,7 @@ export class BunnyMagicContainers extends Context.Tag("@bunny.net/api-client-eff
         updateApplicationRegionSettings: (input) => executeOperation(ctx, updateApplicationRegionSettingsOperation, input),
         updateVolume: (input) => executeOperation(ctx, updateVolumeOperation, input),
         deleteAllVolumeInstances: (input) => executeOperation(ctx, deleteAllVolumeInstancesOperation, input),
+        setVolumeMounts: (input) => executeOperation(ctx, setVolumeMountsOperation, input),
         listVolumes: (input) => executeOperation(ctx, listVolumesOperation, input),
         detachVolume: (input) => executeOperation(ctx, detachVolumeOperation, input),
         deleteVolumeInstance: (input) => executeOperation(ctx, deleteVolumeInstanceOperation, input),
