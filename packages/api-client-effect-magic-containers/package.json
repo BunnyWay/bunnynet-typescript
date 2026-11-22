@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect-magic-containers",
-  "version": "1.4.202611172020",
+  "version": "1.4.202611220608",
   "description": "Bunny.net Magic Containers API client for Effect, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",

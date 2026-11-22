@@ -840,6 +840,14 @@ export const VolumeInstance = z.object({
 
 export type VolumeInstance = z.infer<typeof VolumeInstance>;
 
+export const VolumeMountInList = z.object({
+    containerId: z.string().optional(),
+    containerName: z.string().optional(),
+    mountPath: z.string().optional()
+  });
+
+export type VolumeMountInList = z.infer<typeof VolumeMountInList>;
+
 export const VolumeInList = z.object({
     name: z.string().optional(),
     id: z.string().optional(),
@@ -848,7 +856,8 @@ export const VolumeInList = z.object({
     totalInstancesCount: z.int().optional(),
     attachedInstancesCount: z.int().optional(),
     containersCount: z.int().optional(),
-    volumeInstances: z.array(VolumeInstance).optional()
+    volumeInstances: z.array(VolumeInstance).optional(),
+    mounts: z.array(VolumeMountInList).optional()
   });
 
 export type VolumeInList = z.infer<typeof VolumeInList>;
@@ -1046,6 +1055,26 @@ export const SearchPublicContainerImagesRequest = z.object({
   });
 
 export type SearchPublicContainerImagesRequest = z.infer<typeof SearchPublicContainerImagesRequest>;
+
+export const SetVolumeMountRequest = z.object({
+    containerId: z.string(),
+    mountPath: z.string()
+  });
+
+export type SetVolumeMountRequest = z.infer<typeof SetVolumeMountRequest>;
+
+export const SetVolumeMountsRequest = z.object({
+    mounts: z.array(SetVolumeMountRequest)
+  });
+
+export type SetVolumeMountsRequest = z.infer<typeof SetVolumeMountsRequest>;
+
+export const SetVolumeMountsResponse = z.object({
+    name: z.string().optional(),
+    mounts: z.array(VolumeMountInList).optional()
+  });
+
+export type SetVolumeMountsResponse = z.infer<typeof SetVolumeMountsResponse>;
 
 export const Statistics = z.object({
     targetLatencyChart: z.record(z.string(), z.number()).optional(),
