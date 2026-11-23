@@ -49,10 +49,11 @@ timeouts or tests.
 `schemas.ts` holds one `z` schema per component schema, exported with a type of
 the same name and declared dependencies first, so references are plain
 identifiers; `z.lazy` appears only inside reference cycles, with an explicit
-type. `DateTime` is a codec, an ISO string on the wire and a `Date` in memory,
-and a `binary` string is `z.instanceof(Uint8Array)`. `integer` is `z.int()`,
-enums are `z.literal([...])`, and objects keep unknown keys unless the spec says
-`additionalProperties: false`.
+type. `DateTime` is a codec, an ISO string on the wire and a `Date` in memory; a
+date-time written without a zone (`2026-11-18T10:00:00`) is read as UTC, not as
+local time. A `binary` string is `z.instanceof(Uint8Array)`. `integer` is
+`z.int()`, enums are `z.literal([...])`, and objects keep unknown keys unless
+the spec says `additionalProperties: false`.
 
 ### Options
 

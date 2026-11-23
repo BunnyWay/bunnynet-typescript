@@ -667,8 +667,8 @@ export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = 
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       loadLatest: Schema.optional(Schema.Boolean),
       hourly: Schema.optional(Schema.Boolean)
     }))

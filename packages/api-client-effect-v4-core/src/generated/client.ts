@@ -2578,8 +2578,8 @@ export const GetTranscribingStatisticsEndpointStatisticsInput = Schema.Struct({
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString))
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ))
     }))
   });
 
@@ -2808,8 +2808,8 @@ export const GetDrmStatisticsEndpointStatisticsInput = Schema.Struct({
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString))
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ))
     }))
   });
 
@@ -2880,7 +2880,7 @@ const closeAccountEndpointCloseAccountOperation: OperationDescriptor<typeof Clos
   };
 export const GetUserAuditLogEndpointGetUserAuditLogInput = Schema.Struct({
     path: Schema.Struct({
-      date: Schema.DateFromString
+      date: Schemas.DateTimeZ
     }),
     query: Schema.optional(Schema.Struct({
       Product: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
@@ -2928,8 +2928,8 @@ export const GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsIn
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       hourly: Schema.optional(Schema.Boolean)
     }))
   });
@@ -2973,8 +2973,8 @@ export const GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput = Schema
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString))
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ))
     }))
   });
 
@@ -3015,8 +3015,8 @@ export const GetOptimizerStatisticsEndpointGetOptimizerStatisticsInput = Schema.
       pullZoneId: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       hourly: Schema.optional(Schema.Boolean)
     }))
   });
@@ -3056,8 +3056,8 @@ export const GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurre
       pullZoneId: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       hourly: Schema.optional(Schema.Boolean)
     }))
   });
@@ -3095,8 +3095,8 @@ export const GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput = Schema.Stru
       pullZoneId: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       hourly: Schema.optional(Schema.Boolean)
     }))
   });
@@ -3131,8 +3131,8 @@ const getSafeHopStatisticsEndpointGetSafeHopStatisticsOperation: OperationDescri
   };
 export const StatisticsPublicGetStatisticsInput = Schema.Struct({
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       pullZone: Schema.optional(Schema.Int),
       serverZoneId: Schema.optional(Schema.Int),
       loadErrors: Schema.optional(Schema.Boolean),
@@ -3686,8 +3686,8 @@ export const LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsInput = Sche
       loadBalancerId: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      from: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      to: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      from: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      to: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       hourly: Schema.optional(Schema.Boolean),
       exactRange: Schema.optional(Schema.Boolean)
     }))
@@ -3732,8 +3732,8 @@ export const LoadBalancerStatisticsEndpointGetAttachedPullZonesInput = Schema.St
       loadBalancerId: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      from: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      to: Schema.optional(Schema.NullOr(Schema.DateFromString))
+      from: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      to: Schema.optional(Schema.NullOr(Schemas.DateTimeZ))
     }))
   });
 
@@ -3771,8 +3771,8 @@ const loadBalancerStatisticsEndpointGetAttachedPullZonesOperation: OperationDesc
   };
 export const LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsInput = Schema.Struct({
     query: Schema.optional(Schema.Struct({
-      from: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      to: Schema.optional(Schema.NullOr(Schema.DateFromString))
+      from: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      to: Schema.optional(Schema.NullOr(Schemas.DateTimeZ))
     }))
   });
 
@@ -3853,8 +3853,8 @@ export const GetDnsZoneStatisticsEndpointStatisticsInput = Schema.Struct({
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString))
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ))
     }))
   });
 

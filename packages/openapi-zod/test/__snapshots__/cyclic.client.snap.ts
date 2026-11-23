@@ -3,6 +3,14 @@ import { createContext, executeOperation, type ClientOptions, type OperationDesc
 import * as Schemas from "./schemas.ts";
 
 export const securitySchemes = {} as const;
+export const GetTreeInput = z.object({
+    query: z.object({
+      since: Schemas.DateTime.optional()
+    }).optional()
+  });
+
+export type GetTreeInput = z.infer<typeof GetTreeInput>;
+
 export const GetTreeResponseStatus200 = z.lazy(() => Schemas.Node);
 const GetTreeSuccessSchemas = {
     "200": { schema: GetTreeResponseStatus200, kind: "json" },
@@ -18,7 +26,25 @@ const getTreeOperation: OperationDescriptor<typeof GetTreeSuccessSchemas> = {
     method: "GET",
     path: "/tree",
     baseUrl: "https://api.example.com",
+    input: GetTreeInput,
     success: GetTreeSuccessSchemas,
+  };
+export const GetTreeModifiedResponseStatus200 = Schemas.DateTime;
+const GetTreeModifiedSuccessSchemas = {
+    "200": { schema: GetTreeModifiedResponseStatus200, kind: "json" },
+  } as const;
+
+export type GetTreeModifiedSuccess = ResponseUnion<typeof GetTreeModifiedSuccessSchemas>;
+export type GetTreeModifiedError = never;
+export type GetTreeModifiedResponse = GetTreeModifiedSuccess | GetTreeModifiedError;
+export type GetTreeModifiedFailure = never;
+
+const getTreeModifiedOperation: OperationDescriptor<typeof GetTreeModifiedSuccessSchemas> = {
+    name: "getTreeModified",
+    method: "GET",
+    path: "/tree/modified",
+    baseUrl: "https://api.example.com",
+    success: GetTreeModifiedSuccessSchemas,
   };
 export const GetFolderInput = z.object({
     path: z.object({
@@ -57,7 +83,8 @@ const getFolderOperation: OperationDescriptor<typeof GetFolderSuccessSchemas, ty
  * `*Failure` (a typed `BunnyResponseError`) or a `BunnyClientError`.
  */
 export interface Fixture {
-  readonly getTree: () => Promise<GetTreeSuccess>
+  readonly getTree: (input: GetTreeInput) => Promise<GetTreeSuccess>
+  readonly getTreeModified: () => Promise<GetTreeModifiedSuccess>
   readonly getFolder: (input: GetFolderInput) => Promise<GetFolderSuccess>
 }
 /**
@@ -67,7 +94,8 @@ export interface Fixture {
 export const createFixture = (options: ClientOptions = {}): Fixture => {
   const ctx = createContext(options)
   return {
-    getTree: () => executeOperation(ctx, getTreeOperation, undefined),
+    getTree: (input) => executeOperation(ctx, getTreeOperation, input),
+    getTreeModified: () => executeOperation(ctx, getTreeModifiedOperation, undefined),
     getFolder: (input) => executeOperation(ctx, getFolderOperation, input),
   }
 }

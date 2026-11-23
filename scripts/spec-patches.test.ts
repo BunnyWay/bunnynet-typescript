@@ -46,3 +46,19 @@ test("every patch file is passed by every codegen task of its spec", async () =>
     }
   }
 });
+
+test("storage: the two listing dates are still spelled datetime upstream, and there is no third", async () => {
+  const snapshot = await read("specs/storage.json");
+  const patch = await read("specs/patches/storage.json");
+  const properties = snapshot.components.schemas.StorageObject.properties;
+  expect(properties.DateCreated.format).toBe("datetime");
+  expect(properties.LastChanged.format).toBe("datetime");
+  // A third field with the misspelling would stay a string beside two dates.
+  expect(JSON.stringify(snapshot).match(/"format":"datetime"/g)).toHaveLength(
+    2,
+  );
+  expect(patch.components.schemas.StorageObject.properties).toEqual({
+    DateCreated: { format: "date-time" },
+    LastChanged: { format: "date-time" },
+  });
+});

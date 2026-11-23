@@ -93,13 +93,14 @@ Programmatically, `generateFromOpenApi(input, options)` and
 `options.service` takes `{ name, tagId, runtime }` and `options.target` the
 Effect major, the same as the flags. Custom formats map to Schema expressions
 through `formatMap`, written for the selected target, for example
-`{ "date-time": "Schema.DateFromString", uuid: "Schema.UUID" }` on Effect 3; a
-mapping may also give the TypeScript text of its `Type` and `Encoded` sides
+`{ uuid: "Schema.UUID", email: "Schema.NonEmptyString" }` on Effect 3; a mapping
+may also give the TypeScript text of its `Type` and `Encoded` sides
 (`{ schema, type, encoded }`), which a format inside a reference cycle needs,
 and `warnOnUnknownFormat` reports the ones left unmapped.
 
 The `@bunny.net/openapi-effect/openapi` subpath exports the spec loader,
-normalizer and naming used by both this generator and `@bunny.net/openapi-zod`.
+normalizer and naming used by both this generator and `@bunny.net/openapi-zod`,
+and `ZONELESS_DATE_TIME`, the pattern both emit in their date codec.
 
 ## The generated client
 
@@ -147,6 +148,13 @@ built-in `uuid`, `date`, `date-time` and `binary` (`Uint8Array`) mappings,
 `patternProperties` and `propertyNames` (approximated), `if`/`then`/`else` (as a
 union), `unevaluatedProperties` (as `additionalProperties`), `contentEncoding`
 and `contentMediaType` (as string, with a warning).
+
+A `date-time` is `DateTimeZ`, a codec `schemas.ts` declares and exports when the
+spec uses the format. It reads a value written without a zone
+(`2026-11-18T10:00:00`) as UTC, where `new Date` reads local time. The name is
+reserved, with `SchemaTransformation` on Effect 4: a component called
+`DateTimeZ` becomes `DateTimeZ2`. Mapping `date-time` to something else in
+`formatMap` removes the codec.
 
 HTTP: path, query and header parameters, JSON, `multipart/form-data`, text,
 binary and streaming (`text/event-stream`) bodies, global and per-operation

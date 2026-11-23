@@ -89,8 +89,8 @@ export const GetApplicationStatisticsInput = Schema.Struct({
       appId: Schema.String
     }),
     query: Schema.Struct({
-      fromDate: Schema.DateFromString,
-      toDate: Schema.optional(Schema.DateFromString),
+      fromDate: Schemas.DateTimeZ,
+      toDate: Schema.optional(Schemas.DateTimeZ),
       granularity: Schemas.DataGranularity
     })
   });
@@ -132,8 +132,8 @@ export const GetApplicationStatisticsChartsInput = Schema.Struct({
       appId: Schema.String
     }),
     query: Schema.Struct({
-      fromDate: Schema.DateFromString,
-      toDate: Schema.optional(Schema.DateFromString),
+      fromDate: Schemas.DateTimeZ,
+      toDate: Schema.optional(Schemas.DateTimeZ),
       granularity: Schemas.DataGranularity
     })
   });

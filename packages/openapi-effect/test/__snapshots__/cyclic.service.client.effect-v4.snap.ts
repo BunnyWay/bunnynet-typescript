@@ -6,6 +6,14 @@ import * as Schemas from "./schemas.ts";
 type SchemaType<S extends Schema.Top> = S["Type"];
 
 export const securitySchemes = {} as const;
+export const GetTreeInput = Schema.Struct({
+    query: Schema.optional(Schema.Struct({
+      since: Schema.optional(Schemas.DateTimeZ)
+    }))
+  });
+
+export type GetTreeInput = SchemaType<typeof GetTreeInput>;
+
 export const GetTreeResponseStatus200 = Schema.suspend((): Schema.Codec<Schemas.Node, Schemas.NodeEncoded> => Schemas.Node);
 const GetTreeSuccessSchemas = {
     "200": { schema: GetTreeResponseStatus200, kind: "json" },
@@ -21,7 +29,25 @@ const getTreeOperation: OperationDescriptor<typeof GetTreeSuccessSchemas> = {
     method: "GET",
     path: "/tree",
     baseUrl: "https://api.example.com",
+    input: GetTreeInput,
     success: GetTreeSuccessSchemas,
+  };
+export const GetTreeModifiedResponseStatus200 = Schemas.DateTimeZ;
+const GetTreeModifiedSuccessSchemas = {
+    "200": { schema: GetTreeModifiedResponseStatus200, kind: "json" },
+  } as const;
+
+export type GetTreeModifiedSuccess = ResponseUnion<typeof GetTreeModifiedSuccessSchemas>;
+export type GetTreeModifiedError = never;
+export type GetTreeModifiedResponse = GetTreeModifiedSuccess | GetTreeModifiedError;
+export type GetTreeModifiedFailure = never;
+
+const getTreeModifiedOperation: OperationDescriptor<typeof GetTreeModifiedSuccessSchemas> = {
+    name: "getTreeModified",
+    method: "GET",
+    path: "/tree/modified",
+    baseUrl: "https://api.example.com",
+    success: GetTreeModifiedSuccessSchemas,
   };
 export const GetFolderInput = Schema.Struct({
     path: Schema.Struct({
@@ -56,7 +82,8 @@ const getFolderOperation: OperationDescriptor<typeof GetFolderSuccessSchemas, ty
   };
 /** The operations of `Fixture`, one method per spec operation. */
 export interface FixtureService {
-  readonly getTree: () => Effect.Effect<GetTreeSuccess, GetTreeFailure | BunnyClientError>
+  readonly getTree: (input: GetTreeInput) => Effect.Effect<GetTreeSuccess, GetTreeFailure | BunnyClientError>
+  readonly getTreeModified: () => Effect.Effect<GetTreeModifiedSuccess, GetTreeModifiedFailure | BunnyClientError>
   readonly getFolder: (input: GetFolderInput) => Effect.Effect<GetFolderSuccess, GetFolderFailure | BunnyClientError>
 }
 /**
@@ -74,7 +101,8 @@ export class Fixture extends Context.Service<Fixture, FixtureService>()("@test/f
         options
       }
       return {
-        getTree: () => executeOperation(ctx, getTreeOperation, undefined),
+        getTree: (input) => executeOperation(ctx, getTreeOperation, input),
+        getTreeModified: () => executeOperation(ctx, getTreeModifiedOperation, undefined),
         getFolder: (input) => executeOperation(ctx, getFolderOperation, input),
       }
     })

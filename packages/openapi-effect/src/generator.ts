@@ -15,6 +15,7 @@ import {
   resolveSecuritySchemeName,
   type ResponseKind,
   responseMapKey,
+  ZONELESS_DATE_TIME,
 } from "./openapi.ts";
 import {
   isSuccessStatus,
@@ -91,6 +92,14 @@ type TargetSpec = {
   readonly httpModule: string;
   readonly runtimeModule: string;
   readonly formatMap: Record<string, FormatMapping>;
+  /**
+   * The `DateTimeZ` codec `schemas.ts` declares when a `date-time` is mapped
+   * to it, and the names it needs from `effect` beside `Schema`.
+   */
+  readonly dateTimePrelude: {
+    readonly imports: readonly string[];
+    readonly text: string;
+  };
   readonly integer: string;
   /** `enum` members, already JSON-encoded. */
   readonly literals: (values: string[]) => string;
@@ -111,15 +120,46 @@ type TargetSpec = {
   ) => string;
 };
 
+/**
+ * Name of the codec `schemas.ts` exports for `date-time` values. It is not
+ * `DateTime`, which `effect` exports as a module. Always reserved, so a
+ * component of that name does not move the day a spec gains its first date.
+ */
+export const DATE_TIME_Z = "DateTimeZ";
+
+const dateTimeDoc = `/**
+ * \`date-time\` values: an ISO string on the wire, a \`Date\` in memory.
+ * A date-time written without a zone (\`2026-11-18T10:00:00\`) is read as UTC,
+ * where \`new Date\` reads local time: Bunny's API writes some that way and
+ * means UTC. Every other string is parsed as \`new Date\` parses it.
+ */`;
+
+const dateTimeDecode =
+  `(value) => new Date(${ZONELESS_DATE_TIME}.test(value) ? \`\${value}Z\` : value)`;
+
 const effectV3: TargetSpec = {
   httpModule: "@effect/platform",
   runtimeModule: "@bunny.net/api-client-effect-runtime",
   formatMap: {
     uuid: { schema: "Schema.UUID", type: "string" },
-    "date-time": { schema: "Schema.Date", type: "Date", encoded: "string" },
+    "date-time": { schema: DATE_TIME_Z, type: "Date", encoded: "string" },
     date: { schema: "Schema.Date", type: "Date", encoded: "string" },
     // A `format: binary` string is a file's bytes (an octet-stream body).
     binary: { schema: "Schema.Uint8ArrayFromSelf", type: "Uint8Array" },
+  },
+  // Onto ValidDateFromSelf, not DateFromSelf: an unparseable string must fail
+  // to decode and an invalid Date must fail to encode, both typed.
+  dateTimePrelude: {
+    imports: [],
+    text: `${dateTimeDoc}
+export const ${DATE_TIME_Z} = Schema.transform(Schema.String, Schema.ValidDateFromSelf, {
+  strict: true,
+  decode: ${dateTimeDecode},
+  encode: (date) => date.toISOString(),
+}).annotations({
+  identifier: "${DATE_TIME_Z}",
+  description: "a string to be decoded into a Date",
+});`,
   },
   integer: "Schema.Number.pipe(Schema.int())",
   literals: (values) => `Schema.Literal(${values.join(", ")})`,
@@ -142,13 +182,22 @@ const effectV4: TargetSpec = {
   runtimeModule: "@bunny.net/api-client-effect-v4-runtime",
   formatMap: {
     uuid: { schema: "Schema.String.check(Schema.isUUID())", type: "string" },
-    "date-time": {
-      schema: "Schema.DateFromString",
-      type: "Date",
-      encoded: "string",
-    },
+    "date-time": { schema: DATE_TIME_Z, type: "Date", encoded: "string" },
     date: { schema: "Schema.DateFromString", type: "Date", encoded: "string" },
     binary: { schema: "Schema.Uint8Array", type: "Uint8Array" },
+  },
+  dateTimePrelude: {
+    imports: ["SchemaTransformation"],
+    text: `${dateTimeDoc}
+export const ${DATE_TIME_Z} = Schema.String.pipe(
+  Schema.decodeTo(
+    Schema.Date,
+    SchemaTransformation.transform({
+      decode: ${dateTimeDecode},
+      encode: (date) => date.toISOString(),
+    }),
+  ),
+);`,
   },
   integer: "Schema.Int",
   literals: (values) =>
@@ -189,6 +238,8 @@ type SchemaContext = {
   formatMap: Record<string, FormatMapping>;
   warnOnUnknownFormat: boolean;
   target: TargetSpec;
+  /** Set when an emitted expression names `DateTimeZ`; `schemas.ts` then declares it. */
+  uses: { dateTimeZ: boolean };
 };
 
 /** Own entries only: a spec `format` named `constructor` or `__proto__` must not reach `Object.prototype`. */
@@ -511,6 +562,12 @@ const schemaToExpression = (
   const format = schema.format;
   const mappedFormat = format ? formatMapping(context, format) : undefined;
   if (mappedFormat) {
+    // By name, as `openapi-zod` does for its `DateTime`: a `formatMap` entry
+    // that maps another format to the codec is prefixed and declared too.
+    if (mappedFormat.schema === DATE_TIME_Z) {
+      context.uses.dateTimeZ = true;
+      return applyNullable(`${context.refPrefix}${DATE_TIME_Z}`);
+    }
     return applyNullable(mappedFormat.schema);
   }
   const warnUnknownFormat = Boolean(format && context.warnOnUnknownFormat);
@@ -730,7 +787,9 @@ const generateSchemas = (
   spec: NormalizedSpec,
   componentNames: Map<string, string>,
   graph: { order: string[]; cyclic: Set<string> },
-  options?: GenerateOptions,
+  options: GenerateOptions | undefined,
+  /** Whether `client.ts` names `Schemas.DateTimeZ` (a parameter, an inline response). */
+  clientUsesDateTimeZ: boolean,
 ) => {
   const warnings: string[] = [];
   const target = resolveTarget(options?.target);
@@ -742,10 +801,11 @@ const generateSchemas = (
     formatMap: resolveFormatMap(target, options),
     warnOnUnknownFormat: options?.warnOnUnknownFormat ?? true,
     target,
+    uses: { dateTimeZ: clientUsesDateTimeZ },
   };
   const sourceFile = createSourceFile("schemas.ts");
 
-  sourceFile.addImportDeclaration({
+  const effectImport = sourceFile.addImportDeclaration({
     namedImports: ["Schema"],
     moduleSpecifier: "effect",
   });
@@ -791,6 +851,13 @@ const generateSchemas = (
     });
   }
 
+  // Declared only when something names it, in either file: a spec without
+  // dates (or with `date-time` overridden) gets no prelude and no extra import.
+  if (context.uses.dateTimeZ) {
+    effectImport.addNamedImports([...target.dateTimePrelude.imports]);
+    sourceFile.insertStatements(1, `\n${target.dateTimePrelude.text}`);
+  }
+
   return { code: getSourceText(sourceFile), warnings };
 };
 
@@ -825,6 +892,7 @@ const generateClient = (
     formatMap: resolveFormatMap(target, options),
     warnOnUnknownFormat: options?.warnOnUnknownFormat ?? true,
     target,
+    uses: { dateTimeZ: false },
   };
   const service = options?.service;
   const sourceFile = createSourceFile("client.ts");
@@ -1885,7 +1953,11 @@ ${implementations.join("\n")}
 ${defaultLayer}
 }`);
 
-    return { code: getSourceText(sourceFile), warnings };
+    return {
+      code: getSourceText(sourceFile),
+      warnings,
+      usesDateTimeZ: context.uses.dateTimeZ,
+    };
   }
 
   // Generate makeClient (backward compatible - all operations)
@@ -1960,7 +2032,11 @@ ${indentLines(tagClientBody, "    ")}
     addConst("makeClients", makeClientsBody, true);
   }
 
-  return { code: getSourceText(sourceFile), warnings };
+  return {
+    code: getSourceText(sourceFile),
+    warnings,
+    usesDateTimeZ: context.uses.dateTimeZ,
+  };
 };
 
 export const generateFromSpec = (
@@ -1980,19 +2056,26 @@ export const generateFromSpec = (
       ? spec
       : (mergePatch(spec, options.patch) as OpenApiSpec),
   );
-  const componentNames = buildComponentNameMap(normalized.components);
+  const target = resolveTarget(options?.target);
+  const componentNames = buildComponentNameMap(normalized.components, [
+    DATE_TIME_Z,
+    ...target.dateTimePrelude.imports,
+  ]);
   const graph = componentOrder(normalized.components);
-  const schemaResult = generateSchemas(
-    normalized,
-    componentNames,
-    graph,
-    options,
-  );
+  // The client first: `schemas.ts` declares the date codec when either file
+  // names it, and a spec may carry its only date in a parameter.
   const clientResult = generateClient(
     normalized,
     componentNames,
     graph,
     options,
+  );
+  const schemaResult = generateSchemas(
+    normalized,
+    componentNames,
+    graph,
+    options,
+    clientResult.usesDateTimeZ,
   );
   return {
     schemas: schemaResult.code,

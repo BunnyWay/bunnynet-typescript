@@ -1,4 +1,20 @@
-import { Schema } from "effect";
+import { Schema, SchemaTransformation } from "effect";
+
+/**
+ * `date-time` values: an ISO string on the wire, a `Date` in memory.
+ * A date-time written without a zone (`2026-11-18T10:00:00`) is read as UTC,
+ * where `new Date` reads local time: Bunny's API writes some that way and
+ * means UTC. Every other string is parsed as `new Date` parses it.
+ */
+export const DateTimeZ = Schema.String.pipe(
+  Schema.decodeTo(
+    Schema.Date,
+    SchemaTransformation.transform({
+      decode: (value) => new Date(/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value) ? `${value}Z` : value),
+      encode: (date) => date.toISOString(),
+    }),
+  ),
+);
 
 export const ApplicationRuntimeType = Schema.Literals(["shared", "reserved"]);
 
@@ -455,10 +471,10 @@ export const ContainerRegistry = Schema.Struct({
     userName: Schema.optional(Schema.NullOr(Schema.String)),
     firstPasswordSymbols: Schema.optional(Schema.NullOr(Schema.String)),
     lastPasswordSymbols: Schema.optional(Schema.NullOr(Schema.String)),
-    createdAt: Schema.optional(Schema.DateFromString),
+    createdAt: Schema.optional(DateTimeZ),
     isPublic: Schema.optional(Schema.NullOr(Schema.Boolean)),
     isPlatformManaged: Schema.optional(Schema.Boolean),
-    lastUpdatedAt: Schema.optional(Schema.NullOr(Schema.DateFromString))
+    lastUpdatedAt: Schema.optional(Schema.NullOr(DateTimeZ))
   });
 
 export type ContainerRegistry = typeof ContainerRegistry.Type;
@@ -755,7 +771,7 @@ export const LogForwardingConfiguration = Schema.StructWithRest(Schema.Struct({
     type: Schema.optional(Schema.Literals(["SyslogUdp", "SyslogTcp"])),
     endpoint: Schema.optional(Schema.String),
     port: Schema.optional(Schema.Int),
-    createdAt: Schema.optional(Schema.DateFromString),
+    createdAt: Schema.optional(DateTimeZ),
     token: Schema.optional(Schema.String),
     format: Schema.optional(Schema.Literals(["SyslogRfc3164", "SyslogRfc5424"])),
     enabled: Schema.optional(Schema.Boolean)
@@ -897,7 +913,7 @@ export type PodStatus = typeof PodStatus.Type;
 export const OverviewPod = Schema.Struct({
     name: Schema.optional(Schema.String),
     status: Schema.optional(PodStatus),
-    lastHeartBeat: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+    lastHeartBeat: Schema.optional(Schema.NullOr(DateTimeZ)),
     outboundTrafficChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.NullOr(Schema.Int)))),
     cpuUsage: Schema.optional(Schema.Number),
     ramUsage: Schema.optional(Schema.Number),
@@ -1090,7 +1106,7 @@ export const StatisticsReleaseImage = Schema.Struct({
 export type StatisticsReleaseImage = typeof StatisticsReleaseImage.Type;
 
 export const StatisticsRelease = Schema.Struct({
-    time: Schema.optional(Schema.DateFromString),
+    time: Schema.optional(DateTimeZ),
     region: Schema.optional(Schema.String),
     operationType: Schema.optional(Schema.String),
     rolledBack: Schema.optional(Schema.Boolean),
@@ -1101,8 +1117,8 @@ export type StatisticsRelease = typeof StatisticsRelease.Type;
 
 export const StatisticsVolumePod = Schema.Struct({
     podId: Schema.optional(Schema.String),
-    from: Schema.optional(Schema.DateFromString),
-    to: Schema.optional(Schema.DateFromString)
+    from: Schema.optional(DateTimeZ),
+    to: Schema.optional(DateTimeZ)
   });
 
 export type StatisticsVolumePod = typeof StatisticsVolumePod.Type;

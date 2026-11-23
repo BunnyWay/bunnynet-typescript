@@ -1,5 +1,20 @@
 import { Schema } from "effect";
 
+/**
+ * `date-time` values: an ISO string on the wire, a `Date` in memory.
+ * A date-time written without a zone (`2026-11-18T10:00:00`) is read as UTC,
+ * where `new Date` reads local time: Bunny's API writes some that way and
+ * means UTC. Every other string is parsed as `new Date` parses it.
+ */
+export const DateTimeZ = Schema.transform(Schema.String, Schema.ValidDateFromSelf, {
+  strict: true,
+  decode: (value) => new Date(/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value) ? `${value}Z` : value),
+  encode: (date) => date.toISOString(),
+}).annotations({
+  identifier: "DateTimeZ",
+  description: "a string to be decoded into a Date",
+});
+
 export const AcceleratedStatus = Schema.Literal(0, 1, 2, 3, 4);
 
 export type AcceleratedStatus = typeof AcceleratedStatus.Type;
@@ -100,7 +115,7 @@ export type ApiKeyModel = typeof ApiKeyModel.Type;
 export const AppleFairPlayDrm = Schema.Struct({
     Enabled: Schema.optional(Schema.Boolean),
     CertificateId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    CertificateExpirationDate: Schema.optional(Schema.NullOr(Schema.Date)),
+    CertificateExpirationDate: Schema.optional(Schema.NullOr(DateTimeZ)),
     Provider: Schema.optional(Schema.NullOr(Schema.String))
   });
 
@@ -137,7 +152,7 @@ export const BillingRecordModel = Schema.Struct({
     PaymentId: Schema.optional(Schema.NullOr(Schema.String)),
     Amount: Schema.optional(Schema.Number),
     Payer: Schema.optional(Schema.NullOr(Schema.String)),
-    Timestamp: Schema.optional(Schema.Date),
+    Timestamp: Schema.optional(DateTimeZ),
     Type: Schema.optional(Schema.Union(BillingRecordType)),
     InvoiceAvailable: Schema.optional(Schema.Boolean),
     DocumentDownloadUrl: Schema.optional(Schema.NullOr(Schema.String)),
@@ -408,14 +423,14 @@ export const DnsZoneModel = Schema.Struct({
     Id: Schema.optional(Schema.Number.pipe(Schema.int())),
     Domain: Schema.optional(Schema.NullOr(Schema.String)),
     Records: Schema.optional(Schema.NullOr(Schema.Array(DnsRecordModel))),
-    DateModified: Schema.optional(Schema.Date),
-    DateCreated: Schema.optional(Schema.Date),
+    DateModified: Schema.optional(DateTimeZ),
+    DateCreated: Schema.optional(DateTimeZ),
     NameserversDetected: Schema.optional(Schema.Boolean),
     CustomNameserversEnabled: Schema.optional(Schema.Boolean),
     Nameserver1: Schema.optional(Schema.NullOr(Schema.String)),
     Nameserver2: Schema.optional(Schema.NullOr(Schema.String)),
     SoaEmail: Schema.optional(Schema.NullOr(Schema.String)),
-    NameserversNextCheck: Schema.optional(Schema.Date),
+    NameserversNextCheck: Schema.optional(DateTimeZ),
     LoggingEnabled: Schema.optional(Schema.Boolean),
     LoggingIPAnonymizationEnabled: Schema.optional(Schema.Boolean),
     LogAnonymizationType: Schema.optional(Schema.NullOr(Schema.Union(LogAnonymizationType))),
@@ -435,8 +450,8 @@ export const DnsZoneRecordScanJobResponse = Schema.Struct({
     Domain: Schema.optional(Schema.NullOr(Schema.String)),
     AccountId: Schema.optional(Schema.NullOr(Schema.String)),
     Status: Schema.optional(Schema.Union(DnsZoneScanJobStatus)),
-    CreatedAt: Schema.optional(Schema.Date),
-    CompletedAt: Schema.optional(Schema.NullOr(Schema.Date)),
+    CreatedAt: Schema.optional(DateTimeZ),
+    CompletedAt: Schema.optional(Schema.NullOr(DateTimeZ)),
     Records: Schema.optional(Schema.NullOr(Schema.Array(DnsZoneDiscoveredRecordModel))),
     Error: Schema.optional(Schema.NullOr(Schema.String))
   });
@@ -543,7 +558,7 @@ export const ForceSSLRequestModel = Schema.Struct({
 export type ForceSSLRequestModel = typeof ForceSSLRequestModel.Type;
 
 export const UserAuditLog = Schema.Struct({
-    Timestamp: Schema.optional(Schema.Date),
+    Timestamp: Schema.optional(DateTimeZ),
     Product: Schema.optional(Schema.NullOr(Schema.String)),
     ResourceType: Schema.optional(Schema.NullOr(Schema.String)),
     ResourceId: Schema.optional(Schema.NullOr(Schema.String)),
@@ -572,7 +587,7 @@ export type WidevineMinClientSecurityLevel = typeof WidevineMinClientSecurityLev
 export const GoogleWidevineDrm = Schema.Struct({
     Enabled: Schema.optional(Schema.Boolean),
     CertificateId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    CertificateExpirationDate: Schema.optional(Schema.NullOr(Schema.Date)),
+    CertificateExpirationDate: Schema.optional(Schema.NullOr(DateTimeZ)),
     Provider: Schema.optional(Schema.NullOr(Schema.String)),
     SdOnlyForL3: Schema.optional(Schema.Boolean),
     MinClientSecurityLevel: Schema.optional(Schema.NullOr(Schema.Union(WidevineMinClientSecurityLevel)))
@@ -803,9 +818,9 @@ export type LoadBalancerStatisticsModel = typeof LoadBalancerStatisticsModel.Typ
 
 export const LoadBalancerUsageModel = Schema.Struct({
     LoadBalancerId: Schema.optional(Schema.Number.pipe(Schema.int())),
-    PeriodStart: Schema.optional(Schema.Date),
-    PeriodEnd: Schema.optional(Schema.Date),
-    ResetsAt: Schema.optional(Schema.Date),
+    PeriodStart: Schema.optional(DateTimeZ),
+    PeriodEnd: Schema.optional(DateTimeZ),
+    ResetsAt: Schema.optional(DateTimeZ),
     CurrentRequests: Schema.optional(Schema.Number.pipe(Schema.int())),
     IncludedRequests: Schema.optional(Schema.Number.pipe(Schema.int())),
     MonthlyFee: Schema.optional(Schema.NullOr(Schema.Number)),
@@ -913,8 +928,8 @@ export const VideoLibraryModel = Schema.Struct({
     TotalCount: Schema.optional(Schema.Number.pipe(Schema.int())),
     TrafficUsage: Schema.optional(Schema.Number.pipe(Schema.int())),
     StorageUsage: Schema.optional(Schema.Number.pipe(Schema.int())),
-    DateCreated: Schema.optional(Schema.Date),
-    DateModified: Schema.optional(Schema.Date),
+    DateCreated: Schema.optional(DateTimeZ),
+    DateModified: Schema.optional(DateTimeZ),
     ReplicationRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     ApiKey: Schema.optional(Schema.NullOr(Schema.String)),
     ReadOnlyApiKey: Schema.optional(Schema.NullOr(Schema.String)),
@@ -1006,11 +1021,11 @@ export type PaginationListModelOfVideoLibraryModel = typeof PaginationListModelO
 export const PaymentRequestModel = Schema.Struct({
     Id: Schema.optional(Schema.Number.pipe(Schema.int())),
     Amount: Schema.optional(Schema.Number),
-    DateGenerated: Schema.optional(Schema.Date),
-    DateDue: Schema.optional(Schema.Date),
+    DateGenerated: Schema.optional(DateTimeZ),
+    DateDue: Schema.optional(DateTimeZ),
     Description: Schema.optional(Schema.NullOr(Schema.String)),
     Paid: Schema.optional(Schema.Boolean),
-    DatePaid: Schema.optional(Schema.NullOr(Schema.Date)),
+    DatePaid: Schema.optional(Schema.NullOr(DateTimeZ)),
     BillingInvoiceId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
     BillingInvoiceDownloadLink: Schema.optional(Schema.NullOr(Schema.String)),
     BankTransferReference: Schema.optional(Schema.NullOr(Schema.String)),
@@ -1735,7 +1750,7 @@ export const StorageZoneModel = Schema.Struct({
     UserId: Schema.optional(Schema.NullOr(Schema.String)),
     Name: Schema.optional(Schema.NullOr(Schema.String)),
     Password: Schema.optional(Schema.NullOr(Schema.String)),
-    DateModified: Schema.optional(Schema.Date),
+    DateModified: Schema.optional(DateTimeZ),
     Deleted: Schema.optional(Schema.Boolean),
     StorageUsed: Schema.optional(Schema.Number.pipe(Schema.int())),
     FilesStored: Schema.optional(Schema.Number.pipe(Schema.int())),

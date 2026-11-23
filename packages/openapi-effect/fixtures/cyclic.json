@@ -6,11 +6,27 @@
     "/tree": {
       "get": {
         "operationId": "getTree",
+        "parameters": [
+          { "name": "since", "in": "query", "schema": { "type": "string", "format": "date-time" } }
+        ],
         "responses": {
           "200": {
             "description": "The root node",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Node" } }
+            }
+          }
+        }
+      }
+    },
+    "/tree/modified": {
+      "get": {
+        "operationId": "getTreeModified",
+        "responses": {
+          "200": {
+            "description": "When the tree last changed",
+            "content": {
+              "application/json": { "schema": { "type": "string", "format": "date-time" } }
             }
           }
         }
