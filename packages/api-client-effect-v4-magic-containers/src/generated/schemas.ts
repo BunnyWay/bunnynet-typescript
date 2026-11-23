@@ -5,17 +5,17 @@ export const ApplicationRuntimeType = Schema.Literals(["shared", "reserved"]);
 export type ApplicationRuntimeType = typeof ApplicationRuntimeType.Type;
 
 export const AutoscalingSettings = Schema.Struct({
-    max: Schema.Int,
-    min: Schema.Int
+    min: Schema.Int,
+    max: Schema.Int
   });
 
 export type AutoscalingSettings = typeof AutoscalingSettings.Type;
 
 export const ContainerEntryPoint = Schema.Struct({
-    arguments: Schema.optional(Schema.NullOr(Schema.String)),
-    argumentsArray: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     command: Schema.optional(Schema.NullOr(Schema.String)),
     commandArray: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    arguments: Schema.optional(Schema.NullOr(Schema.String)),
+    argumentsArray: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     workingDirectory: Schema.optional(Schema.NullOr(Schema.String))
   });
 
@@ -71,22 +71,22 @@ export const TcpSocketProbe = Schema.Struct({
 export type TcpSocketProbe = typeof TcpSocketProbe.Type;
 
 export const ContainerProbe = Schema.Struct({
-    failureThreshold: Schema.optional(Schema.NullOr(Schema.Int)),
-    grpc: Schema.optional(GrpcProbe),
-    httpGet: Schema.optional(HttpGetProbe),
     initialDelaySeconds: Schema.optional(Schema.NullOr(Schema.Int)),
     periodSeconds: Schema.optional(Schema.NullOr(Schema.Int)),
+    timeoutSeconds: Schema.optional(Schema.NullOr(Schema.Int)),
+    failureThreshold: Schema.optional(Schema.NullOr(Schema.Int)),
     successThreshold: Schema.optional(Schema.NullOr(Schema.Int)),
+    httpGet: Schema.optional(HttpGetProbe),
     tcpSocket: Schema.optional(TcpSocketProbe),
-    timeoutSeconds: Schema.optional(Schema.NullOr(Schema.Int))
+    grpc: Schema.optional(GrpcProbe)
   });
 
 export type ContainerProbe = typeof ContainerProbe.Type;
 
 export const ContainerProbes = Schema.Struct({
-    liveness: Schema.optional(ContainerProbe),
+    startup: Schema.optional(ContainerProbe),
     readiness: Schema.optional(ContainerProbe),
-    startup: Schema.optional(ContainerProbe)
+    liveness: Schema.optional(ContainerProbe)
   });
 
 export type ContainerProbes = typeof ContainerProbes.Type;
@@ -108,33 +108,33 @@ export const ContainerPortMappingRequest = Schema.Struct({
 export type ContainerPortMappingRequest = typeof ContainerPortMappingRequest.Type;
 
 export const AnycastEndpointRequest = Schema.Struct({
-    portMappings: Schema.Array(ContainerPortMappingRequest),
-    type: AnycastIpProtocolVersion
+    type: AnycastIpProtocolVersion,
+    portMappings: Schema.Array(ContainerPortMappingRequest)
   });
 
 export type AnycastEndpointRequest = typeof AnycastEndpointRequest.Type;
 
 export const StickySessionSettings = Schema.Struct({
-    cookieName: Schema.optional(Schema.String),
     enabled: Schema.optional(Schema.Boolean),
-    sessionHeaders: Schema.Array(Schema.String)
+    sessionHeaders: Schema.Array(Schema.String),
+    cookieName: Schema.optional(Schema.String)
   });
 
 export type StickySessionSettings = typeof StickySessionSettings.Type;
 
 export const CdnEndpointRequest = Schema.Struct({
     isSslEnabled: Schema.optional(Schema.Boolean),
-    portMappings: Schema.optional(Schema.Array(ContainerPortMappingRequest)),
+    stickySessions: Schema.optional(StickySessionSettings),
     pullZoneId: Schema.optional(Schema.NullOr(Schema.Int)),
-    stickySessions: Schema.optional(StickySessionSettings)
+    portMappings: Schema.optional(Schema.Array(ContainerPortMappingRequest))
   });
 
 export type CdnEndpointRequest = typeof CdnEndpointRequest.Type;
 
 export const EndpointRequest = Schema.Struct({
-    anycast: Schema.optional(AnycastEndpointRequest),
+    displayName: Schema.String,
     cdn: Schema.optional(CdnEndpointRequest),
-    displayName: Schema.String
+    anycast: Schema.optional(AnycastEndpointRequest)
   });
 
 export type EndpointRequest = typeof EndpointRequest.Type;
@@ -151,51 +151,51 @@ export const ImagePullPolicy = Schema.Literals(["always", "ifNotPresent"]);
 export type ImagePullPolicy = typeof ImagePullPolicy.Type;
 
 export const VolumeMountRequest = Schema.Struct({
-    mountPath: Schema.String,
-    name: Schema.String
+    name: Schema.String,
+    mountPath: Schema.String
   });
 
 export type VolumeMountRequest = typeof VolumeMountRequest.Type;
 
 export const ContainerRequest = Schema.Struct({
-    endpoints: Schema.optional(Schema.Array(EndpointRequest)),
-    entryPoint: Schema.optional(ContainerEntryPoint),
-    environmentVariables: Schema.optional(Schema.Array(EnvironmentVariable)),
     id: Schema.optional(Schema.NullOr(Schema.String)),
+    name: Schema.String,
     image: Schema.optional(Schema.NullOr(Schema.String)),
-    imageDigest: Schema.optional(Schema.NullOr(Schema.String)),
     imageName: Schema.String,
     imageNamespace: Schema.String,
-    imagePullPolicy: Schema.optional(ImagePullPolicy),
-    imageRegistryId: Schema.String,
     imageTag: Schema.String,
-    name: Schema.String,
+    imageDigest: Schema.optional(Schema.NullOr(Schema.String)),
+    imageRegistryId: Schema.String,
+    imagePullPolicy: Schema.optional(ImagePullPolicy),
+    entryPoint: Schema.optional(ContainerEntryPoint),
     probes: Schema.optional(ContainerProbes),
+    environmentVariables: Schema.optional(Schema.Array(EnvironmentVariable)),
+    endpoints: Schema.optional(Schema.Array(EndpointRequest)),
     volumeMounts: Schema.optional(Schema.Array(VolumeMountRequest))
   });
 
 export type ContainerRequest = typeof ContainerRequest.Type;
 
 export const GpuConfig = Schema.Struct({
-    count: Schema.optional(Schema.Int),
-    type: Schema.String
+    type: Schema.String,
+    count: Schema.optional(Schema.Int)
   });
 
 export type GpuConfig = typeof GpuConfig.Type;
 
 export const RepositorySettings = Schema.Struct({
-    owner: Schema.optional(Schema.NullOr(Schema.String)),
+    templateRepository: Schema.optional(Schema.NullOr(Schema.String)),
     repositoryName: Schema.optional(Schema.NullOr(Schema.String)),
-    templateRepository: Schema.optional(Schema.NullOr(Schema.String))
+    owner: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type RepositorySettings = typeof RepositorySettings.Type;
 
 export const UpdateRegionSettingsRequest = Schema.Struct({
     allowedRegionIds: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    requiredRegionIds: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     maxAllowedRegions: Schema.optional(Schema.NullOr(Schema.Int)),
-    nodeSelectors: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.String))),
-    requiredRegionIds: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
+    nodeSelectors: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.String)))
   });
 
 export type UpdateRegionSettingsRequest = typeof UpdateRegionSettingsRequest.Type;
@@ -208,15 +208,15 @@ export const VolumeRequest = Schema.Struct({
 export type VolumeRequest = typeof VolumeRequest.Type;
 
 export const AddApplicationRequest = Schema.Struct({
-    autoScaling: AutoscalingSettings,
-    containerTemplates: Schema.optional(Schema.Array(ContainerRequest)),
-    gpu: Schema.optional(GpuConfig),
     name: Schema.String,
-    regionSettings: UpdateRegionSettingsRequest,
-    repositorySettings: Schema.optional(RepositorySettings),
     runtimeType: ApplicationRuntimeType,
     terminationGracePeriodSeconds: Schema.optional(Schema.Int),
-    volumes: Schema.optional(Schema.Array(VolumeRequest))
+    repositorySettings: Schema.optional(RepositorySettings),
+    autoScaling: AutoscalingSettings,
+    regionSettings: UpdateRegionSettingsRequest,
+    containerTemplates: Schema.optional(Schema.Array(ContainerRequest)),
+    volumes: Schema.optional(Schema.Array(VolumeRequest)),
+    gpu: Schema.optional(GpuConfig)
   });
 
 export type AddApplicationRequest = typeof AddApplicationRequest.Type;
@@ -228,18 +228,18 @@ export const AddApplicationResponse = Schema.Struct({
 export type AddApplicationResponse = typeof AddApplicationResponse.Type;
 
 export const AddContainerRequest = Schema.Struct({
-    endpoints: Schema.optional(Schema.Array(EndpointRequest)),
-    entryPoint: Schema.optional(ContainerEntryPoint),
-    environmentVariables: Schema.optional(Schema.Array(EnvironmentVariable)),
+    name: Schema.String,
     image: Schema.optional(Schema.NullOr(Schema.String)),
-    imageDigest: Schema.optional(Schema.NullOr(Schema.String)),
     imageName: Schema.String,
     imageNamespace: Schema.String,
-    imagePullPolicy: Schema.optional(ImagePullPolicy),
-    imageRegistryId: Schema.String,
     imageTag: Schema.String,
-    name: Schema.String,
+    imageDigest: Schema.optional(Schema.NullOr(Schema.String)),
+    imageRegistryId: Schema.String,
+    imagePullPolicy: Schema.optional(ImagePullPolicy),
+    entryPoint: Schema.optional(ContainerEntryPoint),
     probes: Schema.optional(ContainerProbes),
+    environmentVariables: Schema.optional(Schema.Array(EnvironmentVariable)),
+    endpoints: Schema.optional(Schema.Array(EndpointRequest)),
     volumeMounts: Schema.optional(Schema.Array(VolumeMountRequest))
   });
 
@@ -254,18 +254,18 @@ export const EndpointType = Schema.Literals(["cdn", "anycast", "publicIp"]);
 export type EndpointType = typeof EndpointType.Type;
 
 export const DisplayEndpoint = Schema.Struct({
-    address: Schema.String,
     id: Schema.String,
+    address: Schema.String,
     type: EndpointType
   });
 
 export type DisplayEndpoint = typeof DisplayEndpoint.Type;
 
 export const AppListItem = Schema.Struct({
-    description: Schema.optional(Schema.String),
-    displayEndpoint: Schema.optional(DisplayEndpoint),
     id: Schema.optional(Schema.String),
     name: Schema.optional(Schema.String),
+    description: Schema.optional(Schema.String),
+    displayEndpoint: Schema.optional(DisplayEndpoint),
     status: Schema.optional(ApplicationStatus)
   });
 
@@ -273,9 +273,9 @@ export type AppListItem = typeof AppListItem.Type;
 
 export const ContainerInstance = Schema.Struct({
     id: Schema.String,
-    nodeIpAddress: Schema.String,
+    templateId: Schema.String,
     podId: Schema.String,
-    templateId: Schema.String
+    nodeIpAddress: Schema.String
   });
 
 export type ContainerInstance = typeof ContainerInstance.Type;
@@ -300,58 +300,58 @@ export const EndpointPortMapping = Schema.Struct({
 export type EndpointPortMapping = typeof EndpointPortMapping.Type;
 
 export const EndpointStickySession = Schema.Struct({
-    cookieName: Schema.String,
     enabled: Schema.Boolean,
-    sessionHeaders: Schema.Array(Schema.String)
+    sessionHeaders: Schema.Array(Schema.String),
+    cookieName: Schema.String
   });
 
 export type EndpointStickySession = typeof EndpointStickySession.Type;
 
 export const ContainerEndpoint = Schema.Struct({
-    displayName: Schema.String,
     id: Schema.String,
-    internalIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
-    isSslEnabled: Schema.Boolean,
-    portMappings: Schema.Array(EndpointPortMapping),
+    displayName: Schema.String,
     publicHost: Schema.String,
-    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
+    type: EndpointType,
+    isSslEnabled: Schema.Boolean,
     pullZoneId: Schema.String,
+    portMappings: Schema.Array(EndpointPortMapping),
     stickySessions: Schema.optional(EndpointStickySession),
-    type: EndpointType
+    internalIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
+    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp)))
   });
 
 export type ContainerEndpoint = typeof ContainerEndpoint.Type;
 
 export const ContainerVolumeMount = Schema.Struct({
-    mountPath: Schema.String,
-    name: Schema.String
+    name: Schema.String,
+    mountPath: Schema.String
   });
 
 export type ContainerVolumeMount = typeof ContainerVolumeMount.Type;
 
 export const ContainerTemplate = Schema.Struct({
-    endpoints: Schema.Array(ContainerEndpoint),
-    entryPoint: ContainerEntryPoint,
-    environmentVariables: Schema.Array(EnvironmentVariable),
     id: Schema.String,
-    image: Schema.String,
-    imageDigest: Schema.String,
-    imageName: Schema.String,
-    imageNamespace: Schema.String,
-    imagePullPolicy: ImagePullPolicy,
-    imageRegistryId: Schema.String,
-    imageTag: Schema.String,
     name: Schema.String,
     packageId: Schema.String,
+    image: Schema.String,
+    imageName: Schema.String,
+    imageNamespace: Schema.String,
+    imageTag: Schema.String,
+    imageRegistryId: Schema.String,
+    imageDigest: Schema.String,
+    imagePullPolicy: ImagePullPolicy,
+    entryPoint: ContainerEntryPoint,
     probes: ContainerProbes,
+    environmentVariables: Schema.Array(EnvironmentVariable),
+    endpoints: Schema.Array(ContainerEndpoint),
     volumeMounts: Schema.Array(ContainerVolumeMount)
   });
 
 export type ContainerTemplate = typeof ContainerTemplate.Type;
 
 export const NetworkLimits = Schema.Struct({
-    egressBandwidthLimit: Schema.optional(Schema.Int),
-    ingressBandwidthLimit: Schema.optional(Schema.Int)
+    ingressBandwidthLimit: Schema.optional(Schema.Int),
+    egressBandwidthLimit: Schema.optional(Schema.Int)
   });
 
 export type NetworkLimits = typeof NetworkLimits.Type;
@@ -362,9 +362,9 @@ export type RegionProvisioningType = typeof RegionProvisioningType.Type;
 
 export const RegionSettings = Schema.Struct({
     allowedRegionIds: Schema.Array(Schema.String),
+    requiredRegionIds: Schema.Array(Schema.String),
     maxAllowedRegions: Schema.optional(Schema.NullOr(Schema.Int)),
-    provisioningType: Schema.optional(RegionProvisioningType),
-    requiredRegionIds: Schema.Array(Schema.String)
+    provisioningType: Schema.optional(RegionProvisioningType)
   });
 
 export type RegionSettings = typeof RegionSettings.Type;
@@ -377,19 +377,19 @@ export const VolumeTemplate = Schema.Struct({
 export type VolumeTemplate = typeof VolumeTemplate.Type;
 
 export const Application = Schema.Struct({
-    autoScaling: Schema.optional(AutoscalingSettings),
-    containerInstances: Schema.Array(ContainerInstance),
-    containerTemplates: Schema.Array(ContainerTemplate),
-    displayEndpoint: Schema.optional(DisplayEndpoint),
     id: Schema.String,
     name: Schema.String,
-    networkSettings: Schema.optional(NetworkLimits),
-    regionSettings: RegionSettings,
-    repositorySettings: Schema.optional(RepositorySettings),
-    runtimeType: ApplicationRuntimeType,
+    displayEndpoint: Schema.optional(DisplayEndpoint),
     status: ApplicationStatus,
-    terminationGracePeriodSeconds: Schema.optional(Schema.Int),
-    volumes: Schema.Array(VolumeTemplate)
+    runtimeType: ApplicationRuntimeType,
+    regionSettings: RegionSettings,
+    containerTemplates: Schema.Array(ContainerTemplate),
+    containerInstances: Schema.Array(ContainerInstance),
+    volumes: Schema.Array(VolumeTemplate),
+    autoScaling: Schema.optional(AutoscalingSettings),
+    networkSettings: Schema.optional(NetworkLimits),
+    repositorySettings: Schema.optional(RepositorySettings),
+    terminationGracePeriodSeconds: Schema.optional(Schema.Int)
   });
 
 export type Application = typeof Application.Type;
@@ -399,9 +399,9 @@ export const EnvironmentVariableSuggestionSource = Schema.Literals(["image", "do
 export type EnvironmentVariableSuggestionSource = typeof EnvironmentVariableSuggestionSource.Type;
 
 export const EnvironmentVariableSuggestion = Schema.Struct({
+    name: Schema.optional(Schema.String),
     defaultValue: Schema.optional(Schema.NullOr(Schema.String)),
     description: Schema.optional(Schema.NullOr(Schema.String)),
-    name: Schema.optional(Schema.String),
     required: Schema.optional(Schema.Boolean),
     source: Schema.optional(EnvironmentVariableSuggestionSource)
   });
@@ -416,18 +416,18 @@ export const VolumeSuggestion = Schema.Struct({
 export type VolumeSuggestion = typeof VolumeSuggestion.Type;
 
 export const ContainerConfigSuggestions = Schema.Struct({
-    appName: Schema.optional(Schema.NullOr(Schema.String)),
-    description: Schema.optional(Schema.NullOr(Schema.String)),
-    digest: Schema.optional(Schema.NullOr(Schema.String)),
-    documentationPending: Schema.optional(Schema.Boolean),
-    documentationUrl: Schema.optional(Schema.NullOr(Schema.String)),
     endpointSuggestions: Schema.optional(Schema.Array(EndpointRequest)),
     environmentVariablesSuggestions: Schema.optional(Schema.Array(EnvironmentVariableSuggestion)),
-    instructions: Schema.optional(Schema.NullOr(Schema.String)),
+    volumeSuggestions: Schema.optional(Schema.Array(VolumeSuggestion)),
     probeSuggestions: Schema.optional(ContainerProbes),
+    digest: Schema.optional(Schema.NullOr(Schema.String)),
+    appName: Schema.optional(Schema.NullOr(Schema.String)),
+    description: Schema.optional(Schema.NullOr(Schema.String)),
+    instructions: Schema.optional(Schema.NullOr(Schema.String)),
+    documentationPending: Schema.optional(Schema.Boolean),
     registryUrl: Schema.optional(Schema.NullOr(Schema.String)),
     sourceUrl: Schema.optional(Schema.NullOr(Schema.String)),
-    volumeSuggestions: Schema.optional(Schema.Array(VolumeSuggestion))
+    documentationUrl: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ContainerConfigSuggestions = typeof ContainerConfigSuggestions.Type;
@@ -446,26 +446,26 @@ export const ContainerImageTag = Schema.Struct({
 export type ContainerImageTag = typeof ContainerImageTag.Type;
 
 export const ContainerRegistry = Schema.Struct({
-    accountId: Schema.optional(Schema.NullOr(Schema.String)),
-    createdAt: Schema.optional(Schema.DateFromString),
-    displayName: Schema.optional(Schema.String),
-    firstPasswordSymbols: Schema.optional(Schema.NullOr(Schema.String)),
-    hostName: Schema.optional(Schema.String),
     id: Schema.optional(Schema.Int),
-    isPlatformManaged: Schema.optional(Schema.Boolean),
-    isPublic: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    lastPasswordSymbols: Schema.optional(Schema.NullOr(Schema.String)),
-    lastUpdatedAt: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-    namespaceId: Schema.optional(Schema.String),
+    accountId: Schema.optional(Schema.NullOr(Schema.String)),
     userId: Schema.optional(Schema.NullOr(Schema.String)),
-    userName: Schema.optional(Schema.NullOr(Schema.String))
+    namespaceId: Schema.optional(Schema.String),
+    displayName: Schema.optional(Schema.String),
+    hostName: Schema.optional(Schema.String),
+    userName: Schema.optional(Schema.NullOr(Schema.String)),
+    firstPasswordSymbols: Schema.optional(Schema.NullOr(Schema.String)),
+    lastPasswordSymbols: Schema.optional(Schema.NullOr(Schema.String)),
+    createdAt: Schema.optional(Schema.DateFromString),
+    isPublic: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    isPlatformManaged: Schema.optional(Schema.Boolean),
+    lastUpdatedAt: Schema.optional(Schema.NullOr(Schema.DateFromString))
   });
 
 export type ContainerRegistry = typeof ContainerRegistry.Type;
 
 export const Credentials = Schema.Struct({
-    password: Schema.String,
-    userName: Schema.String
+    userName: Schema.String,
+    password: Schema.String
   });
 
 export type Credentials = typeof Credentials.Type;
@@ -476,9 +476,9 @@ export type RegistryType = typeof RegistryType.Type;
 
 export const ContainerRegistryRequest = Schema.Struct({
     displayName: Schema.String,
+    type: Schema.optional(RegistryType),
     hostName: Schema.optional(Schema.NullOr(Schema.String)),
-    passwordCredentials: Schema.optional(Credentials),
-    type: Schema.optional(RegistryType)
+    passwordCredentials: Schema.optional(Credentials)
   });
 
 export type ContainerRegistryRequest = typeof ContainerRegistryRequest.Type;
@@ -489,12 +489,12 @@ export type ContainerStatus = typeof ContainerStatus.Type;
 
 export const CreateLogForwardingRequest = Schema.StructWithRest(Schema.Struct({
     app: Schema.String,
-    enabled: Schema.Boolean,
+    type: Schema.Literals(["SyslogUdp", "SyslogTcp"]),
     endpoint: Schema.String,
-    format: Schema.Literals(["SyslogRfc3164", "SyslogRfc5424"]),
     port: Schema.Int,
     token: Schema.optional(Schema.String),
-    type: Schema.Literals(["SyslogUdp", "SyslogTcp"])
+    format: Schema.Literals(["SyslogRfc3164", "SyslogRfc5424"]),
+    enabled: Schema.Boolean
   }), [Schema.Record(Schema.String, Schema.Unknown)]);
 
 export type CreateLogForwardingRequest = typeof CreateLogForwardingRequest.Type;
@@ -537,18 +537,18 @@ export const DoubleStatusIndicator = Schema.Struct({
 export type DoubleStatusIndicator = typeof DoubleStatusIndicator.Type;
 
 export const EndpointListItem = Schema.Struct({
-    containerId: Schema.String,
-    containerName: Schema.String,
-    displayName: Schema.String,
     id: Schema.String,
-    internalIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
-    isSslEnabled: Schema.Boolean,
-    portMappings: Schema.Array(EndpointPortMapping),
+    displayName: Schema.String,
     publicHost: Schema.String,
-    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
+    type: EndpointType,
+    isSslEnabled: Schema.Boolean,
     pullZoneId: Schema.String,
+    portMappings: Schema.Array(EndpointPortMapping),
+    containerName: Schema.String,
+    containerId: Schema.String,
     stickySessions: Schema.optional(EndpointStickySession),
-    type: EndpointType
+    internalIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
+    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp)))
   });
 
 export type EndpointListItem = typeof EndpointListItem.Type;
@@ -561,12 +561,12 @@ export const ValidationError = Schema.Struct({
 export type ValidationError = typeof ValidationError.Type;
 
 export const ErrorDetails = Schema.Struct({
-    detail: Schema.optional(Schema.NullOr(Schema.String)),
-    errors: Schema.optional(Schema.NullOr(Schema.Array(ValidationError))),
-    id: Schema.optional(Schema.NullOr(Schema.String)),
-    instance: Schema.optional(Schema.NullOr(Schema.String)),
+    title: Schema.optional(Schema.String),
     status: Schema.optional(Schema.Int),
-    title: Schema.optional(Schema.String)
+    detail: Schema.optional(Schema.NullOr(Schema.String)),
+    instance: Schema.optional(Schema.NullOr(Schema.String)),
+    errors: Schema.optional(Schema.NullOr(Schema.Array(ValidationError))),
+    id: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ErrorDetails = typeof ErrorDetails.Type;
@@ -576,9 +576,9 @@ export const FindContainerImageRegistryStatus = Schema.Literals(["found", "notFo
 export type FindContainerImageRegistryStatus = typeof FindContainerImageRegistryStatus.Type;
 
 export const FindContainerImageRegistryResult = Schema.Struct({
-    message: Schema.optional(Schema.NullOr(Schema.String)),
     registryId: Schema.String,
-    status: FindContainerImageRegistryStatus
+    status: FindContainerImageRegistryStatus,
+    message: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type FindContainerImageRegistryResult = typeof FindContainerImageRegistryResult.Type;
@@ -591,17 +591,17 @@ export const FindContainerImageRequest = Schema.Struct({
 export type FindContainerImageRequest = typeof FindContainerImageRequest.Type;
 
 export const SuggestedContainerImage = Schema.Struct({
-    imageName: Schema.String,
+    registryId: Schema.String,
     imageNamespace: Schema.String,
-    registryId: Schema.String
+    imageName: Schema.String
   });
 
 export type SuggestedContainerImage = typeof SuggestedContainerImage.Type;
 
 export const SuggestedContainerImageTags = Schema.Struct({
-    imageName: Schema.String,
-    imageNamespace: Schema.String,
     registryId: Schema.String,
+    imageNamespace: Schema.String,
+    imageName: Schema.String,
     tags: Schema.Array(Schema.String)
   });
 
@@ -615,13 +615,13 @@ export const FindContainerImageSuggestions = Schema.Struct({
 export type FindContainerImageSuggestions = typeof FindContainerImageSuggestions.Type;
 
 export const FoundContainerImage = Schema.Struct({
-    imageDigest: Schema.String,
-    imageName: Schema.String,
     imageNamespace: Schema.String,
-    imageTag: Schema.String,
-    isPublic: Schema.Boolean,
+    imageName: Schema.String,
+    registryId: Schema.String,
     registryHostname: Schema.String,
-    registryId: Schema.String
+    isPublic: Schema.Boolean,
+    imageTag: Schema.String,
+    imageDigest: Schema.String
   });
 
 export type FoundContainerImage = typeof FoundContainerImage.Type;
@@ -633,9 +633,9 @@ export const ListMeta = Schema.Struct({
 export type ListMeta = typeof ListMeta.Type;
 
 export const FindContainerImageResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(FoundContainerImage)),
     meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     registries: Schema.optional(Schema.Array(FindContainerImageRegistryResult)),
     suggestions: Schema.optional(FindContainerImageSuggestions)
   });
@@ -643,18 +643,18 @@ export const FindContainerImageResponse = Schema.Struct({
 export type FindContainerImageResponse = typeof FindContainerImageResponse.Type;
 
 export const GetContainerConfigSuggestionsRequest = Schema.Struct({
+    registryId: Schema.String,
     imageName: Schema.String,
     imageNamespace: Schema.String,
-    registryId: Schema.String,
     tag: Schema.String
   });
 
 export type GetContainerConfigSuggestionsRequest = typeof GetContainerConfigSuggestionsRequest.Type;
 
 export const GetContainerImageDigestByTagRequest = Schema.Struct({
+    registryId: Schema.String,
     imageName: Schema.String,
     imageNamespace: Schema.String,
-    registryId: Schema.String,
     tag: Schema.String
   });
 
@@ -668,10 +668,10 @@ export const ImageConfig = Schema.Struct({
 export type ImageConfig = typeof ImageConfig.Type;
 
 export const ImageTagInfo = Schema.Struct({
-    digest: Schema.optional(Schema.String),
-    image: Schema.optional(Schema.String),
     imageNamespace: Schema.optional(Schema.String),
-    tag: Schema.optional(Schema.String)
+    image: Schema.optional(Schema.String),
+    tag: Schema.optional(Schema.String),
+    digest: Schema.optional(Schema.String)
   });
 
 export type ImageTagInfo = typeof ImageTagInfo.Type;
@@ -684,44 +684,44 @@ export const Int32StatusIndicator = Schema.Struct({
 export type Int32StatusIndicator = typeof Int32StatusIndicator.Type;
 
 export const ListApplicationsResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(AppListItem)),
-    meta: Schema.optional(ListMeta)
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListApplicationsResponse = typeof ListApplicationsResponse.Type;
 
 export const ListContainerImageExposedPortsRequest = Schema.Struct({
+    registryId: Schema.String,
     imageName: Schema.String,
     imageNamespace: Schema.String,
-    registryId: Schema.String,
     tag: Schema.String
   });
 
 export type ListContainerImageExposedPortsRequest = typeof ListContainerImageExposedPortsRequest.Type;
 
 export const ListContainerImageTagsPageRequest = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
+    registryId: Schema.String,
     imageName: Schema.String,
     imageNamespace: Schema.String,
     limit: Schema.optional(Schema.Int),
-    registryId: Schema.String
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListContainerImageTagsPageRequest = typeof ListContainerImageTagsPageRequest.Type;
 
 export const ListContainerImageTagsPageResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(ContainerImageTag)),
-    meta: Schema.optional(ListMeta)
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListContainerImageTagsPageResponse = typeof ListContainerImageTagsPageResponse.Type;
 
 export const ListContainerImageTagsRequest = Schema.Struct({
+    registryId: Schema.String,
     imageName: Schema.String,
-    imageNamespace: Schema.String,
-    registryId: Schema.String
+    imageNamespace: Schema.String
   });
 
 export type ListContainerImageTagsRequest = typeof ListContainerImageTagsRequest.Type;
@@ -733,32 +733,32 @@ export const ListContainerImagesRequest = Schema.Struct({
 export type ListContainerImagesRequest = typeof ListContainerImagesRequest.Type;
 
 export const ListContainerRegistriesResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(ContainerRegistry)),
-    meta: Schema.optional(ListMeta)
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListContainerRegistriesResponse = typeof ListContainerRegistriesResponse.Type;
 
 export const ListEndpointsResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(EndpointListItem)),
-    meta: Schema.optional(ListMeta)
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListEndpointsResponse = typeof ListEndpointsResponse.Type;
 
 export const LogForwardingConfiguration = Schema.StructWithRest(Schema.Struct({
-    app: Schema.optional(Schema.String),
-    createdAt: Schema.optional(Schema.DateFromString),
-    enabled: Schema.optional(Schema.Boolean),
-    endpoint: Schema.optional(Schema.String),
-    format: Schema.optional(Schema.Literals(["SyslogRfc3164", "SyslogRfc5424"])),
     id: Schema.optional(Schema.String),
-    port: Schema.optional(Schema.Int),
+    app: Schema.optional(Schema.String),
     productId: Schema.optional(Schema.String),
+    type: Schema.optional(Schema.Literals(["SyslogUdp", "SyslogTcp"])),
+    endpoint: Schema.optional(Schema.String),
+    port: Schema.optional(Schema.Int),
+    createdAt: Schema.optional(Schema.DateFromString),
     token: Schema.optional(Schema.String),
-    type: Schema.optional(Schema.Literals(["SyslogUdp", "SyslogTcp"]))
+    format: Schema.optional(Schema.Literals(["SyslogRfc3164", "SyslogRfc5424"])),
+    enabled: Schema.optional(Schema.Boolean)
   }), [Schema.Record(Schema.String, Schema.Unknown)]);
 
 export type LogForwardingConfiguration = typeof LogForwardingConfiguration.Type;
@@ -770,35 +770,35 @@ export const ListLogForwardingResponse = Schema.StructWithRest(Schema.Struct({
 export type ListLogForwardingResponse = typeof ListLogForwardingResponse.Type;
 
 export const ListNodesResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(Schema.String)),
-    meta: Schema.optional(ListMeta)
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListNodesResponse = typeof ListNodesResponse.Type;
 
 export const Region = Schema.Struct({
-    gpuTypes: Schema.optional(Schema.Array(Schema.String)),
+    id: Schema.optional(Schema.String),
+    name: Schema.optional(Schema.String),
     group: Schema.optional(Schema.String),
     hasAnycastSupport: Schema.optional(Schema.Boolean),
     hasCapacity: Schema.optional(Schema.Boolean),
-    id: Schema.optional(Schema.String),
-    name: Schema.optional(Schema.String)
+    gpuTypes: Schema.optional(Schema.Array(Schema.String))
   });
 
 export type Region = typeof Region.Type;
 
 export const ListRegionsResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(Region)),
-    meta: Schema.optional(ListMeta)
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type ListRegionsResponse = typeof ListRegionsResponse.Type;
 
 export const ListVolumesSummary = Schema.Struct({
-    totalContainers: Schema.optional(Schema.Int),
     totalPods: Schema.optional(Schema.Int),
+    totalContainers: Schema.optional(Schema.Int),
     totalStorage: Schema.optional(Schema.Number)
   });
 
@@ -809,35 +809,44 @@ export const VolumeStatus = Schema.Literals(["unknown", "attached", "detached", 
 export type VolumeStatus = typeof VolumeStatus.Type;
 
 export const VolumeInstance = Schema.Struct({
-    attachedContainers: Schema.optional(Schema.Array(Schema.String)),
-    attachedPods: Schema.optional(Schema.Array(Schema.String)),
     id: Schema.optional(Schema.String),
+    attachedPods: Schema.optional(Schema.Array(Schema.String)),
+    attachedContainers: Schema.optional(Schema.Array(Schema.String)),
     region: Schema.optional(Schema.String),
-    set: Schema.optional(Schema.String),
-    size: Schema.optional(Schema.Number),
     status: Schema.optional(VolumeStatus),
-    usage: Schema.optional(Schema.Number)
+    size: Schema.optional(Schema.Number),
+    usage: Schema.optional(Schema.Number),
+    set: Schema.optional(Schema.String)
   });
 
 export type VolumeInstance = typeof VolumeInstance.Type;
 
+export const VolumeMountInList = Schema.Struct({
+    containerId: Schema.optional(Schema.String),
+    containerName: Schema.optional(Schema.String),
+    mountPath: Schema.optional(Schema.String)
+  });
+
+export type VolumeMountInList = typeof VolumeMountInList.Type;
+
 export const VolumeInList = Schema.Struct({
+    name: Schema.optional(Schema.String),
+    id: Schema.optional(Schema.String),
+    size: Schema.optional(Schema.Number),
+    totalUsage: Schema.optional(Schema.Number),
+    totalInstancesCount: Schema.optional(Schema.Int),
     attachedInstancesCount: Schema.optional(Schema.Int),
     containersCount: Schema.optional(Schema.Int),
-    id: Schema.optional(Schema.String),
-    name: Schema.optional(Schema.String),
-    size: Schema.optional(Schema.Number),
-    totalInstancesCount: Schema.optional(Schema.Int),
-    totalUsage: Schema.optional(Schema.Number),
-    volumeInstances: Schema.optional(Schema.Array(VolumeInstance))
+    volumeInstances: Schema.optional(Schema.Array(VolumeInstance)),
+    mounts: Schema.optional(Schema.Array(VolumeMountInList))
   });
 
 export type VolumeInList = typeof VolumeInList.Type;
 
 export const ListVolumesResponse = Schema.Struct({
-    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     items: Schema.optional(Schema.Array(VolumeInList)),
     meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String)),
     summary: Schema.optional(ListVolumesSummary)
   });
 
@@ -851,32 +860,32 @@ export type OptimalBaseRegionResponse = typeof OptimalBaseRegionResponse.Type;
 
 export const OverviewLimits = Schema.Struct({
     cpuCores: Schema.optional(Schema.NullOr(Schema.Number)),
-    outboundBandwidthBytesPerSecond: Schema.optional(Schema.NullOr(Schema.Number)),
-    ramBytes: Schema.optional(Schema.NullOr(Schema.Number))
+    ramBytes: Schema.optional(Schema.NullOr(Schema.Number)),
+    outboundBandwidthBytesPerSecond: Schema.optional(Schema.NullOr(Schema.Number))
   });
 
 export type OverviewLimits = typeof OverviewLimits.Type;
 
 export const OverviewContainer = Schema.Struct({
-    cpuUsage: Schema.optional(Schema.Number),
-    exitCode: Schema.optional(Schema.NullOr(Schema.Int)),
     id: Schema.optional(Schema.String),
-    image: Schema.optional(Schema.NullOr(Schema.String)),
-    imageDisplay: Schema.optional(Schema.NullOr(Schema.String)),
-    message: Schema.optional(Schema.String),
     name: Schema.optional(Schema.String),
-    numberOfRestarts: Schema.optional(Schema.NullOr(Schema.Int)),
+    cpuUsage: Schema.optional(Schema.Number),
     ramUsage: Schema.optional(Schema.Number),
     reason: Schema.optional(Schema.String),
-    status: Schema.optional(ContainerStatus)
+    message: Schema.optional(Schema.String),
+    status: Schema.optional(ContainerStatus),
+    image: Schema.optional(Schema.NullOr(Schema.String)),
+    imageDisplay: Schema.optional(Schema.NullOr(Schema.String)),
+    numberOfRestarts: Schema.optional(Schema.NullOr(Schema.Int)),
+    exitCode: Schema.optional(Schema.NullOr(Schema.Int))
   });
 
 export type OverviewContainer = typeof OverviewContainer.Type;
 
 export const OverviewPodVolume = Schema.Struct({
     id: Schema.optional(Schema.String),
-    sizeBytes: Schema.optional(Schema.Number),
-    usageBytes: Schema.optional(Schema.Number)
+    usageBytes: Schema.optional(Schema.Number),
+    sizeBytes: Schema.optional(Schema.Number)
   });
 
 export type OverviewPodVolume = typeof OverviewPodVolume.Type;
@@ -886,88 +895,88 @@ export const PodStatus = Schema.Literals(["notScheduled", "scheduled", "ready", 
 export type PodStatus = typeof PodStatus.Type;
 
 export const OverviewPod = Schema.Struct({
-    containers: Schema.optional(Schema.Array(OverviewContainer)),
-    cpuUsage: Schema.optional(Schema.Number),
-    cpuUsageCores: Schema.optional(Schema.NullOr(Schema.Number)),
-    ephemeralStorageLimitBytes: Schema.optional(Schema.NullOr(Schema.Int)),
-    ephemeralStorageUsageBytes: Schema.optional(Schema.NullOr(Schema.Int)),
-    ephemeralStorageUsageRatio: Schema.optional(Schema.NullOr(Schema.Number)),
-    lastHeartBeat: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-    message: Schema.optional(Schema.NullOr(Schema.String)),
     name: Schema.optional(Schema.String),
-    outboundBandwidthBytesPerSecond: Schema.optional(Schema.NullOr(Schema.Number)),
+    status: Schema.optional(PodStatus),
+    lastHeartBeat: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+    outboundTrafficChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.NullOr(Schema.Int)))),
+    cpuUsage: Schema.optional(Schema.Number),
+    ramUsage: Schema.optional(Schema.Number),
+    containers: Schema.optional(Schema.Array(OverviewContainer)),
+    message: Schema.optional(Schema.NullOr(Schema.String)),
+    volumesUtilizationPercentage: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    ephemeralStorageUsageBytes: Schema.optional(Schema.NullOr(Schema.Int)),
+    ephemeralStorageLimitBytes: Schema.optional(Schema.NullOr(Schema.Int)),
+    ephemeralStorageUsageRatio: Schema.optional(Schema.NullOr(Schema.Number)),
     outboundConnectionsLimit: Schema.optional(Schema.NullOr(Schema.Int)),
     outboundConnectionsRejectedDiff: Schema.optional(Schema.NullOr(Schema.Int)),
-    outboundTrafficChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.NullOr(Schema.Int)))),
-    ramUsage: Schema.optional(Schema.Number),
+    cpuUsageCores: Schema.optional(Schema.NullOr(Schema.Number)),
     ramUsageBytes: Schema.optional(Schema.NullOr(Schema.Number)),
-    status: Schema.optional(PodStatus),
-    volumes: Schema.optional(Schema.NullOr(Schema.Array(OverviewPodVolume))),
-    volumesUtilizationPercentage: Schema.optional(Schema.Record(Schema.String, Schema.Number))
+    outboundBandwidthBytesPerSecond: Schema.optional(Schema.NullOr(Schema.Number)),
+    volumes: Schema.optional(Schema.NullOr(Schema.Array(OverviewPodVolume)))
   });
 
 export type OverviewPod = typeof OverviewPod.Type;
 
 export const OverviewRegion = Schema.Struct({
-    anycastTraffic: Schema.optional(Schema.Number),
+    region: Schema.optional(Schema.String),
+    isRequired: Schema.optional(Schema.Boolean),
+    instances: Schema.optional(Schema.Int),
+    status: Schema.optional(DeploymentStatus),
     averageCPU: Schema.optional(Schema.Number),
     averageRAM: Schema.optional(Schema.Number),
     averageVolumesUsagePercentage: Schema.optional(Schema.Number),
-    instances: Schema.optional(Schema.Int),
-    isRequired: Schema.optional(Schema.Boolean),
-    pods: Schema.optional(Schema.Array(OverviewPod)),
-    region: Schema.optional(Schema.String),
     requests: Schema.optional(Schema.Number),
-    status: Schema.optional(DeploymentStatus)
+    anycastTraffic: Schema.optional(Schema.Number),
+    pods: Schema.optional(Schema.Array(OverviewPod))
   });
 
 export type OverviewRegion = typeof OverviewRegion.Type;
 
 export const Overview = Schema.Struct({
-    activeInstances: Schema.optional(Int32StatusIndicator),
+    targetLatency: Schema.optional(DoubleStatusIndicator),
+    currentLatency: Schema.optional(DoubleStatusIndicator),
     activeRegions: Schema.optional(Int32StatusIndicator),
+    activeInstances: Schema.optional(Int32StatusIndicator),
+    desiredInstances: Schema.optional(Schema.Int),
+    status: Schema.optional(ApplicationStatus),
     averageCPU: Schema.optional(DoubleStatusIndicator),
-    averageLatency: Schema.optional(Schema.Number),
     averageRAM: Schema.optional(DoubleStatusIndicator),
     averageVolumesUsage: Schema.optional(DoubleStatusIndicator),
-    currentLatency: Schema.optional(DoubleStatusIndicator),
-    desiredInstances: Schema.optional(Schema.Int),
-    latencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    limits: Schema.optional(OverviewLimits),
-    monthlyCost: Schema.optional(Schema.Number),
     regions: Schema.optional(Schema.Array(OverviewRegion)),
-    status: Schema.optional(ApplicationStatus),
-    targetLatency: Schema.optional(DoubleStatusIndicator),
-    totalVolumeSizeInGb: Schema.optional(Schema.Number)
+    averageLatency: Schema.optional(Schema.Number),
+    totalVolumeSizeInGb: Schema.optional(Schema.Number),
+    monthlyCost: Schema.optional(Schema.Number),
+    latencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    limits: Schema.optional(OverviewLimits)
   });
 
 export type Overview = typeof Overview.Type;
 
 export const PatchApplicationRequest = Schema.Struct({
-    autoScaling: Schema.optional(AutoscalingSettings),
-    containerTemplates: Schema.optional(Schema.NullOr(Schema.Array(ContainerRequest))),
-    gpu: Schema.optional(GpuConfig),
     name: Schema.optional(Schema.NullOr(Schema.String)),
-    regionSettings: Schema.optional(UpdateRegionSettingsRequest),
     runtimeType: Schema.optional(ApplicationRuntimeType),
-    volumes: Schema.optional(Schema.NullOr(Schema.Array(VolumeRequest)))
+    autoScaling: Schema.optional(AutoscalingSettings),
+    regionSettings: Schema.optional(UpdateRegionSettingsRequest),
+    containerTemplates: Schema.optional(Schema.NullOr(Schema.Array(ContainerRequest))),
+    volumes: Schema.optional(Schema.NullOr(Schema.Array(VolumeRequest))),
+    gpu: Schema.optional(GpuConfig)
   });
 
 export type PatchApplicationRequest = typeof PatchApplicationRequest.Type;
 
 export const PatchContainerRequest = Schema.Struct({
-    endpoints: Schema.optional(Schema.NullOr(Schema.Array(EndpointRequest))),
-    entryPoint: Schema.optional(ContainerEntryPoint),
-    environmentVariables: Schema.optional(Schema.NullOr(Schema.Array(EnvironmentVariable))),
+    name: Schema.optional(Schema.NullOr(Schema.String)),
     image: Schema.optional(Schema.NullOr(Schema.String)),
-    imageDigest: Schema.optional(Schema.NullOr(Schema.String)),
     imageName: Schema.optional(Schema.NullOr(Schema.String)),
     imageNamespace: Schema.optional(Schema.NullOr(Schema.String)),
-    imagePullPolicy: Schema.optional(ImagePullPolicy),
-    imageRegistryId: Schema.optional(Schema.NullOr(Schema.String)),
     imageTag: Schema.optional(Schema.NullOr(Schema.String)),
-    name: Schema.optional(Schema.NullOr(Schema.String)),
+    imageDigest: Schema.optional(Schema.NullOr(Schema.String)),
+    imageRegistryId: Schema.optional(Schema.NullOr(Schema.String)),
+    imagePullPolicy: Schema.optional(ImagePullPolicy),
+    entryPoint: Schema.optional(ContainerEntryPoint),
     probes: Schema.optional(ContainerProbes),
+    environmentVariables: Schema.optional(Schema.NullOr(Schema.Array(EnvironmentVariable))),
+    endpoints: Schema.optional(Schema.NullOr(Schema.Array(EndpointRequest))),
     volumeMounts: Schema.optional(Schema.NullOr(Schema.Array(VolumeMountRequest)))
   });
 
@@ -981,11 +990,11 @@ export const PatchVolumeRequest = Schema.Struct({
 export type PatchVolumeRequest = typeof PatchVolumeRequest.Type;
 
 export const ProblemDetails = Schema.StructWithRest(Schema.Struct({
-    detail: Schema.optional(Schema.NullOr(Schema.String)),
-    instance: Schema.optional(Schema.NullOr(Schema.String)),
-    status: Schema.optional(Schema.NullOr(Schema.Int)),
+    type: Schema.optional(Schema.NullOr(Schema.String)),
     title: Schema.optional(Schema.NullOr(Schema.String)),
-    type: Schema.optional(Schema.NullOr(Schema.String))
+    status: Schema.optional(Schema.NullOr(Schema.Int)),
+    detail: Schema.optional(Schema.NullOr(Schema.String)),
+    instance: Schema.optional(Schema.NullOr(Schema.String))
   }), [Schema.Record(Schema.String, Schema.Unknown)]);
 
 export type ProblemDetails = typeof ProblemDetails.Type;
@@ -995,8 +1004,8 @@ export const RemoveContainerRegistryResponseStatus = Schema.Literals(["notFound"
 export type RemoveContainerRegistryResponseStatus = typeof RemoveContainerRegistryResponseStatus.Type;
 
 export const RemoveContainerRegistryResult = Schema.Struct({
-    applications: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    status: Schema.optional(RemoveContainerRegistryResponseStatus)
+    status: Schema.optional(RemoveContainerRegistryResponseStatus),
+    applications: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
   });
 
 export type RemoveContainerRegistryResult = typeof RemoveContainerRegistryResult.Type;
@@ -1006,8 +1015,8 @@ export const SavedContainerRegistryStatus = Schema.Literals(["saved", "secretsVa
 export type SavedContainerRegistryStatus = typeof SavedContainerRegistryStatus.Type;
 
 export const SaveContainerRegistryResult = Schema.Struct({
-    error: Schema.optional(Schema.NullOr(Schema.String)),
     id: Schema.optional(Schema.NullOr(Schema.Int)),
+    error: Schema.optional(Schema.NullOr(Schema.String)),
     status: Schema.optional(SavedContainerRegistryStatus)
   });
 
@@ -1020,84 +1029,104 @@ export const SaveEndpointResponse = Schema.Struct({
 export type SaveEndpointResponse = typeof SaveEndpointResponse.Type;
 
 export const SearchPublicContainerImagesRequest = Schema.Struct({
-    page: Schema.optional(Schema.Int),
-    prefix: Schema.String,
     registryId: Schema.String,
-    size: Schema.optional(Schema.Int)
+    prefix: Schema.String,
+    size: Schema.optional(Schema.Int),
+    page: Schema.optional(Schema.Int)
   });
 
 export type SearchPublicContainerImagesRequest = typeof SearchPublicContainerImagesRequest.Type;
 
+export const SetVolumeMountRequest = Schema.Struct({
+    containerId: Schema.String,
+    mountPath: Schema.String
+  });
+
+export type SetVolumeMountRequest = typeof SetVolumeMountRequest.Type;
+
+export const SetVolumeMountsRequest = Schema.Struct({
+    mounts: Schema.Array(SetVolumeMountRequest)
+  });
+
+export type SetVolumeMountsRequest = typeof SetVolumeMountsRequest.Type;
+
+export const SetVolumeMountsResponse = Schema.Struct({
+    name: Schema.optional(Schema.String),
+    mounts: Schema.optional(Schema.Array(VolumeMountInList))
+  });
+
+export type SetVolumeMountsResponse = typeof SetVolumeMountsResponse.Type;
+
 export const Statistics = Schema.Struct({
-    activeRegionsChart: Schema.optional(Schema.Record(Schema.String, Schema.NullOr(Schema.Int))),
-    cpuUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    instancesChart: Schema.optional(Schema.Record(Schema.String, Schema.NullOr(Schema.Int))),
-    latencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    ramUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
     targetLatencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    activeRegionsChart: Schema.optional(Schema.Record(Schema.String, Schema.NullOr(Schema.Int))),
+    latencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    instancesChart: Schema.optional(Schema.Record(Schema.String, Schema.NullOr(Schema.Int))),
+    cpuUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    ramUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
     trafficChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    volumesCapacityChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    volumesSplitCapacityChart: Schema.optional(Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Number))),
     volumesSplitUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Number))),
-    volumesUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Number))
+    volumesSplitCapacityChart: Schema.optional(Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Number))),
+    volumesUsageChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    volumesCapacityChart: Schema.optional(Schema.Record(Schema.String, Schema.Number))
   });
 
 export type Statistics = typeof Statistics.Type;
 
 export const StatisticsRegionalChart = Schema.Struct({
-    chart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    region: Schema.optional(Schema.String)
+    region: Schema.optional(Schema.String),
+    chart: Schema.optional(Schema.Record(Schema.String, Schema.Number))
   });
 
 export type StatisticsRegionalChart = typeof StatisticsRegionalChart.Type;
 
 export const StatisticsReleaseImage = Schema.Struct({
     container: Schema.optional(Schema.String),
-    digest: Schema.optional(Schema.String),
     image: Schema.optional(Schema.String),
-    tag: Schema.optional(Schema.String)
+    tag: Schema.optional(Schema.String),
+    digest: Schema.optional(Schema.String)
   });
 
 export type StatisticsReleaseImage = typeof StatisticsReleaseImage.Type;
 
 export const StatisticsRelease = Schema.Struct({
-    images: Schema.optional(Schema.Array(StatisticsReleaseImage)),
-    operationType: Schema.optional(Schema.String),
+    time: Schema.optional(Schema.DateFromString),
     region: Schema.optional(Schema.String),
+    operationType: Schema.optional(Schema.String),
     rolledBack: Schema.optional(Schema.Boolean),
-    time: Schema.optional(Schema.DateFromString)
+    images: Schema.optional(Schema.Array(StatisticsReleaseImage))
   });
 
 export type StatisticsRelease = typeof StatisticsRelease.Type;
 
 export const StatisticsVolumePod = Schema.Struct({
-    from: Schema.optional(Schema.DateFromString),
     podId: Schema.optional(Schema.String),
+    from: Schema.optional(Schema.DateFromString),
     to: Schema.optional(Schema.DateFromString)
   });
 
 export type StatisticsVolumePod = typeof StatisticsVolumePod.Type;
 
 export const StatisticsVolumeChart = Schema.Struct({
+    region: Schema.optional(Schema.String),
     chart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
-    pods: Schema.optional(Schema.Array(StatisticsVolumePod)),
-    region: Schema.optional(Schema.String)
+    pods: Schema.optional(Schema.Array(StatisticsVolumePod))
   });
 
 export type StatisticsVolumeChart = typeof StatisticsVolumeChart.Type;
 
 export const StatisticsCharts = Schema.Struct({
     activeRegionsChart: Schema.optional(Schema.Record(Schema.String, Schema.Int)),
-    cpuUsageSplitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
-    ephemeralStorageSplitLimitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
-    ephemeralStorageSplitUsageChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
     instancesChart: Schema.optional(Schema.Record(Schema.String, Schema.Int)),
     instancesSplitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
+    cpuUsageSplitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
     ramUsageSplitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
-    releases: Schema.optional(Schema.Array(StatisticsRelease)),
     trafficSplitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
+    ephemeralStorageSplitUsageChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
+    ephemeralStorageSplitLimitChart: Schema.optional(Schema.Record(Schema.String, StatisticsRegionalChart)),
+    volumesSplitUsageChart: Schema.optional(Schema.Record(Schema.String, StatisticsVolumeChart)),
     volumesSplitCapacityChart: Schema.optional(Schema.Record(Schema.String, StatisticsVolumeChart)),
-    volumesSplitUsageChart: Schema.optional(Schema.Record(Schema.String, StatisticsVolumeChart))
+    releases: Schema.optional(Schema.Array(StatisticsRelease))
   });
 
 export type StatisticsCharts = typeof StatisticsCharts.Type;
@@ -1112,22 +1141,22 @@ export type UpdateVolumeResponse = typeof UpdateVolumeResponse.Type;
 export const UsageSummary = Schema.Struct({
     averageLatency: Schema.optional(Schema.Number),
     currentLatency: Schema.optional(Schema.Number),
-    latencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    totalVolumeSizeInGb: Schema.optional(Schema.Number),
     monthlyCost: Schema.optional(Schema.Number),
-    status: Schema.optional(ApplicationStatus),
-    totalVolumeSizeInGb: Schema.optional(Schema.Number)
+    latencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
+    status: Schema.optional(ApplicationStatus)
   });
 
 export type UsageSummary = typeof UsageSummary.Type;
 
 export const UserLimits = Schema.Struct({
+    maxNumberOfApplications: Schema.optional(Schema.Int),
     existingNumberOfApplications: Schema.optional(Schema.Int),
+    maxNumberOfRegionsPerApplication: Schema.optional(Schema.NullOr(Schema.Int)),
     maxCpuMilliCoresPerPod: Schema.optional(Schema.NullOr(Schema.Int)),
     maxMemoryBytesPerPod: Schema.optional(Schema.NullOr(Schema.Int)),
-    maxNumberOfApplications: Schema.optional(Schema.Int),
-    maxNumberOfInstancesPerApplication: Schema.optional(Schema.NullOr(Schema.Int)),
     maxNumberOfInstancesPerRegion: Schema.optional(Schema.Int),
-    maxNumberOfRegionsPerApplication: Schema.optional(Schema.NullOr(Schema.Int)),
+    maxNumberOfInstancesPerApplication: Schema.optional(Schema.NullOr(Schema.Int)),
     maxNumberOfVolumesPerApplication: Schema.optional(Schema.Int),
     maxVolumeSize: Schema.optional(Schema.NullOr(Schema.Int))
   });

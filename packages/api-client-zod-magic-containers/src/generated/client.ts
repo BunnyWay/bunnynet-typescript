@@ -1785,6 +1785,47 @@ const deleteAllVolumeInstancesOperation: OperationDescriptor<typeof DeleteAllVol
     success: DeleteAllVolumeInstancesSuccessSchemas,
     error: DeleteAllVolumeInstancesErrorSchemas,
   };
+export const SetVolumeMountsInput = z.object({
+    path: z.object({
+      appId: z.string(),
+      volumeId: z.string()
+    }),
+    body: Schemas.SetVolumeMountsRequest
+  });
+
+export type SetVolumeMountsInput = z.infer<typeof SetVolumeMountsInput>;
+
+export const SetVolumeMountsResponseStatus200 = Schemas.SetVolumeMountsResponse;
+export const SetVolumeMountsResponseStatus400 = Schemas.ErrorDetails;
+export const SetVolumeMountsResponseStatus401 = Schemas.ProblemDetails;
+export const SetVolumeMountsResponseStatus404 = Schemas.ErrorDetails;
+export const SetVolumeMountsResponseStatus500 = Schemas.ErrorDetails;
+const SetVolumeMountsSuccessSchemas = {
+    "200": { schema: SetVolumeMountsResponseStatus200, kind: "json" },
+  } as const;
+const SetVolumeMountsErrorSchemas = {
+    "400": { schema: SetVolumeMountsResponseStatus400, kind: "json" },
+    "401": { schema: SetVolumeMountsResponseStatus401, kind: "json" },
+    "404": { schema: SetVolumeMountsResponseStatus404, kind: "json" },
+    "500": { schema: SetVolumeMountsResponseStatus500, kind: "json" },
+  } as const;
+
+export type SetVolumeMountsSuccess = ResponseUnion<typeof SetVolumeMountsSuccessSchemas>;
+export type SetVolumeMountsError = ResponseUnion<typeof SetVolumeMountsErrorSchemas>;
+export type SetVolumeMountsResponse = SetVolumeMountsSuccess | SetVolumeMountsError;
+export type SetVolumeMountsFailure = OperationFailure<typeof SetVolumeMountsErrorSchemas>;
+
+const setVolumeMountsOperation: OperationDescriptor<typeof SetVolumeMountsSuccessSchemas, typeof SetVolumeMountsErrorSchemas> = {
+    name: "setVolumeMounts",
+    method: "PUT",
+    path: "/apps/{appId}/volumes/{volumeId}/mounts",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: SetVolumeMountsInput,
+    contentType: "application/json",
+    success: SetVolumeMountsSuccessSchemas,
+    error: SetVolumeMountsErrorSchemas,
+  };
 export const ListVolumesInput = z.object({
     path: z.object({
       appId: z.string()
@@ -2121,6 +2162,7 @@ export interface BunnyMagicContainers {
   readonly updateApplicationRegionSettings: (input: UpdateApplicationRegionSettingsInput) => Promise<UpdateApplicationRegionSettingsSuccess>
   readonly updateVolume: (input: UpdateVolumeInput) => Promise<UpdateVolumeSuccess>
   readonly deleteAllVolumeInstances: (input: DeleteAllVolumeInstancesInput) => Promise<DeleteAllVolumeInstancesSuccess>
+  readonly setVolumeMounts: (input: SetVolumeMountsInput) => Promise<SetVolumeMountsSuccess>
   readonly listVolumes: (input: ListVolumesInput) => Promise<ListVolumesSuccess>
   readonly detachVolume: (input: DetachVolumeInput) => Promise<DetachVolumeSuccess>
   readonly deleteVolumeInstance: (input: DeleteVolumeInstanceInput) => Promise<DeleteVolumeInstanceSuccess>
@@ -2184,6 +2226,7 @@ export const createBunnyMagicContainers = (options: ClientOptions & { readonly a
     updateApplicationRegionSettings: (input) => executeOperation(ctx, updateApplicationRegionSettingsOperation, input),
     updateVolume: (input) => executeOperation(ctx, updateVolumeOperation, input),
     deleteAllVolumeInstances: (input) => executeOperation(ctx, deleteAllVolumeInstancesOperation, input),
+    setVolumeMounts: (input) => executeOperation(ctx, setVolumeMountsOperation, input),
     listVolumes: (input) => executeOperation(ctx, listVolumesOperation, input),
     detachVolume: (input) => executeOperation(ctx, detachVolumeOperation, input),
     deleteVolumeInstance: (input) => executeOperation(ctx, deleteVolumeInstanceOperation, input),

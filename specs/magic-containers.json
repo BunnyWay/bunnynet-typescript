@@ -2769,6 +2769,61 @@
         ],
         "type": "object"
       },
+      "SetVolumeMountRequest": {
+        "additionalProperties": false,
+        "description": "One container that mounts the volume",
+        "properties": {
+          "containerId": {
+            "description": "Id of the container template that mounts the volume.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "mountPath": {
+            "description": "Absolute path inside the container where the volume is mounted.",
+            "minLength": 1,
+            "pattern": "^/(?!.*//)(?!.*\\.\\.)(?!.*\\s)([a-zA-Z0-9._-]+/?)+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "containerId",
+          "mountPath"
+        ],
+        "type": "object"
+      },
+      "SetVolumeMountsRequest": {
+        "additionalProperties": false,
+        "description": "Set volume mounts request",
+        "properties": {
+          "mounts": {
+            "description": "Every container that mounts the volume, each at its own path. A container left out does not mount it\nany more, so an empty list detaches the volume from the application. The whole list is applied in one\napplication update, or nothing is when any mount is invalid.",
+            "items": {
+              "$ref": "#/components/schemas/SetVolumeMountRequest"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "mounts"
+        ],
+        "type": "object"
+      },
+      "SetVolumeMountsResponse": {
+        "additionalProperties": false,
+        "description": "Set volume mounts response",
+        "properties": {
+          "mounts": {
+            "items": {
+              "$ref": "#/components/schemas/VolumeMountInList"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Statistics": {
         "additionalProperties": false,
         "properties": {
@@ -3293,6 +3348,12 @@
           "id": {
             "type": "string"
           },
+          "mounts": {
+            "items": {
+              "$ref": "#/components/schemas/VolumeMountInList"
+            },
+            "type": "array"
+          },
           "name": {
             "type": "string"
           },
@@ -3354,6 +3415,22 @@
           "usage": {
             "format": "double",
             "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "VolumeMountInList": {
+        "additionalProperties": false,
+        "description": "Where the application's container templates mount the volume (the desired state). Empty once the\nvolume is detached, even while its instances are still attached to pods that have not rolled yet.",
+        "properties": {
+          "containerId": {
+            "type": "string"
+          },
+          "containerName": {
+            "type": "string"
+          },
+          "mountPath": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -3457,7 +3534,7 @@
     }
   },
   "info": {
-    "description": "Public API endpoints for user consumption. Release version: v1.11.2.1",
+    "description": "Public API endpoints for user consumption. Release version: v1.12.1.0",
     "title": "Public API",
     "version": "1.0"
   },
@@ -5872,7 +5949,7 @@
                 }
               }
             },
-            "description": "The volume is still attached to the application, or some volume instances are not detached."
+            "description": "Some volume instances are not detached yet or already being deleted, or a container still mounts the volume."
           },
           "401": {
             "content": {
@@ -6157,6 +6234,107 @@
           }
         },
         "summary": "Delete Volume Instance",
+        "tags": [
+          "Volumes"
+        ]
+      }
+    },
+    "/apps/{appId}/volumes/{volumeId}/mounts": {
+      "put": {
+        "description": "Sets every application container that mounts the volume and the path it is mounted at, in a single application update. Containers left out of the list stop mounting the volume; an empty list detaches it from the application.",
+        "operationId": "SetVolumeMounts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "my-data-volume",
+            "in": "path",
+            "name": "volumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVolumeMountsRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVolumeMountsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVolumeMountsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetVolumeMountsResponse"
+                }
+              }
+            },
+            "description": "Mounts were set; when they changed, the pods restart once with the new mounts."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "A container is unknown or listed twice, or its mount path is taken by another volume."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "User is unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Application or volume not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error."
+          }
+        },
+        "summary": "Set Volume Mounts",
         "tags": [
           "Volumes"
         ]
