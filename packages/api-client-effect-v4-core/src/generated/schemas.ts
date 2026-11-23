@@ -519,7 +519,7 @@ export const EncodingTier = Schema.Literals([0, 1]);
 
 export type EncodingTier = typeof EncodingTier.Type;
 
-export const ExecutionPhase = Schema.Literals([0, 1, 2]);
+export const ExecutionPhase = Schema.Literals([0, 1, 2, 3]);
 
 export type ExecutionPhase = typeof ExecutionPhase.Type;
 

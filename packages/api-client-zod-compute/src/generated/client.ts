@@ -510,13 +510,13 @@ export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = z.o
 export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = z.infer<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput>;
 
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schemas.EdgeScriptVariableModel;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = z.undefined();
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = z.unknown();
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = z.unknown();
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = z.unknown();
 const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas = {
     "200": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200, kind: "json" },
-    "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "json" },
+    "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "empty" },
   } as const;
 const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas = {
     "401": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401, kind: "empty" },

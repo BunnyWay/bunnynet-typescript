@@ -538,7 +538,7 @@ export const EncodingTier = z.literal([0, 1]);
 
 export type EncodingTier = z.infer<typeof EncodingTier>;
 
-export const ExecutionPhase = z.literal([0, 1, 2]);
+export const ExecutionPhase = z.literal([0, 1, 2, 3]);
 
 export type ExecutionPhase = z.infer<typeof ExecutionPhase>;
 

@@ -1,5 +1,5 @@
 {
-  "$comment": "Upstream defect: GET /billing/payment-request-invoice/{id}/pdf documents a 404 only, so the PDF the endpoint actually returns had no success response (a 2xx would fail as an unexpected status). Declares the 200 as the PDF's bytes. Delete this when the spec is fixed.",
+  "$comment": "Upstream defect: GET /billing/payment-request-invoice/{id}/pdf documents a 404 only, so the PDF the endpoint actually returns had no success response (a 2xx would fail as an unexpected status). Declares the 200 as the PDF's bytes. Second upstream defect: ExecutionPhase is declared as 0, 1 or 2, but live pull zones carry EdgeScriptExecutionPhase 3 (reported from production 2026-11-23), and the strict enum then rejected the whole pull zone. Adds 3 to the enum as BeforeCache, the name its maintainer gave it. Delete each part when the spec fixes it.",
   "paths": {
     "/billing/payment-request-invoice/{id}/pdf": {
       "get": {
@@ -13,6 +13,15 @@
             }
           }
         }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExecutionPhase": {
+        "description": "0 = Cache\n1 = Load Balancer\n2 = Pre-Cache\n3 = Before Cache",
+        "x-enumNames": ["Cache", "LoadBalancer", "PreCache", "BeforeCache"],
+        "enum": [0, 1, 2, 3]
       }
     }
   }

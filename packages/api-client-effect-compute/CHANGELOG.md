@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-compute
 
+## 1.2.202611231050
+
+**Breaking: the minor was raised.** The 204 of `upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable` (`PUT /compute/script/{id}/variables`, the variable already existed) is now declared without a body: its `value` is `undefined` instead of the variable. The spec documents a JSON body there, but the API sends none, so updating an existing variable failed (a `BunnyDecodeError` with Effect, a `BunnyRequestError` with Zod) although the request had succeeded. Corrected by `specs/patches/compute.json` until the spec is fixed; the 200 (the variable was created) still carries the variable.
+
 ## 1.1.202611172020
 
 Republished without a code change (restamped at 2026-11-17T20:20Z): the same generated code as the previous version.

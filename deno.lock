@@ -14,10 +14,10 @@
         "npm:@changesets/cli@^3.0.3",
         "npm:@effect/language-service@~0.87.5",
         "npm:@types/node@^22.15.0",
-        "npm:@vitest/coverage-v8@^5.1.0",
-        "npm:fast-check@^4.10.2",
+        "npm:@vitest/coverage-v8@^5.1.1",
+        "npm:fast-check@^4.10.3",
         "npm:typescript@^5.9.0",
-        "npm:vitest@^5.1.0"
+        "npm:vitest@^5.1.1"
       ]
     }
   }
