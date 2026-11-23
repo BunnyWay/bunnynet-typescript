@@ -1,5 +1,13 @@
 # @bunny.net/api-client-effect-v4-compute
 
+## 1.3.202611231408
+
+**Breaking: the minor was raised.** A `date-time` the API writes without a zone (`2026-11-18T10:00:00`) is now read as UTC. It was read in the machine's local zone, so every such date was off by that zone's offset; on a machine in UTC nothing changes. If you corrected these dates yourself, remove the correction. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.
+
+This version also carries the change of `1.2.202611231050`, which was not published on its own and is breaking too: the 204 of `upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable` (`PUT /compute/script/{id}/variables`, the variable already existed) is declared without a body, so its `value` is `undefined` instead of the variable. The API sends none, and updating an existing variable failed although the request had succeeded.
+
+The Effect 3 client, `@bunny.net/api-client-effect-compute`, now requires `effect` `^3.22.5`; it was `^3.21.3`. The Effect 4 and Zod clients keep their ranges.
+
 ## 1.2.202611231050
 
 **Breaking: the minor was raised.** The 204 of `upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable` (`PUT /compute/script/{id}/variables`, the variable already existed) is now declared without a body: its `value` is `undefined` instead of the variable. The spec documents a JSON body there, but the API sends none, so updating an existing variable failed (a `BunnyDecodeError` with Effect, a `BunnyRequestError` with Zod) although the request had succeeded. Corrected by `specs/patches/compute.json` until the spec is fixed; the 200 (the variable was created) still carries the variable.

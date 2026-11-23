@@ -1,5 +1,11 @@
 # @bunny.net/api-client-effect-v4-storage
 
+## 1.2.202611231408
+
+**Breaking: the minor was raised.** `DateCreated` and `LastChanged` of a listed object are now a `Date` instead of a `string`. The API writes them without a zone, and they are read as UTC. Code that passed the string to `new Date` keeps working and is now right. Code that appended `Z` or an offset to the string still compiles and gives a wrong date: remove it. A listing with a date that cannot be parsed now fails to decode. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.
+
+The Effect 3 client, `@bunny.net/api-client-effect-storage`, now requires `effect` `^3.22.5`; it was `^3.21.3`. The Effect 4 and Zod clients keep their ranges.
+
 ## 1.1.202611172020
 
 Republished without a code change (restamped at 2026-11-17T20:20Z): the same generated code as the previous version.
