@@ -203,7 +203,9 @@ from a machine user with the Write role, never an admin: the pull requests the
 workflows open (`specs/<name>/<date>`, `changeset-release/main`) trigger no CI
 with the default token, so without it the required checks never report and those
 PRs cannot merge. The manual way out of a stuck bot PR is to push to its branch
-with your own token.
+with your own token. A Dependabot PR that moves a peer range is a third such PR:
+`peer-ranges.yml` adds a changeset to it with the default token, by choice, so
+its head commit has no CI run.
 
 Two things worth knowing before your first release: the clients declare their
 runtime as a peer dependency, so a runtime major forces the clients to republish

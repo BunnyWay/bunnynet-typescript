@@ -1,0 +1,134 @@
+name: Peer range changeset
+
+# The peer ranges every package publishes are the catalogs of
+# pnpm-workspace.yaml, so a Dependabot bump of a catalog changes what consumers
+# must install without a word in any changelog. On such a pull request this
+# workflow adds the changesets for the hand-maintained packages that publish
+# the range (the runtimes and the umbrellas) and comments with the generated
+# clients that publish it too: their version is derived from specs.json, they
+# take no changeset, and their line is written by hand the next time they are
+# published. scripts/peer-ranges.ts decides both lists.
+#
+# Token: the default GITHUB_TOKEN, raised with `permissions:` (Dependabot's
+# runs get a read-only token otherwise, and no repository secret). The write
+# is split over two jobs so that no token here can both push and review: this
+# repository lets a workflow token approve a pull request, and a token with
+# contents and pull-requests write could push a commit, approve it and merge
+# it. `changeset` can push and cannot touch a pull request; `comment` can
+# comment and holds no checkout.
+#
+# What runs with the token that can push: scripts/peer-ranges.ts from the BASE
+# branch, which imports node: builtins only, reading the pull request's files
+# as data. Nothing from the pull request is executed and the workspace is not
+# installed, so no dependency Dependabot just bumped runs while the token can
+# write. The script refuses any name or range that is not one before it copies
+# it into a file.
+#
+# The commit this job adds gets no CI run: an event caused by GITHUB_TOKEN
+# starts no workflow, so the checks on the pull request stay those of
+# Dependabot's own commit, and re-running them tests that commit again, not the
+# new one. The added files are changesets only. Where main requires checks on
+# the head commit, push to the branch with your own token.
+#
+# `[dependabot skip]` in the commit message lets Dependabot keep rebasing the
+# pull request: its force-push drops the commit, and this workflow, started by
+# that push, adds it again. The job never runs on a push that is not
+# Dependabot's, whoever made it: the `if:` requires Dependabot as the actor.
+
+on:
+  pull_request:
+    paths:
+      - pnpm-workspace.yaml
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changeset:
+    name: Add the changesets
+    # A branch of this repository, opened and last pushed by Dependabot. This
+    # is not the boundary against a person with write access, who needs no
+    # trick; it is what limits the raised token to Dependabot's content.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      summary: ${{ steps.plan.outputs.summary }}
+    env:
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - name: Check out the base branch (the script)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      # The token stays in this checkout's git config: the push below needs it,
+      # and no step runs code from this directory.
+      - name: Check out the pull request (the files)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          path: head
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      # The summary is the script's own text around names and ranges it has
+      # checked; it leaves the job as an output, behind a random delimiter.
+      - name: Compare the catalogs and write the changesets
+        id: plan
+        run: |
+          node base/scripts/peer-ranges.ts \
+            --base base/pnpm-workspace.yaml \
+            --root head \
+            --summary "$RUNNER_TEMP/peer-ranges.md"
+          delimiter="summary-$(openssl rand -hex 16)"
+          {
+            echo "summary<<$delimiter"
+            cat "$RUNNER_TEMP/peer-ranges.md"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Commit the changesets to the pull request
+        working-directory: head
+        run: |
+          git add --intent-to-add .changeset
+          if git diff --quiet -- .changeset; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .changeset
+          git commit -m "chore(deps): add the changeset for the moved peer ranges" \
+            -m "[dependabot skip]"
+          git push origin "HEAD:refs/heads/$HEAD_REF"
+
+  comment:
+    name: Say which clients are left
+    needs: changeset
+    if: needs.changeset.outputs.summary != ''
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SUMMARY: ${{ needs.changeset.outputs.summary }}
+        run: |
+          printf '%s\n' "$SUMMARY" > "$RUNNER_TEMP/peer-ranges.md"
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --edit-last --create-if-none \
+            --body-file "$RUNNER_TEMP/peer-ranges.md"

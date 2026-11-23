@@ -138,7 +138,12 @@ A shared schema referenced from many operations is reported once per direction.
 The same rules judge a generator change that moves the emitted code without a
 spec change: an output it widens is breaking (2026-11-17: error statuses
 declared without content went from `undefined` to `unknown`), and the clients
-republish with `pnpm specs:restamp <name> --breaking`.
+republish with `pnpm specs:restamp <name> --breaking`. So is a change that makes
+the same wire bytes decode to a different value, which no row of the table
+describes because every type stays put (2026-11-23: a `date-time` written
+without a zone went from local time to UTC). A caret range still takes the new
+minor, so the changelog section is what tells a consumer; write it for someone
+who compensated for the old value.
 
 ## Files
 

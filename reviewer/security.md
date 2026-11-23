@@ -76,7 +76,24 @@ it must need to push, open or close a pull request. `ci.yml` and `deno.yml` hold
 no secrets. A new workflow step that receives a secret must say why in a
 comment, and a step that runs untrusted input (a pull request's code, a fetched
 spec) must not have one; the sync job checks out with
-`persist-credentials: false` for that reason.
+`persist-credentials: false` for that reason. `peer-ranges.yml` is the one
+workflow that writes to a pull request it did not open, on content it did not
+produce: Dependabot's catalog bumps, with the default token raised by
+`permissions:`. It may do so only because nothing from the pull request executes
+there. Its `changeset` job (`contents: write`) runs `scripts/peer-ranges.ts`
+from the base branch, which imports `node:` builtins only, against the pull
+request's files as data, without installing the workspace; the script refuses a
+name or a range that is not one before copying it into a changeset. An install
+step, an import of a workspace package in that script, or a step that runs a
+file from the `head` checkout is a finding: each would run code Dependabot just
+bumped while the token can write. The comment is a second job
+(`pull-requests: write`, no checkout), because this repository lets a workflow
+token approve a pull request: one token with both permissions could push a
+commit, approve it and merge it, and a change that gives a single job both is a
+finding. The `if:` requires the pull request's author and the event's actor to
+be Dependabot and the branch to be in this repository; it is not a boundary
+against someone with write access, it limits the raised token to Dependabot's
+content.
 
 **Third-party actions are pinned to a commit SHA** with the version in a
 comment, since `@v1`-style refs move with their branch. An action reintroduced

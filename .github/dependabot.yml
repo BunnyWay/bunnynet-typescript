@@ -9,6 +9,11 @@
 # minors (a new major would be a new flavour, not an update). @types/node tracks
 # the Node major CI runs on. TypeScript majors are a deliberate migration
 # (`tsc -b`, the emitted `.d.ts` fix, two lint engines), not a weekly PR.
+#
+# The catalogs are also the peer ranges the packages publish, so a catalog bump
+# changes what consumers must install: .github/workflows/peer-ranges.yml adds
+# the changeset to such a pull request and lists the generated clients, whose
+# changelog line is written at their next restamp.
 version: 2
 updates:
   - package-ecosystem: npm

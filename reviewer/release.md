@@ -66,6 +66,19 @@ packages of the same version built from different generator versions; the sync
 must run every `codegenTask` of the entry, and `specs:verify` reports every
 package of an entry.
 
+**A catalog bump is a release.** The catalogs of `pnpm-workspace.yaml` are the
+peer ranges the packages publish. `peer-ranges.yml` adds a changeset to a
+Dependabot PR that moves one, a patch for each runtime and umbrella that
+publishes the range (ruled 2026-11-23: a patch, as umbrella `0.1.1` was for
+`@effect/platform`; a minor would not reach the clients either, and would strand
+`^0.1` umbrella consumers). A patch that raises a peer floor leaves the clients'
+versions alone (`onlyUpdatePeerDependentsWhenOutOfRange`). The generated clients
+publish the same range under a derived version and take no changeset: their
+changelog must say it the next time they publish, in a restamp `--body` or in
+the section a sync wrote. A client section that ships a moved range without
+naming it is a finding, and so is one changeset whose text names a range one of
+its packages does not publish.
+
 **What a tarball contains is the contract.**
 `files: ["dist", "README.md",
 "CHANGELOG.md"]` plus the `LICENSE` npm adds on
