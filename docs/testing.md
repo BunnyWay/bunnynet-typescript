@@ -75,8 +75,8 @@ span, ours or the HTTP client's, carries the credential under a header, a cookie
 or a query scheme (on Effect 4 with header capture off and on). The Effect 4
 file further pins what its port relies on: `R = never` without a cast, and a
 schema needing a service is not a `ServiceFreeCodec`; the decoded types of every
-constructor the generator emits for Effect 4; the decode-error message; binary
-bodies over a socket; and `Config.Redacted`.
+constructor the generator emits for Effect 4, the `DateTimeZ` spelling included;
+the decode-error message; binary bodies over a socket; and `Config.Redacted`.
 
 Write a contract test when there is more than one implementation of the same
 interface, or when a generated client must behave like every other one. Extend
@@ -131,3 +131,27 @@ packages/<pkg>/test/<pkg>.contract.test.ts     contract
 packages/<pkg>/test/<topic>.snapshot.test.ts   snapshot
 scripts/<module>.test.ts                       unit tests for scripts
 ```
+
+## Dates and the time zone
+
+A date the API writes without a zone is read as UTC. Plain `new Date` reads it
+as local time, which gives the same instant on a machine in UTC, where CI runs,
+so a test of such a date proves nothing unless it forces another zone. Every
+assertion on a zone-less instant does three things:
+
+- It sets `process.env.TZ` (to `America/New_York`) before building any `Date`.
+- It asserts its own precondition: a zone-less parse differs from the `Z` parse.
+  Setting `TZ` moves the clock only in a forked worker, vitest's default pool,
+  under Node and under Deno; in a worker thread (`--pool=threads`,
+  `--pool=vmThreads`) it does nothing, and without the precondition the test
+  would go on passing against a broken codec.
+- It restores `TZ` afterwards, because the zone otherwise leaks to the tests
+  that follow in the same file. Restoring means deleting it when it was unset:
+  assigning `undefined` stores the string `"undefined"`, which is read as UTC.
+
+The codec exists only in emitted code, so it is tested where it is emitted:
+`test/dates.test.ts` in each compute client runs a case table of wire values
+against the generated `DateTimeZ` (Effect) or `DateTime` (Zod), and pins that an
+unparseable date is a `BunnyDecodeError` and an invalid `Date` given as a
+parameter a `BunnyInputError`. The storage `test/drift.test.ts` files cover the
+two listing dates.

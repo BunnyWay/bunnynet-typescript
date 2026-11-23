@@ -711,3 +711,14 @@ export const inferResponseKind = (
   if (normalized.startsWith("text/")) return "text";
   return "json";
 };
+
+/**
+ * Source text of the pattern for a date-time without a zone designator
+ * (`2026-11-18T10:00:00`), the one shape the generated date codecs correct:
+ * they append `Z` to a match and leave every other string to `new Date`.
+ * Matching the shape, rather than excluding the zones we know, leaves a zone
+ * spelling nobody listed to `new Date`. Shared so every
+ * flavour emits the same rule.
+ */
+export const ZONELESS_DATE_TIME =
+  "/^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?$/";

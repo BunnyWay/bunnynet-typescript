@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect-v4-core",
-  "version": "1.2.202611172017",
+  "version": "1.4.202611231408",
   "description": "Bunny.net core API client for Effect 4, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",

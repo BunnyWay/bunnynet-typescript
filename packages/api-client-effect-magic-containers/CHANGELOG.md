@@ -1,5 +1,11 @@
 # @bunny.net/api-client-effect-magic-containers
 
+## 1.5.202611231408
+
+**Breaking: the minor was raised.** A `date-time` the API writes without a zone (`2026-11-18T10:00:00`) is now read as UTC. It was read in the machine's local zone, so every such date was off by that zone's offset; on a machine in UTC nothing changes. If you corrected these dates yourself, remove the correction. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.
+
+The Effect 3 client, `@bunny.net/api-client-effect-magic-containers`, now requires `effect` `^3.22.5`; it was `^3.21.3`. The Effect 4 and Zod clients keep their ranges.
+
 ## 1.4.202611230611
 
 Upstream release v1.12.1.0 (`info.version` 1.0.0, fetched 2026-11-23T06:11Z).

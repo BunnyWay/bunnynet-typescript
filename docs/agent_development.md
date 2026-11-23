@@ -72,7 +72,8 @@ scripts/
 ├── canonical.ts                 # sorted-keys, minified spec form behind the hash
 ├── fix-dts-extensions.ts        # post-build .d.ts specifier fix
 ├── stage-consumer.ts            # pnpm pack → extract into the examples' node_modules, split by Effect major
-└── stage-gates.ts               # copy the generator snapshots into the compile-gate members
+├── stage-gates.ts               # copy the generator snapshots into the compile-gate members
+└── peer-ranges.ts               # the changeset for a catalog bump, and the clients it leaves to do by hand
 specs.json                       # registry: spec URL, its generated packages (one per flavour), sha256, version
 specs/<name>.json                # the spec snapshot (sorted keys) each client was generated from
 specs/patches/<name>.json        # JSON merge patch applied to that spec before generation
@@ -166,6 +167,23 @@ socket, through `@bunny.net/api-client-effect-runtime/testing` or
   actions in a third). Effect stays on its major, `@effect/platform` on 0.97.x,
   `@types/node` on the Node major CI runs, and TypeScript majors are excluded;
   the gate on the PR decides the rest.
+- **Peer range changeset**: on a Dependabot PR that edits a catalog of
+  `pnpm-workspace.yaml`. The catalogs are the peer ranges the packages publish,
+  so such a bump changes what consumers must install. `scripts/peer-ranges.ts`
+  works out which ranges moved and who publishes them. The workflow commits a
+  changeset for the runtimes and umbrellas concerned, a patch each and one file
+  per set of packages that publish the same ranges, and comments with the
+  generated clients that publish the range too. Those take no changeset; the
+  range reaches npm the next time each is published, so say it in that changelog
+  section: in the `--body` of a restamp, or, when a spec sync comes first, by
+  adding the sentence to the section the sync wrote, in the sync's PR. Three
+  things follow from it. Every such PR now leaves a changeset on `main`, so it
+  opens a version PR, and nothing else publishes until that one merges, a spec
+  sync included. The added commit gets no CI run (the default token starts no
+  workflow); where `main` requires the checks on the head commit, push to the
+  branch with your own token. And Dependabot keeps rebasing the PR, since the
+  commit carries `[dependabot skip]`: its force-push drops the commit and the
+  workflow adds it again.
 - **Release**: on every push to `main`. With changesets pending it opens or
   updates the version PR; with none it publishes every package whose version is
   not on npm (the hand-maintained ones after a version PR merges, the generated
@@ -194,6 +212,21 @@ them. A defect lives in one of two places, and both survive a codegen re-run:
 
 Document the upstream bug next to the patch and delete the patch when the spec
 is fixed.
+
+A spec patch that changes moves the generated code while the upstream hash stays
+put, so nothing syncs. Regenerate every task of the entry, then restamp it with
+`--changed` for each package and a `--body`, adding `--breaking` when the
+patched document breaks a consumer against the previous patched one by the rules
+of [spec-sync.md](./spec-sync.md#what-counts-as-breaking). A package whose code
+still sits in the snapshot's key order (a bootstrapped flavour before its first
+sync) is regenerated with `--input specs/<name>.json`, or the whole file
+reorders.
+
+The daily sync compares the unpatched documents and cannot see a patch go stale.
+A patch that replaces or removes what upstream wrote (an enum, a response body)
+therefore has a test in `scripts/spec-patches.test.ts` pinning what it assumes
+about the snapshot, and a `drift.test.ts` in each package decoding the reply the
+patch is for and a normal one.
 
 `pnpm specs:check` canonicalizes each live spec (recursive key sort plus
 minify), hashes it and compares the hash with `specs.json`. `--diff` lists the

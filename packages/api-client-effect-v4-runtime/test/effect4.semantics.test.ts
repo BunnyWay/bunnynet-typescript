@@ -1,3 +1,4 @@
+import process from "node:process";
 import { describe, expect, it } from "vitest";
 import {
   Cause,
@@ -8,6 +9,7 @@ import {
   Redacted,
   Result,
   Schema,
+  SchemaTransformation,
   Tracer,
 } from "effect";
 import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
@@ -391,10 +393,60 @@ describe("the constructors the generator emits for Effect 4", () => {
       "2026-11-12T06:09:00.000Z",
     );
     expect(d("2026-11-12").toISOString()).toBe("2026-11-12T00:00:00.000Z");
-    expect(d("2026-11-12T06:09:00")).toBeInstanceOf(Date);
+    // Without an offset it is local time: this is the plain constructor, which
+    // the generator keeps for `format: date` only.
+    expect(d("2026-11-12T06:09:00").getTime()).toBe(
+      new Date("2026-11-12T06:09:00").getTime(),
+    );
     expect(() => d("not a date")).toThrow();
     expect(encode(Schema.DateFromString)(new Date("2026-11-12T06:09:00.000Z")))
       .toBe("2026-11-12T06:09:00.000Z");
+  });
+
+  it("the emitted DateTimeZ spelling reads an offset-less timestamp as UTC, rejects garbage and an invalid Date", () => {
+    // The spelling `openapi-effect` emits for `date-time` on Effect 4, copied
+    // here to pin what the constructors do; the generated codec itself is
+    // tested in the compute clients' `dates.test.ts`.
+    const DateTimeZ = Schema.String.pipe(
+      Schema.decodeTo(
+        Schema.Date,
+        SchemaTransformation.transform({
+          decode: (value) =>
+            new Date(
+              /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/
+                  .test(value)
+                ? `${value}Z`
+                : value,
+            ),
+          encode: (date) => date.toISOString(),
+        }),
+      ),
+    );
+    // A zone that is not UTC, or plain `new Date` would pass too. It only
+    // moves the clock in a forked worker, hence the precondition; `TZ` is
+    // deleted when it was unset, since assigning `undefined` reads as UTC.
+    const saved = process.env["TZ"];
+    process.env["TZ"] = "America/New_York";
+    try {
+      expect(new Date("2026-11-12T06:09:00").getTime()).not.toBe(
+        new Date("2026-11-12T06:09:00Z").getTime(),
+      );
+      const d = decode(DateTimeZ);
+      expect(d("2026-11-12T06:09:00").toISOString()).toBe(
+        "2026-11-12T06:09:00.000Z",
+      );
+      expect(d("2026-11-12T06:09:00+02:00").toISOString()).toBe(
+        "2026-11-12T04:09:00.000Z",
+      );
+      expect(() => d("not a date")).toThrow();
+      expect(() => encode(DateTimeZ)(new Date("nope"))).toThrow();
+      expect(encode(DateTimeZ)(new Date("2026-11-12T06:09:00.000Z"))).toBe(
+        "2026-11-12T06:09:00.000Z",
+      );
+    } finally {
+      if (saved === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = saved;
+    }
   });
 });
 

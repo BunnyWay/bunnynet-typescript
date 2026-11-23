@@ -667,8 +667,8 @@ export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = 
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schema.DateFromString)),
-      dateTo: Schema.optional(Schema.NullOr(Schema.DateFromString)),
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
       loadLatest: Schema.optional(Schema.Boolean),
       hourly: Schema.optional(Schema.Boolean)
     }))
@@ -714,13 +714,13 @@ export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = Sch
 export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = SchemaType<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput>;
 
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schemas.EdgeScriptVariableModel;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schema.Undefined;
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = Schema.Unknown;
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = Schema.Unknown;
 export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = Schema.Unknown;
 const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas = {
     "200": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200, kind: "json" },
-    "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "json" },
+    "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "empty" },
   } as const;
 const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas = {
     "401": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401, kind: "empty" },

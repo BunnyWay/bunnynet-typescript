@@ -1,5 +1,20 @@
 import { Schema } from "effect";
 
+/**
+ * `date-time` values: an ISO string on the wire, a `Date` in memory.
+ * A date-time written without a zone (`2026-11-18T10:00:00`) is read as UTC,
+ * where `new Date` reads local time: Bunny's API writes some that way and
+ * means UTC. Every other string is parsed as `new Date` parses it.
+ */
+export const DateTimeZ = Schema.transform(Schema.String, Schema.ValidDateFromSelf, {
+  strict: true,
+  decode: (value) => new Date(/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value) ? `${value}Z` : value),
+  encode: (date) => date.toISOString(),
+}).annotations({
+  identifier: "DateTimeZ",
+  description: "a string to be decoded into a Date",
+});
+
 export const EdgeScriptTypes = Schema.Literal(0, 1, 2);
 
 export type EdgeScriptTypes = typeof EdgeScriptTypes.Type;
@@ -67,7 +82,7 @@ export type EdgeScriptAddSecretModel = typeof EdgeScriptAddSecretModel.Type;
 
 export const EdgeScriptCodeModel = Schema.Struct({
     Code: Schema.optional(Schema.NullOr(Schema.String)),
-    LastModified: Schema.optional(Schema.Date)
+    LastModified: Schema.optional(DateTimeZ)
   });
 
 export type EdgeScriptCodeModel = typeof EdgeScriptCodeModel.Type;
@@ -92,7 +107,7 @@ export type LinkedPullZone = typeof LinkedPullZone.Type;
 export const EdgeScriptModel = Schema.Struct({
     Id: Schema.optional(Schema.Number.pipe(Schema.int())),
     Name: Schema.optional(Schema.NullOr(Schema.String)),
-    LastModified: Schema.optional(Schema.Date),
+    LastModified: Schema.optional(DateTimeZ),
     ScriptType: Schema.optional(Schema.Union(EdgeScriptTypes)),
     CurrentReleaseId: Schema.optional(Schema.Number.pipe(Schema.int())),
     EdgeScriptVariables: Schema.optional(Schema.NullOr(Schema.Array(EdgeScriptVariableModel))),
@@ -125,8 +140,8 @@ export const EdgeScriptReleaseModel = Schema.Struct({
     AuthorEmail: Schema.optional(Schema.NullOr(Schema.String)),
     CommitSha: Schema.optional(Schema.NullOr(Schema.String)),
     Status: Schema.optional(Schema.Union(EdgeScriptReleaseStatus)),
-    DateReleased: Schema.optional(Schema.Date),
-    DatePublished: Schema.optional(Schema.Date)
+    DateReleased: Schema.optional(DateTimeZ),
+    DatePublished: Schema.optional(DateTimeZ)
   });
 
 export type EdgeScriptReleaseModel = typeof EdgeScriptReleaseModel.Type;
@@ -134,7 +149,7 @@ export type EdgeScriptReleaseModel = typeof EdgeScriptReleaseModel.Type;
 export const EdgeScriptSecretModel = Schema.Struct({
     Id: Schema.optional(Schema.Number.pipe(Schema.int())),
     Name: Schema.optional(Schema.NullOr(Schema.String)),
-    LastModified: Schema.optional(Schema.Date)
+    LastModified: Schema.optional(DateTimeZ)
   });
 
 export type EdgeScriptSecretModel = typeof EdgeScriptSecretModel.Type;

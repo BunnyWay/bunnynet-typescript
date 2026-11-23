@@ -1,0 +1,14 @@
+{
+  "$comment": "JSON merge patch applied by every compute codegen task (--patch) before generation. Upstream defect: PUT /compute/script/{id}/variables documents its 204 (the variable already existed) with a JSON body of the variable, but the API sends no body and no content type (recorded on staging 2026-11-18 and production 2026-11-23), so the update of an existing variable failed in the client although it had succeeded. Removes the content, as the secret's twin PUT /compute/script/{id}/secrets already declares its 204. Delete this when the spec is fixed.",
+  "paths": {
+    "/compute/script/{id}/variables": {
+      "put": {
+        "responses": {
+          "204": {
+            "content": null
+          }
+        }
+      }
+    }
+  }
+}

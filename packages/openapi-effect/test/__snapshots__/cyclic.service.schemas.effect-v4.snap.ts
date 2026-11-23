@@ -1,4 +1,20 @@
-import { Schema } from "effect";
+import { Schema, SchemaTransformation } from "effect";
+
+/**
+ * `date-time` values: an ISO string on the wire, a `Date` in memory.
+ * A date-time written without a zone (`2026-11-18T10:00:00`) is read as UTC,
+ * where `new Date` reads local time: Bunny's API writes some that way and
+ * means UTC. Every other string is parsed as `new Date` parses it.
+ */
+export const DateTimeZ = Schema.String.pipe(
+  Schema.decodeTo(
+    Schema.Date,
+    SchemaTransformation.transform({
+      decode: (value) => new Date(/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value) ? `${value}Z` : value),
+      encode: (date) => date.toISOString(),
+    }),
+  ),
+);
 
 export type Entry = { readonly kind: "file" | "folder"; readonly folder?: Folder | null | undefined; readonly [x: string]: unknown };
 export type EntryEncoded = { readonly kind: "file" | "folder"; readonly folder?: FolderEncoded | null | undefined; readonly [x: string]: unknown };
@@ -25,7 +41,7 @@ export type NodeEncoded = { readonly name: string; readonly createdAt?: string |
 
 export const Node: Schema.Codec<Node, NodeEncoded> = Schema.StructWithRest(Schema.Struct({
     name: Schema.String,
-    createdAt: Schema.optional(Schema.DateFromString),
+    createdAt: Schema.optional(DateTimeZ),
     children: Schema.optional(Schema.Array(Schema.suspend((): Schema.Codec<Node, NodeEncoded> => Node))),
     owner: Schema.optional(Owner)
   }), [Schema.Record(Schema.String, Schema.Unknown)]);

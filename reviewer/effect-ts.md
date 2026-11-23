@@ -26,18 +26,20 @@ packages do not use it.
 
 **The error channel is the contract.** `executeOperation` fails with exactly:
 `BunnyInputError` (nothing was sent), `BunnyResponseError<R>` (a documented
-error status, body decoded by that status's schema), `BunnyDecodeError` (a
-documented status whose body the schema rejects: the drift signal),
-`BunnyUnexpectedStatusError` (undocumented status, raw body), and Effect's own
-`HttpClientError` for transport: two classes (`RequestError`, `ResponseError`)
-on Effect 3, one class tagged `"HttpClientError"` with a `reason` on Effect 4,
-so the transport member is the one place the two Effect runtimes differ, by
-design, and a consumer re-targets `catchTag` when moving. All are
-`Data.TaggedError` and narrow with `Effect.catchTag`. Collapsing two of these (a
-decode failure reported as a response error, an undocumented 404 reported as a
-documented one) sends a consumer to the wrong repair. The Zod runtime mirrors
-the taxonomy one to one plus `BunnyRequestError`; a change on one side without
-the other is a finding (see `release.md` for why they version apart).
+error status, body decoded by that status's schema; for one declared without
+content, a body the schema rejects is dropped, not a `BunnyDecodeError`),
+`BunnyDecodeError` (a documented status whose body the schema rejects: the drift
+signal), `BunnyUnexpectedStatusError` (undocumented status, raw body), and
+Effect's own `HttpClientError` for transport: two classes (`RequestError`,
+`ResponseError`) on Effect 3, one class tagged `"HttpClientError"` with a
+`reason` on Effect 4, so the transport member is the one place the two Effect
+runtimes differ, by design, and a consumer re-targets `catchTag` when moving.
+All are `Data.TaggedError` and narrow with `Effect.catchTag`. Collapsing two of
+these (a decode failure reported as a response error, an undocumented 404
+reported as a documented one) sends a consumer to the wrong repair. The Zod
+runtime mirrors the taxonomy one to one plus `BunnyRequestError`; a change on
+one side without the other is a finding (see `release.md` for why they version
+apart).
 
 **`Layer.provide` composes, `Effect.provide` chains do not.** The
 language-service diagnostic `multipleEffectProvide` flags

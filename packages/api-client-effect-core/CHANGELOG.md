@@ -1,5 +1,17 @@
 # @bunny.net/api-client-effect-core
 
+## 1.4.202611231408
+
+**Breaking: the minor was raised.** A `date-time` the API writes without a zone (`2026-11-18T10:00:00`) is now read as UTC. It was read in the machine's local zone, so every such date was off by that zone's offset; on a machine in UTC nothing changes. If you corrected these dates yourself, remove the correction. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.
+
+This version also carries the change of `1.3.202611231050`, which was not published on its own and is breaking too: `ExecutionPhase` accepts `3` (Before Cache) besides `0`, `1` and `2`. The spec declares three values, but live pull zones carry `EdgeScriptExecutionPhase: 3`, and the strict enum rejected the whole pull zone on decode; a `switch` over the phase needs a branch for the new value.
+
+The Effect 3 client, `@bunny.net/api-client-effect-core`, now requires `effect` `^3.22.5`; it was `^3.21.3`. The Effect 4 and Zod clients keep their ranges.
+
+## 1.3.202611231050
+
+**Breaking: the minor was raised.** `ExecutionPhase` accepts `3` (Before Cache) besides `0`, `1` and `2`. The spec declares three values, but live pull zones carry `EdgeScriptExecutionPhase: 3`, and the strict enum rejected the whole pull zone on decode. Corrected by `specs/patches/core.json` until the spec is fixed; a `switch` over the phase needs a branch for the new value.
+
 ## 1.2.202611172017
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-11-17T20:17Z). **Breaking: the minor was raised.**

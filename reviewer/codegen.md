@@ -23,7 +23,11 @@ correct spec is handled by a `patches.ts` beside the package's `mod.ts`,
 re-exported from the barrel under the generated name. Both carry the upstream
 bug next to them. Check that a spec patch is passed by EVERY codegen task of the
 entry, that a `patches.ts` barrel actually shadows the generated export, and
-that a test decodes a captured drifted body AND a normal one.
+that a test decodes a captured drifted body AND a normal one. A merge patch
+replaces an array whole and the sync compares the unpatched documents, so a
+patch that replaces or removes what upstream wrote (an enum, a response body)
+also needs a test in `scripts/spec-patches.test.ts` pinning the snapshot value
+it assumes; without it a value upstream adds later is erased silently.
 
 **Both generators read one spec the same way.** `openapi-zod` imports the
 loader, normalizer, `buildComponentNameMap`, `componentOrder`,
@@ -81,36 +85,58 @@ codegen. Other surfaces re-export both files whole.
 
 **Settled mapping choices** (argue only with new evidence):
 
-- Effect 3 (`--target effect-v3`, the default): `date-time` is `Schema.Date`;
-  integers are `Schema.Number.pipe(Schema.int())`; objects are `Schema.Struct`
-  and keep unknown keys; a reference is the component's constant, and inside a
-  reference cycle it is `Schema.suspend((): Schema.Schema<T, TEncoded> => T)`
-  with the `T` and `TEncoded` aliases emitted by `schemaToTypeText` (they must
-  equal what the struct infers, readonly and `ReadonlyArray` included, or the
-  output does not compile); services are `Context.Tag` classes with
-  `make`/`layer`/`Default` and carry no transport.
+- Dates, all three flavours (ruled 2026-11-23): `date-time` is a codec
+  `schemas.ts` declares itself, `DateTimeZ` on both Effect targets and
+  `DateTime` on Zod, which appends `Z` to a string matching `ZONELESS_DATE_TIME`
+  (exported by `openapi.ts`, emitted verbatim in every flavour) and leaves every
+  other string to `new Date`. Bunny writes some dates without a zone and means
+  UTC (reported on compute; the storage spec's example shows the same shape; no
+  reply is recorded); `new Date` reads them as local time. The rule matches the
+  zone-less shape rather than excluding known zones, so a zone spelling nobody
+  listed keeps decoding. The Effect codec is declared only when an expression in
+  either file names it (a spec may carry its only date in a parameter, where it
+  is `Schemas.DateTimeZ`), judged on the resolved `formatMap`, and compared by
+  name; the names it needs (`DateTimeZ`, and `SchemaTransformation` on Effect 4)
+  are reserved always, so a component does not move the day a spec gains a date.
+  An unparseable string must fail to decode and an invalid `Date` must fail to
+  encode, both typed: on Effect 3 the transform targets
+  `Schema.ValidDateFromSelf`, never `DateFromSelf`. Zod's `DateTime` is declared
+  in every `schemas.ts`, used or not. `format: date` keeps the plain date schema
+  on Effect (`Schema.Date`, `Schema.DateFromString`) and shares `DateTime` on
+  Zod. Each compute client's `test/dates.test.ts` runs the case table against
+  the emitted codec in a forced zone.
+- Effect 3 (`--target effect-v3`, the default): integers are
+  `Schema.Number.pipe(Schema.int())`; objects are `Schema.Struct` and keep
+  unknown keys; a reference is the component's constant, and inside a reference
+  cycle it is `Schema.suspend((): Schema.Schema<T, TEncoded> => T)` with the `T`
+  and `TEncoded` aliases emitted by `schemaToTypeText` (they must equal what the
+  struct infers, readonly and `ReadonlyArray` included, or the output does not
+  compile); services are `Context.Tag` classes with `make`/`layer`/`Default` and
+  carry no transport.
 - Effect 4 (`--target effect-v4`, services only): the same shapes spelled for
-  Effect 4: `Schema.DateFromString`, `Schema.Int`, `Schema.Literals([…])` for a
-  multi-member enum, positional `Schema.Record(key, value)`,
+  Effect 4: `Schema.Int`, `Schema.Literals([…])` for a multi-member enum,
+  positional `Schema.Record(key, value)`,
   `Schema.StructWithRest(Schema.Struct({…}), [record])` for an index signature,
   `Schema.Tuple([…])` and `TupleWithRest`, `Schema.Union([…])`,
   `Schema.Uint8Array`, `Schema.String.check(Schema.isUUID())`,
   `Schema.Codec<T, TEncoded>` inside a cycle, `S["Type"]` for the type
   projection, `Context.Service<Self, Shape>()(id)` for the service,
   `effect/http` for `HttpClient` and `@bunny.net/api-client-effect-v4-runtime`
-  for the runtime. Every one of these spellings lives in the `Target` record in
-  `generator.ts` and the emitters read from it; a target-conditional inside a
+  for the runtime. Every one of these spellings lives in a `TargetSpec` record
+  in `generator.ts` and the emitters read from it; a target-conditional inside a
   template is a finding, and so is a new spelling difference that is not a field
-  of the record. The default target must stay byte-identical: regenerate the
-  four Effect 3 clients from `specs/<name>.json` on a copy and compare sorted
-  lines (trailing commas normalised, the `securitySchemes` literal excluded);
-  expect 0. A snapshot file is never type-checked where it sits, so the gate is
-  `scripts/stage-gates.ts` plus `tsc -p examples/codegen-gate-<target>` (run by
-  `pnpm example:check`); a snapshot change that does not pass the gate of its
-  target is a finding.
-- Zod: `DateTime` is a codec exported by every `schemas.ts` (ISO string on the
-  wire, `Date` in memory); integers are `z.int()`; enums are `z.literal([...])`;
-  objects are `z.looseObject` unless the spec says
+  of the record. A change that adds a target must leave the default one
+  byte-identical: regenerate the four Effect 3 clients from `specs/<name>.json`
+  on a copy and compare sorted lines (trailing commas normalised, the
+  `securitySchemes` literal excluded); expect 0. A change meant to move every
+  target, as the date codec was, says so and is judged on the fixtures that must
+  not move instead (the `simple` and `complex` Effect snapshots carry no date
+  and stayed byte-identical). A snapshot file is never type-checked where it
+  sits, so the gate is `scripts/stage-gates.ts` plus
+  `tsc -p examples/codegen-gate-<target>` (run by `pnpm example:check`); a
+  snapshot change that does not pass the gate of its target is a finding.
+- Zod: `DateTime` is the date codec described above; integers are `z.int()`;
+  enums are `z.literal([...])`; objects are `z.looseObject` unless the spec says
   `additionalProperties: false`; components are emitted dependencies first and
   `z.lazy` with an explicit `z.ZodType<T>` appears only inside reference cycles.
   Bunny's four specs have no cycles today; the `cyclic` fixture does, in both
@@ -140,19 +166,26 @@ generator line that emitted it, or the spec line it came from. Thousands of
 lines of mechanical output bury the one emitter bug.
 
 **`inferResponseKind` decides how a body is read.** `empty`, `json`, `text`,
-`binary`, `stream`: a response the spec documents with no content is `empty` and
+`binary`, `stream`: a SUCCESS the spec documents with no content is `empty` and
 its `value` is `undefined` even when the live API sends bytes; a
 `format: binary` schema is `binary` whatever the media type (a PDF). That is a
 spec defect, fixed by a spec patch, not a runtime special case; the Edge Storage
 download was the standing example until `specs/patches/storage.json` declared it
-an octet-stream. `pickContent` prefers the media type that carries a schema,
-because the same spec lists its JSON entry with examples only; within that it
-prefers exact `application/json`, then a concrete `+json` type, so a concrete
-type always wins over a media range (`application/*+json`) as a request
-Content-Type (a body whose only schema sits under a range still emits the
-range), and it sorts the keys first so the pick does not follow the document's
-key order (settled 2026-11-10, when the sorted-keys snapshot listed the range
-first).
+an octet-stream. An ERROR documented with no content is the exception (ruled
+2026-11-17, when Bunny's specs declared 375 of 654 error statuses that way while
+the API answered them with its error shapes), so the generator types them
+`Schema.Unknown` / `z.unknown()`, and the runtimes and the standalone executor
+read the body as text, parse it when it is JSON, decode it by the status's
+schema and drop it (`undefined`) when that schema rejects it, which keeps a
+client generated before the ruling (`Schema.Undefined`) truthful. Both sides key
+on the same entries: an error-table entry (`partitionResponses`) whose `kind` is
+`empty`. `pickContent` prefers the media type that carries a schema, because the
+same spec lists its JSON entry with examples only; within that it prefers exact
+`application/json`, then a concrete `+json` type, so a concrete type always wins
+over a media range (`application/*+json`) as a request Content-Type (a body
+whose only schema sits under a range still emits the range), and it sorts the
+keys first so the pick does not follow the document's key order (settled
+2026-11-10, when the sorted-keys snapshot listed the range first).
 
 ## Your verdict
 

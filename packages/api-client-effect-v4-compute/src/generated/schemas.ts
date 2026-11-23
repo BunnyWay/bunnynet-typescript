@@ -1,4 +1,20 @@
-import { Schema } from "effect";
+import { Schema, SchemaTransformation } from "effect";
+
+/**
+ * `date-time` values: an ISO string on the wire, a `Date` in memory.
+ * A date-time written without a zone (`2026-11-18T10:00:00`) is read as UTC,
+ * where `new Date` reads local time: Bunny's API writes some that way and
+ * means UTC. Every other string is parsed as `new Date` parses it.
+ */
+export const DateTimeZ = Schema.String.pipe(
+  Schema.decodeTo(
+    Schema.Date,
+    SchemaTransformation.transform({
+      decode: (value) => new Date(/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value) ? `${value}Z` : value),
+      encode: (date) => date.toISOString(),
+    }),
+  ),
+);
 
 export const EdgeScriptTypes = Schema.Literals([0, 1, 2]);
 
@@ -67,7 +83,7 @@ export type EdgeScriptAddSecretModel = typeof EdgeScriptAddSecretModel.Type;
 
 export const EdgeScriptCodeModel = Schema.Struct({
     Code: Schema.optional(Schema.NullOr(Schema.String)),
-    LastModified: Schema.optional(Schema.DateFromString)
+    LastModified: Schema.optional(DateTimeZ)
   });
 
 export type EdgeScriptCodeModel = typeof EdgeScriptCodeModel.Type;
@@ -98,7 +114,7 @@ export const EdgeScriptModel = Schema.Struct({
     Id: Schema.optional(Schema.Int),
     Integration: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeIntegrationModel]))),
     IntegrationId: Schema.optional(Schema.NullOr(Schema.Int)),
-    LastModified: Schema.optional(Schema.DateFromString),
+    LastModified: Schema.optional(DateTimeZ),
     LinkedPullZones: Schema.optional(Schema.NullOr(Schema.Array(LinkedPullZone))),
     MonthlyCost: Schema.optional(Schema.Number),
     MonthlyCpuTime: Schema.optional(Schema.Int),
@@ -120,8 +136,8 @@ export const EdgeScriptReleaseModel = Schema.Struct({
     AuthorEmail: Schema.optional(Schema.NullOr(Schema.String)),
     Code: Schema.optional(Schema.NullOr(Schema.String)),
     CommitSha: Schema.optional(Schema.NullOr(Schema.String)),
-    DatePublished: Schema.optional(Schema.DateFromString),
-    DateReleased: Schema.optional(Schema.DateFromString),
+    DatePublished: Schema.optional(DateTimeZ),
+    DateReleased: Schema.optional(DateTimeZ),
     Deleted: Schema.optional(Schema.Boolean),
     Id: Schema.optional(Schema.Int),
     Note: Schema.optional(Schema.NullOr(Schema.String)),
@@ -133,7 +149,7 @@ export type EdgeScriptReleaseModel = typeof EdgeScriptReleaseModel.Type;
 
 export const EdgeScriptSecretModel = Schema.Struct({
     Id: Schema.optional(Schema.Int),
-    LastModified: Schema.optional(Schema.DateFromString),
+    LastModified: Schema.optional(DateTimeZ),
     Name: Schema.optional(Schema.NullOr(Schema.String))
   });
 

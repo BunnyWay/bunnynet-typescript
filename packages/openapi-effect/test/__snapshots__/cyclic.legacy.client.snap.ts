@@ -380,6 +380,14 @@ function decodeResponse<TSuccess extends ResponseSpec, TError extends ResponseSp
   )
 }
 
+export const GetTreeInput = Schema.Struct({
+    query: Schema.optional(Schema.Struct({
+      since: Schema.optional(Schemas.DateTimeZ)
+    }))
+  });
+
+export type GetTreeInput = SchemaType<typeof GetTreeInput>;
+
 export const GetTreeResponseStatus200 = Schema.suspend((): Schema.Schema<Schemas.Node, Schemas.NodeEncoded> => Schemas.Node);
 const GetTreeSuccessSchemas = {
     "200": { schema: GetTreeResponseStatus200, kind: "json" },
@@ -389,6 +397,16 @@ export type GetTreeSuccess = ResponseUnion<typeof GetTreeSuccessSchemas>;
 export type GetTreeError = never;
 export type GetTreeResponse = GetTreeSuccess | GetTreeError;
 export type GetTreeFailure = never;
+
+export const GetTreeModifiedResponseStatus200 = Schemas.DateTimeZ;
+const GetTreeModifiedSuccessSchemas = {
+    "200": { schema: GetTreeModifiedResponseStatus200, kind: "json" },
+  } as const;
+
+export type GetTreeModifiedSuccess = ResponseUnion<typeof GetTreeModifiedSuccessSchemas>;
+export type GetTreeModifiedError = never;
+export type GetTreeModifiedResponse = GetTreeModifiedSuccess | GetTreeModifiedError;
+export type GetTreeModifiedFailure = never;
 
 export const GetFolderInput = Schema.Struct({
     path: Schema.Struct({
@@ -415,12 +433,12 @@ export type GetFolderFailure = HttpError<typeof GetFolderErrorSchemas>;
 export const makeClient = (config: ClientConfig) => {
     const fetcher = resolveFetch(config.fetch)
     return {
-      getTree: () =>
+      getTree: (input: GetTreeInput) =>
         applyResilience(
-          Effect.sync(() => undefined).pipe(
-            Effect.flatMap(() => {
+          decodeInput(GetTreeInput, input).pipe(
+            Effect.flatMap((decoded) => {
               const baseHeaders = mergeHeaders(config.headers, undefined)
-              const auth = applyAuth(config.auth, baseHeaders, undefined)
+              const auth = applyAuth(config.auth, baseHeaders, decoded.query)
               const url = buildUrl((config.baseUrl ?? "https://api.example.com"), "/tree", undefined, auth.query)
               const request: RequestContext = { url, method: "GET", headers: auth.headers }
               return applyRequestInterceptors(request, config.interceptors?.request).pipe(
@@ -440,6 +458,34 @@ export const makeClient = (config: ClientConfig) => {
               )
             }),
             Effect.flatMap((response) => decodeResponse(response, GetTreeSuccessSchemas))
+          ),
+          config
+        ),
+      getTreeModified: () =>
+        applyResilience(
+          Effect.sync(() => undefined).pipe(
+            Effect.flatMap(() => {
+              const baseHeaders = mergeHeaders(config.headers, undefined)
+              const auth = applyAuth(config.auth, baseHeaders, undefined)
+              const url = buildUrl((config.baseUrl ?? "https://api.example.com"), "/tree/modified", undefined, auth.query)
+              const request: RequestContext = { url, method: "GET", headers: auth.headers }
+              return applyRequestInterceptors(request, config.interceptors?.request).pipe(
+                Effect.flatMap((prepared) =>
+                  executeRequest(
+                    fetcher,
+                    prepared.method,
+                    prepared.url,
+                    prepared.headers,
+                    prepared.body
+                  ).pipe(
+                    Effect.flatMap((response) =>
+                      applyResponseInterceptors(response, prepared, config.interceptors?.response)
+                    )
+                  )
+                )
+              )
+            }),
+            Effect.flatMap((response) => decodeResponse(response, GetTreeModifiedSuccessSchemas))
           ),
           config
         ),
@@ -478,12 +524,12 @@ export const makeClients = (config: ClientConfig) => {
       default: (config: ClientConfig) => {
           const fetcher = resolveFetch(config.fetch)
           return {
-              getTree: () =>
+              getTree: (input: GetTreeInput) =>
                 applyResilience(
-                  Effect.sync(() => undefined).pipe(
-                    Effect.flatMap(() => {
+                  decodeInput(GetTreeInput, input).pipe(
+                    Effect.flatMap((decoded) => {
                       const baseHeaders = mergeHeaders(config.headers, undefined)
-                      const auth = applyAuth(config.auth, baseHeaders, undefined)
+                      const auth = applyAuth(config.auth, baseHeaders, decoded.query)
                       const url = buildUrl((config.baseUrl ?? "https://api.example.com"), "/tree", undefined, auth.query)
                       const request: RequestContext = { url, method: "GET", headers: auth.headers }
                       return applyRequestInterceptors(request, config.interceptors?.request).pipe(
@@ -503,6 +549,34 @@ export const makeClients = (config: ClientConfig) => {
                       )
                     }),
                     Effect.flatMap((response) => decodeResponse(response, GetTreeSuccessSchemas))
+                  ),
+                  config
+                ),
+              getTreeModified: () =>
+                applyResilience(
+                  Effect.sync(() => undefined).pipe(
+                    Effect.flatMap(() => {
+                      const baseHeaders = mergeHeaders(config.headers, undefined)
+                      const auth = applyAuth(config.auth, baseHeaders, undefined)
+                      const url = buildUrl((config.baseUrl ?? "https://api.example.com"), "/tree/modified", undefined, auth.query)
+                      const request: RequestContext = { url, method: "GET", headers: auth.headers }
+                      return applyRequestInterceptors(request, config.interceptors?.request).pipe(
+                        Effect.flatMap((prepared) =>
+                          executeRequest(
+                            fetcher,
+                            prepared.method,
+                            prepared.url,
+                            prepared.headers,
+                            prepared.body
+                          ).pipe(
+                            Effect.flatMap((response) =>
+                              applyResponseInterceptors(response, prepared, config.interceptors?.response)
+                            )
+                          )
+                        )
+                      )
+                    }),
+                    Effect.flatMap((response) => decodeResponse(response, GetTreeModifiedSuccessSchemas))
                   ),
                   config
                 ),

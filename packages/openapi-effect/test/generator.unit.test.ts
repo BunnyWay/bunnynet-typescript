@@ -33,6 +33,130 @@ describe("generateFromSpec", () => {
     );
   });
 
+  describe("the DateTimeZ codec", () => {
+    const withDate = (extra: Partial<OpenApiSpec> = {}): OpenApiSpec => ({
+      openapi: "3.0.0",
+      components: {
+        schemas: { CreatedAt: { type: "string", format: "date-time" } },
+      },
+      paths: {},
+      ...extra,
+    });
+    const declarations = (code: string) =>
+      code.match(/export const DateTimeZ = /g)?.length ?? 0;
+
+    it("is declared once, before its first use, on both targets", () => {
+      const v3 = generateFromSpec(withDate());
+      expect(declarations(v3.schemas)).toBe(1);
+      expect(v3.schemas).toContain("Schema.ValidDateFromSelf");
+      expect(v3.schemas.indexOf("export const DateTimeZ")).toBeLessThan(
+        v3.schemas.indexOf("export const CreatedAt"),
+      );
+      expect(v3.schemas).toContain('import { Schema } from "effect";');
+
+      const v4 = generateFromSpec(withDate(), {
+        target: "effect-v4",
+        service: { name: "Api", tagId: "test/Api" },
+      });
+      expect(declarations(v4.schemas)).toBe(1);
+      expect(v4.schemas).toContain(
+        'import { Schema, SchemaTransformation } from "effect";',
+      );
+    });
+
+    it("is declared when the only date is a parameter, and named through Schemas in the client", () => {
+      const result = generateFromSpec({
+        openapi: "3.0.0",
+        paths: {
+          "/events": {
+            get: {
+              operationId: "listEvents",
+              parameters: [{
+                name: "since",
+                in: "query",
+                schema: { type: "string", format: "date-time" },
+              }],
+              responses: { "204": { description: "none" } },
+            },
+          },
+        },
+      });
+      expect(declarations(result.schemas)).toBe(1);
+      expect(result.client).toContain("Schemas.DateTimeZ");
+      expect(result.client).not.toMatch(/[^.]DateTimeZ/);
+    });
+
+    it("is absent, with its import, from a spec without dates", () => {
+      const spec: OpenApiSpec = {
+        openapi: "3.0.0",
+        components: { schemas: { Name: { type: "string" } } },
+        paths: {},
+      };
+      expect(generateFromSpec(spec).schemas).not.toContain("DateTimeZ");
+      const v4 = generateFromSpec(spec, {
+        target: "effect-v4",
+        service: { name: "Api", tagId: "test/Api" },
+      });
+      expect(v4.schemas).not.toContain("DateTimeZ");
+      expect(v4.schemas).not.toContain("SchemaTransformation");
+    });
+
+    it("is absent when formatMap overrides date-time", () => {
+      const result = generateFromSpec(withDate(), {
+        formatMap: { "date-time": "Schema.DateFromString" },
+      });
+      expect(result.schemas).toContain(
+        "export const CreatedAt = Schema.DateFromString",
+      );
+      expect(result.schemas).not.toContain("DateTimeZ");
+    });
+
+    it("is declared when formatMap maps another format to it", () => {
+      const result = generateFromSpec({
+        openapi: "3.0.0",
+        components: {
+          schemas: { Stamp: { type: "string", format: "timestamp" } },
+        },
+        paths: {},
+      }, { formatMap: { timestamp: "DateTimeZ" } });
+      expect(declarations(result.schemas)).toBe(1);
+      expect(result.schemas).toContain("export const Stamp = DateTimeZ");
+    });
+
+    it("leaves format: date on the plain date schema", () => {
+      const result = generateFromSpec({
+        openapi: "3.0.0",
+        components: { schemas: { Day: { type: "string", format: "date" } } },
+        paths: {},
+      });
+      expect(result.schemas).toContain("export const Day = Schema.Date");
+      expect(result.schemas).not.toContain("DateTimeZ");
+    });
+
+    it("keeps its names: a component called like them moves aside, dates or not", () => {
+      const spec: OpenApiSpec = {
+        openapi: "3.0.0",
+        components: {
+          schemas: {
+            DateTimeZ: { type: "object", properties: {} },
+            SchemaTransformation: { type: "object", properties: {} },
+          },
+        },
+        paths: {},
+      };
+      const v3 = generateFromSpec(spec);
+      expect(v3.schemas).toContain("export const DateTimeZ2 = ");
+      expect(v3.schemas).not.toContain("export const DateTimeZ = ");
+      expect(v3.schemas).toContain("export const SchemaTransformation = ");
+      const v4 = generateFromSpec(spec, {
+        target: "effect-v4",
+        service: { name: "Api", tagId: "test/Api" },
+      });
+      expect(v4.schemas).toContain("export const DateTimeZ2 = ");
+      expect(v4.schemas).toContain("export const SchemaTransformation2 = ");
+    });
+  });
+
   it("maps known formats and warns on unknown formats", () => {
     const spec: OpenApiSpec = {
       openapi: "3.0.0",
@@ -49,7 +173,7 @@ describe("generateFromSpec", () => {
     const result = generateFromSpec(spec);
 
     expect(result.schemas).toContain("export const UserId = Schema.UUID");
-    expect(result.schemas).toContain("export const CreatedAt = Schema.Date");
+    expect(result.schemas).toContain("export const CreatedAt = DateTimeZ");
     expect(result.schemas).toContain("export const Custom = Schema.String");
     expect(
       result.warnings.some((warning) =>

@@ -1,5 +1,5 @@
 {
-  "$comment": "JSON merge patch applied by both storage codegen tasks (--patch) before generation. The upstream spec documents the file download as a 200 without content, so the generated operation would discard the bytes; declaring the body as an octet-stream makes it a binary response. Delete this when the spec is fixed.",
+  "$comment": "JSON merge patch applied by the three storage codegen tasks (--patch) before generation. Two upstream defects. The spec documents the file download as a 200 without content, so the generated operation would discard the bytes; declaring the body as an octet-stream makes it a binary response. And StorageObject.DateCreated and LastChanged carry format datetime, a misspelling of date-time that no generator maps, so both would be plain strings; corrected here, they are a Date, read as UTC since the API writes them without a zone (the spec's own example is 2017-03-10T03:06:48.203). Delete each part when the spec fixes it. The day upstream corrects the spelling, the sync, which compares the unpatched documents, will report two format-changed and a breaking minor for generated code that does not move: delete this part in that pull request and say so in it.",
   "paths": {
     "/{storageZoneName}/{path}/{fileName}": {
       "get": {
@@ -11,6 +11,16 @@
               }
             }
           }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StorageObject": {
+        "properties": {
+          "DateCreated": { "format": "date-time" },
+          "LastChanged": { "format": "date-time" }
         }
       }
     }
