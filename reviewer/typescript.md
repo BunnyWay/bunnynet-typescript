@@ -50,9 +50,11 @@ settled here and are not findings:
 
 A cast on a value that entered from OUTSIDE (a response body, an env var, a spec
 document) is a different claim: the boundary decodes, or the type downstream is
-decoration. Response bodies are decoded by the status's schema in both runtimes;
-a reviewer who finds a path where a body reaches `value` undecoded has found the
-bug this rule exists for.
+decoration. Response bodies are decoded by the status's schema in all three
+runtimes; the body of an error status declared without content is decoded too,
+and dropped (`undefined`) when the schema rejects it. A reviewer who finds a
+path where a body reaches `value` undecoded has found the bug this rule exists
+for.
 
 **`any` is a finding; `unknown` with a narrowing is not.** The one accepted
 `any` shape is a typed-error narrowing the type system cannot express. Report a

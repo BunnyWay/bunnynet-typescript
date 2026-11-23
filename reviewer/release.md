@@ -57,7 +57,11 @@ reopens that ruling and needs the argument.
 new flavour its first version from the entry, and
 `pnpm specs:restamp <name> --changed packages/<dir> --body <text>` republishes
 all three with a true changelog sentence for each when one flavour's emitted
-code moved. A generator change that regenerates only one flavour leaves two
+code moved; `--breaking` raises the minor when that move breaks a consumer, by
+the same rules `spec-sync.md` applies to a spec diff (a generator change that
+widens an output is breaking, and so is one that makes the same wire bytes
+decode to a different value: ruled 2026-11-23 for dates without a zone, now read
+as UTC). A generator change that regenerates only one flavour leaves two
 packages of the same version built from different generator versions; the sync
 must run every `codegenTask` of the entry, and `specs:verify` reports every
 package of an entry.
