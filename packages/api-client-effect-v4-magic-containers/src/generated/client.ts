@@ -6,8 +6,242 @@ import * as Schemas from "./schemas.ts";
 type SchemaType<S extends Schema.Top> = S["Type"];
 
 export const securitySchemes = {
-    AccessKey: {"description":"Please enter a valid personal API key.","in":"header","name":"AccessKey","type":"apiKey"} as SecurityScheme
+    AccessKey: {"type":"apiKey","description":"Please enter a valid personal API key.","name":"AccessKey","in":"header"} as SecurityScheme
   } as const;
+export const DeployApplicationInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    })
+  });
+
+export type DeployApplicationInput = SchemaType<typeof DeployApplicationInput>;
+
+export const DeployApplicationResponseStatus200 = Schema.Undefined;
+export const DeployApplicationResponseStatus401 = Schemas.ProblemDetails;
+export const DeployApplicationResponseStatus404 = Schemas.ErrorDetails;
+export const DeployApplicationResponseStatus409 = Schemas.ErrorDetails;
+export const DeployApplicationResponseStatus500 = Schemas.ErrorDetails;
+const DeployApplicationSuccessSchemas = {
+    "200": { schema: DeployApplicationResponseStatus200, kind: "empty" },
+  } as const;
+const DeployApplicationErrorSchemas = {
+    "401": { schema: DeployApplicationResponseStatus401, kind: "json" },
+    "404": { schema: DeployApplicationResponseStatus404, kind: "json" },
+    "409": { schema: DeployApplicationResponseStatus409, kind: "json" },
+    "500": { schema: DeployApplicationResponseStatus500, kind: "json" },
+  } as const;
+
+export type DeployApplicationSuccess = ResponseUnion<typeof DeployApplicationSuccessSchemas>;
+export type DeployApplicationError = ResponseUnion<typeof DeployApplicationErrorSchemas>;
+export type DeployApplicationResponse = DeployApplicationSuccess | DeployApplicationError;
+export type DeployApplicationFailure = OperationFailure<typeof DeployApplicationErrorSchemas>;
+
+const deployApplicationOperation: OperationDescriptor<typeof DeployApplicationSuccessSchemas, typeof DeployApplicationErrorSchemas> = {
+    name: "deployApplication",
+    method: "POST",
+    path: "/apps/{appId}/deploy",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: DeployApplicationInput,
+    success: DeployApplicationSuccessSchemas,
+    error: DeployApplicationErrorSchemas,
+  };
+export const UndeployApplicationInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    })
+  });
+
+export type UndeployApplicationInput = SchemaType<typeof UndeployApplicationInput>;
+
+export const UndeployApplicationResponseStatus200 = Schema.Undefined;
+export const UndeployApplicationResponseStatus401 = Schemas.ProblemDetails;
+export const UndeployApplicationResponseStatus404 = Schemas.ErrorDetails;
+export const UndeployApplicationResponseStatus409 = Schemas.ErrorDetails;
+export const UndeployApplicationResponseStatus500 = Schemas.ErrorDetails;
+const UndeployApplicationSuccessSchemas = {
+    "200": { schema: UndeployApplicationResponseStatus200, kind: "empty" },
+  } as const;
+const UndeployApplicationErrorSchemas = {
+    "401": { schema: UndeployApplicationResponseStatus401, kind: "json" },
+    "404": { schema: UndeployApplicationResponseStatus404, kind: "json" },
+    "409": { schema: UndeployApplicationResponseStatus409, kind: "json" },
+    "500": { schema: UndeployApplicationResponseStatus500, kind: "json" },
+  } as const;
+
+export type UndeployApplicationSuccess = ResponseUnion<typeof UndeployApplicationSuccessSchemas>;
+export type UndeployApplicationError = ResponseUnion<typeof UndeployApplicationErrorSchemas>;
+export type UndeployApplicationResponse = UndeployApplicationSuccess | UndeployApplicationError;
+export type UndeployApplicationFailure = OperationFailure<typeof UndeployApplicationErrorSchemas>;
+
+const undeployApplicationOperation: OperationDescriptor<typeof UndeployApplicationSuccessSchemas, typeof UndeployApplicationErrorSchemas> = {
+    name: "undeployApplication",
+    method: "POST",
+    path: "/apps/{appId}/undeploy",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: UndeployApplicationInput,
+    success: UndeployApplicationSuccessSchemas,
+    error: UndeployApplicationErrorSchemas,
+  };
+export const GetApplicationStatisticsInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    }),
+    query: Schema.Struct({
+      fromDate: Schema.DateFromString,
+      toDate: Schema.optional(Schema.DateFromString),
+      granularity: Schemas.DataGranularity
+    })
+  });
+
+export type GetApplicationStatisticsInput = SchemaType<typeof GetApplicationStatisticsInput>;
+
+export const GetApplicationStatisticsResponseStatus200 = Schemas.Statistics;
+export const GetApplicationStatisticsResponseStatus400 = Schemas.ErrorDetails;
+export const GetApplicationStatisticsResponseStatus401 = Schemas.ProblemDetails;
+export const GetApplicationStatisticsResponseStatus404 = Schemas.ErrorDetails;
+export const GetApplicationStatisticsResponseStatus500 = Schemas.ErrorDetails;
+const GetApplicationStatisticsSuccessSchemas = {
+    "200": { schema: GetApplicationStatisticsResponseStatus200, kind: "json" },
+  } as const;
+const GetApplicationStatisticsErrorSchemas = {
+    "400": { schema: GetApplicationStatisticsResponseStatus400, kind: "json" },
+    "401": { schema: GetApplicationStatisticsResponseStatus401, kind: "json" },
+    "404": { schema: GetApplicationStatisticsResponseStatus404, kind: "json" },
+    "500": { schema: GetApplicationStatisticsResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetApplicationStatisticsSuccess = ResponseUnion<typeof GetApplicationStatisticsSuccessSchemas>;
+export type GetApplicationStatisticsError = ResponseUnion<typeof GetApplicationStatisticsErrorSchemas>;
+export type GetApplicationStatisticsResponse = GetApplicationStatisticsSuccess | GetApplicationStatisticsError;
+export type GetApplicationStatisticsFailure = OperationFailure<typeof GetApplicationStatisticsErrorSchemas>;
+
+const getApplicationStatisticsOperation: OperationDescriptor<typeof GetApplicationStatisticsSuccessSchemas, typeof GetApplicationStatisticsErrorSchemas> = {
+    name: "getApplicationStatistics",
+    method: "GET",
+    path: "/apps/{appId}/statistics",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetApplicationStatisticsInput,
+    success: GetApplicationStatisticsSuccessSchemas,
+    error: GetApplicationStatisticsErrorSchemas,
+  };
+export const GetApplicationStatisticsChartsInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    }),
+    query: Schema.Struct({
+      fromDate: Schema.DateFromString,
+      toDate: Schema.optional(Schema.DateFromString),
+      granularity: Schemas.DataGranularity
+    })
+  });
+
+export type GetApplicationStatisticsChartsInput = SchemaType<typeof GetApplicationStatisticsChartsInput>;
+
+export const GetApplicationStatisticsChartsResponseStatus200 = Schemas.StatisticsCharts;
+export const GetApplicationStatisticsChartsResponseStatus400 = Schemas.ErrorDetails;
+export const GetApplicationStatisticsChartsResponseStatus401 = Schemas.ProblemDetails;
+export const GetApplicationStatisticsChartsResponseStatus404 = Schemas.ErrorDetails;
+export const GetApplicationStatisticsChartsResponseStatus500 = Schemas.ErrorDetails;
+const GetApplicationStatisticsChartsSuccessSchemas = {
+    "200": { schema: GetApplicationStatisticsChartsResponseStatus200, kind: "json" },
+  } as const;
+const GetApplicationStatisticsChartsErrorSchemas = {
+    "400": { schema: GetApplicationStatisticsChartsResponseStatus400, kind: "json" },
+    "401": { schema: GetApplicationStatisticsChartsResponseStatus401, kind: "json" },
+    "404": { schema: GetApplicationStatisticsChartsResponseStatus404, kind: "json" },
+    "500": { schema: GetApplicationStatisticsChartsResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetApplicationStatisticsChartsSuccess = ResponseUnion<typeof GetApplicationStatisticsChartsSuccessSchemas>;
+export type GetApplicationStatisticsChartsError = ResponseUnion<typeof GetApplicationStatisticsChartsErrorSchemas>;
+export type GetApplicationStatisticsChartsResponse = GetApplicationStatisticsChartsSuccess | GetApplicationStatisticsChartsError;
+export type GetApplicationStatisticsChartsFailure = OperationFailure<typeof GetApplicationStatisticsChartsErrorSchemas>;
+
+const getApplicationStatisticsChartsOperation: OperationDescriptor<typeof GetApplicationStatisticsChartsSuccessSchemas, typeof GetApplicationStatisticsChartsErrorSchemas> = {
+    name: "getApplicationStatisticsCharts",
+    method: "GET",
+    path: "/apps/{appId}/statistics/charts",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetApplicationStatisticsChartsInput,
+    success: GetApplicationStatisticsChartsSuccessSchemas,
+    error: GetApplicationStatisticsChartsErrorSchemas,
+  };
+export const GetApplicationUsageSummaryInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    })
+  });
+
+export type GetApplicationUsageSummaryInput = SchemaType<typeof GetApplicationUsageSummaryInput>;
+
+export const GetApplicationUsageSummaryResponseStatus200 = Schemas.UsageSummary;
+export const GetApplicationUsageSummaryResponseStatus401 = Schema.Unknown;
+export const GetApplicationUsageSummaryResponseStatus404 = Schemas.ErrorDetails;
+export const GetApplicationUsageSummaryResponseStatus500 = Schemas.ErrorDetails;
+const GetApplicationUsageSummarySuccessSchemas = {
+    "200": { schema: GetApplicationUsageSummaryResponseStatus200, kind: "json" },
+  } as const;
+const GetApplicationUsageSummaryErrorSchemas = {
+    "401": { schema: GetApplicationUsageSummaryResponseStatus401, kind: "empty" },
+    "404": { schema: GetApplicationUsageSummaryResponseStatus404, kind: "json" },
+    "500": { schema: GetApplicationUsageSummaryResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetApplicationUsageSummarySuccess = ResponseUnion<typeof GetApplicationUsageSummarySuccessSchemas>;
+export type GetApplicationUsageSummaryError = ResponseUnion<typeof GetApplicationUsageSummaryErrorSchemas>;
+export type GetApplicationUsageSummaryResponse = GetApplicationUsageSummarySuccess | GetApplicationUsageSummaryError;
+export type GetApplicationUsageSummaryFailure = OperationFailure<typeof GetApplicationUsageSummaryErrorSchemas>;
+
+const getApplicationUsageSummaryOperation: OperationDescriptor<typeof GetApplicationUsageSummarySuccessSchemas, typeof GetApplicationUsageSummaryErrorSchemas> = {
+    name: "getApplicationUsageSummary",
+    method: "GET",
+    path: "/apps/{appId}/summary",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetApplicationUsageSummaryInput,
+    success: GetApplicationUsageSummarySuccessSchemas,
+    error: GetApplicationUsageSummaryErrorSchemas,
+  };
+export const GetApplicationOverviewInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    })
+  });
+
+export type GetApplicationOverviewInput = SchemaType<typeof GetApplicationOverviewInput>;
+
+export const GetApplicationOverviewResponseStatus200 = Schemas.Overview;
+export const GetApplicationOverviewResponseStatus401 = Schema.Unknown;
+export const GetApplicationOverviewResponseStatus404 = Schemas.ErrorDetails;
+export const GetApplicationOverviewResponseStatus500 = Schemas.ErrorDetails;
+const GetApplicationOverviewSuccessSchemas = {
+    "200": { schema: GetApplicationOverviewResponseStatus200, kind: "json" },
+  } as const;
+const GetApplicationOverviewErrorSchemas = {
+    "401": { schema: GetApplicationOverviewResponseStatus401, kind: "empty" },
+    "404": { schema: GetApplicationOverviewResponseStatus404, kind: "json" },
+    "500": { schema: GetApplicationOverviewResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetApplicationOverviewSuccess = ResponseUnion<typeof GetApplicationOverviewSuccessSchemas>;
+export type GetApplicationOverviewError = ResponseUnion<typeof GetApplicationOverviewErrorSchemas>;
+export type GetApplicationOverviewResponse = GetApplicationOverviewSuccess | GetApplicationOverviewError;
+export type GetApplicationOverviewFailure = OperationFailure<typeof GetApplicationOverviewErrorSchemas>;
+
+const getApplicationOverviewOperation: OperationDescriptor<typeof GetApplicationOverviewSuccessSchemas, typeof GetApplicationOverviewErrorSchemas> = {
+    name: "getApplicationOverview",
+    method: "GET",
+    path: "/apps/{appId}/overview",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetApplicationOverviewInput,
+    success: GetApplicationOverviewSuccessSchemas,
+    error: GetApplicationOverviewErrorSchemas,
+  };
 export const ListApplicationsInput = Schema.Struct({
     query: Schema.optional(Schema.Struct({
       nextCursor: Schema.optional(Schema.String),
@@ -248,6 +482,46 @@ const deleteApplicationOperation: OperationDescriptor<typeof DeleteApplicationSu
     success: DeleteApplicationSuccessSchemas,
     error: DeleteApplicationErrorSchemas,
   };
+export const RestartApplicationInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    })
+  });
+
+export type RestartApplicationInput = SchemaType<typeof RestartApplicationInput>;
+
+export const RestartApplicationResponseStatus200 = Schema.Undefined;
+export const RestartApplicationResponseStatus401 = Schemas.ProblemDetails;
+export const RestartApplicationResponseStatus403 = Schemas.ProblemDetails;
+export const RestartApplicationResponseStatus404 = Schemas.ErrorDetails;
+export const RestartApplicationResponseStatus409 = Schemas.ErrorDetails;
+export const RestartApplicationResponseStatus500 = Schemas.ErrorDetails;
+const RestartApplicationSuccessSchemas = {
+    "200": { schema: RestartApplicationResponseStatus200, kind: "empty" },
+  } as const;
+const RestartApplicationErrorSchemas = {
+    "401": { schema: RestartApplicationResponseStatus401, kind: "json" },
+    "403": { schema: RestartApplicationResponseStatus403, kind: "json" },
+    "404": { schema: RestartApplicationResponseStatus404, kind: "json" },
+    "409": { schema: RestartApplicationResponseStatus409, kind: "json" },
+    "500": { schema: RestartApplicationResponseStatus500, kind: "json" },
+  } as const;
+
+export type RestartApplicationSuccess = ResponseUnion<typeof RestartApplicationSuccessSchemas>;
+export type RestartApplicationError = ResponseUnion<typeof RestartApplicationErrorSchemas>;
+export type RestartApplicationResponse = RestartApplicationSuccess | RestartApplicationError;
+export type RestartApplicationFailure = OperationFailure<typeof RestartApplicationErrorSchemas>;
+
+const restartApplicationOperation: OperationDescriptor<typeof RestartApplicationSuccessSchemas, typeof RestartApplicationErrorSchemas> = {
+    name: "restartApplication",
+    method: "POST",
+    path: "/apps/{appId}/restart",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: RestartApplicationInput,
+    success: RestartApplicationSuccessSchemas,
+    error: RestartApplicationErrorSchemas,
+  };
 export const GetApplicationAutoscalingInput = Schema.Struct({
     path: Schema.Struct({
       appId: Schema.String
@@ -328,47 +602,504 @@ const updateApplicationAutoscalingOperation: OperationDescriptor<typeof UpdateAp
     success: UpdateApplicationAutoscalingSuccessSchemas,
     error: UpdateApplicationAutoscalingErrorSchemas,
   };
-export const AddApplicationContainerTemplateInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    }),
-    body: Schema.optional(Schemas.AddContainerRequest)
-  });
-
-export type AddApplicationContainerTemplateInput = SchemaType<typeof AddApplicationContainerTemplateInput>;
-
-export const AddApplicationContainerTemplateResponseStatus201 = Schemas.ContainerTemplate;
-export const AddApplicationContainerTemplateResponseStatus400 = Schemas.ErrorDetails;
-export const AddApplicationContainerTemplateResponseStatus401 = Schemas.ProblemDetails;
-export const AddApplicationContainerTemplateResponseStatus403 = Schemas.ErrorDetails;
-export const AddApplicationContainerTemplateResponseStatus404 = Schemas.ErrorDetails;
-export const AddApplicationContainerTemplateResponseStatus500 = Schemas.ErrorDetails;
-const AddApplicationContainerTemplateSuccessSchemas = {
-    "201": { schema: AddApplicationContainerTemplateResponseStatus201, kind: "json" },
+export const ListContainerRegistriesResponseStatus200 = Schemas.ListContainerRegistriesResponse;
+export const ListContainerRegistriesResponseStatus401 = Schemas.ProblemDetails;
+export const ListContainerRegistriesResponseStatus500 = Schemas.ErrorDetails;
+const ListContainerRegistriesSuccessSchemas = {
+    "200": { schema: ListContainerRegistriesResponseStatus200, kind: "json" },
   } as const;
-const AddApplicationContainerTemplateErrorSchemas = {
-    "400": { schema: AddApplicationContainerTemplateResponseStatus400, kind: "json" },
-    "401": { schema: AddApplicationContainerTemplateResponseStatus401, kind: "json" },
-    "403": { schema: AddApplicationContainerTemplateResponseStatus403, kind: "json" },
-    "404": { schema: AddApplicationContainerTemplateResponseStatus404, kind: "json" },
-    "500": { schema: AddApplicationContainerTemplateResponseStatus500, kind: "json" },
+const ListContainerRegistriesErrorSchemas = {
+    "401": { schema: ListContainerRegistriesResponseStatus401, kind: "json" },
+    "500": { schema: ListContainerRegistriesResponseStatus500, kind: "json" },
   } as const;
 
-export type AddApplicationContainerTemplateSuccess = ResponseUnion<typeof AddApplicationContainerTemplateSuccessSchemas>;
-export type AddApplicationContainerTemplateError = ResponseUnion<typeof AddApplicationContainerTemplateErrorSchemas>;
-export type AddApplicationContainerTemplateResponse = AddApplicationContainerTemplateSuccess | AddApplicationContainerTemplateError;
-export type AddApplicationContainerTemplateFailure = OperationFailure<typeof AddApplicationContainerTemplateErrorSchemas>;
+export type ListContainerRegistriesSuccess = ResponseUnion<typeof ListContainerRegistriesSuccessSchemas>;
+export type ListContainerRegistriesError = ResponseUnion<typeof ListContainerRegistriesErrorSchemas>;
+export type ListContainerRegistriesResponse = ListContainerRegistriesSuccess | ListContainerRegistriesError;
+export type ListContainerRegistriesFailure = OperationFailure<typeof ListContainerRegistriesErrorSchemas>;
 
-const addApplicationContainerTemplateOperation: OperationDescriptor<typeof AddApplicationContainerTemplateSuccessSchemas, typeof AddApplicationContainerTemplateErrorSchemas> = {
-    name: "addApplicationContainerTemplate",
-    method: "POST",
-    path: "/apps/{appId}/containers",
+const listContainerRegistriesOperation: OperationDescriptor<typeof ListContainerRegistriesSuccessSchemas, typeof ListContainerRegistriesErrorSchemas> = {
+    name: "listContainerRegistries",
+    method: "GET",
+    path: "/registries",
     baseUrl: "https://api.bunny.net/mc",
     security: securitySchemes["AccessKey"],
-    input: AddApplicationContainerTemplateInput,
+    success: ListContainerRegistriesSuccessSchemas,
+    error: ListContainerRegistriesErrorSchemas,
+  };
+export const AddContainerRegistryInput = Schema.Struct({
+    body: Schema.optional(Schemas.ContainerRegistryRequest)
+  });
+
+export type AddContainerRegistryInput = SchemaType<typeof AddContainerRegistryInput>;
+
+export const AddContainerRegistryResponseStatus200 = Schemas.SaveContainerRegistryResult;
+export const AddContainerRegistryResponseStatus400 = Schemas.ErrorDetails;
+export const AddContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
+export const AddContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
+const AddContainerRegistrySuccessSchemas = {
+    "200": { schema: AddContainerRegistryResponseStatus200, kind: "json" },
+  } as const;
+const AddContainerRegistryErrorSchemas = {
+    "400": { schema: AddContainerRegistryResponseStatus400, kind: "json" },
+    "401": { schema: AddContainerRegistryResponseStatus401, kind: "json" },
+    "500": { schema: AddContainerRegistryResponseStatus500, kind: "json" },
+  } as const;
+
+export type AddContainerRegistrySuccess = ResponseUnion<typeof AddContainerRegistrySuccessSchemas>;
+export type AddContainerRegistryError = ResponseUnion<typeof AddContainerRegistryErrorSchemas>;
+export type AddContainerRegistryResponse = AddContainerRegistrySuccess | AddContainerRegistryError;
+export type AddContainerRegistryFailure = OperationFailure<typeof AddContainerRegistryErrorSchemas>;
+
+const addContainerRegistryOperation: OperationDescriptor<typeof AddContainerRegistrySuccessSchemas, typeof AddContainerRegistryErrorSchemas> = {
+    name: "addContainerRegistry",
+    method: "POST",
+    path: "/registries",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: AddContainerRegistryInput,
     contentType: "application/json",
-    success: AddApplicationContainerTemplateSuccessSchemas,
-    error: AddApplicationContainerTemplateErrorSchemas,
+    success: AddContainerRegistrySuccessSchemas,
+    error: AddContainerRegistryErrorSchemas,
+  };
+export const SearchForPublicContainerImagesInput = Schema.Struct({
+    body: Schema.optional(Schemas.SearchPublicContainerImagesRequest)
+  });
+
+export type SearchForPublicContainerImagesInput = SchemaType<typeof SearchForPublicContainerImagesInput>;
+
+export const SearchForPublicContainerImagesResponseStatus200 = Schema.Array(Schemas.ContainerImage);
+export const SearchForPublicContainerImagesResponseStatus401 = Schemas.ProblemDetails;
+export const SearchForPublicContainerImagesResponseStatus422 = Schemas.ErrorDetails;
+export const SearchForPublicContainerImagesResponseStatus500 = Schemas.ErrorDetails;
+const SearchForPublicContainerImagesSuccessSchemas = {
+    "200": { schema: SearchForPublicContainerImagesResponseStatus200, kind: "json" },
+  } as const;
+const SearchForPublicContainerImagesErrorSchemas = {
+    "401": { schema: SearchForPublicContainerImagesResponseStatus401, kind: "json" },
+    "422": { schema: SearchForPublicContainerImagesResponseStatus422, kind: "json" },
+    "500": { schema: SearchForPublicContainerImagesResponseStatus500, kind: "json" },
+  } as const;
+
+export type SearchForPublicContainerImagesSuccess = ResponseUnion<typeof SearchForPublicContainerImagesSuccessSchemas>;
+export type SearchForPublicContainerImagesError = ResponseUnion<typeof SearchForPublicContainerImagesErrorSchemas>;
+export type SearchForPublicContainerImagesResponse = SearchForPublicContainerImagesSuccess | SearchForPublicContainerImagesError;
+export type SearchForPublicContainerImagesFailure = OperationFailure<typeof SearchForPublicContainerImagesErrorSchemas>;
+
+const searchForPublicContainerImagesOperation: OperationDescriptor<typeof SearchForPublicContainerImagesSuccessSchemas, typeof SearchForPublicContainerImagesErrorSchemas> = {
+    name: "searchForPublicContainerImages",
+    method: "POST",
+    path: "/registries/public-images/search",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: SearchForPublicContainerImagesInput,
+    contentType: "application/json",
+    success: SearchForPublicContainerImagesSuccessSchemas,
+    error: SearchForPublicContainerImagesErrorSchemas,
+  };
+export const ListContainerImagesInput = Schema.Struct({
+    body: Schema.optional(Schemas.ListContainerImagesRequest)
+  });
+
+export type ListContainerImagesInput = SchemaType<typeof ListContainerImagesInput>;
+
+export const ListContainerImagesResponseStatus200 = Schema.Array(Schemas.ContainerImage);
+export const ListContainerImagesResponseStatus401 = Schemas.ProblemDetails;
+export const ListContainerImagesResponseStatus422 = Schemas.ErrorDetails;
+export const ListContainerImagesResponseStatus500 = Schemas.ErrorDetails;
+const ListContainerImagesSuccessSchemas = {
+    "200": { schema: ListContainerImagesResponseStatus200, kind: "json" },
+  } as const;
+const ListContainerImagesErrorSchemas = {
+    "401": { schema: ListContainerImagesResponseStatus401, kind: "json" },
+    "422": { schema: ListContainerImagesResponseStatus422, kind: "json" },
+    "500": { schema: ListContainerImagesResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListContainerImagesSuccess = ResponseUnion<typeof ListContainerImagesSuccessSchemas>;
+export type ListContainerImagesError = ResponseUnion<typeof ListContainerImagesErrorSchemas>;
+export type ListContainerImagesResponse = ListContainerImagesSuccess | ListContainerImagesError;
+export type ListContainerImagesFailure = OperationFailure<typeof ListContainerImagesErrorSchemas>;
+
+const listContainerImagesOperation: OperationDescriptor<typeof ListContainerImagesSuccessSchemas, typeof ListContainerImagesErrorSchemas> = {
+    name: "listContainerImages",
+    method: "POST",
+    path: "/registries/images",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListContainerImagesInput,
+    contentType: "application/json",
+    success: ListContainerImagesSuccessSchemas,
+    error: ListContainerImagesErrorSchemas,
+  };
+export const GetContainerRegistryInput = Schema.Struct({
+    path: Schema.Struct({
+      registryId: Schema.Int
+    })
+  });
+
+export type GetContainerRegistryInput = SchemaType<typeof GetContainerRegistryInput>;
+
+export const GetContainerRegistryResponseStatus200 = Schemas.ContainerRegistry;
+export const GetContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
+export const GetContainerRegistryResponseStatus404 = Schemas.ErrorDetails;
+export const GetContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
+const GetContainerRegistrySuccessSchemas = {
+    "200": { schema: GetContainerRegistryResponseStatus200, kind: "json" },
+  } as const;
+const GetContainerRegistryErrorSchemas = {
+    "401": { schema: GetContainerRegistryResponseStatus401, kind: "json" },
+    "404": { schema: GetContainerRegistryResponseStatus404, kind: "json" },
+    "500": { schema: GetContainerRegistryResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetContainerRegistrySuccess = ResponseUnion<typeof GetContainerRegistrySuccessSchemas>;
+export type GetContainerRegistryError = ResponseUnion<typeof GetContainerRegistryErrorSchemas>;
+export type GetContainerRegistryResponse = GetContainerRegistrySuccess | GetContainerRegistryError;
+export type GetContainerRegistryFailure = OperationFailure<typeof GetContainerRegistryErrorSchemas>;
+
+const getContainerRegistryOperation: OperationDescriptor<typeof GetContainerRegistrySuccessSchemas, typeof GetContainerRegistryErrorSchemas> = {
+    name: "getContainerRegistry",
+    method: "GET",
+    path: "/registries/{registryId}",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetContainerRegistryInput,
+    success: GetContainerRegistrySuccessSchemas,
+    error: GetContainerRegistryErrorSchemas,
+  };
+export const UpdateContainerRegistryInput = Schema.Struct({
+    path: Schema.Struct({
+      registryId: Schema.Int
+    }),
+    body: Schema.optional(Schemas.ContainerRegistryRequest)
+  });
+
+export type UpdateContainerRegistryInput = SchemaType<typeof UpdateContainerRegistryInput>;
+
+export const UpdateContainerRegistryResponseStatus200 = Schemas.SaveContainerRegistryResult;
+export const UpdateContainerRegistryResponseStatus400 = Schemas.ErrorDetails;
+export const UpdateContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
+export const UpdateContainerRegistryResponseStatus404 = Schemas.ErrorDetails;
+export const UpdateContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
+const UpdateContainerRegistrySuccessSchemas = {
+    "200": { schema: UpdateContainerRegistryResponseStatus200, kind: "json" },
+  } as const;
+const UpdateContainerRegistryErrorSchemas = {
+    "400": { schema: UpdateContainerRegistryResponseStatus400, kind: "json" },
+    "401": { schema: UpdateContainerRegistryResponseStatus401, kind: "json" },
+    "404": { schema: UpdateContainerRegistryResponseStatus404, kind: "json" },
+    "500": { schema: UpdateContainerRegistryResponseStatus500, kind: "json" },
+  } as const;
+
+export type UpdateContainerRegistrySuccess = ResponseUnion<typeof UpdateContainerRegistrySuccessSchemas>;
+export type UpdateContainerRegistryError = ResponseUnion<typeof UpdateContainerRegistryErrorSchemas>;
+export type UpdateContainerRegistryResponse = UpdateContainerRegistrySuccess | UpdateContainerRegistryError;
+export type UpdateContainerRegistryFailure = OperationFailure<typeof UpdateContainerRegistryErrorSchemas>;
+
+const updateContainerRegistryOperation: OperationDescriptor<typeof UpdateContainerRegistrySuccessSchemas, typeof UpdateContainerRegistryErrorSchemas> = {
+    name: "updateContainerRegistry",
+    method: "PUT",
+    path: "/registries/{registryId}",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: UpdateContainerRegistryInput,
+    contentType: "application/json",
+    success: UpdateContainerRegistrySuccessSchemas,
+    error: UpdateContainerRegistryErrorSchemas,
+  };
+export const DeleteContainerRegistryInput = Schema.Struct({
+    path: Schema.Struct({
+      registryId: Schema.Int
+    })
+  });
+
+export type DeleteContainerRegistryInput = SchemaType<typeof DeleteContainerRegistryInput>;
+
+export const DeleteContainerRegistryResponseStatus200 = Schemas.RemoveContainerRegistryResult;
+export const DeleteContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
+export const DeleteContainerRegistryResponseStatus409 = Schemas.ErrorDetails;
+export const DeleteContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
+const DeleteContainerRegistrySuccessSchemas = {
+    "200": { schema: DeleteContainerRegistryResponseStatus200, kind: "json" },
+  } as const;
+const DeleteContainerRegistryErrorSchemas = {
+    "401": { schema: DeleteContainerRegistryResponseStatus401, kind: "json" },
+    "409": { schema: DeleteContainerRegistryResponseStatus409, kind: "json" },
+    "500": { schema: DeleteContainerRegistryResponseStatus500, kind: "json" },
+  } as const;
+
+export type DeleteContainerRegistrySuccess = ResponseUnion<typeof DeleteContainerRegistrySuccessSchemas>;
+export type DeleteContainerRegistryError = ResponseUnion<typeof DeleteContainerRegistryErrorSchemas>;
+export type DeleteContainerRegistryResponse = DeleteContainerRegistrySuccess | DeleteContainerRegistryError;
+export type DeleteContainerRegistryFailure = OperationFailure<typeof DeleteContainerRegistryErrorSchemas>;
+
+const deleteContainerRegistryOperation: OperationDescriptor<typeof DeleteContainerRegistrySuccessSchemas, typeof DeleteContainerRegistryErrorSchemas> = {
+    name: "deleteContainerRegistry",
+    method: "DELETE",
+    path: "/registries/{registryId}",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: DeleteContainerRegistryInput,
+    success: DeleteContainerRegistrySuccessSchemas,
+    error: DeleteContainerRegistryErrorSchemas,
+  };
+export const ListContainerImageTagsInput = Schema.Struct({
+    body: Schema.optional(Schemas.ListContainerImageTagsRequest)
+  });
+
+export type ListContainerImageTagsInput = SchemaType<typeof ListContainerImageTagsInput>;
+
+export const ListContainerImageTagsResponseStatus200 = Schema.Array(Schemas.ContainerImageTag);
+export const ListContainerImageTagsResponseStatus401 = Schemas.ProblemDetails;
+export const ListContainerImageTagsResponseStatus422 = Schemas.ErrorDetails;
+export const ListContainerImageTagsResponseStatus500 = Schemas.ErrorDetails;
+const ListContainerImageTagsSuccessSchemas = {
+    "200": { schema: ListContainerImageTagsResponseStatus200, kind: "json" },
+  } as const;
+const ListContainerImageTagsErrorSchemas = {
+    "401": { schema: ListContainerImageTagsResponseStatus401, kind: "json" },
+    "422": { schema: ListContainerImageTagsResponseStatus422, kind: "json" },
+    "500": { schema: ListContainerImageTagsResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListContainerImageTagsSuccess = ResponseUnion<typeof ListContainerImageTagsSuccessSchemas>;
+export type ListContainerImageTagsError = ResponseUnion<typeof ListContainerImageTagsErrorSchemas>;
+export type ListContainerImageTagsResponse = ListContainerImageTagsSuccess | ListContainerImageTagsError;
+export type ListContainerImageTagsFailure = OperationFailure<typeof ListContainerImageTagsErrorSchemas>;
+
+const listContainerImageTagsOperation: OperationDescriptor<typeof ListContainerImageTagsSuccessSchemas, typeof ListContainerImageTagsErrorSchemas> = {
+    name: "listContainerImageTags",
+    method: "POST",
+    path: "/registries/tags",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListContainerImageTagsInput,
+    contentType: "application/json",
+    success: ListContainerImageTagsSuccessSchemas,
+    error: ListContainerImageTagsErrorSchemas,
+  };
+export const ListContainerImageTagsPageInput = Schema.Struct({
+    body: Schema.optional(Schemas.ListContainerImageTagsPageRequest)
+  });
+
+export type ListContainerImageTagsPageInput = SchemaType<typeof ListContainerImageTagsPageInput>;
+
+export const ListContainerImageTagsPageResponseStatus200 = Schemas.ListContainerImageTagsPageResponse;
+export const ListContainerImageTagsPageResponseStatus400 = Schemas.ErrorDetails;
+export const ListContainerImageTagsPageResponseStatus401 = Schemas.ProblemDetails;
+export const ListContainerImageTagsPageResponseStatus422 = Schemas.ErrorDetails;
+export const ListContainerImageTagsPageResponseStatus500 = Schemas.ErrorDetails;
+const ListContainerImageTagsPageSuccessSchemas = {
+    "200": { schema: ListContainerImageTagsPageResponseStatus200, kind: "json" },
+  } as const;
+const ListContainerImageTagsPageErrorSchemas = {
+    "400": { schema: ListContainerImageTagsPageResponseStatus400, kind: "json" },
+    "401": { schema: ListContainerImageTagsPageResponseStatus401, kind: "json" },
+    "422": { schema: ListContainerImageTagsPageResponseStatus422, kind: "json" },
+    "500": { schema: ListContainerImageTagsPageResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListContainerImageTagsPageSuccess = ResponseUnion<typeof ListContainerImageTagsPageSuccessSchemas>;
+export type ListContainerImageTagsPageError = ResponseUnion<typeof ListContainerImageTagsPageErrorSchemas>;
+export type ListContainerImageTagsPageResponse = ListContainerImageTagsPageSuccess | ListContainerImageTagsPageError;
+export type ListContainerImageTagsPageFailure = OperationFailure<typeof ListContainerImageTagsPageErrorSchemas>;
+
+const listContainerImageTagsPageOperation: OperationDescriptor<typeof ListContainerImageTagsPageSuccessSchemas, typeof ListContainerImageTagsPageErrorSchemas> = {
+    name: "listContainerImageTagsPage",
+    method: "POST",
+    path: "/registries/tags/paged",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListContainerImageTagsPageInput,
+    contentType: "application/json",
+    success: ListContainerImageTagsPageSuccessSchemas,
+    error: ListContainerImageTagsPageErrorSchemas,
+  };
+export const GetImageConfigInput = Schema.Struct({
+    body: Schema.optional(Schemas.ListContainerImageExposedPortsRequest)
+  });
+
+export type GetImageConfigInput = SchemaType<typeof GetImageConfigInput>;
+
+export const GetImageConfigResponseStatus200 = Schemas.ImageConfig;
+export const GetImageConfigResponseStatus401 = Schemas.ProblemDetails;
+export const GetImageConfigResponseStatus500 = Schemas.ErrorDetails;
+const GetImageConfigSuccessSchemas = {
+    "200": { schema: GetImageConfigResponseStatus200, kind: "json" },
+  } as const;
+const GetImageConfigErrorSchemas = {
+    "401": { schema: GetImageConfigResponseStatus401, kind: "json" },
+    "500": { schema: GetImageConfigResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetImageConfigSuccess = ResponseUnion<typeof GetImageConfigSuccessSchemas>;
+export type GetImageConfigError = ResponseUnion<typeof GetImageConfigErrorSchemas>;
+export type GetImageConfigResponse = GetImageConfigSuccess | GetImageConfigError;
+export type GetImageConfigFailure = OperationFailure<typeof GetImageConfigErrorSchemas>;
+
+const getImageConfigOperation: OperationDescriptor<typeof GetImageConfigSuccessSchemas, typeof GetImageConfigErrorSchemas> = {
+    name: "getImageConfig",
+    method: "POST",
+    path: "/registries/image-config",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetImageConfigInput,
+    contentType: "application/json",
+    success: GetImageConfigSuccessSchemas,
+    error: GetImageConfigErrorSchemas,
+  };
+export const GetContainerImageTagDigestInput = Schema.Struct({
+    body: Schema.optional(Schemas.GetContainerImageDigestByTagRequest)
+  });
+
+export type GetContainerImageTagDigestInput = SchemaType<typeof GetContainerImageTagDigestInput>;
+
+export const GetContainerImageTagDigestResponseStatus200 = Schemas.ImageTagInfo;
+export const GetContainerImageTagDigestResponseStatus401 = Schemas.ErrorDetails;
+export const GetContainerImageTagDigestResponseStatus422 = Schemas.ErrorDetails;
+export const GetContainerImageTagDigestResponseStatus500 = Schemas.ErrorDetails;
+const GetContainerImageTagDigestSuccessSchemas = {
+    "200": { schema: GetContainerImageTagDigestResponseStatus200, kind: "json" },
+  } as const;
+const GetContainerImageTagDigestErrorSchemas = {
+    "401": { schema: GetContainerImageTagDigestResponseStatus401, kind: "json" },
+    "422": { schema: GetContainerImageTagDigestResponseStatus422, kind: "json" },
+    "500": { schema: GetContainerImageTagDigestResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetContainerImageTagDigestSuccess = ResponseUnion<typeof GetContainerImageTagDigestSuccessSchemas>;
+export type GetContainerImageTagDigestError = ResponseUnion<typeof GetContainerImageTagDigestErrorSchemas>;
+export type GetContainerImageTagDigestResponse = GetContainerImageTagDigestSuccess | GetContainerImageTagDigestError;
+export type GetContainerImageTagDigestFailure = OperationFailure<typeof GetContainerImageTagDigestErrorSchemas>;
+
+const getContainerImageTagDigestOperation: OperationDescriptor<typeof GetContainerImageTagDigestSuccessSchemas, typeof GetContainerImageTagDigestErrorSchemas> = {
+    name: "getContainerImageTagDigest",
+    method: "POST",
+    path: "/registries/digest",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetContainerImageTagDigestInput,
+    contentType: "application/json",
+    success: GetContainerImageTagDigestSuccessSchemas,
+    error: GetContainerImageTagDigestErrorSchemas,
+  };
+export const GetContainerConfigSuggestionsInput = Schema.Struct({
+    body: Schema.optional(Schemas.GetContainerConfigSuggestionsRequest)
+  });
+
+export type GetContainerConfigSuggestionsInput = SchemaType<typeof GetContainerConfigSuggestionsInput>;
+
+export const GetContainerConfigSuggestionsResponseStatus200 = Schemas.ContainerConfigSuggestions;
+export const GetContainerConfigSuggestionsResponseStatus401 = Schemas.ProblemDetails;
+export const GetContainerConfigSuggestionsResponseStatus422 = Schemas.ErrorDetails;
+export const GetContainerConfigSuggestionsResponseStatus500 = Schemas.ErrorDetails;
+const GetContainerConfigSuggestionsSuccessSchemas = {
+    "200": { schema: GetContainerConfigSuggestionsResponseStatus200, kind: "json" },
+  } as const;
+const GetContainerConfigSuggestionsErrorSchemas = {
+    "401": { schema: GetContainerConfigSuggestionsResponseStatus401, kind: "json" },
+    "422": { schema: GetContainerConfigSuggestionsResponseStatus422, kind: "json" },
+    "500": { schema: GetContainerConfigSuggestionsResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetContainerConfigSuggestionsSuccess = ResponseUnion<typeof GetContainerConfigSuggestionsSuccessSchemas>;
+export type GetContainerConfigSuggestionsError = ResponseUnion<typeof GetContainerConfigSuggestionsErrorSchemas>;
+export type GetContainerConfigSuggestionsResponse = GetContainerConfigSuggestionsSuccess | GetContainerConfigSuggestionsError;
+export type GetContainerConfigSuggestionsFailure = OperationFailure<typeof GetContainerConfigSuggestionsErrorSchemas>;
+
+const getContainerConfigSuggestionsOperation: OperationDescriptor<typeof GetContainerConfigSuggestionsSuccessSchemas, typeof GetContainerConfigSuggestionsErrorSchemas> = {
+    name: "getContainerConfigSuggestions",
+    method: "POST",
+    path: "/registries/config-suggestions",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetContainerConfigSuggestionsInput,
+    contentType: "application/json",
+    success: GetContainerConfigSuggestionsSuccessSchemas,
+    error: GetContainerConfigSuggestionsErrorSchemas,
+  };
+export const FindContainerImageInput = Schema.Struct({
+    body: Schema.optional(Schemas.FindContainerImageRequest)
+  });
+
+export type FindContainerImageInput = SchemaType<typeof FindContainerImageInput>;
+
+export const FindContainerImageResponseStatus200 = Schemas.FindContainerImageResponse;
+export const FindContainerImageResponseStatus400 = Schemas.ErrorDetails;
+export const FindContainerImageResponseStatus401 = Schemas.ErrorDetails;
+export const FindContainerImageResponseStatus404 = Schemas.ErrorDetails;
+export const FindContainerImageResponseStatus422 = Schemas.ErrorDetails;
+export const FindContainerImageResponseStatus500 = Schemas.ErrorDetails;
+const FindContainerImageSuccessSchemas = {
+    "200": { schema: FindContainerImageResponseStatus200, kind: "json" },
+  } as const;
+const FindContainerImageErrorSchemas = {
+    "400": { schema: FindContainerImageResponseStatus400, kind: "json" },
+    "401": { schema: FindContainerImageResponseStatus401, kind: "json" },
+    "404": { schema: FindContainerImageResponseStatus404, kind: "json" },
+    "422": { schema: FindContainerImageResponseStatus422, kind: "json" },
+    "500": { schema: FindContainerImageResponseStatus500, kind: "json" },
+  } as const;
+
+export type FindContainerImageSuccess = ResponseUnion<typeof FindContainerImageSuccessSchemas>;
+export type FindContainerImageError = ResponseUnion<typeof FindContainerImageErrorSchemas>;
+export type FindContainerImageResponse = FindContainerImageSuccess | FindContainerImageError;
+export type FindContainerImageFailure = OperationFailure<typeof FindContainerImageErrorSchemas>;
+
+const findContainerImageOperation: OperationDescriptor<typeof FindContainerImageSuccessSchemas, typeof FindContainerImageErrorSchemas> = {
+    name: "findContainerImage",
+    method: "POST",
+    path: "/registries/images/find",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: FindContainerImageInput,
+    contentType: "application/json",
+    success: FindContainerImageSuccessSchemas,
+    error: FindContainerImageErrorSchemas,
+  };
+export const SetContainerEnvironmentVariablesInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String,
+      containerId: Schema.String
+    }),
+    body: Schema.optional(Schema.Record(Schema.String, Schema.String))
+  });
+
+export type SetContainerEnvironmentVariablesInput = SchemaType<typeof SetContainerEnvironmentVariablesInput>;
+
+export const SetContainerEnvironmentVariablesResponseStatus200 = Schemas.ContainerTemplate;
+export const SetContainerEnvironmentVariablesResponseStatus400 = Schemas.ErrorDetails;
+export const SetContainerEnvironmentVariablesResponseStatus401 = Schemas.ProblemDetails;
+export const SetContainerEnvironmentVariablesResponseStatus403 = Schemas.ErrorDetails;
+export const SetContainerEnvironmentVariablesResponseStatus404 = Schemas.ErrorDetails;
+export const SetContainerEnvironmentVariablesResponseStatus500 = Schemas.ErrorDetails;
+const SetContainerEnvironmentVariablesSuccessSchemas = {
+    "200": { schema: SetContainerEnvironmentVariablesResponseStatus200, kind: "json" },
+  } as const;
+const SetContainerEnvironmentVariablesErrorSchemas = {
+    "400": { schema: SetContainerEnvironmentVariablesResponseStatus400, kind: "json" },
+    "401": { schema: SetContainerEnvironmentVariablesResponseStatus401, kind: "json" },
+    "403": { schema: SetContainerEnvironmentVariablesResponseStatus403, kind: "json" },
+    "404": { schema: SetContainerEnvironmentVariablesResponseStatus404, kind: "json" },
+    "500": { schema: SetContainerEnvironmentVariablesResponseStatus500, kind: "json" },
+  } as const;
+
+export type SetContainerEnvironmentVariablesSuccess = ResponseUnion<typeof SetContainerEnvironmentVariablesSuccessSchemas>;
+export type SetContainerEnvironmentVariablesError = ResponseUnion<typeof SetContainerEnvironmentVariablesErrorSchemas>;
+export type SetContainerEnvironmentVariablesResponse = SetContainerEnvironmentVariablesSuccess | SetContainerEnvironmentVariablesError;
+export type SetContainerEnvironmentVariablesFailure = OperationFailure<typeof SetContainerEnvironmentVariablesErrorSchemas>;
+
+const setContainerEnvironmentVariablesOperation: OperationDescriptor<typeof SetContainerEnvironmentVariablesSuccessSchemas, typeof SetContainerEnvironmentVariablesErrorSchemas> = {
+    name: "setContainerEnvironmentVariables",
+    method: "PUT",
+    path: "/apps/{appId}/containers/{containerId}/env",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: SetContainerEnvironmentVariablesInput,
+    contentType: "application/json",
+    success: SetContainerEnvironmentVariablesSuccessSchemas,
+    error: SetContainerEnvironmentVariablesErrorSchemas,
   };
 export const GetApplicationContainerTemplateInput = Schema.Struct({
     path: Schema.Struct({
@@ -491,167 +1222,47 @@ const deleteApplicationContainerTemplateOperation: OperationDescriptor<typeof De
     success: DeleteApplicationContainerTemplateSuccessSchemas,
     error: DeleteApplicationContainerTemplateErrorSchemas,
   };
-export const AddApplicationEndpointInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String,
-      containerId: Schema.String
-    }),
-    body: Schema.optional(Schemas.EndpointRequest)
-  });
-
-export type AddApplicationEndpointInput = SchemaType<typeof AddApplicationEndpointInput>;
-
-export const AddApplicationEndpointResponseStatus201 = Schemas.SaveEndpointResponse;
-export const AddApplicationEndpointResponseStatus400 = Schemas.ErrorDetails;
-export const AddApplicationEndpointResponseStatus401 = Schemas.ProblemDetails;
-export const AddApplicationEndpointResponseStatus403 = Schemas.ErrorDetails;
-export const AddApplicationEndpointResponseStatus404 = Schemas.ErrorDetails;
-export const AddApplicationEndpointResponseStatus422 = Schemas.ErrorDetails;
-export const AddApplicationEndpointResponseStatus500 = Schemas.ErrorDetails;
-const AddApplicationEndpointSuccessSchemas = {
-    "201": { schema: AddApplicationEndpointResponseStatus201, kind: "json" },
-  } as const;
-const AddApplicationEndpointErrorSchemas = {
-    "400": { schema: AddApplicationEndpointResponseStatus400, kind: "json" },
-    "401": { schema: AddApplicationEndpointResponseStatus401, kind: "json" },
-    "403": { schema: AddApplicationEndpointResponseStatus403, kind: "json" },
-    "404": { schema: AddApplicationEndpointResponseStatus404, kind: "json" },
-    "422": { schema: AddApplicationEndpointResponseStatus422, kind: "json" },
-    "500": { schema: AddApplicationEndpointResponseStatus500, kind: "json" },
-  } as const;
-
-export type AddApplicationEndpointSuccess = ResponseUnion<typeof AddApplicationEndpointSuccessSchemas>;
-export type AddApplicationEndpointError = ResponseUnion<typeof AddApplicationEndpointErrorSchemas>;
-export type AddApplicationEndpointResponse = AddApplicationEndpointSuccess | AddApplicationEndpointError;
-export type AddApplicationEndpointFailure = OperationFailure<typeof AddApplicationEndpointErrorSchemas>;
-
-const addApplicationEndpointOperation: OperationDescriptor<typeof AddApplicationEndpointSuccessSchemas, typeof AddApplicationEndpointErrorSchemas> = {
-    name: "addApplicationEndpoint",
-    method: "POST",
-    path: "/apps/{appId}/containers/{containerId}/endpoints",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: AddApplicationEndpointInput,
-    contentType: "application/json",
-    success: AddApplicationEndpointSuccessSchemas,
-    error: AddApplicationEndpointErrorSchemas,
-  };
-export const SetContainerEnvironmentVariablesInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String,
-      containerId: Schema.String
-    }),
-    body: Schema.optional(Schema.Record(Schema.String, Schema.String))
-  });
-
-export type SetContainerEnvironmentVariablesInput = SchemaType<typeof SetContainerEnvironmentVariablesInput>;
-
-export const SetContainerEnvironmentVariablesResponseStatus200 = Schemas.ContainerTemplate;
-export const SetContainerEnvironmentVariablesResponseStatus400 = Schemas.ErrorDetails;
-export const SetContainerEnvironmentVariablesResponseStatus401 = Schemas.ProblemDetails;
-export const SetContainerEnvironmentVariablesResponseStatus403 = Schemas.ErrorDetails;
-export const SetContainerEnvironmentVariablesResponseStatus404 = Schemas.ErrorDetails;
-export const SetContainerEnvironmentVariablesResponseStatus500 = Schemas.ErrorDetails;
-const SetContainerEnvironmentVariablesSuccessSchemas = {
-    "200": { schema: SetContainerEnvironmentVariablesResponseStatus200, kind: "json" },
-  } as const;
-const SetContainerEnvironmentVariablesErrorSchemas = {
-    "400": { schema: SetContainerEnvironmentVariablesResponseStatus400, kind: "json" },
-    "401": { schema: SetContainerEnvironmentVariablesResponseStatus401, kind: "json" },
-    "403": { schema: SetContainerEnvironmentVariablesResponseStatus403, kind: "json" },
-    "404": { schema: SetContainerEnvironmentVariablesResponseStatus404, kind: "json" },
-    "500": { schema: SetContainerEnvironmentVariablesResponseStatus500, kind: "json" },
-  } as const;
-
-export type SetContainerEnvironmentVariablesSuccess = ResponseUnion<typeof SetContainerEnvironmentVariablesSuccessSchemas>;
-export type SetContainerEnvironmentVariablesError = ResponseUnion<typeof SetContainerEnvironmentVariablesErrorSchemas>;
-export type SetContainerEnvironmentVariablesResponse = SetContainerEnvironmentVariablesSuccess | SetContainerEnvironmentVariablesError;
-export type SetContainerEnvironmentVariablesFailure = OperationFailure<typeof SetContainerEnvironmentVariablesErrorSchemas>;
-
-const setContainerEnvironmentVariablesOperation: OperationDescriptor<typeof SetContainerEnvironmentVariablesSuccessSchemas, typeof SetContainerEnvironmentVariablesErrorSchemas> = {
-    name: "setContainerEnvironmentVariables",
-    method: "PUT",
-    path: "/apps/{appId}/containers/{containerId}/env",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: SetContainerEnvironmentVariablesInput,
-    contentType: "application/json",
-    success: SetContainerEnvironmentVariablesSuccessSchemas,
-    error: SetContainerEnvironmentVariablesErrorSchemas,
-  };
-export const DeployApplicationInput = Schema.Struct({
+export const AddApplicationContainerTemplateInput = Schema.Struct({
     path: Schema.Struct({
       appId: Schema.String
-    })
+    }),
+    body: Schema.optional(Schemas.AddContainerRequest)
   });
 
-export type DeployApplicationInput = SchemaType<typeof DeployApplicationInput>;
+export type AddApplicationContainerTemplateInput = SchemaType<typeof AddApplicationContainerTemplateInput>;
 
-export const DeployApplicationResponseStatus200 = Schema.Undefined;
-export const DeployApplicationResponseStatus401 = Schemas.ProblemDetails;
-export const DeployApplicationResponseStatus404 = Schemas.ErrorDetails;
-export const DeployApplicationResponseStatus409 = Schemas.ErrorDetails;
-export const DeployApplicationResponseStatus500 = Schemas.ErrorDetails;
-const DeployApplicationSuccessSchemas = {
-    "200": { schema: DeployApplicationResponseStatus200, kind: "empty" },
+export const AddApplicationContainerTemplateResponseStatus201 = Schemas.ContainerTemplate;
+export const AddApplicationContainerTemplateResponseStatus400 = Schemas.ErrorDetails;
+export const AddApplicationContainerTemplateResponseStatus401 = Schemas.ProblemDetails;
+export const AddApplicationContainerTemplateResponseStatus403 = Schemas.ErrorDetails;
+export const AddApplicationContainerTemplateResponseStatus404 = Schemas.ErrorDetails;
+export const AddApplicationContainerTemplateResponseStatus500 = Schemas.ErrorDetails;
+const AddApplicationContainerTemplateSuccessSchemas = {
+    "201": { schema: AddApplicationContainerTemplateResponseStatus201, kind: "json" },
   } as const;
-const DeployApplicationErrorSchemas = {
-    "401": { schema: DeployApplicationResponseStatus401, kind: "json" },
-    "404": { schema: DeployApplicationResponseStatus404, kind: "json" },
-    "409": { schema: DeployApplicationResponseStatus409, kind: "json" },
-    "500": { schema: DeployApplicationResponseStatus500, kind: "json" },
+const AddApplicationContainerTemplateErrorSchemas = {
+    "400": { schema: AddApplicationContainerTemplateResponseStatus400, kind: "json" },
+    "401": { schema: AddApplicationContainerTemplateResponseStatus401, kind: "json" },
+    "403": { schema: AddApplicationContainerTemplateResponseStatus403, kind: "json" },
+    "404": { schema: AddApplicationContainerTemplateResponseStatus404, kind: "json" },
+    "500": { schema: AddApplicationContainerTemplateResponseStatus500, kind: "json" },
   } as const;
 
-export type DeployApplicationSuccess = ResponseUnion<typeof DeployApplicationSuccessSchemas>;
-export type DeployApplicationError = ResponseUnion<typeof DeployApplicationErrorSchemas>;
-export type DeployApplicationResponse = DeployApplicationSuccess | DeployApplicationError;
-export type DeployApplicationFailure = OperationFailure<typeof DeployApplicationErrorSchemas>;
+export type AddApplicationContainerTemplateSuccess = ResponseUnion<typeof AddApplicationContainerTemplateSuccessSchemas>;
+export type AddApplicationContainerTemplateError = ResponseUnion<typeof AddApplicationContainerTemplateErrorSchemas>;
+export type AddApplicationContainerTemplateResponse = AddApplicationContainerTemplateSuccess | AddApplicationContainerTemplateError;
+export type AddApplicationContainerTemplateFailure = OperationFailure<typeof AddApplicationContainerTemplateErrorSchemas>;
 
-const deployApplicationOperation: OperationDescriptor<typeof DeployApplicationSuccessSchemas, typeof DeployApplicationErrorSchemas> = {
-    name: "deployApplication",
+const addApplicationContainerTemplateOperation: OperationDescriptor<typeof AddApplicationContainerTemplateSuccessSchemas, typeof AddApplicationContainerTemplateErrorSchemas> = {
+    name: "addApplicationContainerTemplate",
     method: "POST",
-    path: "/apps/{appId}/deploy",
+    path: "/apps/{appId}/containers",
     baseUrl: "https://api.bunny.net/mc",
     security: securitySchemes["AccessKey"],
-    input: DeployApplicationInput,
-    success: DeployApplicationSuccessSchemas,
-    error: DeployApplicationErrorSchemas,
-  };
-export const ListApplicationEndpointsInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    })
-  });
-
-export type ListApplicationEndpointsInput = SchemaType<typeof ListApplicationEndpointsInput>;
-
-export const ListApplicationEndpointsResponseStatus200 = Schemas.ListEndpointsResponse;
-export const ListApplicationEndpointsResponseStatus401 = Schemas.ProblemDetails;
-export const ListApplicationEndpointsResponseStatus404 = Schemas.ErrorDetails;
-export const ListApplicationEndpointsResponseStatus500 = Schemas.ErrorDetails;
-const ListApplicationEndpointsSuccessSchemas = {
-    "200": { schema: ListApplicationEndpointsResponseStatus200, kind: "json" },
-  } as const;
-const ListApplicationEndpointsErrorSchemas = {
-    "401": { schema: ListApplicationEndpointsResponseStatus401, kind: "json" },
-    "404": { schema: ListApplicationEndpointsResponseStatus404, kind: "json" },
-    "500": { schema: ListApplicationEndpointsResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListApplicationEndpointsSuccess = ResponseUnion<typeof ListApplicationEndpointsSuccessSchemas>;
-export type ListApplicationEndpointsError = ResponseUnion<typeof ListApplicationEndpointsErrorSchemas>;
-export type ListApplicationEndpointsResponse = ListApplicationEndpointsSuccess | ListApplicationEndpointsError;
-export type ListApplicationEndpointsFailure = OperationFailure<typeof ListApplicationEndpointsErrorSchemas>;
-
-const listApplicationEndpointsOperation: OperationDescriptor<typeof ListApplicationEndpointsSuccessSchemas, typeof ListApplicationEndpointsErrorSchemas> = {
-    name: "listApplicationEndpoints",
-    method: "GET",
-    path: "/apps/{appId}/endpoints",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListApplicationEndpointsInput,
-    success: ListApplicationEndpointsSuccessSchemas,
-    error: ListApplicationEndpointsErrorSchemas,
+    input: AddApplicationContainerTemplateInput,
+    contentType: "application/json",
+    success: AddApplicationContainerTemplateSuccessSchemas,
+    error: AddApplicationContainerTemplateErrorSchemas,
   };
 export const UpdateApplicationEndpointInput = Schema.Struct({
     path: Schema.Struct({
@@ -737,41 +1348,169 @@ const deleteApplicationEndpointOperation: OperationDescriptor<typeof DeleteAppli
     success: DeleteApplicationEndpointSuccessSchemas,
     error: DeleteApplicationEndpointErrorSchemas,
   };
-export const GetApplicationOverviewInput = Schema.Struct({
+export const ListApplicationEndpointsInput = Schema.Struct({
     path: Schema.Struct({
       appId: Schema.String
     })
   });
 
-export type GetApplicationOverviewInput = SchemaType<typeof GetApplicationOverviewInput>;
+export type ListApplicationEndpointsInput = SchemaType<typeof ListApplicationEndpointsInput>;
 
-export const GetApplicationOverviewResponseStatus200 = Schemas.Overview;
-export const GetApplicationOverviewResponseStatus401 = Schema.Unknown;
-export const GetApplicationOverviewResponseStatus404 = Schemas.ErrorDetails;
-export const GetApplicationOverviewResponseStatus500 = Schemas.ErrorDetails;
-const GetApplicationOverviewSuccessSchemas = {
-    "200": { schema: GetApplicationOverviewResponseStatus200, kind: "json" },
+export const ListApplicationEndpointsResponseStatus200 = Schemas.ListEndpointsResponse;
+export const ListApplicationEndpointsResponseStatus401 = Schemas.ProblemDetails;
+export const ListApplicationEndpointsResponseStatus404 = Schemas.ErrorDetails;
+export const ListApplicationEndpointsResponseStatus500 = Schemas.ErrorDetails;
+const ListApplicationEndpointsSuccessSchemas = {
+    "200": { schema: ListApplicationEndpointsResponseStatus200, kind: "json" },
   } as const;
-const GetApplicationOverviewErrorSchemas = {
-    "401": { schema: GetApplicationOverviewResponseStatus401, kind: "empty" },
-    "404": { schema: GetApplicationOverviewResponseStatus404, kind: "json" },
-    "500": { schema: GetApplicationOverviewResponseStatus500, kind: "json" },
+const ListApplicationEndpointsErrorSchemas = {
+    "401": { schema: ListApplicationEndpointsResponseStatus401, kind: "json" },
+    "404": { schema: ListApplicationEndpointsResponseStatus404, kind: "json" },
+    "500": { schema: ListApplicationEndpointsResponseStatus500, kind: "json" },
   } as const;
 
-export type GetApplicationOverviewSuccess = ResponseUnion<typeof GetApplicationOverviewSuccessSchemas>;
-export type GetApplicationOverviewError = ResponseUnion<typeof GetApplicationOverviewErrorSchemas>;
-export type GetApplicationOverviewResponse = GetApplicationOverviewSuccess | GetApplicationOverviewError;
-export type GetApplicationOverviewFailure = OperationFailure<typeof GetApplicationOverviewErrorSchemas>;
+export type ListApplicationEndpointsSuccess = ResponseUnion<typeof ListApplicationEndpointsSuccessSchemas>;
+export type ListApplicationEndpointsError = ResponseUnion<typeof ListApplicationEndpointsErrorSchemas>;
+export type ListApplicationEndpointsResponse = ListApplicationEndpointsSuccess | ListApplicationEndpointsError;
+export type ListApplicationEndpointsFailure = OperationFailure<typeof ListApplicationEndpointsErrorSchemas>;
 
-const getApplicationOverviewOperation: OperationDescriptor<typeof GetApplicationOverviewSuccessSchemas, typeof GetApplicationOverviewErrorSchemas> = {
-    name: "getApplicationOverview",
+const listApplicationEndpointsOperation: OperationDescriptor<typeof ListApplicationEndpointsSuccessSchemas, typeof ListApplicationEndpointsErrorSchemas> = {
+    name: "listApplicationEndpoints",
     method: "GET",
-    path: "/apps/{appId}/overview",
+    path: "/apps/{appId}/endpoints",
     baseUrl: "https://api.bunny.net/mc",
     security: securitySchemes["AccessKey"],
-    input: GetApplicationOverviewInput,
-    success: GetApplicationOverviewSuccessSchemas,
-    error: GetApplicationOverviewErrorSchemas,
+    input: ListApplicationEndpointsInput,
+    success: ListApplicationEndpointsSuccessSchemas,
+    error: ListApplicationEndpointsErrorSchemas,
+  };
+export const AddApplicationEndpointInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String,
+      containerId: Schema.String
+    }),
+    body: Schema.optional(Schemas.EndpointRequest)
+  });
+
+export type AddApplicationEndpointInput = SchemaType<typeof AddApplicationEndpointInput>;
+
+export const AddApplicationEndpointResponseStatus201 = Schemas.SaveEndpointResponse;
+export const AddApplicationEndpointResponseStatus400 = Schemas.ErrorDetails;
+export const AddApplicationEndpointResponseStatus401 = Schemas.ProblemDetails;
+export const AddApplicationEndpointResponseStatus403 = Schemas.ErrorDetails;
+export const AddApplicationEndpointResponseStatus404 = Schemas.ErrorDetails;
+export const AddApplicationEndpointResponseStatus422 = Schemas.ErrorDetails;
+export const AddApplicationEndpointResponseStatus500 = Schemas.ErrorDetails;
+const AddApplicationEndpointSuccessSchemas = {
+    "201": { schema: AddApplicationEndpointResponseStatus201, kind: "json" },
+  } as const;
+const AddApplicationEndpointErrorSchemas = {
+    "400": { schema: AddApplicationEndpointResponseStatus400, kind: "json" },
+    "401": { schema: AddApplicationEndpointResponseStatus401, kind: "json" },
+    "403": { schema: AddApplicationEndpointResponseStatus403, kind: "json" },
+    "404": { schema: AddApplicationEndpointResponseStatus404, kind: "json" },
+    "422": { schema: AddApplicationEndpointResponseStatus422, kind: "json" },
+    "500": { schema: AddApplicationEndpointResponseStatus500, kind: "json" },
+  } as const;
+
+export type AddApplicationEndpointSuccess = ResponseUnion<typeof AddApplicationEndpointSuccessSchemas>;
+export type AddApplicationEndpointError = ResponseUnion<typeof AddApplicationEndpointErrorSchemas>;
+export type AddApplicationEndpointResponse = AddApplicationEndpointSuccess | AddApplicationEndpointError;
+export type AddApplicationEndpointFailure = OperationFailure<typeof AddApplicationEndpointErrorSchemas>;
+
+const addApplicationEndpointOperation: OperationDescriptor<typeof AddApplicationEndpointSuccessSchemas, typeof AddApplicationEndpointErrorSchemas> = {
+    name: "addApplicationEndpoint",
+    method: "POST",
+    path: "/apps/{appId}/containers/{containerId}/endpoints",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: AddApplicationEndpointInput,
+    contentType: "application/json",
+    success: AddApplicationEndpointSuccessSchemas,
+    error: AddApplicationEndpointErrorSchemas,
+  };
+export const GetLimitsResponseStatus200 = Schemas.UserLimits;
+export const GetLimitsResponseStatus401 = Schemas.ProblemDetails;
+export const GetLimitsResponseStatus404 = Schemas.ErrorDetails;
+export const GetLimitsResponseStatus500 = Schemas.ErrorDetails;
+const GetLimitsSuccessSchemas = {
+    "200": { schema: GetLimitsResponseStatus200, kind: "json" },
+  } as const;
+const GetLimitsErrorSchemas = {
+    "401": { schema: GetLimitsResponseStatus401, kind: "json" },
+    "404": { schema: GetLimitsResponseStatus404, kind: "json" },
+    "500": { schema: GetLimitsResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetLimitsSuccess = ResponseUnion<typeof GetLimitsSuccessSchemas>;
+export type GetLimitsError = ResponseUnion<typeof GetLimitsErrorSchemas>;
+export type GetLimitsResponse = GetLimitsSuccess | GetLimitsError;
+export type GetLimitsFailure = OperationFailure<typeof GetLimitsErrorSchemas>;
+
+const getLimitsOperation: OperationDescriptor<typeof GetLimitsSuccessSchemas, typeof GetLimitsErrorSchemas> = {
+    name: "getLimits",
+    method: "GET",
+    path: "/limits",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    success: GetLimitsSuccessSchemas,
+    error: GetLimitsErrorSchemas,
+  };
+export const ListNodesInput = Schema.Struct({
+    query: Schema.optional(Schema.Struct({
+      nextCursor: Schema.optional(Schema.String),
+      limit: Schema.optional(Schema.Int)
+    }))
+  });
+
+export type ListNodesInput = SchemaType<typeof ListNodesInput>;
+
+export const ListNodesResponseStatus200 = Schemas.ListNodesResponse;
+export const ListNodesResponseStatus500 = Schemas.ErrorDetails;
+const ListNodesSuccessSchemas = {
+    "200": { schema: ListNodesResponseStatus200, kind: "json" },
+  } as const;
+const ListNodesErrorSchemas = {
+    "500": { schema: ListNodesResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListNodesSuccess = ResponseUnion<typeof ListNodesSuccessSchemas>;
+export type ListNodesError = ResponseUnion<typeof ListNodesErrorSchemas>;
+export type ListNodesResponse = ListNodesSuccess | ListNodesError;
+export type ListNodesFailure = OperationFailure<typeof ListNodesErrorSchemas>;
+
+const listNodesOperation: OperationDescriptor<typeof ListNodesSuccessSchemas, typeof ListNodesErrorSchemas> = {
+    name: "listNodes",
+    method: "GET",
+    path: "/nodes",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListNodesInput,
+    success: ListNodesSuccessSchemas,
+    error: ListNodesErrorSchemas,
+  };
+export const ListNodesPlainResponseStatus200 = Schema.Array(Schema.String);
+export const ListNodesPlainResponseStatus500 = Schemas.ErrorDetails;
+const ListNodesPlainSuccessSchemas = {
+    "200": { schema: ListNodesPlainResponseStatus200, kind: "json" },
+  } as const;
+const ListNodesPlainErrorSchemas = {
+    "500": { schema: ListNodesPlainResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListNodesPlainSuccess = ResponseUnion<typeof ListNodesPlainSuccessSchemas>;
+export type ListNodesPlainError = ResponseUnion<typeof ListNodesPlainErrorSchemas>;
+export type ListNodesPlainResponse = ListNodesPlainSuccess | ListNodesPlainError;
+export type ListNodesPlainFailure = OperationFailure<typeof ListNodesPlainErrorSchemas>;
+
+const listNodesPlainOperation: OperationDescriptor<typeof ListNodesPlainSuccessSchemas, typeof ListNodesPlainErrorSchemas> = {
+    name: "listNodesPlain",
+    method: "GET",
+    path: "/nodes/plain",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    success: ListNodesPlainSuccessSchemas,
+    error: ListNodesPlainErrorSchemas,
   };
 export const RecreatePodInput = Schema.Struct({
     path: Schema.Struct({
@@ -813,6 +1552,81 @@ const recreatePodOperation: OperationDescriptor<typeof RecreatePodSuccessSchemas
     input: RecreatePodInput,
     success: RecreatePodSuccessSchemas,
     error: RecreatePodErrorSchemas,
+  };
+export const ListRegionsInput = Schema.Struct({
+    query: Schema.optional(Schema.Struct({
+      gpuType: Schema.optional(Schema.String),
+      gpuCount: Schema.optional(Schema.Int),
+      nextCursor: Schema.optional(Schema.String),
+      limit: Schema.optional(Schema.Int)
+    }))
+  });
+
+export type ListRegionsInput = SchemaType<typeof ListRegionsInput>;
+
+export const ListRegionsResponseStatus200 = Schemas.ListRegionsResponse;
+export const ListRegionsResponseStatus400 = Schemas.ErrorDetails;
+export const ListRegionsResponseStatus401 = Schemas.ProblemDetails;
+export const ListRegionsResponseStatus500 = Schemas.ErrorDetails;
+const ListRegionsSuccessSchemas = {
+    "200": { schema: ListRegionsResponseStatus200, kind: "json" },
+  } as const;
+const ListRegionsErrorSchemas = {
+    "400": { schema: ListRegionsResponseStatus400, kind: "json" },
+    "401": { schema: ListRegionsResponseStatus401, kind: "json" },
+    "500": { schema: ListRegionsResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListRegionsSuccess = ResponseUnion<typeof ListRegionsSuccessSchemas>;
+export type ListRegionsError = ResponseUnion<typeof ListRegionsErrorSchemas>;
+export type ListRegionsResponse = ListRegionsSuccess | ListRegionsError;
+export type ListRegionsFailure = OperationFailure<typeof ListRegionsErrorSchemas>;
+
+const listRegionsOperation: OperationDescriptor<typeof ListRegionsSuccessSchemas, typeof ListRegionsErrorSchemas> = {
+    name: "listRegions",
+    method: "GET",
+    path: "/regions",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListRegionsInput,
+    success: ListRegionsSuccessSchemas,
+    error: ListRegionsErrorSchemas,
+  };
+export const GetOptimalBaseRegionInput = Schema.Struct({
+    query: Schema.optional(Schema.Struct({
+      cdnServerToken: Schema.optional(Schema.String),
+      gpuType: Schema.optional(Schema.String),
+      gpuCount: Schema.optional(Schema.Int)
+    }))
+  });
+
+export type GetOptimalBaseRegionInput = SchemaType<typeof GetOptimalBaseRegionInput>;
+
+export const GetOptimalBaseRegionResponseStatus200 = Schemas.OptimalBaseRegionResponse;
+export const GetOptimalBaseRegionResponseStatus401 = Schemas.ProblemDetails;
+export const GetOptimalBaseRegionResponseStatus500 = Schemas.ErrorDetails;
+const GetOptimalBaseRegionSuccessSchemas = {
+    "200": { schema: GetOptimalBaseRegionResponseStatus200, kind: "json" },
+  } as const;
+const GetOptimalBaseRegionErrorSchemas = {
+    "401": { schema: GetOptimalBaseRegionResponseStatus401, kind: "json" },
+    "500": { schema: GetOptimalBaseRegionResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetOptimalBaseRegionSuccess = ResponseUnion<typeof GetOptimalBaseRegionSuccessSchemas>;
+export type GetOptimalBaseRegionError = ResponseUnion<typeof GetOptimalBaseRegionErrorSchemas>;
+export type GetOptimalBaseRegionResponse = GetOptimalBaseRegionSuccess | GetOptimalBaseRegionError;
+export type GetOptimalBaseRegionFailure = OperationFailure<typeof GetOptimalBaseRegionErrorSchemas>;
+
+const getOptimalBaseRegionOperation: OperationDescriptor<typeof GetOptimalBaseRegionSuccessSchemas, typeof GetOptimalBaseRegionErrorSchemas> = {
+    name: "getOptimalBaseRegion",
+    method: "GET",
+    path: "/regions/optimal",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetOptimalBaseRegionInput,
+    success: GetOptimalBaseRegionSuccessSchemas,
+    error: GetOptimalBaseRegionErrorSchemas,
   };
 export const GetApplicationRegionSettingsInput = Schema.Struct({
     path: Schema.Struct({
@@ -894,240 +1708,6 @@ const updateApplicationRegionSettingsOperation: OperationDescriptor<typeof Updat
     success: UpdateApplicationRegionSettingsSuccessSchemas,
     error: UpdateApplicationRegionSettingsErrorSchemas,
   };
-export const RestartApplicationInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    })
-  });
-
-export type RestartApplicationInput = SchemaType<typeof RestartApplicationInput>;
-
-export const RestartApplicationResponseStatus200 = Schema.Undefined;
-export const RestartApplicationResponseStatus401 = Schemas.ProblemDetails;
-export const RestartApplicationResponseStatus403 = Schemas.ProblemDetails;
-export const RestartApplicationResponseStatus404 = Schemas.ErrorDetails;
-export const RestartApplicationResponseStatus409 = Schemas.ErrorDetails;
-export const RestartApplicationResponseStatus500 = Schemas.ErrorDetails;
-const RestartApplicationSuccessSchemas = {
-    "200": { schema: RestartApplicationResponseStatus200, kind: "empty" },
-  } as const;
-const RestartApplicationErrorSchemas = {
-    "401": { schema: RestartApplicationResponseStatus401, kind: "json" },
-    "403": { schema: RestartApplicationResponseStatus403, kind: "json" },
-    "404": { schema: RestartApplicationResponseStatus404, kind: "json" },
-    "409": { schema: RestartApplicationResponseStatus409, kind: "json" },
-    "500": { schema: RestartApplicationResponseStatus500, kind: "json" },
-  } as const;
-
-export type RestartApplicationSuccess = ResponseUnion<typeof RestartApplicationSuccessSchemas>;
-export type RestartApplicationError = ResponseUnion<typeof RestartApplicationErrorSchemas>;
-export type RestartApplicationResponse = RestartApplicationSuccess | RestartApplicationError;
-export type RestartApplicationFailure = OperationFailure<typeof RestartApplicationErrorSchemas>;
-
-const restartApplicationOperation: OperationDescriptor<typeof RestartApplicationSuccessSchemas, typeof RestartApplicationErrorSchemas> = {
-    name: "restartApplication",
-    method: "POST",
-    path: "/apps/{appId}/restart",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: RestartApplicationInput,
-    success: RestartApplicationSuccessSchemas,
-    error: RestartApplicationErrorSchemas,
-  };
-export const GetApplicationStatisticsInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    }),
-    query: Schema.Struct({
-      fromDate: Schema.DateFromString,
-      toDate: Schema.optional(Schema.DateFromString),
-      granularity: Schemas.DataGranularity
-    })
-  });
-
-export type GetApplicationStatisticsInput = SchemaType<typeof GetApplicationStatisticsInput>;
-
-export const GetApplicationStatisticsResponseStatus200 = Schemas.Statistics;
-export const GetApplicationStatisticsResponseStatus400 = Schemas.ErrorDetails;
-export const GetApplicationStatisticsResponseStatus401 = Schemas.ProblemDetails;
-export const GetApplicationStatisticsResponseStatus404 = Schemas.ErrorDetails;
-export const GetApplicationStatisticsResponseStatus500 = Schemas.ErrorDetails;
-const GetApplicationStatisticsSuccessSchemas = {
-    "200": { schema: GetApplicationStatisticsResponseStatus200, kind: "json" },
-  } as const;
-const GetApplicationStatisticsErrorSchemas = {
-    "400": { schema: GetApplicationStatisticsResponseStatus400, kind: "json" },
-    "401": { schema: GetApplicationStatisticsResponseStatus401, kind: "json" },
-    "404": { schema: GetApplicationStatisticsResponseStatus404, kind: "json" },
-    "500": { schema: GetApplicationStatisticsResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetApplicationStatisticsSuccess = ResponseUnion<typeof GetApplicationStatisticsSuccessSchemas>;
-export type GetApplicationStatisticsError = ResponseUnion<typeof GetApplicationStatisticsErrorSchemas>;
-export type GetApplicationStatisticsResponse = GetApplicationStatisticsSuccess | GetApplicationStatisticsError;
-export type GetApplicationStatisticsFailure = OperationFailure<typeof GetApplicationStatisticsErrorSchemas>;
-
-const getApplicationStatisticsOperation: OperationDescriptor<typeof GetApplicationStatisticsSuccessSchemas, typeof GetApplicationStatisticsErrorSchemas> = {
-    name: "getApplicationStatistics",
-    method: "GET",
-    path: "/apps/{appId}/statistics",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetApplicationStatisticsInput,
-    success: GetApplicationStatisticsSuccessSchemas,
-    error: GetApplicationStatisticsErrorSchemas,
-  };
-export const GetApplicationStatisticsChartsInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    }),
-    query: Schema.Struct({
-      fromDate: Schema.DateFromString,
-      toDate: Schema.optional(Schema.DateFromString),
-      granularity: Schemas.DataGranularity
-    })
-  });
-
-export type GetApplicationStatisticsChartsInput = SchemaType<typeof GetApplicationStatisticsChartsInput>;
-
-export const GetApplicationStatisticsChartsResponseStatus200 = Schemas.StatisticsCharts;
-export const GetApplicationStatisticsChartsResponseStatus400 = Schemas.ErrorDetails;
-export const GetApplicationStatisticsChartsResponseStatus401 = Schemas.ProblemDetails;
-export const GetApplicationStatisticsChartsResponseStatus404 = Schemas.ErrorDetails;
-export const GetApplicationStatisticsChartsResponseStatus500 = Schemas.ErrorDetails;
-const GetApplicationStatisticsChartsSuccessSchemas = {
-    "200": { schema: GetApplicationStatisticsChartsResponseStatus200, kind: "json" },
-  } as const;
-const GetApplicationStatisticsChartsErrorSchemas = {
-    "400": { schema: GetApplicationStatisticsChartsResponseStatus400, kind: "json" },
-    "401": { schema: GetApplicationStatisticsChartsResponseStatus401, kind: "json" },
-    "404": { schema: GetApplicationStatisticsChartsResponseStatus404, kind: "json" },
-    "500": { schema: GetApplicationStatisticsChartsResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetApplicationStatisticsChartsSuccess = ResponseUnion<typeof GetApplicationStatisticsChartsSuccessSchemas>;
-export type GetApplicationStatisticsChartsError = ResponseUnion<typeof GetApplicationStatisticsChartsErrorSchemas>;
-export type GetApplicationStatisticsChartsResponse = GetApplicationStatisticsChartsSuccess | GetApplicationStatisticsChartsError;
-export type GetApplicationStatisticsChartsFailure = OperationFailure<typeof GetApplicationStatisticsChartsErrorSchemas>;
-
-const getApplicationStatisticsChartsOperation: OperationDescriptor<typeof GetApplicationStatisticsChartsSuccessSchemas, typeof GetApplicationStatisticsChartsErrorSchemas> = {
-    name: "getApplicationStatisticsCharts",
-    method: "GET",
-    path: "/apps/{appId}/statistics/charts",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetApplicationStatisticsChartsInput,
-    success: GetApplicationStatisticsChartsSuccessSchemas,
-    error: GetApplicationStatisticsChartsErrorSchemas,
-  };
-export const GetApplicationUsageSummaryInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    })
-  });
-
-export type GetApplicationUsageSummaryInput = SchemaType<typeof GetApplicationUsageSummaryInput>;
-
-export const GetApplicationUsageSummaryResponseStatus200 = Schemas.UsageSummary;
-export const GetApplicationUsageSummaryResponseStatus401 = Schema.Unknown;
-export const GetApplicationUsageSummaryResponseStatus404 = Schemas.ErrorDetails;
-export const GetApplicationUsageSummaryResponseStatus500 = Schemas.ErrorDetails;
-const GetApplicationUsageSummarySuccessSchemas = {
-    "200": { schema: GetApplicationUsageSummaryResponseStatus200, kind: "json" },
-  } as const;
-const GetApplicationUsageSummaryErrorSchemas = {
-    "401": { schema: GetApplicationUsageSummaryResponseStatus401, kind: "empty" },
-    "404": { schema: GetApplicationUsageSummaryResponseStatus404, kind: "json" },
-    "500": { schema: GetApplicationUsageSummaryResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetApplicationUsageSummarySuccess = ResponseUnion<typeof GetApplicationUsageSummarySuccessSchemas>;
-export type GetApplicationUsageSummaryError = ResponseUnion<typeof GetApplicationUsageSummaryErrorSchemas>;
-export type GetApplicationUsageSummaryResponse = GetApplicationUsageSummarySuccess | GetApplicationUsageSummaryError;
-export type GetApplicationUsageSummaryFailure = OperationFailure<typeof GetApplicationUsageSummaryErrorSchemas>;
-
-const getApplicationUsageSummaryOperation: OperationDescriptor<typeof GetApplicationUsageSummarySuccessSchemas, typeof GetApplicationUsageSummaryErrorSchemas> = {
-    name: "getApplicationUsageSummary",
-    method: "GET",
-    path: "/apps/{appId}/summary",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetApplicationUsageSummaryInput,
-    success: GetApplicationUsageSummarySuccessSchemas,
-    error: GetApplicationUsageSummaryErrorSchemas,
-  };
-export const UndeployApplicationInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    })
-  });
-
-export type UndeployApplicationInput = SchemaType<typeof UndeployApplicationInput>;
-
-export const UndeployApplicationResponseStatus200 = Schema.Undefined;
-export const UndeployApplicationResponseStatus401 = Schemas.ProblemDetails;
-export const UndeployApplicationResponseStatus404 = Schemas.ErrorDetails;
-export const UndeployApplicationResponseStatus409 = Schemas.ErrorDetails;
-export const UndeployApplicationResponseStatus500 = Schemas.ErrorDetails;
-const UndeployApplicationSuccessSchemas = {
-    "200": { schema: UndeployApplicationResponseStatus200, kind: "empty" },
-  } as const;
-const UndeployApplicationErrorSchemas = {
-    "401": { schema: UndeployApplicationResponseStatus401, kind: "json" },
-    "404": { schema: UndeployApplicationResponseStatus404, kind: "json" },
-    "409": { schema: UndeployApplicationResponseStatus409, kind: "json" },
-    "500": { schema: UndeployApplicationResponseStatus500, kind: "json" },
-  } as const;
-
-export type UndeployApplicationSuccess = ResponseUnion<typeof UndeployApplicationSuccessSchemas>;
-export type UndeployApplicationError = ResponseUnion<typeof UndeployApplicationErrorSchemas>;
-export type UndeployApplicationResponse = UndeployApplicationSuccess | UndeployApplicationError;
-export type UndeployApplicationFailure = OperationFailure<typeof UndeployApplicationErrorSchemas>;
-
-const undeployApplicationOperation: OperationDescriptor<typeof UndeployApplicationSuccessSchemas, typeof UndeployApplicationErrorSchemas> = {
-    name: "undeployApplication",
-    method: "POST",
-    path: "/apps/{appId}/undeploy",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: UndeployApplicationInput,
-    success: UndeployApplicationSuccessSchemas,
-    error: UndeployApplicationErrorSchemas,
-  };
-export const ListVolumesInput = Schema.Struct({
-    path: Schema.Struct({
-      appId: Schema.String
-    })
-  });
-
-export type ListVolumesInput = SchemaType<typeof ListVolumesInput>;
-
-export const ListVolumesResponseStatus200 = Schemas.ListVolumesResponse;
-export const ListVolumesResponseStatus401 = Schemas.ProblemDetails;
-export const ListVolumesResponseStatus500 = Schemas.ErrorDetails;
-const ListVolumesSuccessSchemas = {
-    "200": { schema: ListVolumesResponseStatus200, kind: "json" },
-  } as const;
-const ListVolumesErrorSchemas = {
-    "401": { schema: ListVolumesResponseStatus401, kind: "json" },
-    "500": { schema: ListVolumesResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListVolumesSuccess = ResponseUnion<typeof ListVolumesSuccessSchemas>;
-export type ListVolumesError = ResponseUnion<typeof ListVolumesErrorSchemas>;
-export type ListVolumesResponse = ListVolumesSuccess | ListVolumesError;
-export type ListVolumesFailure = OperationFailure<typeof ListVolumesErrorSchemas>;
-
-const listVolumesOperation: OperationDescriptor<typeof ListVolumesSuccessSchemas, typeof ListVolumesErrorSchemas> = {
-    name: "listVolumes",
-    method: "GET",
-    path: "/apps/{appId}/volumes",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListVolumesInput,
-    success: ListVolumesSuccessSchemas,
-    error: ListVolumesErrorSchemas,
-  };
 export const UpdateVolumeInput = Schema.Struct({
     path: Schema.Struct({
       appId: Schema.String,
@@ -1208,6 +1788,81 @@ const deleteAllVolumeInstancesOperation: OperationDescriptor<typeof DeleteAllVol
     success: DeleteAllVolumeInstancesSuccessSchemas,
     error: DeleteAllVolumeInstancesErrorSchemas,
   };
+export const SetVolumeMountsInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String,
+      volumeId: Schema.String
+    }),
+    body: Schemas.SetVolumeMountsRequest
+  });
+
+export type SetVolumeMountsInput = SchemaType<typeof SetVolumeMountsInput>;
+
+export const SetVolumeMountsResponseStatus200 = Schemas.SetVolumeMountsResponse;
+export const SetVolumeMountsResponseStatus400 = Schemas.ErrorDetails;
+export const SetVolumeMountsResponseStatus401 = Schemas.ProblemDetails;
+export const SetVolumeMountsResponseStatus404 = Schemas.ErrorDetails;
+export const SetVolumeMountsResponseStatus500 = Schemas.ErrorDetails;
+const SetVolumeMountsSuccessSchemas = {
+    "200": { schema: SetVolumeMountsResponseStatus200, kind: "json" },
+  } as const;
+const SetVolumeMountsErrorSchemas = {
+    "400": { schema: SetVolumeMountsResponseStatus400, kind: "json" },
+    "401": { schema: SetVolumeMountsResponseStatus401, kind: "json" },
+    "404": { schema: SetVolumeMountsResponseStatus404, kind: "json" },
+    "500": { schema: SetVolumeMountsResponseStatus500, kind: "json" },
+  } as const;
+
+export type SetVolumeMountsSuccess = ResponseUnion<typeof SetVolumeMountsSuccessSchemas>;
+export type SetVolumeMountsError = ResponseUnion<typeof SetVolumeMountsErrorSchemas>;
+export type SetVolumeMountsResponse = SetVolumeMountsSuccess | SetVolumeMountsError;
+export type SetVolumeMountsFailure = OperationFailure<typeof SetVolumeMountsErrorSchemas>;
+
+const setVolumeMountsOperation: OperationDescriptor<typeof SetVolumeMountsSuccessSchemas, typeof SetVolumeMountsErrorSchemas> = {
+    name: "setVolumeMounts",
+    method: "PUT",
+    path: "/apps/{appId}/volumes/{volumeId}/mounts",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: SetVolumeMountsInput,
+    contentType: "application/json",
+    success: SetVolumeMountsSuccessSchemas,
+    error: SetVolumeMountsErrorSchemas,
+  };
+export const ListVolumesInput = Schema.Struct({
+    path: Schema.Struct({
+      appId: Schema.String
+    })
+  });
+
+export type ListVolumesInput = SchemaType<typeof ListVolumesInput>;
+
+export const ListVolumesResponseStatus200 = Schemas.ListVolumesResponse;
+export const ListVolumesResponseStatus401 = Schemas.ProblemDetails;
+export const ListVolumesResponseStatus500 = Schemas.ErrorDetails;
+const ListVolumesSuccessSchemas = {
+    "200": { schema: ListVolumesResponseStatus200, kind: "json" },
+  } as const;
+const ListVolumesErrorSchemas = {
+    "401": { schema: ListVolumesResponseStatus401, kind: "json" },
+    "500": { schema: ListVolumesResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListVolumesSuccess = ResponseUnion<typeof ListVolumesSuccessSchemas>;
+export type ListVolumesError = ResponseUnion<typeof ListVolumesErrorSchemas>;
+export type ListVolumesResponse = ListVolumesSuccess | ListVolumesError;
+export type ListVolumesFailure = OperationFailure<typeof ListVolumesErrorSchemas>;
+
+const listVolumesOperation: OperationDescriptor<typeof ListVolumesSuccessSchemas, typeof ListVolumesErrorSchemas> = {
+    name: "listVolumes",
+    method: "GET",
+    path: "/apps/{appId}/volumes",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListVolumesInput,
+    success: ListVolumesSuccessSchemas,
+    error: ListVolumesErrorSchemas,
+  };
 export const DetachVolumeInput = Schema.Struct({
     path: Schema.Struct({
       appId: Schema.String,
@@ -1284,33 +1939,6 @@ const deleteVolumeInstanceOperation: OperationDescriptor<typeof DeleteVolumeInst
     input: DeleteVolumeInstanceInput,
     success: DeleteVolumeInstanceSuccessSchemas,
     error: DeleteVolumeInstanceErrorSchemas,
-  };
-export const GetLimitsResponseStatus200 = Schemas.UserLimits;
-export const GetLimitsResponseStatus401 = Schemas.ProblemDetails;
-export const GetLimitsResponseStatus404 = Schemas.ErrorDetails;
-export const GetLimitsResponseStatus500 = Schemas.ErrorDetails;
-const GetLimitsSuccessSchemas = {
-    "200": { schema: GetLimitsResponseStatus200, kind: "json" },
-  } as const;
-const GetLimitsErrorSchemas = {
-    "401": { schema: GetLimitsResponseStatus401, kind: "json" },
-    "404": { schema: GetLimitsResponseStatus404, kind: "json" },
-    "500": { schema: GetLimitsResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetLimitsSuccess = ResponseUnion<typeof GetLimitsSuccessSchemas>;
-export type GetLimitsError = ResponseUnion<typeof GetLimitsErrorSchemas>;
-export type GetLimitsResponse = GetLimitsSuccess | GetLimitsError;
-export type GetLimitsFailure = OperationFailure<typeof GetLimitsErrorSchemas>;
-
-const getLimitsOperation: OperationDescriptor<typeof GetLimitsSuccessSchemas, typeof GetLimitsErrorSchemas> = {
-    name: "getLimits",
-    method: "GET",
-    path: "/limits",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    success: GetLimitsSuccessSchemas,
-    error: GetLimitsErrorSchemas,
   };
 export const ListLogForwardingConfigurationsResponseStatus200 = Schemas.ListLogForwardingResponse;
 export const ListLogForwardingConfigurationsResponseStatus401 = Schema.Unknown;
@@ -1484,650 +2112,64 @@ const deleteLogForwardingConfigurationOperation: OperationDescriptor<typeof Dele
     success: DeleteLogForwardingConfigurationSuccessSchemas,
     error: DeleteLogForwardingConfigurationErrorSchemas,
   };
-export const ListNodesInput = Schema.Struct({
-    query: Schema.optional(Schema.Struct({
-      nextCursor: Schema.optional(Schema.String),
-      limit: Schema.optional(Schema.Int)
-    }))
-  });
-
-export type ListNodesInput = SchemaType<typeof ListNodesInput>;
-
-export const ListNodesResponseStatus200 = Schemas.ListNodesResponse;
-export const ListNodesResponseStatus500 = Schemas.ErrorDetails;
-const ListNodesSuccessSchemas = {
-    "200": { schema: ListNodesResponseStatus200, kind: "json" },
-  } as const;
-const ListNodesErrorSchemas = {
-    "500": { schema: ListNodesResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListNodesSuccess = ResponseUnion<typeof ListNodesSuccessSchemas>;
-export type ListNodesError = ResponseUnion<typeof ListNodesErrorSchemas>;
-export type ListNodesResponse = ListNodesSuccess | ListNodesError;
-export type ListNodesFailure = OperationFailure<typeof ListNodesErrorSchemas>;
-
-const listNodesOperation: OperationDescriptor<typeof ListNodesSuccessSchemas, typeof ListNodesErrorSchemas> = {
-    name: "listNodes",
-    method: "GET",
-    path: "/nodes",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListNodesInput,
-    success: ListNodesSuccessSchemas,
-    error: ListNodesErrorSchemas,
-  };
-export const ListNodesPlainResponseStatus200 = Schema.Array(Schema.String);
-export const ListNodesPlainResponseStatus500 = Schemas.ErrorDetails;
-const ListNodesPlainSuccessSchemas = {
-    "200": { schema: ListNodesPlainResponseStatus200, kind: "json" },
-  } as const;
-const ListNodesPlainErrorSchemas = {
-    "500": { schema: ListNodesPlainResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListNodesPlainSuccess = ResponseUnion<typeof ListNodesPlainSuccessSchemas>;
-export type ListNodesPlainError = ResponseUnion<typeof ListNodesPlainErrorSchemas>;
-export type ListNodesPlainResponse = ListNodesPlainSuccess | ListNodesPlainError;
-export type ListNodesPlainFailure = OperationFailure<typeof ListNodesPlainErrorSchemas>;
-
-const listNodesPlainOperation: OperationDescriptor<typeof ListNodesPlainSuccessSchemas, typeof ListNodesPlainErrorSchemas> = {
-    name: "listNodesPlain",
-    method: "GET",
-    path: "/nodes/plain",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    success: ListNodesPlainSuccessSchemas,
-    error: ListNodesPlainErrorSchemas,
-  };
-export const ListRegionsInput = Schema.Struct({
-    query: Schema.optional(Schema.Struct({
-      gpuType: Schema.optional(Schema.String),
-      gpuCount: Schema.optional(Schema.Int),
-      nextCursor: Schema.optional(Schema.String),
-      limit: Schema.optional(Schema.Int)
-    }))
-  });
-
-export type ListRegionsInput = SchemaType<typeof ListRegionsInput>;
-
-export const ListRegionsResponseStatus200 = Schemas.ListRegionsResponse;
-export const ListRegionsResponseStatus400 = Schemas.ErrorDetails;
-export const ListRegionsResponseStatus401 = Schemas.ProblemDetails;
-export const ListRegionsResponseStatus500 = Schemas.ErrorDetails;
-const ListRegionsSuccessSchemas = {
-    "200": { schema: ListRegionsResponseStatus200, kind: "json" },
-  } as const;
-const ListRegionsErrorSchemas = {
-    "400": { schema: ListRegionsResponseStatus400, kind: "json" },
-    "401": { schema: ListRegionsResponseStatus401, kind: "json" },
-    "500": { schema: ListRegionsResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListRegionsSuccess = ResponseUnion<typeof ListRegionsSuccessSchemas>;
-export type ListRegionsError = ResponseUnion<typeof ListRegionsErrorSchemas>;
-export type ListRegionsResponse = ListRegionsSuccess | ListRegionsError;
-export type ListRegionsFailure = OperationFailure<typeof ListRegionsErrorSchemas>;
-
-const listRegionsOperation: OperationDescriptor<typeof ListRegionsSuccessSchemas, typeof ListRegionsErrorSchemas> = {
-    name: "listRegions",
-    method: "GET",
-    path: "/regions",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListRegionsInput,
-    success: ListRegionsSuccessSchemas,
-    error: ListRegionsErrorSchemas,
-  };
-export const GetOptimalBaseRegionInput = Schema.Struct({
-    query: Schema.optional(Schema.Struct({
-      cdnServerToken: Schema.optional(Schema.String),
-      gpuType: Schema.optional(Schema.String),
-      gpuCount: Schema.optional(Schema.Int)
-    }))
-  });
-
-export type GetOptimalBaseRegionInput = SchemaType<typeof GetOptimalBaseRegionInput>;
-
-export const GetOptimalBaseRegionResponseStatus200 = Schemas.OptimalBaseRegionResponse;
-export const GetOptimalBaseRegionResponseStatus401 = Schemas.ProblemDetails;
-export const GetOptimalBaseRegionResponseStatus500 = Schemas.ErrorDetails;
-const GetOptimalBaseRegionSuccessSchemas = {
-    "200": { schema: GetOptimalBaseRegionResponseStatus200, kind: "json" },
-  } as const;
-const GetOptimalBaseRegionErrorSchemas = {
-    "401": { schema: GetOptimalBaseRegionResponseStatus401, kind: "json" },
-    "500": { schema: GetOptimalBaseRegionResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetOptimalBaseRegionSuccess = ResponseUnion<typeof GetOptimalBaseRegionSuccessSchemas>;
-export type GetOptimalBaseRegionError = ResponseUnion<typeof GetOptimalBaseRegionErrorSchemas>;
-export type GetOptimalBaseRegionResponse = GetOptimalBaseRegionSuccess | GetOptimalBaseRegionError;
-export type GetOptimalBaseRegionFailure = OperationFailure<typeof GetOptimalBaseRegionErrorSchemas>;
-
-const getOptimalBaseRegionOperation: OperationDescriptor<typeof GetOptimalBaseRegionSuccessSchemas, typeof GetOptimalBaseRegionErrorSchemas> = {
-    name: "getOptimalBaseRegion",
-    method: "GET",
-    path: "/regions/optimal",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetOptimalBaseRegionInput,
-    success: GetOptimalBaseRegionSuccessSchemas,
-    error: GetOptimalBaseRegionErrorSchemas,
-  };
-export const ListContainerRegistriesResponseStatus200 = Schemas.ListContainerRegistriesResponse;
-export const ListContainerRegistriesResponseStatus401 = Schemas.ProblemDetails;
-export const ListContainerRegistriesResponseStatus500 = Schemas.ErrorDetails;
-const ListContainerRegistriesSuccessSchemas = {
-    "200": { schema: ListContainerRegistriesResponseStatus200, kind: "json" },
-  } as const;
-const ListContainerRegistriesErrorSchemas = {
-    "401": { schema: ListContainerRegistriesResponseStatus401, kind: "json" },
-    "500": { schema: ListContainerRegistriesResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListContainerRegistriesSuccess = ResponseUnion<typeof ListContainerRegistriesSuccessSchemas>;
-export type ListContainerRegistriesError = ResponseUnion<typeof ListContainerRegistriesErrorSchemas>;
-export type ListContainerRegistriesResponse = ListContainerRegistriesSuccess | ListContainerRegistriesError;
-export type ListContainerRegistriesFailure = OperationFailure<typeof ListContainerRegistriesErrorSchemas>;
-
-const listContainerRegistriesOperation: OperationDescriptor<typeof ListContainerRegistriesSuccessSchemas, typeof ListContainerRegistriesErrorSchemas> = {
-    name: "listContainerRegistries",
-    method: "GET",
-    path: "/registries",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    success: ListContainerRegistriesSuccessSchemas,
-    error: ListContainerRegistriesErrorSchemas,
-  };
-export const AddContainerRegistryInput = Schema.Struct({
-    body: Schema.optional(Schemas.ContainerRegistryRequest)
-  });
-
-export type AddContainerRegistryInput = SchemaType<typeof AddContainerRegistryInput>;
-
-export const AddContainerRegistryResponseStatus200 = Schemas.SaveContainerRegistryResult;
-export const AddContainerRegistryResponseStatus400 = Schemas.ErrorDetails;
-export const AddContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
-export const AddContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
-const AddContainerRegistrySuccessSchemas = {
-    "200": { schema: AddContainerRegistryResponseStatus200, kind: "json" },
-  } as const;
-const AddContainerRegistryErrorSchemas = {
-    "400": { schema: AddContainerRegistryResponseStatus400, kind: "json" },
-    "401": { schema: AddContainerRegistryResponseStatus401, kind: "json" },
-    "500": { schema: AddContainerRegistryResponseStatus500, kind: "json" },
-  } as const;
-
-export type AddContainerRegistrySuccess = ResponseUnion<typeof AddContainerRegistrySuccessSchemas>;
-export type AddContainerRegistryError = ResponseUnion<typeof AddContainerRegistryErrorSchemas>;
-export type AddContainerRegistryResponse = AddContainerRegistrySuccess | AddContainerRegistryError;
-export type AddContainerRegistryFailure = OperationFailure<typeof AddContainerRegistryErrorSchemas>;
-
-const addContainerRegistryOperation: OperationDescriptor<typeof AddContainerRegistrySuccessSchemas, typeof AddContainerRegistryErrorSchemas> = {
-    name: "addContainerRegistry",
-    method: "POST",
-    path: "/registries",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: AddContainerRegistryInput,
-    contentType: "application/json",
-    success: AddContainerRegistrySuccessSchemas,
-    error: AddContainerRegistryErrorSchemas,
-  };
-export const GetContainerConfigSuggestionsInput = Schema.Struct({
-    body: Schema.optional(Schemas.GetContainerConfigSuggestionsRequest)
-  });
-
-export type GetContainerConfigSuggestionsInput = SchemaType<typeof GetContainerConfigSuggestionsInput>;
-
-export const GetContainerConfigSuggestionsResponseStatus200 = Schemas.ContainerConfigSuggestions;
-export const GetContainerConfigSuggestionsResponseStatus401 = Schemas.ProblemDetails;
-export const GetContainerConfigSuggestionsResponseStatus422 = Schemas.ErrorDetails;
-export const GetContainerConfigSuggestionsResponseStatus500 = Schemas.ErrorDetails;
-const GetContainerConfigSuggestionsSuccessSchemas = {
-    "200": { schema: GetContainerConfigSuggestionsResponseStatus200, kind: "json" },
-  } as const;
-const GetContainerConfigSuggestionsErrorSchemas = {
-    "401": { schema: GetContainerConfigSuggestionsResponseStatus401, kind: "json" },
-    "422": { schema: GetContainerConfigSuggestionsResponseStatus422, kind: "json" },
-    "500": { schema: GetContainerConfigSuggestionsResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetContainerConfigSuggestionsSuccess = ResponseUnion<typeof GetContainerConfigSuggestionsSuccessSchemas>;
-export type GetContainerConfigSuggestionsError = ResponseUnion<typeof GetContainerConfigSuggestionsErrorSchemas>;
-export type GetContainerConfigSuggestionsResponse = GetContainerConfigSuggestionsSuccess | GetContainerConfigSuggestionsError;
-export type GetContainerConfigSuggestionsFailure = OperationFailure<typeof GetContainerConfigSuggestionsErrorSchemas>;
-
-const getContainerConfigSuggestionsOperation: OperationDescriptor<typeof GetContainerConfigSuggestionsSuccessSchemas, typeof GetContainerConfigSuggestionsErrorSchemas> = {
-    name: "getContainerConfigSuggestions",
-    method: "POST",
-    path: "/registries/config-suggestions",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetContainerConfigSuggestionsInput,
-    contentType: "application/json",
-    success: GetContainerConfigSuggestionsSuccessSchemas,
-    error: GetContainerConfigSuggestionsErrorSchemas,
-  };
-export const GetContainerImageTagDigestInput = Schema.Struct({
-    body: Schema.optional(Schemas.GetContainerImageDigestByTagRequest)
-  });
-
-export type GetContainerImageTagDigestInput = SchemaType<typeof GetContainerImageTagDigestInput>;
-
-export const GetContainerImageTagDigestResponseStatus200 = Schemas.ImageTagInfo;
-export const GetContainerImageTagDigestResponseStatus401 = Schemas.ErrorDetails;
-export const GetContainerImageTagDigestResponseStatus422 = Schemas.ErrorDetails;
-export const GetContainerImageTagDigestResponseStatus500 = Schemas.ErrorDetails;
-const GetContainerImageTagDigestSuccessSchemas = {
-    "200": { schema: GetContainerImageTagDigestResponseStatus200, kind: "json" },
-  } as const;
-const GetContainerImageTagDigestErrorSchemas = {
-    "401": { schema: GetContainerImageTagDigestResponseStatus401, kind: "json" },
-    "422": { schema: GetContainerImageTagDigestResponseStatus422, kind: "json" },
-    "500": { schema: GetContainerImageTagDigestResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetContainerImageTagDigestSuccess = ResponseUnion<typeof GetContainerImageTagDigestSuccessSchemas>;
-export type GetContainerImageTagDigestError = ResponseUnion<typeof GetContainerImageTagDigestErrorSchemas>;
-export type GetContainerImageTagDigestResponse = GetContainerImageTagDigestSuccess | GetContainerImageTagDigestError;
-export type GetContainerImageTagDigestFailure = OperationFailure<typeof GetContainerImageTagDigestErrorSchemas>;
-
-const getContainerImageTagDigestOperation: OperationDescriptor<typeof GetContainerImageTagDigestSuccessSchemas, typeof GetContainerImageTagDigestErrorSchemas> = {
-    name: "getContainerImageTagDigest",
-    method: "POST",
-    path: "/registries/digest",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetContainerImageTagDigestInput,
-    contentType: "application/json",
-    success: GetContainerImageTagDigestSuccessSchemas,
-    error: GetContainerImageTagDigestErrorSchemas,
-  };
-export const GetImageConfigInput = Schema.Struct({
-    body: Schema.optional(Schemas.ListContainerImageExposedPortsRequest)
-  });
-
-export type GetImageConfigInput = SchemaType<typeof GetImageConfigInput>;
-
-export const GetImageConfigResponseStatus200 = Schemas.ImageConfig;
-export const GetImageConfigResponseStatus401 = Schemas.ProblemDetails;
-export const GetImageConfigResponseStatus500 = Schemas.ErrorDetails;
-const GetImageConfigSuccessSchemas = {
-    "200": { schema: GetImageConfigResponseStatus200, kind: "json" },
-  } as const;
-const GetImageConfigErrorSchemas = {
-    "401": { schema: GetImageConfigResponseStatus401, kind: "json" },
-    "500": { schema: GetImageConfigResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetImageConfigSuccess = ResponseUnion<typeof GetImageConfigSuccessSchemas>;
-export type GetImageConfigError = ResponseUnion<typeof GetImageConfigErrorSchemas>;
-export type GetImageConfigResponse = GetImageConfigSuccess | GetImageConfigError;
-export type GetImageConfigFailure = OperationFailure<typeof GetImageConfigErrorSchemas>;
-
-const getImageConfigOperation: OperationDescriptor<typeof GetImageConfigSuccessSchemas, typeof GetImageConfigErrorSchemas> = {
-    name: "getImageConfig",
-    method: "POST",
-    path: "/registries/image-config",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetImageConfigInput,
-    contentType: "application/json",
-    success: GetImageConfigSuccessSchemas,
-    error: GetImageConfigErrorSchemas,
-  };
-export const ListContainerImagesInput = Schema.Struct({
-    body: Schema.optional(Schemas.ListContainerImagesRequest)
-  });
-
-export type ListContainerImagesInput = SchemaType<typeof ListContainerImagesInput>;
-
-export const ListContainerImagesResponseStatus200 = Schema.Array(Schemas.ContainerImage);
-export const ListContainerImagesResponseStatus401 = Schemas.ProblemDetails;
-export const ListContainerImagesResponseStatus422 = Schemas.ErrorDetails;
-export const ListContainerImagesResponseStatus500 = Schemas.ErrorDetails;
-const ListContainerImagesSuccessSchemas = {
-    "200": { schema: ListContainerImagesResponseStatus200, kind: "json" },
-  } as const;
-const ListContainerImagesErrorSchemas = {
-    "401": { schema: ListContainerImagesResponseStatus401, kind: "json" },
-    "422": { schema: ListContainerImagesResponseStatus422, kind: "json" },
-    "500": { schema: ListContainerImagesResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListContainerImagesSuccess = ResponseUnion<typeof ListContainerImagesSuccessSchemas>;
-export type ListContainerImagesError = ResponseUnion<typeof ListContainerImagesErrorSchemas>;
-export type ListContainerImagesResponse = ListContainerImagesSuccess | ListContainerImagesError;
-export type ListContainerImagesFailure = OperationFailure<typeof ListContainerImagesErrorSchemas>;
-
-const listContainerImagesOperation: OperationDescriptor<typeof ListContainerImagesSuccessSchemas, typeof ListContainerImagesErrorSchemas> = {
-    name: "listContainerImages",
-    method: "POST",
-    path: "/registries/images",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListContainerImagesInput,
-    contentType: "application/json",
-    success: ListContainerImagesSuccessSchemas,
-    error: ListContainerImagesErrorSchemas,
-  };
-export const FindContainerImageInput = Schema.Struct({
-    body: Schema.optional(Schemas.FindContainerImageRequest)
-  });
-
-export type FindContainerImageInput = SchemaType<typeof FindContainerImageInput>;
-
-export const FindContainerImageResponseStatus200 = Schemas.FindContainerImageResponse;
-export const FindContainerImageResponseStatus400 = Schemas.ErrorDetails;
-export const FindContainerImageResponseStatus401 = Schemas.ErrorDetails;
-export const FindContainerImageResponseStatus404 = Schemas.ErrorDetails;
-export const FindContainerImageResponseStatus422 = Schemas.ErrorDetails;
-export const FindContainerImageResponseStatus500 = Schemas.ErrorDetails;
-const FindContainerImageSuccessSchemas = {
-    "200": { schema: FindContainerImageResponseStatus200, kind: "json" },
-  } as const;
-const FindContainerImageErrorSchemas = {
-    "400": { schema: FindContainerImageResponseStatus400, kind: "json" },
-    "401": { schema: FindContainerImageResponseStatus401, kind: "json" },
-    "404": { schema: FindContainerImageResponseStatus404, kind: "json" },
-    "422": { schema: FindContainerImageResponseStatus422, kind: "json" },
-    "500": { schema: FindContainerImageResponseStatus500, kind: "json" },
-  } as const;
-
-export type FindContainerImageSuccess = ResponseUnion<typeof FindContainerImageSuccessSchemas>;
-export type FindContainerImageError = ResponseUnion<typeof FindContainerImageErrorSchemas>;
-export type FindContainerImageResponse = FindContainerImageSuccess | FindContainerImageError;
-export type FindContainerImageFailure = OperationFailure<typeof FindContainerImageErrorSchemas>;
-
-const findContainerImageOperation: OperationDescriptor<typeof FindContainerImageSuccessSchemas, typeof FindContainerImageErrorSchemas> = {
-    name: "findContainerImage",
-    method: "POST",
-    path: "/registries/images/find",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: FindContainerImageInput,
-    contentType: "application/json",
-    success: FindContainerImageSuccessSchemas,
-    error: FindContainerImageErrorSchemas,
-  };
-export const SearchForPublicContainerImagesInput = Schema.Struct({
-    body: Schema.optional(Schemas.SearchPublicContainerImagesRequest)
-  });
-
-export type SearchForPublicContainerImagesInput = SchemaType<typeof SearchForPublicContainerImagesInput>;
-
-export const SearchForPublicContainerImagesResponseStatus200 = Schema.Array(Schemas.ContainerImage);
-export const SearchForPublicContainerImagesResponseStatus401 = Schemas.ProblemDetails;
-export const SearchForPublicContainerImagesResponseStatus422 = Schemas.ErrorDetails;
-export const SearchForPublicContainerImagesResponseStatus500 = Schemas.ErrorDetails;
-const SearchForPublicContainerImagesSuccessSchemas = {
-    "200": { schema: SearchForPublicContainerImagesResponseStatus200, kind: "json" },
-  } as const;
-const SearchForPublicContainerImagesErrorSchemas = {
-    "401": { schema: SearchForPublicContainerImagesResponseStatus401, kind: "json" },
-    "422": { schema: SearchForPublicContainerImagesResponseStatus422, kind: "json" },
-    "500": { schema: SearchForPublicContainerImagesResponseStatus500, kind: "json" },
-  } as const;
-
-export type SearchForPublicContainerImagesSuccess = ResponseUnion<typeof SearchForPublicContainerImagesSuccessSchemas>;
-export type SearchForPublicContainerImagesError = ResponseUnion<typeof SearchForPublicContainerImagesErrorSchemas>;
-export type SearchForPublicContainerImagesResponse = SearchForPublicContainerImagesSuccess | SearchForPublicContainerImagesError;
-export type SearchForPublicContainerImagesFailure = OperationFailure<typeof SearchForPublicContainerImagesErrorSchemas>;
-
-const searchForPublicContainerImagesOperation: OperationDescriptor<typeof SearchForPublicContainerImagesSuccessSchemas, typeof SearchForPublicContainerImagesErrorSchemas> = {
-    name: "searchForPublicContainerImages",
-    method: "POST",
-    path: "/registries/public-images/search",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: SearchForPublicContainerImagesInput,
-    contentType: "application/json",
-    success: SearchForPublicContainerImagesSuccessSchemas,
-    error: SearchForPublicContainerImagesErrorSchemas,
-  };
-export const ListContainerImageTagsInput = Schema.Struct({
-    body: Schema.optional(Schemas.ListContainerImageTagsRequest)
-  });
-
-export type ListContainerImageTagsInput = SchemaType<typeof ListContainerImageTagsInput>;
-
-export const ListContainerImageTagsResponseStatus200 = Schema.Array(Schemas.ContainerImageTag);
-export const ListContainerImageTagsResponseStatus401 = Schemas.ProblemDetails;
-export const ListContainerImageTagsResponseStatus422 = Schemas.ErrorDetails;
-export const ListContainerImageTagsResponseStatus500 = Schemas.ErrorDetails;
-const ListContainerImageTagsSuccessSchemas = {
-    "200": { schema: ListContainerImageTagsResponseStatus200, kind: "json" },
-  } as const;
-const ListContainerImageTagsErrorSchemas = {
-    "401": { schema: ListContainerImageTagsResponseStatus401, kind: "json" },
-    "422": { schema: ListContainerImageTagsResponseStatus422, kind: "json" },
-    "500": { schema: ListContainerImageTagsResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListContainerImageTagsSuccess = ResponseUnion<typeof ListContainerImageTagsSuccessSchemas>;
-export type ListContainerImageTagsError = ResponseUnion<typeof ListContainerImageTagsErrorSchemas>;
-export type ListContainerImageTagsResponse = ListContainerImageTagsSuccess | ListContainerImageTagsError;
-export type ListContainerImageTagsFailure = OperationFailure<typeof ListContainerImageTagsErrorSchemas>;
-
-const listContainerImageTagsOperation: OperationDescriptor<typeof ListContainerImageTagsSuccessSchemas, typeof ListContainerImageTagsErrorSchemas> = {
-    name: "listContainerImageTags",
-    method: "POST",
-    path: "/registries/tags",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListContainerImageTagsInput,
-    contentType: "application/json",
-    success: ListContainerImageTagsSuccessSchemas,
-    error: ListContainerImageTagsErrorSchemas,
-  };
-export const ListContainerImageTagsPageInput = Schema.Struct({
-    body: Schema.optional(Schemas.ListContainerImageTagsPageRequest)
-  });
-
-export type ListContainerImageTagsPageInput = SchemaType<typeof ListContainerImageTagsPageInput>;
-
-export const ListContainerImageTagsPageResponseStatus200 = Schemas.ListContainerImageTagsPageResponse;
-export const ListContainerImageTagsPageResponseStatus400 = Schemas.ErrorDetails;
-export const ListContainerImageTagsPageResponseStatus401 = Schemas.ProblemDetails;
-export const ListContainerImageTagsPageResponseStatus422 = Schemas.ErrorDetails;
-export const ListContainerImageTagsPageResponseStatus500 = Schemas.ErrorDetails;
-const ListContainerImageTagsPageSuccessSchemas = {
-    "200": { schema: ListContainerImageTagsPageResponseStatus200, kind: "json" },
-  } as const;
-const ListContainerImageTagsPageErrorSchemas = {
-    "400": { schema: ListContainerImageTagsPageResponseStatus400, kind: "json" },
-    "401": { schema: ListContainerImageTagsPageResponseStatus401, kind: "json" },
-    "422": { schema: ListContainerImageTagsPageResponseStatus422, kind: "json" },
-    "500": { schema: ListContainerImageTagsPageResponseStatus500, kind: "json" },
-  } as const;
-
-export type ListContainerImageTagsPageSuccess = ResponseUnion<typeof ListContainerImageTagsPageSuccessSchemas>;
-export type ListContainerImageTagsPageError = ResponseUnion<typeof ListContainerImageTagsPageErrorSchemas>;
-export type ListContainerImageTagsPageResponse = ListContainerImageTagsPageSuccess | ListContainerImageTagsPageError;
-export type ListContainerImageTagsPageFailure = OperationFailure<typeof ListContainerImageTagsPageErrorSchemas>;
-
-const listContainerImageTagsPageOperation: OperationDescriptor<typeof ListContainerImageTagsPageSuccessSchemas, typeof ListContainerImageTagsPageErrorSchemas> = {
-    name: "listContainerImageTagsPage",
-    method: "POST",
-    path: "/registries/tags/paged",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: ListContainerImageTagsPageInput,
-    contentType: "application/json",
-    success: ListContainerImageTagsPageSuccessSchemas,
-    error: ListContainerImageTagsPageErrorSchemas,
-  };
-export const GetContainerRegistryInput = Schema.Struct({
-    path: Schema.Struct({
-      registryId: Schema.Int
-    })
-  });
-
-export type GetContainerRegistryInput = SchemaType<typeof GetContainerRegistryInput>;
-
-export const GetContainerRegistryResponseStatus200 = Schemas.ContainerRegistry;
-export const GetContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
-export const GetContainerRegistryResponseStatus404 = Schemas.ErrorDetails;
-export const GetContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
-const GetContainerRegistrySuccessSchemas = {
-    "200": { schema: GetContainerRegistryResponseStatus200, kind: "json" },
-  } as const;
-const GetContainerRegistryErrorSchemas = {
-    "401": { schema: GetContainerRegistryResponseStatus401, kind: "json" },
-    "404": { schema: GetContainerRegistryResponseStatus404, kind: "json" },
-    "500": { schema: GetContainerRegistryResponseStatus500, kind: "json" },
-  } as const;
-
-export type GetContainerRegistrySuccess = ResponseUnion<typeof GetContainerRegistrySuccessSchemas>;
-export type GetContainerRegistryError = ResponseUnion<typeof GetContainerRegistryErrorSchemas>;
-export type GetContainerRegistryResponse = GetContainerRegistrySuccess | GetContainerRegistryError;
-export type GetContainerRegistryFailure = OperationFailure<typeof GetContainerRegistryErrorSchemas>;
-
-const getContainerRegistryOperation: OperationDescriptor<typeof GetContainerRegistrySuccessSchemas, typeof GetContainerRegistryErrorSchemas> = {
-    name: "getContainerRegistry",
-    method: "GET",
-    path: "/registries/{registryId}",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: GetContainerRegistryInput,
-    success: GetContainerRegistrySuccessSchemas,
-    error: GetContainerRegistryErrorSchemas,
-  };
-export const UpdateContainerRegistryInput = Schema.Struct({
-    path: Schema.Struct({
-      registryId: Schema.Int
-    }),
-    body: Schema.optional(Schemas.ContainerRegistryRequest)
-  });
-
-export type UpdateContainerRegistryInput = SchemaType<typeof UpdateContainerRegistryInput>;
-
-export const UpdateContainerRegistryResponseStatus200 = Schemas.SaveContainerRegistryResult;
-export const UpdateContainerRegistryResponseStatus400 = Schemas.ErrorDetails;
-export const UpdateContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
-export const UpdateContainerRegistryResponseStatus404 = Schemas.ErrorDetails;
-export const UpdateContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
-const UpdateContainerRegistrySuccessSchemas = {
-    "200": { schema: UpdateContainerRegistryResponseStatus200, kind: "json" },
-  } as const;
-const UpdateContainerRegistryErrorSchemas = {
-    "400": { schema: UpdateContainerRegistryResponseStatus400, kind: "json" },
-    "401": { schema: UpdateContainerRegistryResponseStatus401, kind: "json" },
-    "404": { schema: UpdateContainerRegistryResponseStatus404, kind: "json" },
-    "500": { schema: UpdateContainerRegistryResponseStatus500, kind: "json" },
-  } as const;
-
-export type UpdateContainerRegistrySuccess = ResponseUnion<typeof UpdateContainerRegistrySuccessSchemas>;
-export type UpdateContainerRegistryError = ResponseUnion<typeof UpdateContainerRegistryErrorSchemas>;
-export type UpdateContainerRegistryResponse = UpdateContainerRegistrySuccess | UpdateContainerRegistryError;
-export type UpdateContainerRegistryFailure = OperationFailure<typeof UpdateContainerRegistryErrorSchemas>;
-
-const updateContainerRegistryOperation: OperationDescriptor<typeof UpdateContainerRegistrySuccessSchemas, typeof UpdateContainerRegistryErrorSchemas> = {
-    name: "updateContainerRegistry",
-    method: "PUT",
-    path: "/registries/{registryId}",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: UpdateContainerRegistryInput,
-    contentType: "application/json",
-    success: UpdateContainerRegistrySuccessSchemas,
-    error: UpdateContainerRegistryErrorSchemas,
-  };
-export const DeleteContainerRegistryInput = Schema.Struct({
-    path: Schema.Struct({
-      registryId: Schema.Int
-    })
-  });
-
-export type DeleteContainerRegistryInput = SchemaType<typeof DeleteContainerRegistryInput>;
-
-export const DeleteContainerRegistryResponseStatus200 = Schemas.RemoveContainerRegistryResult;
-export const DeleteContainerRegistryResponseStatus401 = Schemas.ProblemDetails;
-export const DeleteContainerRegistryResponseStatus409 = Schemas.ErrorDetails;
-export const DeleteContainerRegistryResponseStatus500 = Schemas.ErrorDetails;
-const DeleteContainerRegistrySuccessSchemas = {
-    "200": { schema: DeleteContainerRegistryResponseStatus200, kind: "json" },
-  } as const;
-const DeleteContainerRegistryErrorSchemas = {
-    "401": { schema: DeleteContainerRegistryResponseStatus401, kind: "json" },
-    "409": { schema: DeleteContainerRegistryResponseStatus409, kind: "json" },
-    "500": { schema: DeleteContainerRegistryResponseStatus500, kind: "json" },
-  } as const;
-
-export type DeleteContainerRegistrySuccess = ResponseUnion<typeof DeleteContainerRegistrySuccessSchemas>;
-export type DeleteContainerRegistryError = ResponseUnion<typeof DeleteContainerRegistryErrorSchemas>;
-export type DeleteContainerRegistryResponse = DeleteContainerRegistrySuccess | DeleteContainerRegistryError;
-export type DeleteContainerRegistryFailure = OperationFailure<typeof DeleteContainerRegistryErrorSchemas>;
-
-const deleteContainerRegistryOperation: OperationDescriptor<typeof DeleteContainerRegistrySuccessSchemas, typeof DeleteContainerRegistryErrorSchemas> = {
-    name: "deleteContainerRegistry",
-    method: "DELETE",
-    path: "/registries/{registryId}",
-    baseUrl: "https://api.bunny.net/mc",
-    security: securitySchemes["AccessKey"],
-    input: DeleteContainerRegistryInput,
-    success: DeleteContainerRegistrySuccessSchemas,
-    error: DeleteContainerRegistryErrorSchemas,
-  };
 /** The operations of `BunnyMagicContainers`, one method per spec operation. */
 export interface BunnyMagicContainersService {
+  readonly deployApplication: (input: DeployApplicationInput) => Effect.Effect<DeployApplicationSuccess, DeployApplicationFailure | BunnyClientError>
+  readonly undeployApplication: (input: UndeployApplicationInput) => Effect.Effect<UndeployApplicationSuccess, UndeployApplicationFailure | BunnyClientError>
+  readonly getApplicationStatistics: (input: GetApplicationStatisticsInput) => Effect.Effect<GetApplicationStatisticsSuccess, GetApplicationStatisticsFailure | BunnyClientError>
+  readonly getApplicationStatisticsCharts: (input: GetApplicationStatisticsChartsInput) => Effect.Effect<GetApplicationStatisticsChartsSuccess, GetApplicationStatisticsChartsFailure | BunnyClientError>
+  readonly getApplicationUsageSummary: (input: GetApplicationUsageSummaryInput) => Effect.Effect<GetApplicationUsageSummarySuccess, GetApplicationUsageSummaryFailure | BunnyClientError>
+  readonly getApplicationOverview: (input: GetApplicationOverviewInput) => Effect.Effect<GetApplicationOverviewSuccess, GetApplicationOverviewFailure | BunnyClientError>
   readonly listApplications: (input: ListApplicationsInput) => Effect.Effect<ListApplicationsSuccess, ListApplicationsFailure | BunnyClientError>
   readonly addApplication: (input: AddApplicationInput) => Effect.Effect<AddApplicationSuccess, AddApplicationFailure | BunnyClientError>
   readonly getApplication: (input: GetApplicationInput) => Effect.Effect<GetApplicationSuccess, GetApplicationFailure | BunnyClientError>
   readonly updateApplication: (input: UpdateApplicationInput) => Effect.Effect<UpdateApplicationSuccess, UpdateApplicationFailure | BunnyClientError>
   readonly patchApplication: (input: PatchApplicationInput) => Effect.Effect<PatchApplicationSuccess, PatchApplicationFailure | BunnyClientError>
   readonly deleteApplication: (input: DeleteApplicationInput) => Effect.Effect<DeleteApplicationSuccess, DeleteApplicationFailure | BunnyClientError>
+  readonly restartApplication: (input: RestartApplicationInput) => Effect.Effect<RestartApplicationSuccess, RestartApplicationFailure | BunnyClientError>
   readonly getApplicationAutoscaling: (input: GetApplicationAutoscalingInput) => Effect.Effect<GetApplicationAutoscalingSuccess, GetApplicationAutoscalingFailure | BunnyClientError>
   readonly updateApplicationAutoscaling: (input: UpdateApplicationAutoscalingInput) => Effect.Effect<UpdateApplicationAutoscalingSuccess, UpdateApplicationAutoscalingFailure | BunnyClientError>
-  readonly addApplicationContainerTemplate: (input: AddApplicationContainerTemplateInput) => Effect.Effect<AddApplicationContainerTemplateSuccess, AddApplicationContainerTemplateFailure | BunnyClientError>
+  readonly listContainerRegistries: () => Effect.Effect<ListContainerRegistriesSuccess, ListContainerRegistriesFailure | BunnyClientError>
+  readonly addContainerRegistry: (input: AddContainerRegistryInput) => Effect.Effect<AddContainerRegistrySuccess, AddContainerRegistryFailure | BunnyClientError>
+  readonly searchForPublicContainerImages: (input: SearchForPublicContainerImagesInput) => Effect.Effect<SearchForPublicContainerImagesSuccess, SearchForPublicContainerImagesFailure | BunnyClientError>
+  readonly listContainerImages: (input: ListContainerImagesInput) => Effect.Effect<ListContainerImagesSuccess, ListContainerImagesFailure | BunnyClientError>
+  readonly getContainerRegistry: (input: GetContainerRegistryInput) => Effect.Effect<GetContainerRegistrySuccess, GetContainerRegistryFailure | BunnyClientError>
+  readonly updateContainerRegistry: (input: UpdateContainerRegistryInput) => Effect.Effect<UpdateContainerRegistrySuccess, UpdateContainerRegistryFailure | BunnyClientError>
+  readonly deleteContainerRegistry: (input: DeleteContainerRegistryInput) => Effect.Effect<DeleteContainerRegistrySuccess, DeleteContainerRegistryFailure | BunnyClientError>
+  readonly listContainerImageTags: (input: ListContainerImageTagsInput) => Effect.Effect<ListContainerImageTagsSuccess, ListContainerImageTagsFailure | BunnyClientError>
+  readonly listContainerImageTagsPage: (input: ListContainerImageTagsPageInput) => Effect.Effect<ListContainerImageTagsPageSuccess, ListContainerImageTagsPageFailure | BunnyClientError>
+  readonly getImageConfig: (input: GetImageConfigInput) => Effect.Effect<GetImageConfigSuccess, GetImageConfigFailure | BunnyClientError>
+  readonly getContainerImageTagDigest: (input: GetContainerImageTagDigestInput) => Effect.Effect<GetContainerImageTagDigestSuccess, GetContainerImageTagDigestFailure | BunnyClientError>
+  readonly getContainerConfigSuggestions: (input: GetContainerConfigSuggestionsInput) => Effect.Effect<GetContainerConfigSuggestionsSuccess, GetContainerConfigSuggestionsFailure | BunnyClientError>
+  readonly findContainerImage: (input: FindContainerImageInput) => Effect.Effect<FindContainerImageSuccess, FindContainerImageFailure | BunnyClientError>
+  readonly setContainerEnvironmentVariables: (input: SetContainerEnvironmentVariablesInput) => Effect.Effect<SetContainerEnvironmentVariablesSuccess, SetContainerEnvironmentVariablesFailure | BunnyClientError>
   readonly getApplicationContainerTemplate: (input: GetApplicationContainerTemplateInput) => Effect.Effect<GetApplicationContainerTemplateSuccess, GetApplicationContainerTemplateFailure | BunnyClientError>
   readonly patchApplicationContainerTemplate: (input: PatchApplicationContainerTemplateInput) => Effect.Effect<PatchApplicationContainerTemplateSuccess, PatchApplicationContainerTemplateFailure | BunnyClientError>
   readonly deleteApplicationContainerTemplate: (input: DeleteApplicationContainerTemplateInput) => Effect.Effect<DeleteApplicationContainerTemplateSuccess, DeleteApplicationContainerTemplateFailure | BunnyClientError>
-  readonly addApplicationEndpoint: (input: AddApplicationEndpointInput) => Effect.Effect<AddApplicationEndpointSuccess, AddApplicationEndpointFailure | BunnyClientError>
-  readonly setContainerEnvironmentVariables: (input: SetContainerEnvironmentVariablesInput) => Effect.Effect<SetContainerEnvironmentVariablesSuccess, SetContainerEnvironmentVariablesFailure | BunnyClientError>
-  readonly deployApplication: (input: DeployApplicationInput) => Effect.Effect<DeployApplicationSuccess, DeployApplicationFailure | BunnyClientError>
-  readonly listApplicationEndpoints: (input: ListApplicationEndpointsInput) => Effect.Effect<ListApplicationEndpointsSuccess, ListApplicationEndpointsFailure | BunnyClientError>
+  readonly addApplicationContainerTemplate: (input: AddApplicationContainerTemplateInput) => Effect.Effect<AddApplicationContainerTemplateSuccess, AddApplicationContainerTemplateFailure | BunnyClientError>
   readonly updateApplicationEndpoint: (input: UpdateApplicationEndpointInput) => Effect.Effect<UpdateApplicationEndpointSuccess, UpdateApplicationEndpointFailure | BunnyClientError>
   readonly deleteApplicationEndpoint: (input: DeleteApplicationEndpointInput) => Effect.Effect<DeleteApplicationEndpointSuccess, DeleteApplicationEndpointFailure | BunnyClientError>
-  readonly getApplicationOverview: (input: GetApplicationOverviewInput) => Effect.Effect<GetApplicationOverviewSuccess, GetApplicationOverviewFailure | BunnyClientError>
+  readonly listApplicationEndpoints: (input: ListApplicationEndpointsInput) => Effect.Effect<ListApplicationEndpointsSuccess, ListApplicationEndpointsFailure | BunnyClientError>
+  readonly addApplicationEndpoint: (input: AddApplicationEndpointInput) => Effect.Effect<AddApplicationEndpointSuccess, AddApplicationEndpointFailure | BunnyClientError>
+  readonly getLimits: () => Effect.Effect<GetLimitsSuccess, GetLimitsFailure | BunnyClientError>
+  readonly listNodes: (input: ListNodesInput) => Effect.Effect<ListNodesSuccess, ListNodesFailure | BunnyClientError>
+  readonly listNodesPlain: () => Effect.Effect<ListNodesPlainSuccess, ListNodesPlainFailure | BunnyClientError>
   readonly recreatePod: (input: RecreatePodInput) => Effect.Effect<RecreatePodSuccess, RecreatePodFailure | BunnyClientError>
+  readonly listRegions: (input: ListRegionsInput) => Effect.Effect<ListRegionsSuccess, ListRegionsFailure | BunnyClientError>
+  readonly getOptimalBaseRegion: (input: GetOptimalBaseRegionInput) => Effect.Effect<GetOptimalBaseRegionSuccess, GetOptimalBaseRegionFailure | BunnyClientError>
   readonly getApplicationRegionSettings: (input: GetApplicationRegionSettingsInput) => Effect.Effect<GetApplicationRegionSettingsSuccess, GetApplicationRegionSettingsFailure | BunnyClientError>
   readonly updateApplicationRegionSettings: (input: UpdateApplicationRegionSettingsInput) => Effect.Effect<UpdateApplicationRegionSettingsSuccess, UpdateApplicationRegionSettingsFailure | BunnyClientError>
-  readonly restartApplication: (input: RestartApplicationInput) => Effect.Effect<RestartApplicationSuccess, RestartApplicationFailure | BunnyClientError>
-  readonly getApplicationStatistics: (input: GetApplicationStatisticsInput) => Effect.Effect<GetApplicationStatisticsSuccess, GetApplicationStatisticsFailure | BunnyClientError>
-  readonly getApplicationStatisticsCharts: (input: GetApplicationStatisticsChartsInput) => Effect.Effect<GetApplicationStatisticsChartsSuccess, GetApplicationStatisticsChartsFailure | BunnyClientError>
-  readonly getApplicationUsageSummary: (input: GetApplicationUsageSummaryInput) => Effect.Effect<GetApplicationUsageSummarySuccess, GetApplicationUsageSummaryFailure | BunnyClientError>
-  readonly undeployApplication: (input: UndeployApplicationInput) => Effect.Effect<UndeployApplicationSuccess, UndeployApplicationFailure | BunnyClientError>
-  readonly listVolumes: (input: ListVolumesInput) => Effect.Effect<ListVolumesSuccess, ListVolumesFailure | BunnyClientError>
   readonly updateVolume: (input: UpdateVolumeInput) => Effect.Effect<UpdateVolumeSuccess, UpdateVolumeFailure | BunnyClientError>
   readonly deleteAllVolumeInstances: (input: DeleteAllVolumeInstancesInput) => Effect.Effect<DeleteAllVolumeInstancesSuccess, DeleteAllVolumeInstancesFailure | BunnyClientError>
+  readonly setVolumeMounts: (input: SetVolumeMountsInput) => Effect.Effect<SetVolumeMountsSuccess, SetVolumeMountsFailure | BunnyClientError>
+  readonly listVolumes: (input: ListVolumesInput) => Effect.Effect<ListVolumesSuccess, ListVolumesFailure | BunnyClientError>
   readonly detachVolume: (input: DetachVolumeInput) => Effect.Effect<DetachVolumeSuccess, DetachVolumeFailure | BunnyClientError>
   readonly deleteVolumeInstance: (input: DeleteVolumeInstanceInput) => Effect.Effect<DeleteVolumeInstanceSuccess, DeleteVolumeInstanceFailure | BunnyClientError>
-  readonly getLimits: () => Effect.Effect<GetLimitsSuccess, GetLimitsFailure | BunnyClientError>
   readonly listLogForwardingConfigurations: () => Effect.Effect<ListLogForwardingConfigurationsSuccess, ListLogForwardingConfigurationsFailure | BunnyClientError>
   readonly createLogForwardingConfiguration: (input: CreateLogForwardingConfigurationInput) => Effect.Effect<CreateLogForwardingConfigurationSuccess, CreateLogForwardingConfigurationFailure | BunnyClientError>
   readonly getLogForwardingConfiguration: (input: GetLogForwardingConfigurationInput) => Effect.Effect<GetLogForwardingConfigurationSuccess, GetLogForwardingConfigurationFailure | BunnyClientError>
   readonly updateLogForwardingConfiguration: (input: UpdateLogForwardingConfigurationInput) => Effect.Effect<UpdateLogForwardingConfigurationSuccess, UpdateLogForwardingConfigurationFailure | BunnyClientError>
   readonly deleteLogForwardingConfiguration: (input: DeleteLogForwardingConfigurationInput) => Effect.Effect<DeleteLogForwardingConfigurationSuccess, DeleteLogForwardingConfigurationFailure | BunnyClientError>
-  readonly listNodes: (input: ListNodesInput) => Effect.Effect<ListNodesSuccess, ListNodesFailure | BunnyClientError>
-  readonly listNodesPlain: () => Effect.Effect<ListNodesPlainSuccess, ListNodesPlainFailure | BunnyClientError>
-  readonly listRegions: (input: ListRegionsInput) => Effect.Effect<ListRegionsSuccess, ListRegionsFailure | BunnyClientError>
-  readonly getOptimalBaseRegion: (input: GetOptimalBaseRegionInput) => Effect.Effect<GetOptimalBaseRegionSuccess, GetOptimalBaseRegionFailure | BunnyClientError>
-  readonly listContainerRegistries: () => Effect.Effect<ListContainerRegistriesSuccess, ListContainerRegistriesFailure | BunnyClientError>
-  readonly addContainerRegistry: (input: AddContainerRegistryInput) => Effect.Effect<AddContainerRegistrySuccess, AddContainerRegistryFailure | BunnyClientError>
-  readonly getContainerConfigSuggestions: (input: GetContainerConfigSuggestionsInput) => Effect.Effect<GetContainerConfigSuggestionsSuccess, GetContainerConfigSuggestionsFailure | BunnyClientError>
-  readonly getContainerImageTagDigest: (input: GetContainerImageTagDigestInput) => Effect.Effect<GetContainerImageTagDigestSuccess, GetContainerImageTagDigestFailure | BunnyClientError>
-  readonly getImageConfig: (input: GetImageConfigInput) => Effect.Effect<GetImageConfigSuccess, GetImageConfigFailure | BunnyClientError>
-  readonly listContainerImages: (input: ListContainerImagesInput) => Effect.Effect<ListContainerImagesSuccess, ListContainerImagesFailure | BunnyClientError>
-  readonly findContainerImage: (input: FindContainerImageInput) => Effect.Effect<FindContainerImageSuccess, FindContainerImageFailure | BunnyClientError>
-  readonly searchForPublicContainerImages: (input: SearchForPublicContainerImagesInput) => Effect.Effect<SearchForPublicContainerImagesSuccess, SearchForPublicContainerImagesFailure | BunnyClientError>
-  readonly listContainerImageTags: (input: ListContainerImageTagsInput) => Effect.Effect<ListContainerImageTagsSuccess, ListContainerImageTagsFailure | BunnyClientError>
-  readonly listContainerImageTagsPage: (input: ListContainerImageTagsPageInput) => Effect.Effect<ListContainerImageTagsPageSuccess, ListContainerImageTagsPageFailure | BunnyClientError>
-  readonly getContainerRegistry: (input: GetContainerRegistryInput) => Effect.Effect<GetContainerRegistrySuccess, GetContainerRegistryFailure | BunnyClientError>
-  readonly updateContainerRegistry: (input: UpdateContainerRegistryInput) => Effect.Effect<UpdateContainerRegistrySuccess, UpdateContainerRegistryFailure | BunnyClientError>
-  readonly deleteContainerRegistry: (input: DeleteContainerRegistryInput) => Effect.Effect<DeleteContainerRegistrySuccess, DeleteContainerRegistryFailure | BunnyClientError>
 }
 /**
  * `BunnyMagicContainers` as an Effect service. Provide `BunnyMagicContainers.Default` (or
@@ -2144,61 +2186,62 @@ export class BunnyMagicContainers extends Context.Service<BunnyMagicContainers, 
         options
       }
       return {
+        deployApplication: (input) => executeOperation(ctx, deployApplicationOperation, input),
+        undeployApplication: (input) => executeOperation(ctx, undeployApplicationOperation, input),
+        getApplicationStatistics: (input) => executeOperation(ctx, getApplicationStatisticsOperation, input),
+        getApplicationStatisticsCharts: (input) => executeOperation(ctx, getApplicationStatisticsChartsOperation, input),
+        getApplicationUsageSummary: (input) => executeOperation(ctx, getApplicationUsageSummaryOperation, input),
+        getApplicationOverview: (input) => executeOperation(ctx, getApplicationOverviewOperation, input),
         listApplications: (input) => executeOperation(ctx, listApplicationsOperation, input),
         addApplication: (input) => executeOperation(ctx, addApplicationOperation, input),
         getApplication: (input) => executeOperation(ctx, getApplicationOperation, input),
         updateApplication: (input) => executeOperation(ctx, updateApplicationOperation, input),
         patchApplication: (input) => executeOperation(ctx, patchApplicationOperation, input),
         deleteApplication: (input) => executeOperation(ctx, deleteApplicationOperation, input),
+        restartApplication: (input) => executeOperation(ctx, restartApplicationOperation, input),
         getApplicationAutoscaling: (input) => executeOperation(ctx, getApplicationAutoscalingOperation, input),
         updateApplicationAutoscaling: (input) => executeOperation(ctx, updateApplicationAutoscalingOperation, input),
-        addApplicationContainerTemplate: (input) => executeOperation(ctx, addApplicationContainerTemplateOperation, input),
+        listContainerRegistries: () => executeOperation(ctx, listContainerRegistriesOperation, undefined),
+        addContainerRegistry: (input) => executeOperation(ctx, addContainerRegistryOperation, input),
+        searchForPublicContainerImages: (input) => executeOperation(ctx, searchForPublicContainerImagesOperation, input),
+        listContainerImages: (input) => executeOperation(ctx, listContainerImagesOperation, input),
+        getContainerRegistry: (input) => executeOperation(ctx, getContainerRegistryOperation, input),
+        updateContainerRegistry: (input) => executeOperation(ctx, updateContainerRegistryOperation, input),
+        deleteContainerRegistry: (input) => executeOperation(ctx, deleteContainerRegistryOperation, input),
+        listContainerImageTags: (input) => executeOperation(ctx, listContainerImageTagsOperation, input),
+        listContainerImageTagsPage: (input) => executeOperation(ctx, listContainerImageTagsPageOperation, input),
+        getImageConfig: (input) => executeOperation(ctx, getImageConfigOperation, input),
+        getContainerImageTagDigest: (input) => executeOperation(ctx, getContainerImageTagDigestOperation, input),
+        getContainerConfigSuggestions: (input) => executeOperation(ctx, getContainerConfigSuggestionsOperation, input),
+        findContainerImage: (input) => executeOperation(ctx, findContainerImageOperation, input),
+        setContainerEnvironmentVariables: (input) => executeOperation(ctx, setContainerEnvironmentVariablesOperation, input),
         getApplicationContainerTemplate: (input) => executeOperation(ctx, getApplicationContainerTemplateOperation, input),
         patchApplicationContainerTemplate: (input) => executeOperation(ctx, patchApplicationContainerTemplateOperation, input),
         deleteApplicationContainerTemplate: (input) => executeOperation(ctx, deleteApplicationContainerTemplateOperation, input),
-        addApplicationEndpoint: (input) => executeOperation(ctx, addApplicationEndpointOperation, input),
-        setContainerEnvironmentVariables: (input) => executeOperation(ctx, setContainerEnvironmentVariablesOperation, input),
-        deployApplication: (input) => executeOperation(ctx, deployApplicationOperation, input),
-        listApplicationEndpoints: (input) => executeOperation(ctx, listApplicationEndpointsOperation, input),
+        addApplicationContainerTemplate: (input) => executeOperation(ctx, addApplicationContainerTemplateOperation, input),
         updateApplicationEndpoint: (input) => executeOperation(ctx, updateApplicationEndpointOperation, input),
         deleteApplicationEndpoint: (input) => executeOperation(ctx, deleteApplicationEndpointOperation, input),
-        getApplicationOverview: (input) => executeOperation(ctx, getApplicationOverviewOperation, input),
+        listApplicationEndpoints: (input) => executeOperation(ctx, listApplicationEndpointsOperation, input),
+        addApplicationEndpoint: (input) => executeOperation(ctx, addApplicationEndpointOperation, input),
+        getLimits: () => executeOperation(ctx, getLimitsOperation, undefined),
+        listNodes: (input) => executeOperation(ctx, listNodesOperation, input),
+        listNodesPlain: () => executeOperation(ctx, listNodesPlainOperation, undefined),
         recreatePod: (input) => executeOperation(ctx, recreatePodOperation, input),
+        listRegions: (input) => executeOperation(ctx, listRegionsOperation, input),
+        getOptimalBaseRegion: (input) => executeOperation(ctx, getOptimalBaseRegionOperation, input),
         getApplicationRegionSettings: (input) => executeOperation(ctx, getApplicationRegionSettingsOperation, input),
         updateApplicationRegionSettings: (input) => executeOperation(ctx, updateApplicationRegionSettingsOperation, input),
-        restartApplication: (input) => executeOperation(ctx, restartApplicationOperation, input),
-        getApplicationStatistics: (input) => executeOperation(ctx, getApplicationStatisticsOperation, input),
-        getApplicationStatisticsCharts: (input) => executeOperation(ctx, getApplicationStatisticsChartsOperation, input),
-        getApplicationUsageSummary: (input) => executeOperation(ctx, getApplicationUsageSummaryOperation, input),
-        undeployApplication: (input) => executeOperation(ctx, undeployApplicationOperation, input),
-        listVolumes: (input) => executeOperation(ctx, listVolumesOperation, input),
         updateVolume: (input) => executeOperation(ctx, updateVolumeOperation, input),
         deleteAllVolumeInstances: (input) => executeOperation(ctx, deleteAllVolumeInstancesOperation, input),
+        setVolumeMounts: (input) => executeOperation(ctx, setVolumeMountsOperation, input),
+        listVolumes: (input) => executeOperation(ctx, listVolumesOperation, input),
         detachVolume: (input) => executeOperation(ctx, detachVolumeOperation, input),
         deleteVolumeInstance: (input) => executeOperation(ctx, deleteVolumeInstanceOperation, input),
-        getLimits: () => executeOperation(ctx, getLimitsOperation, undefined),
         listLogForwardingConfigurations: () => executeOperation(ctx, listLogForwardingConfigurationsOperation, undefined),
         createLogForwardingConfiguration: (input) => executeOperation(ctx, createLogForwardingConfigurationOperation, input),
         getLogForwardingConfiguration: (input) => executeOperation(ctx, getLogForwardingConfigurationOperation, input),
         updateLogForwardingConfiguration: (input) => executeOperation(ctx, updateLogForwardingConfigurationOperation, input),
         deleteLogForwardingConfiguration: (input) => executeOperation(ctx, deleteLogForwardingConfigurationOperation, input),
-        listNodes: (input) => executeOperation(ctx, listNodesOperation, input),
-        listNodesPlain: () => executeOperation(ctx, listNodesPlainOperation, undefined),
-        listRegions: (input) => executeOperation(ctx, listRegionsOperation, input),
-        getOptimalBaseRegion: (input) => executeOperation(ctx, getOptimalBaseRegionOperation, input),
-        listContainerRegistries: () => executeOperation(ctx, listContainerRegistriesOperation, undefined),
-        addContainerRegistry: (input) => executeOperation(ctx, addContainerRegistryOperation, input),
-        getContainerConfigSuggestions: (input) => executeOperation(ctx, getContainerConfigSuggestionsOperation, input),
-        getContainerImageTagDigest: (input) => executeOperation(ctx, getContainerImageTagDigestOperation, input),
-        getImageConfig: (input) => executeOperation(ctx, getImageConfigOperation, input),
-        listContainerImages: (input) => executeOperation(ctx, listContainerImagesOperation, input),
-        findContainerImage: (input) => executeOperation(ctx, findContainerImageOperation, input),
-        searchForPublicContainerImages: (input) => executeOperation(ctx, searchForPublicContainerImagesOperation, input),
-        listContainerImageTags: (input) => executeOperation(ctx, listContainerImageTagsOperation, input),
-        listContainerImageTagsPage: (input) => executeOperation(ctx, listContainerImageTagsPageOperation, input),
-        getContainerRegistry: (input) => executeOperation(ctx, getContainerRegistryOperation, input),
-        updateContainerRegistry: (input) => executeOperation(ctx, updateContainerRegistryOperation, input),
-        deleteContainerRegistry: (input) => executeOperation(ctx, deleteContainerRegistryOperation, input),
       }
     })
 
