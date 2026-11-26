@@ -213,6 +213,10 @@ export const RepositorySettings = z.object({
 
 export type RepositorySettings = z.infer<typeof RepositorySettings>;
 
+export const RollingUpdateFailurePolicy = z.literal(["rollback", "complete"]);
+
+export type RollingUpdateFailurePolicy = z.infer<typeof RollingUpdateFailurePolicy>;
+
 export const UpdateRegionSettingsRequest = z.object({
     allowedRegionIds: z.array(z.string()).nullable().optional(),
     requiredRegionIds: z.array(z.string()).nullable().optional(),
@@ -236,6 +240,8 @@ export const AddApplicationRequest = z.object({
     repositorySettings: RepositorySettings.optional(),
     autoScaling: AutoscalingSettings,
     regionSettings: UpdateRegionSettingsRequest,
+    rollingUpdateFailurePolicy: RollingUpdateFailurePolicy.optional(),
+    deploy: z.boolean().nullable().optional(),
     containerTemplates: z.array(ContainerRequest).optional(),
     volumes: z.array(VolumeRequest).optional(),
     gpu: GpuConfig.optional()
@@ -411,10 +417,20 @@ export const Application = z.object({
     autoScaling: AutoscalingSettings.optional(),
     networkSettings: NetworkLimits.optional(),
     repositorySettings: RepositorySettings.optional(),
-    terminationGracePeriodSeconds: z.int().optional()
+    terminationGracePeriodSeconds: z.int().optional(),
+    rollingUpdateFailurePolicy: RollingUpdateFailurePolicy
   });
 
 export type Application = z.infer<typeof Application>;
+
+export const ApplicationLogRecord = z.object({
+    timestamp: DateTime.optional(),
+    logId: z.string().optional(),
+    message: z.unknown().optional(),
+    labels: z.record(z.string(), z.string()).optional()
+  });
+
+export type ApplicationLogRecord = z.infer<typeof ApplicationLogRecord>;
 
 export const EnvironmentVariableSuggestionSource = z.literal(["image", "documentation"]);
 
@@ -664,6 +680,14 @@ export const FindContainerImageResponse = z.object({
 
 export type FindContainerImageResponse = z.infer<typeof FindContainerImageResponse>;
 
+export const GetApplicationLogLabelValuesResponse = z.object({
+    items: z.array(z.string()).optional(),
+    meta: ListMeta.optional(),
+    cursor: z.string().nullable().optional()
+  });
+
+export type GetApplicationLogLabelValuesResponse = z.infer<typeof GetApplicationLogLabelValuesResponse>;
+
 export const GetContainerConfigSuggestionsRequest = z.object({
     registryId: z.string(),
     imageName: z.string(),
@@ -704,6 +728,14 @@ export const Int32StatusIndicator = z.object({
   });
 
 export type Int32StatusIndicator = z.infer<typeof Int32StatusIndicator>;
+
+export const ListApplicationLogLabelsResponse = z.object({
+    items: z.array(z.string()).optional(),
+    meta: ListMeta.optional(),
+    cursor: z.string().nullable().optional()
+  });
+
+export type ListApplicationLogLabelsResponse = z.infer<typeof ListApplicationLogLabelsResponse>;
 
 export const ListApplicationsResponse = z.object({
     items: z.array(AppListItem).optional(),
@@ -874,6 +906,10 @@ export const ListVolumesResponse = z.object({
 
 export type ListVolumesResponse = z.infer<typeof ListVolumesResponse>;
 
+export const LogLabel = z.literal(["pod", "container", "source", "region", "regionZone"]);
+
+export type LogLabel = z.infer<typeof LogLabel>;
+
 export const OptimalBaseRegionResponse = z.object({
     region: Region.optional()
   });
@@ -981,7 +1017,9 @@ export const PatchApplicationRequest = z.object({
     regionSettings: UpdateRegionSettingsRequest.optional(),
     containerTemplates: z.array(ContainerRequest).nullable().optional(),
     volumes: z.array(VolumeRequest).nullable().optional(),
-    gpu: GpuConfig.optional()
+    gpu: GpuConfig.optional(),
+    rollingUpdateFailurePolicy: RollingUpdateFailurePolicy.optional(),
+    deploy: z.boolean().nullable().optional()
   });
 
 export type PatchApplicationRequest = z.infer<typeof PatchApplicationRequest>;
@@ -1050,6 +1088,21 @@ export const SaveEndpointResponse = z.object({
 
 export type SaveEndpointResponse = z.infer<typeof SaveEndpointResponse>;
 
+export const SearchApplicationLogsMeta = z.object({
+    currentItems: z.int().optional(),
+    nextOffset: z.int().nullable().optional()
+  });
+
+export type SearchApplicationLogsMeta = z.infer<typeof SearchApplicationLogsMeta>;
+
+export const SearchApplicationLogsResponse = z.object({
+    items: z.array(ApplicationLogRecord).optional(),
+    meta: SearchApplicationLogsMeta.optional(),
+    cursor: z.string().nullable().optional()
+  });
+
+export type SearchApplicationLogsResponse = z.infer<typeof SearchApplicationLogsResponse>;
+
 export const SearchPublicContainerImagesRequest = z.object({
     registryId: z.string(),
     prefix: z.string(),
@@ -1078,6 +1131,10 @@ export const SetVolumeMountsResponse = z.object({
   });
 
 export type SetVolumeMountsResponse = z.infer<typeof SetVolumeMountsResponse>;
+
+export const Sorting = z.literal(["ascending", "descending"]);
+
+export type Sorting = z.infer<typeof Sorting>;
 
 export const Statistics = z.object({
     targetLatencyChart: z.record(z.string(), z.number()).optional(),

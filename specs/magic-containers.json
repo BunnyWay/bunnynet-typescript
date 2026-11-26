@@ -14,6 +14,11 @@
             "minItems": 1,
             "type": "array"
           },
+          "deploy": {
+            "description": "Whether to deploy the application after saving. Omitted or true deploys as usual.\nSet to false to keep an already-undeployed application undeployed after saving its config.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "gpu": {
             "$ref": "#/components/schemas/GpuConfig"
           },
@@ -28,6 +33,9 @@
           },
           "repositorySettings": {
             "$ref": "#/components/schemas/RepositorySettings"
+          },
+          "rollingUpdateFailurePolicy": {
+            "$ref": "#/components/schemas/RollingUpdateFailurePolicy"
           },
           "runtimeType": {
             "$ref": "#/components/schemas/ApplicationRuntimeType"
@@ -222,6 +230,9 @@
           "repositorySettings": {
             "$ref": "#/components/schemas/RepositorySettings"
           },
+          "rollingUpdateFailurePolicy": {
+            "$ref": "#/components/schemas/RollingUpdateFailurePolicy"
+          },
           "runtimeType": {
             "$ref": "#/components/schemas/ApplicationRuntimeType"
           },
@@ -245,10 +256,31 @@
           "id",
           "name",
           "regionSettings",
+          "rollingUpdateFailurePolicy",
           "runtimeType",
           "status",
           "volumes"
         ],
+        "type": "object"
+      },
+      "ApplicationLogRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "logId": {
+            "type": "string"
+          },
+          "message": {},
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "ApplicationRuntimeType": {
@@ -1447,6 +1479,26 @@
         ],
         "type": "object"
       },
+      "GetApplicationLogLabelValuesResponse": {
+        "additionalProperties": false,
+        "description": "Distinct values observed for a given application log label.",
+        "properties": {
+          "cursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        },
+        "type": "object"
+      },
       "GetContainerConfigSuggestionsRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1720,6 +1772,26 @@
           },
           "statusGrade": {
             "$ref": "#/components/schemas/Grade"
+          }
+        },
+        "type": "object"
+      },
+      "ListApplicationLogLabelsResponse": {
+        "additionalProperties": false,
+        "description": "List of label names available for application log filtering.",
+        "properties": {
+          "cursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
           }
         },
         "type": "object"
@@ -2068,6 +2140,16 @@
         },
         "type": "object"
       },
+      "LogLabel": {
+        "enum": [
+          "pod",
+          "container",
+          "source",
+          "region",
+          "regionZone"
+        ],
+        "type": "string"
+      },
       "NetworkLimits": {
         "additionalProperties": false,
         "properties": {
@@ -2400,6 +2482,11 @@
             "nullable": true,
             "type": "array"
           },
+          "deploy": {
+            "description": "Whether to deploy the application after saving. Omitted or true deploys as usual.\nSet to false to keep an already-undeployed application undeployed after saving its config.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "gpu": {
             "$ref": "#/components/schemas/GpuConfig"
           },
@@ -2412,6 +2499,9 @@
           },
           "regionSettings": {
             "$ref": "#/components/schemas/UpdateRegionSettingsRequest"
+          },
+          "rollingUpdateFailurePolicy": {
+            "$ref": "#/components/schemas/RollingUpdateFailurePolicy"
           },
           "runtimeType": {
             "$ref": "#/components/schemas/ApplicationRuntimeType"
@@ -2698,6 +2788,14 @@
         },
         "type": "object"
       },
+      "RollingUpdateFailurePolicy": {
+        "description": "What happens when a region fails to roll out a new version (it does not become ready within its deadline,\nor its instances cannot be scheduled).",
+        "enum": [
+          "rollback",
+          "complete"
+        ],
+        "type": "string"
+      },
       "SaveContainerRegistryResult": {
         "additionalProperties": false,
         "properties": {
@@ -2734,6 +2832,43 @@
           "invalidInput"
         ],
         "type": "string"
+      },
+      "SearchApplicationLogsMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "currentItems": {
+            "description": "Number of items returned on this page.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "nextOffset": {
+            "description": "The `offset` value to request the next page, or `null` if there is no next page.",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "SearchApplicationLogsResponse": {
+        "additionalProperties": false,
+        "description": "Page of application log records. Pagination is offset-based via the request's\n`offset` and `limit` query parameters; the `cursor` field is unused.",
+        "properties": {
+          "cursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationLogRecord"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SearchApplicationLogsMeta"
+          }
+        },
+        "type": "object"
       },
       "SearchPublicContainerImagesRequest": {
         "additionalProperties": false,
@@ -2823,6 +2958,13 @@
           }
         },
         "type": "object"
+      },
+      "Sorting": {
+        "enum": [
+          "ascending",
+          "descending"
+        ],
+        "type": "string"
       },
       "Statistics": {
         "additionalProperties": false,
@@ -3534,7 +3676,7 @@
     }
   },
   "info": {
-    "description": "Public API endpoints for user consumption. Release version: v1.12.1.0",
+    "description": "Public API endpoints for user consumption. Release version: v1.12.2.2",
     "title": "Public API",
     "version": "1.0"
   },
@@ -5150,6 +5292,386 @@
         "summary": "Update Application Endpoint",
         "tags": [
           "Endpoints"
+        ]
+      }
+    },
+    "/apps/{appId}/logs": {
+      "get": {
+        "operationId": "GetApplicationLogs",
+        "parameters": [
+          {
+            "description": "Identifier of the application whose logs are read.",
+            "in": "path",
+            "name": "appId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Lower bound of the time range. Defaults to 24 hours before `to` (or 24 hours ago) if omitted.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Upper bound of the time range. Defaults to the current time if omitted.",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Restricts results to the given pods. Accepts comma-separated values (`pod=pod-a,pod-b`) or repeated parameters (`pod=pod-a&pod=pod-b`).",
+            "in": "query",
+            "name": "pod",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Restricts results to the given containers. Accepts comma-separated values (`container=web,worker`) or repeated parameters (`container=web&container=worker`).",
+            "in": "query",
+            "name": "container",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Restricts results to the given log sources. Accepts comma-separated values (`source=stdout,stderr`) or repeated parameters (`source=stdout&source=stderr`).",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Free-text term matched against the log message.",
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Restricts results to the given regions. Accepts comma-separated values (`region=de,ny`) or repeated parameters (`region=de&region=ny`).",
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Direction applied to every ordering key. Defaults to descending, so the newest entries come first.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "$ref": "#/components/schemas/Sorting"
+            }
+          },
+          {
+            "description": "Ordered list of labels to sort by. Accepts comma-separated values (`orderBy=container,region`) or repeated parameters (`orderBy=container&orderBy=region`). Results are always ordered by timestamp last, so the sequence acts as a hierarchy above the timestamp ordering. The `sort` direction applies to every key.",
+            "in": "query",
+            "name": "orderBy",
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/LogLabel"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Maximum number of entries to return.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "format": "int32",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of entries to skip before returning results.",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchApplicationLogsResponse"
+                }
+              }
+            },
+            "description": "Logs retrieved successfully."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Invalid filters or time range."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "User is unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Application is not found by this ID."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error."
+          }
+        },
+        "summary": "Get application logs",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/apps/{appId}/logs/labels": {
+      "get": {
+        "operationId": "ListApplicationLogLabels",
+        "parameters": [
+          {
+            "description": "The application id.",
+            "in": "path",
+            "name": "appId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListApplicationLogLabelsResponse"
+                }
+              }
+            },
+            "description": "Labels retrieved successfully."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "User is unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Application is not found by this ID."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error."
+          }
+        },
+        "summary": "List application log labels",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/apps/{appId}/logs/labels/{labelId}": {
+      "get": {
+        "operationId": "GetApplicationLogLabelValues",
+        "parameters": [
+          {
+            "description": "The application id.",
+            "in": "path",
+            "name": "appId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "labelId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LogLabel"
+            }
+          },
+          {
+            "description": "Lower bound of the time range. Defaults to 24 hours before `to` (or 24 hours ago) if omitted.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Upper bound of the time range. Defaults to the current time if omitted.",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationLogLabelValuesResponse"
+                }
+              }
+            },
+            "description": "Label values retrieved successfully."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Invalid label or time range."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "User is unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Application is not found by this ID."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error."
+          }
+        },
+        "summary": "Get application log label values",
+        "tags": [
+          "Applications"
         ]
       }
     },
