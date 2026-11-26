@@ -1,5 +1,30 @@
 # @bunny.net/api-client-zod-magic-containers
 
+## 1.5.202611260609
+
+Upstream release v1.12.2.2 (`info.version` 1.0.0, fetched 2026-11-26T06:09Z).
+
+No breaking changes.
+
+### Added
+
+- `AddApplicationRequest.rollingUpdateFailurePolicy`: optional property, RollingUpdateFailurePolicy
+- `AddApplicationRequest.deploy`: optional property, boolean, nullable
+- `Application.rollingUpdateFailurePolicy`: property, RollingUpdateFailurePolicy
+- `PatchApplicationRequest.rollingUpdateFailurePolicy`: optional property, RollingUpdateFailurePolicy
+- `PatchApplicationRequest.deploy`: optional property, boolean, nullable
+- `GET /apps/{appId}/logs/labels/{labelId}`: new operation `getApplicationLogLabelValues`
+- `GET /apps/{appId}/logs`: new operation `getApplicationLogs`
+- `GET /apps/{appId}/logs/labels`: new operation `listApplicationLogLabels`
+- `ApplicationLogRecord`: new schema
+- `GetApplicationLogLabelValuesResponse`: new schema
+- `ListApplicationLogLabelsResponse`: new schema
+- `LogLabel`: new schema
+- `RollingUpdateFailurePolicy`: new schema
+- `SearchApplicationLogsMeta`: new schema
+- `SearchApplicationLogsResponse`: new schema
+- `Sorting`: new schema
+
 ## 1.5.202611231408
 
 **Breaking: the minor was raised.** A `date-time` the API writes without a zone (`2026-11-18T10:00:00`) is now read as UTC. It was read in the machine's local zone, so every such date was off by that zone's offset; on a machine in UTC nothing changes. If you corrected these dates yourself, remove the correction. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.

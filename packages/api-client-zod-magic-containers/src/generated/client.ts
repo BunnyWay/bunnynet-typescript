@@ -519,6 +519,142 @@ const restartApplicationOperation: OperationDescriptor<typeof RestartApplication
     success: RestartApplicationSuccessSchemas,
     error: RestartApplicationErrorSchemas,
   };
+export const GetApplicationLogLabelValuesInput = z.object({
+    path: z.object({
+      appId: z.string(),
+      labelId: Schemas.LogLabel
+    }),
+    query: z.object({
+      from: Schemas.DateTime.optional(),
+      to: Schemas.DateTime.optional()
+    }).optional()
+  });
+
+export type GetApplicationLogLabelValuesInput = z.infer<typeof GetApplicationLogLabelValuesInput>;
+
+export const GetApplicationLogLabelValuesResponseStatus200 = Schemas.GetApplicationLogLabelValuesResponse;
+export const GetApplicationLogLabelValuesResponseStatus400 = Schemas.ErrorDetails;
+export const GetApplicationLogLabelValuesResponseStatus401 = Schemas.ErrorDetails;
+export const GetApplicationLogLabelValuesResponseStatus404 = Schemas.ErrorDetails;
+export const GetApplicationLogLabelValuesResponseStatus429 = Schemas.ProblemDetails;
+export const GetApplicationLogLabelValuesResponseStatus500 = Schemas.ErrorDetails;
+const GetApplicationLogLabelValuesSuccessSchemas = {
+    "200": { schema: GetApplicationLogLabelValuesResponseStatus200, kind: "json" },
+  } as const;
+const GetApplicationLogLabelValuesErrorSchemas = {
+    "400": { schema: GetApplicationLogLabelValuesResponseStatus400, kind: "json" },
+    "401": { schema: GetApplicationLogLabelValuesResponseStatus401, kind: "json" },
+    "404": { schema: GetApplicationLogLabelValuesResponseStatus404, kind: "json" },
+    "429": { schema: GetApplicationLogLabelValuesResponseStatus429, kind: "json" },
+    "500": { schema: GetApplicationLogLabelValuesResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetApplicationLogLabelValuesSuccess = ResponseUnion<typeof GetApplicationLogLabelValuesSuccessSchemas>;
+export type GetApplicationLogLabelValuesError = ResponseUnion<typeof GetApplicationLogLabelValuesErrorSchemas>;
+export type GetApplicationLogLabelValuesResponse = GetApplicationLogLabelValuesSuccess | GetApplicationLogLabelValuesError;
+export type GetApplicationLogLabelValuesFailure = OperationFailure<typeof GetApplicationLogLabelValuesErrorSchemas>;
+
+const getApplicationLogLabelValuesOperation: OperationDescriptor<typeof GetApplicationLogLabelValuesSuccessSchemas, typeof GetApplicationLogLabelValuesErrorSchemas> = {
+    name: "getApplicationLogLabelValues",
+    method: "GET",
+    path: "/apps/{appId}/logs/labels/{labelId}",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetApplicationLogLabelValuesInput,
+    success: GetApplicationLogLabelValuesSuccessSchemas,
+    error: GetApplicationLogLabelValuesErrorSchemas,
+  };
+export const GetApplicationLogsInput = z.object({
+    path: z.object({
+      appId: z.string()
+    }),
+    query: z.object({
+      from: Schemas.DateTime.optional(),
+      to: Schemas.DateTime.optional(),
+      pod: z.array(z.string()).optional(),
+      container: z.array(z.string()).optional(),
+      source: z.array(z.string()).optional(),
+      search: z.string().optional(),
+      region: z.array(z.string()).optional(),
+      sort: Schemas.Sorting.optional(),
+      orderBy: z.array(Schemas.LogLabel).optional(),
+      limit: z.int().optional(),
+      offset: z.int().optional()
+    }).optional()
+  });
+
+export type GetApplicationLogsInput = z.infer<typeof GetApplicationLogsInput>;
+
+export const GetApplicationLogsResponseStatus200 = Schemas.SearchApplicationLogsResponse;
+export const GetApplicationLogsResponseStatus400 = Schemas.ErrorDetails;
+export const GetApplicationLogsResponseStatus401 = Schemas.ErrorDetails;
+export const GetApplicationLogsResponseStatus404 = Schemas.ErrorDetails;
+export const GetApplicationLogsResponseStatus429 = Schemas.ProblemDetails;
+export const GetApplicationLogsResponseStatus500 = Schemas.ErrorDetails;
+const GetApplicationLogsSuccessSchemas = {
+    "200": { schema: GetApplicationLogsResponseStatus200, kind: "json" },
+  } as const;
+const GetApplicationLogsErrorSchemas = {
+    "400": { schema: GetApplicationLogsResponseStatus400, kind: "json" },
+    "401": { schema: GetApplicationLogsResponseStatus401, kind: "json" },
+    "404": { schema: GetApplicationLogsResponseStatus404, kind: "json" },
+    "429": { schema: GetApplicationLogsResponseStatus429, kind: "json" },
+    "500": { schema: GetApplicationLogsResponseStatus500, kind: "json" },
+  } as const;
+
+export type GetApplicationLogsSuccess = ResponseUnion<typeof GetApplicationLogsSuccessSchemas>;
+export type GetApplicationLogsError = ResponseUnion<typeof GetApplicationLogsErrorSchemas>;
+export type GetApplicationLogsResponse = GetApplicationLogsSuccess | GetApplicationLogsError;
+export type GetApplicationLogsFailure = OperationFailure<typeof GetApplicationLogsErrorSchemas>;
+
+const getApplicationLogsOperation: OperationDescriptor<typeof GetApplicationLogsSuccessSchemas, typeof GetApplicationLogsErrorSchemas> = {
+    name: "getApplicationLogs",
+    method: "GET",
+    path: "/apps/{appId}/logs",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: GetApplicationLogsInput,
+    success: GetApplicationLogsSuccessSchemas,
+    error: GetApplicationLogsErrorSchemas,
+  };
+export const ListApplicationLogLabelsInput = z.object({
+    path: z.object({
+      appId: z.string()
+    })
+  });
+
+export type ListApplicationLogLabelsInput = z.infer<typeof ListApplicationLogLabelsInput>;
+
+export const ListApplicationLogLabelsResponseStatus200 = Schemas.ListApplicationLogLabelsResponse;
+export const ListApplicationLogLabelsResponseStatus401 = Schemas.ErrorDetails;
+export const ListApplicationLogLabelsResponseStatus404 = Schemas.ErrorDetails;
+export const ListApplicationLogLabelsResponseStatus429 = Schemas.ProblemDetails;
+export const ListApplicationLogLabelsResponseStatus500 = Schemas.ErrorDetails;
+const ListApplicationLogLabelsSuccessSchemas = {
+    "200": { schema: ListApplicationLogLabelsResponseStatus200, kind: "json" },
+  } as const;
+const ListApplicationLogLabelsErrorSchemas = {
+    "401": { schema: ListApplicationLogLabelsResponseStatus401, kind: "json" },
+    "404": { schema: ListApplicationLogLabelsResponseStatus404, kind: "json" },
+    "429": { schema: ListApplicationLogLabelsResponseStatus429, kind: "json" },
+    "500": { schema: ListApplicationLogLabelsResponseStatus500, kind: "json" },
+  } as const;
+
+export type ListApplicationLogLabelsSuccess = ResponseUnion<typeof ListApplicationLogLabelsSuccessSchemas>;
+export type ListApplicationLogLabelsError = ResponseUnion<typeof ListApplicationLogLabelsErrorSchemas>;
+export type ListApplicationLogLabelsResponse = ListApplicationLogLabelsSuccess | ListApplicationLogLabelsError;
+export type ListApplicationLogLabelsFailure = OperationFailure<typeof ListApplicationLogLabelsErrorSchemas>;
+
+const listApplicationLogLabelsOperation: OperationDescriptor<typeof ListApplicationLogLabelsSuccessSchemas, typeof ListApplicationLogLabelsErrorSchemas> = {
+    name: "listApplicationLogLabels",
+    method: "GET",
+    path: "/apps/{appId}/logs/labels",
+    baseUrl: "https://api.bunny.net/mc",
+    security: securitySchemes["AccessKey"],
+    input: ListApplicationLogLabelsInput,
+    success: ListApplicationLogLabelsSuccessSchemas,
+    error: ListApplicationLogLabelsErrorSchemas,
+  };
 export const GetApplicationAutoscalingInput = z.object({
     path: z.object({
       appId: z.string()
@@ -2128,6 +2264,9 @@ export interface BunnyMagicContainers {
   readonly patchApplication: (input: PatchApplicationInput) => Promise<PatchApplicationSuccess>
   readonly deleteApplication: (input: DeleteApplicationInput) => Promise<DeleteApplicationSuccess>
   readonly restartApplication: (input: RestartApplicationInput) => Promise<RestartApplicationSuccess>
+  readonly getApplicationLogLabelValues: (input: GetApplicationLogLabelValuesInput) => Promise<GetApplicationLogLabelValuesSuccess>
+  readonly getApplicationLogs: (input: GetApplicationLogsInput) => Promise<GetApplicationLogsSuccess>
+  readonly listApplicationLogLabels: (input: ListApplicationLogLabelsInput) => Promise<ListApplicationLogLabelsSuccess>
   readonly getApplicationAutoscaling: (input: GetApplicationAutoscalingInput) => Promise<GetApplicationAutoscalingSuccess>
   readonly updateApplicationAutoscaling: (input: UpdateApplicationAutoscalingInput) => Promise<UpdateApplicationAutoscalingSuccess>
   readonly listContainerRegistries: () => Promise<ListContainerRegistriesSuccess>
@@ -2192,6 +2331,9 @@ export const createBunnyMagicContainers = (options: ClientOptions & { readonly a
     patchApplication: (input) => executeOperation(ctx, patchApplicationOperation, input),
     deleteApplication: (input) => executeOperation(ctx, deleteApplicationOperation, input),
     restartApplication: (input) => executeOperation(ctx, restartApplicationOperation, input),
+    getApplicationLogLabelValues: (input) => executeOperation(ctx, getApplicationLogLabelValuesOperation, input),
+    getApplicationLogs: (input) => executeOperation(ctx, getApplicationLogsOperation, input),
+    listApplicationLogLabels: (input) => executeOperation(ctx, listApplicationLogLabelsOperation, input),
     getApplicationAutoscaling: (input) => executeOperation(ctx, getApplicationAutoscalingOperation, input),
     updateApplicationAutoscaling: (input) => executeOperation(ctx, updateApplicationAutoscalingOperation, input),
     listContainerRegistries: () => executeOperation(ctx, listContainerRegistriesOperation, undefined),

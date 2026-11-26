@@ -207,6 +207,10 @@ export const RepositorySettings = Schema.Struct({
 
 export type RepositorySettings = typeof RepositorySettings.Type;
 
+export const RollingUpdateFailurePolicy = Schema.Literals(["rollback", "complete"]);
+
+export type RollingUpdateFailurePolicy = typeof RollingUpdateFailurePolicy.Type;
+
 export const UpdateRegionSettingsRequest = Schema.Struct({
     allowedRegionIds: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     requiredRegionIds: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
@@ -230,6 +234,8 @@ export const AddApplicationRequest = Schema.Struct({
     repositorySettings: Schema.optional(RepositorySettings),
     autoScaling: AutoscalingSettings,
     regionSettings: UpdateRegionSettingsRequest,
+    rollingUpdateFailurePolicy: Schema.optional(RollingUpdateFailurePolicy),
+    deploy: Schema.optional(Schema.NullOr(Schema.Boolean)),
     containerTemplates: Schema.optional(Schema.Array(ContainerRequest)),
     volumes: Schema.optional(Schema.Array(VolumeRequest)),
     gpu: Schema.optional(GpuConfig)
@@ -405,10 +411,20 @@ export const Application = Schema.Struct({
     autoScaling: Schema.optional(AutoscalingSettings),
     networkSettings: Schema.optional(NetworkLimits),
     repositorySettings: Schema.optional(RepositorySettings),
-    terminationGracePeriodSeconds: Schema.optional(Schema.Int)
+    terminationGracePeriodSeconds: Schema.optional(Schema.Int),
+    rollingUpdateFailurePolicy: RollingUpdateFailurePolicy
   });
 
 export type Application = typeof Application.Type;
+
+export const ApplicationLogRecord = Schema.Struct({
+    timestamp: Schema.optional(DateTimeZ),
+    logId: Schema.optional(Schema.String),
+    message: Schema.optional(Schema.Unknown),
+    labels: Schema.optional(Schema.Record(Schema.String, Schema.String))
+  });
+
+export type ApplicationLogRecord = typeof ApplicationLogRecord.Type;
 
 export const EnvironmentVariableSuggestionSource = Schema.Literals(["image", "documentation"]);
 
@@ -658,6 +674,14 @@ export const FindContainerImageResponse = Schema.Struct({
 
 export type FindContainerImageResponse = typeof FindContainerImageResponse.Type;
 
+export const GetApplicationLogLabelValuesResponse = Schema.Struct({
+    items: Schema.optional(Schema.Array(Schema.String)),
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type GetApplicationLogLabelValuesResponse = typeof GetApplicationLogLabelValuesResponse.Type;
+
 export const GetContainerConfigSuggestionsRequest = Schema.Struct({
     registryId: Schema.String,
     imageName: Schema.String,
@@ -698,6 +722,14 @@ export const Int32StatusIndicator = Schema.Struct({
   });
 
 export type Int32StatusIndicator = typeof Int32StatusIndicator.Type;
+
+export const ListApplicationLogLabelsResponse = Schema.Struct({
+    items: Schema.optional(Schema.Array(Schema.String)),
+    meta: Schema.optional(ListMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type ListApplicationLogLabelsResponse = typeof ListApplicationLogLabelsResponse.Type;
 
 export const ListApplicationsResponse = Schema.Struct({
     items: Schema.optional(Schema.Array(AppListItem)),
@@ -868,6 +900,10 @@ export const ListVolumesResponse = Schema.Struct({
 
 export type ListVolumesResponse = typeof ListVolumesResponse.Type;
 
+export const LogLabel = Schema.Literals(["pod", "container", "source", "region", "regionZone"]);
+
+export type LogLabel = typeof LogLabel.Type;
+
 export const OptimalBaseRegionResponse = Schema.Struct({
     region: Schema.optional(Region)
   });
@@ -975,7 +1011,9 @@ export const PatchApplicationRequest = Schema.Struct({
     regionSettings: Schema.optional(UpdateRegionSettingsRequest),
     containerTemplates: Schema.optional(Schema.NullOr(Schema.Array(ContainerRequest))),
     volumes: Schema.optional(Schema.NullOr(Schema.Array(VolumeRequest))),
-    gpu: Schema.optional(GpuConfig)
+    gpu: Schema.optional(GpuConfig),
+    rollingUpdateFailurePolicy: Schema.optional(RollingUpdateFailurePolicy),
+    deploy: Schema.optional(Schema.NullOr(Schema.Boolean))
   });
 
 export type PatchApplicationRequest = typeof PatchApplicationRequest.Type;
@@ -1044,6 +1082,21 @@ export const SaveEndpointResponse = Schema.Struct({
 
 export type SaveEndpointResponse = typeof SaveEndpointResponse.Type;
 
+export const SearchApplicationLogsMeta = Schema.Struct({
+    currentItems: Schema.optional(Schema.Int),
+    nextOffset: Schema.optional(Schema.NullOr(Schema.Int))
+  });
+
+export type SearchApplicationLogsMeta = typeof SearchApplicationLogsMeta.Type;
+
+export const SearchApplicationLogsResponse = Schema.Struct({
+    items: Schema.optional(Schema.Array(ApplicationLogRecord)),
+    meta: Schema.optional(SearchApplicationLogsMeta),
+    cursor: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type SearchApplicationLogsResponse = typeof SearchApplicationLogsResponse.Type;
+
 export const SearchPublicContainerImagesRequest = Schema.Struct({
     registryId: Schema.String,
     prefix: Schema.String,
@@ -1072,6 +1125,10 @@ export const SetVolumeMountsResponse = Schema.Struct({
   });
 
 export type SetVolumeMountsResponse = typeof SetVolumeMountsResponse.Type;
+
+export const Sorting = Schema.Literals(["ascending", "descending"]);
+
+export type Sorting = typeof Sorting.Type;
 
 export const Statistics = Schema.Struct({
     targetLatencyChart: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
