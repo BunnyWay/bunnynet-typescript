@@ -90,7 +90,9 @@ await Effect.runPromise(program.pipe(Effect.provide(Live)));
 
 Errors land on the Effect error channel: a `BunnyResponseError` carries the
 status and the decoded body of a documented error response, and transport
-failures come through as `@effect/platform`'s `HttpClientError`.
+failures come through as `@effect/platform`'s `HttpClientError`. To authenticate
+with a JWT instead of the API key, provide `BunnyCredentials.bearer(jwt)` in
+place of `fromEnv()`. Edge Storage takes its zone password only.
 
 On Effect 4, install the `-v4` packages with `effect` alone:
 
@@ -131,7 +133,9 @@ try {
 
 A documented error status rejects with `BunnyResponseError`, carrying the status
 and the decoded body; anything else rejects with another `BunnyClientError`.
-Pass your own `fetch` in the options for retries, timeouts or tests.
+Pass your own `fetch` in the options for retries, timeouts or tests, and
+`bearerToken` in place of `accessKey` to authenticate with a JWT instead of the
+API key. Edge Storage takes its zone password only.
 
 On Deno, import the same packages with `npm:` specifiers. Each package has its
 own README with the details that are specific to it, and the
