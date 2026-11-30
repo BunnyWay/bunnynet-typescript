@@ -100,6 +100,31 @@
       "specVersion": "1.0.0",
       "fetchedAt": "2026-11-23T14:08Z",
       "packageVersion": "1.2.202611231408"
+    },
+    {
+      "name": "database",
+      "url": "https://api.bunny.net/database/docs/private/api.json",
+      "packages": [
+        {
+          "package": "packages/api-client-effect-database",
+          "output": "packages/api-client-effect-database/src/generated",
+          "codegenTask": "codegen:database"
+        },
+        {
+          "package": "packages/api-client-effect-v4-database",
+          "output": "packages/api-client-effect-v4-database/src/generated",
+          "codegenTask": "codegen:database-effect-v4"
+        },
+        {
+          "package": "packages/api-client-zod-database",
+          "output": "packages/api-client-zod-database/src/generated",
+          "codegenTask": "codegen:database-zod"
+        }
+      ],
+      "sha256": "24da78d01cee0d2e335f6678b7823a27d4dd7c49beb3654ea7d1ed7ec0b3e630",
+      "specVersion": "1.0.1",
+      "fetchedAt": "2026-11-30T11:53Z",
+      "packageVersion": "1.0.202611301153"
     }
   ]
 }
