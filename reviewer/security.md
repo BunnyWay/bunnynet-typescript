@@ -6,7 +6,9 @@
 
 You review where credentials go. A client holds exactly one credential, of one
 of two kinds: `accessKey`, which is the account API key or, for the storage
-clients, the Edge Storage zone password, sent as the `AccessKey` header; or
+clients, the Edge Storage zone password, sent as the `AccessKey` header (on the
+database surface it may also be a scoped API key, granted the permission an
+operation names; the clients carry no permission and send it the same way); or
 `bearerToken`, a JWT, which Bunny's specs declare as `apiKey` in the
 `Authorization` header and which therefore goes out bare, as
 `Authorization: <jwt>` with no `Bearer` prefix. A change that touches only the
@@ -124,6 +126,37 @@ any alternative of the operation's requirement, kept or left out
 lets it back into the input would make callers pass a value the runtime then
 overwrites.
 
+**Database lists the token scheme first.** It is the one surface whose
+`security` is the token scheme: every operation of its spec reads
+`[{ Bearer }, { AccessKey }]`, so the descriptors carry `security: Bearer` and
+both schemes in `securityAlternatives`. A runtime that reads the second field
+sends a key in `AccessKey` and a token bare in `Authorization`; the key case of
+each database contract test pins `AccessKey` and no `Authorization`. A runtime
+older than 1.3.0 (Effect 3 and Effect 4) or 1.2.0 (Zod) reads `security` alone
+and sends whatever it holds under it. With the generated database clients on the
+runtimes published before 1.3.0 (Effect) and 1.2.0 (Zod), measured on Effect
+1.2.2 and Zod 1.1.1 on 2026-11-30, the API key goes out bare in `authorization`,
+and the client loads and runs without complaint. The only barrier is the
+clients' peer range on their runtime, which pnpm writes at publish time from the
+workspace version, and which is advisory under some package managers: it lowers
+the odds, it does not make the wrong header impossible. The three database
+packages are public, and two things hold the floor. Their peer range: the
+workspace runtimes are at 1.3.0, 1.3.0 and 1.2.0, and the packed `package.json`
+of each client reads `^1.3.0`, `^1.3.0` and `^1.2.0` (measured on 2026-11-30).
+And `scripts/spec-patches.test.ts` has "the database clients are private, or the
+runtimes are at the floor", which now passes by the floor and fails on a
+downgrade or a revert of a runtime. The packages were `"private": true` until
+those runtimes were on `main`; the first publish of a new client name is by hand
+and is yours to review: read the runtime peer range in each packed tarball, not
+in the source. A change that loosens that test, or a database client published
+with a packed range admitting an older runtime, is a finding. Both consumer
+examples call the packed database clients with a key and with a token and assert
+the header each sends. `scripts/live-auth.ts` has two database rows,
+`GET /v3/config/limits` and `GET /v3/databases`. They are reads and the script
+must never grow a write: one operation of this API revokes every token of a
+database. No body written for `generateDatabaseTokenV3`, in a test or a README,
+is shaped like a JWT.
+
 **What CI may hold.** npm authentication is trusted publishing (OIDC,
 `id-token: write` in `.github/workflows/changeset.yml`), bound on npmjs.com to
 that workflow file and the `npm` GitHub environment, whose deployment branches
@@ -188,7 +221,12 @@ each spec URL in `specs.json`, regenerates and opens a pull request. The URLs
 are the trust boundary: a change to `specs.json` that points at a new host, or a
 generator change that executes anything from the spec (a `format-map` read from
 the document, a server URL used at generation time), is a finding with a
-supply-chain consequence.
+supply-chain consequence. Every URL is fetched without a credential, the
+database one included although its path says `/docs/private/`, and the sync job
+is never given one for a spec: it builds and tests code that came from the
+network. A spec that starts asking for authentication fails the job as a dead
+host does (`specs:check` exits 2); a change that answers it with a secret in
+that job is a finding.
 
 ## Traps to avoid
 

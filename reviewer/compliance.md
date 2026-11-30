@@ -28,16 +28,29 @@ must be REGISTERED, and check each:
 - `specs.json`: one `packages[]` entry per flavour, with `output` and
   `codegenTask`, and the matching root `codegen:*` scripts
 - the flavour's umbrella: `mod.ts` namespace and `package.json` dependency
-- `examples/deno-consumer`: `package.json` runtime deps and a use in `main.ts`
+- the consumer examples (`examples/deno-consumer` for Effect 3 and Zod,
+  `examples/deno-consumer-effect-v4` for Effect 4): `package.json` runtime deps
+  and a use in `main.ts`
 - the root `README.md` bullet list and `docs/agent_development.md` layout
 - the `pnpm-workspace.yaml` catalogs for a new peer range: `catalog:effect-v3`,
-  `catalog:effect-v4` or the default `catalog:` for `zod`; an Effect 4 package
-  also goes into the explicit list in `scripts/stage-consumer.ts` and its
-  example
+  `catalog:effect-v4` or the default `catalog:` for `zod`
+- `EFFECT_V4_PACKAGES` in `scripts/stage-consumer.ts` for every Effect 4
+  package, whether or not an example imports it: the script packs every package
+  and stages an unlisted one into the Effect 3 example
 - `.github/workflows/ci.yml` and `deno.yml` if a new task must gate
 
 `docs/agent_development.md` "Adding a library" is the checklist; a change that
 proves it incomplete fixes the checklist in the same change.
+
+A client held `"private": true` while it waits for the release of a runtime it
+needs is registered everywhere but the umbrellas, the consumer examples, the
+root `README.md` and the list of clients in
+`packages/api-client-effect-runtime/README.md`. That is the first of two steps,
+not drift, and a change that fills one of those sites while the package is
+private is the finding: the second step removes `private` and fills them
+together. The three database clients went through both steps on 2026-11-30 and
+are registered at every site above (`docs/human_development.md`, "The order
+matters").
 
 **The gate is `pnpm verify` and `deno task verify`.** Not `pnpm test`, not
 `tsc -b`. A change is not done because tests pass.
@@ -56,8 +69,8 @@ committed by an agent.
 
 **A documented rule is followed everywhere or is not a rule.** If you find a
 rule honoured in three packages and not a fourth, that fourth is a finding, or
-the rule is wrong and should say so. Fourteen packages make this cheap to check
-and easy to skip.
+the rule is wrong and should say so. Twenty-three directories under `packages/`
+(counted 2026-11-30) make this cheap to check and easy to skip.
 
 ## When the rule is wrong
 
@@ -71,12 +84,12 @@ versioning), and an amendment to one leaves the others asserting the old world.
 ## Traps to avoid
 
 **Do not report the same rule against every site that touches it.** One finding
-naming the class, with the sites listed, beats fourteen findings.
+naming the class, with the sites listed, beats one finding per site.
 
 **Do not treat a deliberate exception as drift.** A divergence with its reason
-stated in a docblock or a README is a decision (the narrow magic-containers
-barrel, the `AccessKey` header the storage spec duplicates). One without a
-reason is drift; that distinction is itself a house rule.
+stated in a docblock or a README is a decision (the narrow magic-containers and
+database barrels, the `AccessKey` header the storage spec duplicates). One
+without a reason is drift; that distinction is itself a house rule.
 
 **Check that a claimed guard does what the doc says.** A README naming a test or
 a script that does not enforce what is claimed is a fence people trust.

@@ -71,10 +71,13 @@ code moved; `--breaking` raises the minor when that move breaks a consumer, by
 the same rules `spec-sync.md` applies to a spec diff (a generator change that
 widens an output is breaking, and so is one that makes the same wire bytes
 decode to a different value: ruled 2026-11-23 for dates without a zone, now read
-as UTC). A generator change that regenerates only one flavour leaves two
-packages of the same version built from different generator versions; the sync
-must run every `codegenTask` of the entry, and `specs:verify` reports every
-package of an entry.
+as UTC). The move need not come from a generator: a spec patch that changes the
+emitted code is restamped the same way (2026-11-30: `specs/patches/core.json`
+made the 200 of three listings a union of an array and a page,
+`composition-changed`, a breaking minor with no generator change). A generator
+change that regenerates only one flavour leaves two packages of the same version
+built from different generator versions; the sync must run every `codegenTask`
+of the entry, and `specs:verify` reports every package of an entry.
 
 **A catalog bump is a release.** The catalogs of `pnpm-workspace.yaml` are the
 peer ranges the packages publish. `peer-ranges.yml` adds a changeset to a
@@ -88,6 +91,48 @@ changelog must say it the next time they publish, in a restamp `--body` or in
 the section a sync wrote. A client section that ships a moved range without
 naming it is a finding, and so is one changeset whose text names a range one of
 its packages does not publish.
+
+**A private package is not published, and a hand publish is read before it is
+run.** `changeset publish` and `publish-plan` leave a `"private": true` package
+out, the recursive dry-run of the gate skips it, and a real `pnpm publish` or
+`npm publish` inside one is refused. A dry-run inside one prints the package as
+if it would go, so a dry-run there is no evidence either way. A private client
+still derives its version, `specs:verify` still holds it to the registry, and
+the daily sync still runs on its spec, so its changelog can gain sections for
+versions that never reach npm. The three database clients were private on
+2026-11-30 for one reason: their peer range on the runtime, written at publish
+time from `workspace:^`, must not admit a runtime below 1.3.0 (Effect 3 and
+Effect 4) or 1.2.0 (Zod), and a published version is never replaced. They are
+public now that the workspace runtimes are at or above those versions, and a
+test in `scripts/spec-patches.test.ts` fails if a runtime falls below that
+floor. The change that removed `private` also added them to the umbrellas:
+changesets rejects a public package that depends on a private one ("Invalid
+tree"), so the umbrellas could not gain them first. A new name is published by
+hand, and `changeset publish` from a checkout ships every version that is not on
+npm, a merged spec sync included, without provenance. So before a hand publish:
+`pnpm changeset publish-plan` lists the new names alone, or the publish does not
+run; then `pnpm pack` in each new package, and the file list and the runtime
+peer range are read in the tarball. A hand publish proposed without those two
+readings is a finding, and so is one of a client whose runtime is not on npm
+yet.
+
+**An umbrella that gains a surface is a patch.** Every umbrella release so far
+is a patch, and a minor (`0.1.x` to `0.2.0`) leaves the `^0.1` range their users
+hold, as ruled on 2026-11-23 for a catalog bump. The same holds when an umbrella
+gains a client and its namespace: nothing a consumer wrote stops compiling.
+Ruled 2026-11-30 for database and applied the same day, in
+`.changeset/database-umbrellas.md`. While that changeset is pending the Release
+run publishes nothing, which is also what keeps it from trying to publish the
+new names before they exist on npm.
+
+**The database spec's `info.version` moves.** It went from `0.0.157` to `1.0.1`
+upstream between 2026-11-26 and 2026-11-30; core, compute, magic-containers and
+storage have never moved theirs. The spec's version is the floor of the client's
+major and minor, so a `1.N` upstream lifts the minor with no breaking diff, and
+a `2.0` starts a line the umbrellas' caret range does not admit, which needs a
+changeset on each umbrella in that sync's follow-up (`docs/spec-sync.md`, "When
+the spec major moves"). A database sync whose minor or major moved is checked
+against `info.version` before it is called breaking.
 
 **What a tarball contains is the contract.**
 `files: ["dist", "README.md",
