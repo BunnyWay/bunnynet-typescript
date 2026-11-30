@@ -1,5 +1,16 @@
 # @bunny.net/api-client-effect
 
+## 0.1.6
+
+### Patch Changes
+
+- 4834546: Adds the Bunny Database API as a fifth surface, under the `BunnyDatabase`
+  namespace: databases, their usage, statistics and access tokens, the regions and
+  limits, and live metrics. It is also published on its own, as
+  `@bunny.net/api-client-effect-database`,
+  `@bunny.net/api-client-effect-v4-database` and
+  `@bunny.net/api-client-zod-database`, and takes an API key or a JWT.
+
 ## 0.1.5
 
 ### Patch Changes
