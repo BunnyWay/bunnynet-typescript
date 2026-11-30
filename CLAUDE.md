@@ -40,15 +40,15 @@ system prompt. `reviewer/README.md` holds the rules all of them follow. Read the
 relevant file before dispatching; it tells you what that reviewer already
 considers settled, which stops a round being spent re-arguing it.
 
-| reviewer   | file                     | send it                                                                       |
-| ---------- | ------------------------ | ----------------------------------------------------------------------------- |
-| Codegen    | `reviewer/codegen.md`    | a generator change, a snapshot update, a new generated package, a drift patch |
-| TypeScript | `reviewer/typescript.md` | new casts, a widened type, anything touching `any`, a lint exclusion          |
-| Effect TS  | `reviewer/effect-ts.md`  | the Effect runtime, layer wiring, a changed error channel, an Effect example  |
-| Security   | `reviewer/security.md`   | anything touching the API key or zone password, workflows, dependencies       |
-| Release    | `reviewer/release.md`    | `specs.json`, versions, changesets, `exports`, CI workflows                   |
-| Compliance | `reviewer/compliance.md` | every change: it checks registration sites and the house rules                |
-| Prose      | `reviewer/prose.md`      | any README, doc, changeset or commit message                                  |
+| reviewer   | file                     | send it                                                                        |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------ |
+| Codegen    | `reviewer/codegen.md`    | a generator change, a snapshot update, a new generated package, a drift patch  |
+| TypeScript | `reviewer/typescript.md` | new casts, a widened type, anything touching `any`, a lint exclusion           |
+| Effect TS  | `reviewer/effect-ts.md`  | the Effect runtime, layer wiring, a changed error channel, an Effect example   |
+| Security   | `reviewer/security.md`   | anything touching the API key, token or zone password, workflows, dependencies |
+| Release    | `reviewer/release.md`    | `specs.json`, versions, changesets, `exports`, CI workflows                    |
+| Compliance | `reviewer/compliance.md` | every change: it checks registration sites and the house rules                 |
+| Prose      | `reviewer/prose.md`      | any README, doc, changeset or commit message                                   |
 
 ### When to review
 
