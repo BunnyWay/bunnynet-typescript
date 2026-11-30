@@ -66,8 +66,10 @@ await Effect.runPromise(program.pipe(Effect.provide(Live)));
 
 Every client is an Effect service that needs an `HttpClient` and
 `BunnyCredentials`; merge the ones you use and provide both once. Each client's
-README describes its own host and credential. The same package with Zod schemas
-instead of Effect is `@bunny.net/api-client-zod`. On Deno, import
+README describes its own host and credential; `BunnyCredentials.bearer(jwt)`
+provides a JWT instead of the API key, except to `BunnyStorage`, which takes its
+zone password only. The same package with Zod schemas instead of Effect is
+`@bunny.net/api-client-zod`. On Deno, import
 `npm:@bunny.net/api-client-effect-v4`.
 
 ## 🔧 Contributing

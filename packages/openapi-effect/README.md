@@ -58,6 +58,13 @@ with a typed error per documented error status. An error status the spec
 declares without content is typed `Schema.Unknown`: the runtime, and the
 standalone client, carry the body the API sends for it.
 
+An operation whose `security` lists several alternatives, an API key or a JWT
+for example, is generated with all of them, and the runtime sends the one that
+fits the credential it holds. Output for such a spec needs
+`@bunny.net/api-client-effect-runtime` or
+`@bunny.net/api-client-effect-v4-runtime` 1.3.0 or later: against an older one
+it does not compile.
+
 Without `--service`, the client is a self-contained `makeClient(config)` with
 its own `fetch` transport, auth, timeout, retry and interceptors. See
 [the generated client](#the-generated-client) below.
@@ -100,7 +107,9 @@ and `warnOnUnknownFormat` reports the ones left unmapped.
 
 The `@bunny.net/openapi-effect/openapi` subpath exports the spec loader,
 normalizer and naming used by both this generator and `@bunny.net/openapi-zod`,
-and `ZONELESS_DATE_TIME`, the pattern both emit in their date codec.
+`resolveSecurity` and `securityKind`, which decide the schemes an operation
+accepts and the kind of credential each takes, and `ZONELESS_DATE_TIME`, the
+pattern both emit in their date codec.
 
 ## The generated client
 

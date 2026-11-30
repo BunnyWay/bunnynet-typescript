@@ -13,9 +13,9 @@ import {
   type OpenApiSpec,
   partitionResponses,
   quoteKey,
-  resolveSecuritySchemeName,
   type ResponseKind,
   responseMapKey,
+  securityKind,
   toCamelIdentifier,
   toPascalIdentifier,
   ZONELESS_DATE_TIME,
@@ -799,7 +799,12 @@ const generateClient = (
     );
 
     const descriptorName = `${opName}Operation`;
-    const securityName = resolveSecuritySchemeName(spec, operation);
+    // `security` is the first alternative, which is all a runtime older than
+    // `securityAlternatives` reads; the full list goes beside it, on one
+    // line, only when there is more than one.
+    const securityRefs = operation.securityNames.map((name) =>
+      `securitySchemes[${JSON.stringify(name)}]`
+    );
     const descriptorFields = [
       `name: ${JSON.stringify(opName)}`,
       `method: ${JSON.stringify(operation.method.toUpperCase())}`,
@@ -807,8 +812,9 @@ const generateClient = (
       ...(operation.baseUrl
         ? [`baseUrl: ${JSON.stringify(operation.baseUrl)}`]
         : []),
-      ...(securityName
-        ? [`security: securitySchemes[${JSON.stringify(securityName)}]`]
+      ...securityRefs.slice(0, 1).map((ref) => `security: ${ref}`),
+      ...(securityRefs.length > 1
+        ? [`securityAlternatives: [${securityRefs.join(", ")}]`]
         : []),
       ...(hasInput ? [`input: ${inputSchemaName}`] : []),
       ...(bodySchema
@@ -841,14 +847,32 @@ const generateClient = (
     });
   }
 
+  // A client offers `bearerToken` when a token can be used on at least one
+  // operation. The union is written here and not imported from the runtime:
+  // against a runtime that lacks the export, `skipLibCheck` would turn the
+  // options into `any`.
+  const acceptsToken = spec.operations.some((operation) =>
+    operation.securityNames.some((name) => {
+      const scheme = spec.securitySchemes[name];
+      return scheme !== undefined && securityKind(scheme) === "bearerToken";
+    })
+  );
   const requiredOptions = [
-    ...(hasSecurity ? ["readonly accessKey: string"] : []),
+    ...(hasSecurity && !acceptsToken ? ["readonly accessKey: string"] : []),
     ...(allOpsHaveBaseUrl ? [] : ["readonly baseUrl: string"]),
   ];
-  const optionsType = requiredOptions.length > 0
-    ? `ClientOptions & { ${requiredOptions.join("; ")} }`
-    : "ClientOptions";
-  const optionsParam = requiredOptions.length > 0
+  const optionsType = [
+    "ClientOptions",
+    ...(requiredOptions.length > 0
+      ? [`{ ${requiredOptions.join("; ")} }`]
+      : []),
+    ...(acceptsToken
+      ? [
+        "({ readonly accessKey: string; readonly bearerToken?: never } | { readonly bearerToken: string; readonly accessKey?: never })",
+      ]
+      : []),
+  ].join(" & ");
+  const optionsParam = requiredOptions.length > 0 || acceptsToken
     ? `options: ${optionsType}`
     : `options: ${optionsType} = {}`;
 
@@ -875,7 +899,11 @@ ${members.join("\n")}
   );
   sourceFile.addStatements(`/**
  * Create a \`${clientName}\` client over \`fetch\`${
-    hasSecurity ? " with the API key" : ""
+    acceptsToken
+      ? " with the API key or a bearer token"
+      : hasSecurity
+      ? " with the API key"
+      : ""
   }. Pass \`baseUrl\` to target
  * another host than the spec's, and \`fetch\` to supply your own transport.
  */

@@ -26,6 +26,13 @@ const contract: ServiceContract<BunnyCore> = {
     ),
     status: 500,
   },
+  // Every operation takes a JWT wherever it takes the key.
+  token: {
+    accepted: Effect.flatMap(
+      BunnyCore,
+      (core) => core.pullZonePublicIndex({ path: { id: 7 } }),
+    ),
+  },
 };
 
 describe("BunnyCore contract", () => {

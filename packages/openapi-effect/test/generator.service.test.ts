@@ -90,6 +90,58 @@ describe("generateFromSpec — service mode", () => {
     );
   });
 
+  it("emits the first alternative as security and the full list beside it, for both targets", () => {
+    const spec: OpenApiSpec = {
+      openapi: "3.0.0",
+      info: { title: "t", version: "1" },
+      security: [{ AccessKey: ["User"] }, { bearer: [] }],
+      components: {
+        schemas: {},
+        securitySchemes: {
+          AccessKey: { type: "apiKey", in: "header", name: "AccessKey" },
+          bearer: { type: "apiKey", in: "header", name: "Authorization" },
+        },
+      },
+      paths: {
+        "/both": {
+          get: {
+            operationId: "both",
+            responses: { "200": { description: "ok" } },
+          },
+        },
+        "/key": {
+          get: {
+            operationId: "keyOnly",
+            security: [{ AccessKey: [] }],
+            responses: { "200": { description: "ok" } },
+          },
+        },
+      },
+    };
+    for (const target of ["effect-v3", "effect-v4"] as const) {
+      const { client } = generateFromSpec(spec, {
+        target,
+        service: { name: "Api" },
+      });
+      expect(client).toContain(
+        [
+          '    security: securitySchemes["AccessKey"],',
+          '    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],',
+        ].join("\n"),
+      );
+      // One alternative is emitted as before, without the list.
+      expect(client.match(/securityAlternatives/g)).toHaveLength(1);
+      expect(client).toMatch(
+        /const keyOnlyOperation[^}]*security: securitySchemes\["AccessKey"\],\n\s+success/,
+      );
+    }
+    // The legacy client takes its credential from `config.auth` and has no
+    // per-operation security.
+    const legacy = generateFromSpec(spec);
+    expect(legacy.client).not.toContain("securityAlternatives");
+    expect(legacy.client).not.toMatch(/security: securitySchemes/);
+  });
+
   it("leaves the legacy makeClient output untouched when no service option is given", async () => {
     const result = await generateFromOpenApi(fixturePath);
     expect(result.client).toContain("export const makeClient");

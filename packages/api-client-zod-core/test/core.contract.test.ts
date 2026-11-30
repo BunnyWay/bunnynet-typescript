@@ -19,6 +19,11 @@ const contract: ClientContract<BunnyCore> = {
     call: (core) => core.pullZonePublicIndex({ path: { id: 7 } }),
     status: 500,
   },
+  // Every operation takes a JWT wherever it takes the key.
+  token: {
+    create: createBunnyCore,
+    accepted: (core) => core.pullZonePublicIndex({ path: { id: 7 } }),
+  },
 };
 
 describe("BunnyCore (zod) contract", () => {

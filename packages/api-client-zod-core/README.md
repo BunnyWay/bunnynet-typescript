@@ -45,6 +45,10 @@ statuses. A documented error status rejects with `BunnyResponseError`, carrying
 the status and the decoded body, and anything else with another
 `BunnyClientError`.
 
+The credential is the account API key or a JWT:
+`createBunnyCore({ bearerToken: jwt })` sends the token as
+`Authorization: <jwt>` instead of the key. Passing both is a type error.
+
 Edge Scripting is not part of this API; it lives in
 `@bunny.net/api-client-zod-compute`. The same API for Effect is
 `@bunny.net/api-client-effect-core`. On Deno, import

@@ -192,6 +192,84 @@ describe("generateFromSpec (zod)", () => {
     );
     expect(secured.client).toContain('security: securitySchemes["AccessKey"]');
     expect(secured.client).toContain('baseUrl: "https://api.example.test"');
+    expect(secured.client).not.toContain("securityAlternatives");
+    expect(secured.client).toContain("over `fetch` with the API key. Pass");
+  });
+
+  it("emits every alternative, and offers bearerToken when a token fits one", () => {
+    const ping = {
+      "/ping": {
+        get: { operationId: "ping", responses: { "204": { description: "" } } },
+      },
+    };
+    const securitySchemes = {
+      AccessKey: { type: "apiKey", in: "header", name: "AccessKey" },
+      bearer: { type: "apiKey", in: "header", name: "Authorization" },
+    } as const;
+    const union =
+      "({ readonly accessKey: string; readonly bearerToken?: never } | { readonly bearerToken: string; readonly accessKey?: never })";
+
+    const both = generateFromSpec(
+      spec({}, ping, {
+        servers: [{ url: "https://api.example.test" }],
+        security: [{ AccessKey: ["User"] }, { bearer: [] }],
+        components: { securitySchemes },
+      }),
+      { client: { name: "Api" } },
+    );
+    expect(both.client).toContain(
+      [
+        '    security: securitySchemes["AccessKey"],',
+        '    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],',
+      ].join("\n"),
+    );
+    expect(both.client).toContain(
+      `export const createApi = (options: ClientOptions & ${union}): Api =>`,
+    );
+    expect(both.client).toContain(
+      "over `fetch` with the API key or a bearer token. Pass",
+    );
+
+    // Without a server URL, `baseUrl` stays required beside the union.
+    const noServer = generateFromSpec(
+      spec({}, ping, {
+        security: [{ AccessKey: [] }, { bearer: [] }],
+        components: { securitySchemes },
+      }),
+      { client: { name: "Api" } },
+    );
+    expect(noServer.client).toContain(
+      `(options: ClientOptions & { readonly baseUrl: string } & ${union})`,
+    );
+
+    // A lone scheme a token fits is enough for the union.
+    const tokenOnly = generateFromSpec(
+      spec({}, ping, {
+        servers: [{ url: "https://api.example.test" }],
+        security: [{ oauth: [] }],
+        components: {
+          securitySchemes: { oauth: { type: "http", scheme: "bearer" } },
+        },
+      }),
+      { client: { name: "Api" } },
+    );
+    expect(tokenOnly.client).toContain(`ClientOptions & ${union}`);
+    expect(tokenOnly.client).not.toContain("securityAlternatives");
+
+    // A token scheme that is declared but that no operation accepts is not.
+    const unused = generateFromSpec(
+      spec({}, ping, {
+        servers: [{ url: "https://api.example.test" }],
+        security: [{ AccessKey: [] }],
+        components: { securitySchemes },
+      }),
+      { client: { name: "Api" } },
+    );
+    expect(unused.client).toContain(
+      "(options: ClientOptions & { readonly accessKey: string }): Api =>",
+    );
+    expect(unused.client).not.toContain("bearerToken");
+    expect(unused.client).toContain("over `fetch` with the API key. Pass");
   });
 
   it("keeps a documented 404 an error when the operation documents no success", () => {

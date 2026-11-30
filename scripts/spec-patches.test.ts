@@ -47,6 +47,15 @@ test("every patch file is passed by every codegen task of its spec", async () =>
   }
 });
 
+test("storage: no patch adds a token; the zone password is its only credential", async () => {
+  // Edge Storage does not take a JWT (the maintainer, 2026-11-30). A patch
+  // adding the alternative here would make the clients send one to
+  // storage.bunnycdn.com.
+  const patch = await read("specs/patches/storage.json");
+  expect(patch.security).toBeUndefined();
+  expect(patch.components.securitySchemes).toBeUndefined();
+});
+
 test("storage: the two listing dates are still spelled datetime upstream, and there is no third", async () => {
   const snapshot = await read("specs/storage.json");
   const patch = await read("specs/patches/storage.json");
@@ -62,3 +71,72 @@ test("storage: the two listing dates are still spelled datetime upstream, and th
     LastChanged: { format: "date-time" },
   });
 });
+
+/**
+ * The two patches below replace the root `security` whole, to add the JWT
+ * alternative the maintainer decided on 2026-11-30 that the API accepts
+ * wherever it accepts the key. Each test pins what the patch replaces and what
+ * it relies on: the upstream root requirement is still the key alone (a second
+ * alternative upstream would be erased), and no operation has a requirement of
+ * its own that leaves the token out, which the root cannot reach. Nothing here
+ * counts operations: the sync runs this file before it opens its pull request,
+ * and upstream adding or removing an operation must not turn it red.
+ */
+const HTTP_METHODS = [
+  "get",
+  "put",
+  "post",
+  "delete",
+  "patch",
+  "head",
+  "options",
+];
+
+type Requirement = ReadonlyArray<Record<string, unknown>>;
+type SpecDocument = {
+  paths: Record<string, Record<string, { security?: Requirement }>>;
+};
+
+/** The operations whose own requirement has no `bearer` alternative. */
+const withoutToken = (document: SpecDocument): string[] =>
+  Object.entries(document.paths).flatMap(([path, item]) =>
+    HTTP_METHODS.filter((method) => {
+      const own = item[method]?.security;
+      // `security: []` makes an operation public: no credential to add.
+      return own !== undefined && own.length > 0 &&
+        !own.some((alternative) => "bearer" in alternative);
+    }).map((method) => `${method.toUpperCase()} ${path}`)
+  );
+
+const BEARER = {
+  type: "apiKey",
+  in: "header",
+  name: "Authorization",
+  description: "Bearer token authorization header",
+};
+
+test("core: the root security is still the key alone upstream, and every requirement an operation states itself takes the token", async () => {
+  const snapshot = await read("specs/core.json");
+  const patch = await read("specs/patches/core.json");
+  expect(snapshot.security).toEqual([{ AccessKey: [] }]);
+  expect(patch.security).toEqual([{ AccessKey: [] }, { bearer: [] }]);
+  // The scheme the patch names is the spec's own, declared as the patches of
+  // the two specs without one declare it.
+  expect(snapshot.components.securitySchemes.bearer).toEqual(BEARER);
+  expect(withoutToken(snapshot)).toEqual([]);
+});
+
+test.each([
+  ["magic-containers", "AccessKey"],
+])(
+  "%s: the root security is still the key alone upstream, no bearer scheme, and no operation states a requirement without the token",
+  async (name, scheme) => {
+    const snapshot = await read(`specs/${name}.json`);
+    const patch = await read(`specs/patches/${name}.json`);
+    expect(snapshot.security).toEqual([{ [scheme]: [] }]);
+    expect(Object.keys(snapshot.components.securitySchemes)).toEqual([scheme]);
+    expect(patch.security).toEqual([{ [scheme]: [] }, { bearer: [] }]);
+    expect(patch.components.securitySchemes).toEqual({ bearer: BEARER });
+    expect(withoutToken(snapshot)).toEqual([]);
+  },
+);

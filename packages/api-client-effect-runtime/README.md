@@ -53,14 +53,26 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(Live))));
 `BunnyCredentials.layer(key)` holds one key, as a string or an existing
 `Redacted`; `BunnyCredentials.fromEnv(name)` reads it from configuration,
 `BUNNYNET_API_KEY` by default, falling back to the deprecated `BUNNY_API_KEY`
-when it is unset. The key is kept `Redacted`, so it never shows up through
-`toString`, `JSON.stringify` or inspection, and it is revealed at one place
-only: when the auth header is set on the outgoing request.
+when it is unset. `BunnyCredentials.bearer(jwt)` holds a JWT instead, sent as
+`Authorization: <jwt>`; no environment variable is read for it, and the token is
+fixed when the layer is built, so one that expires means a new layer. The secret
+is kept `Redacted`, so it never shows up through `toString`, `JSON.stringify` or
+inspection, and it is revealed at one place only: when the auth header is set on
+the outgoing request.
+
+A client holds one credential. The service is shared by every Bunny client, so
+its type cannot say which kind an API takes: a token given to an operation that
+accepts the API key only compiles, and fails with `BunnyCredentialsError` when
+the operation is called. Two credentials layers merged resolve to the later one,
+as any service does.
 
 The errors are all `Data.TaggedError`, so `Effect.catchTag` narrows them:
 
 - `BunnyInputError`: the input was rejected by the operation's schema and
   nothing was sent.
+- `BunnyCredentialsError`: the operation does not accept the credential the
+  client holds and nothing was sent. `reason`, `held` and `accepted` say why, by
+  kind of credential (`accessKey`, `bearerToken`).
 - `BunnyResponseError`: a documented error status, with `response` holding the
   status and the body decoded by that status's schema. A status the spec
   declares without content carries the body the API sent anyway, parsed when it

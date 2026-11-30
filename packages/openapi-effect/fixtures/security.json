@@ -1,0 +1,198 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Security API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "security": [
+    {
+      "key": [
+        "User"
+      ]
+    },
+    {
+      "token": []
+    }
+  ],
+  "paths": {
+    "/inherited": {
+      "get": {
+        "operationId": "inherited",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/public": {
+      "get": {
+        "operationId": "public",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": []
+      }
+    },
+    "/one-scheme": {
+      "get": {
+        "operationId": "oneScheme",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/two-at-once": {
+      "get": {
+        "operationId": "twoAtOnce",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "key": [],
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/undeclared": {
+      "get": {
+        "operationId": "undeclared",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "missing": []
+          }
+        ]
+      }
+    },
+    "/anonymous": {
+      "get": {
+        "operationId": "anonymous",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/undeclared-or-key": {
+      "get": {
+        "operationId": "undeclaredOrKey",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "missing": []
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/anonymous-or-key": {
+      "get": {
+        "operationId": "anonymousOrKey",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/two-at-once-or-http-bearer": {
+      "get": {
+        "operationId": "twoAtOnceOrHttpBearer",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "key": [],
+            "signature": []
+          },
+          {
+            "httpBearer": []
+          }
+        ]
+      }
+    },
+    "/key-or-http-bearer": {
+      "get": {
+        "operationId": "keyOrHttpBearer",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "httpBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "AccessKey"
+      },
+      "token": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization"
+      },
+      "signature": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "sig"
+      },
+      "httpBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -27,6 +27,14 @@ const contract: ServiceContract<BunnyCompute> = {
     ),
     status: 500,
   },
+  // Every operation takes a JWT wherever it takes the key.
+  token: {
+    accepted: Effect.flatMap(
+      BunnyCompute,
+      (compute) =>
+        compute.getEdgeScriptByIdEndpointGetEdgeScriptById({ path: { id: 7 } }),
+    ),
+  },
 };
 
 describe("BunnyCompute contract", () => {

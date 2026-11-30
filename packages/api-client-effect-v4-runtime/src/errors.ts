@@ -1,5 +1,6 @@
 import { Data, type Schema } from "effect";
 import type { HttpClientError } from "effect/http";
+import type { CredentialKind } from "./credentials.ts";
 
 /** The caller's input did not satisfy the operation's input schema. */
 export class BunnyInputError extends Data.TaggedError("BunnyInputError")<{
@@ -8,6 +9,43 @@ export class BunnyInputError extends Data.TaggedError("BunnyInputError")<{
 }> {
   override get message(): string {
     return `${this.operation}: invalid input — ${this.cause.message}`;
+  }
+}
+
+const KIND_WORDS: Record<CredentialKind, string> = {
+  accessKey: "an API key",
+  bearerToken: "a token",
+};
+
+const kindWords = (kinds: ReadonlyArray<CredentialKind>): string =>
+  kinds.map((kind) => KIND_WORDS[kind]).join(" or ");
+
+/**
+ * The client's credential cannot authenticate the operation, and nothing
+ * was sent. `reason` says why: `none` and `both` when the client holds no
+ * credential or two (the types forbid both, a cast or a JavaScript caller
+ * does not), `kind` when it holds a token and the operation takes the API
+ * key only. `held` and `accepted` name kinds of credential; no field and no
+ * rendering carries a secret.
+ */
+export class BunnyCredentialsError
+  extends Data.TaggedError("BunnyCredentialsError")<{
+    readonly operation: string;
+    readonly reason: "none" | "both" | "kind";
+    readonly held: ReadonlyArray<CredentialKind>;
+    readonly accepted: ReadonlyArray<CredentialKind>;
+  }> {
+  override get message(): string {
+    const accepted = kindWords(this.accepted);
+    if (this.reason === "none") {
+      return `${this.operation}: no credential — the operation needs ${accepted} and the client holds none`;
+    }
+    if (this.reason === "both") {
+      return `${this.operation}: two credentials — the client holds an API key and a token, and authenticates with one`;
+    }
+    return `${this.operation}: wrong kind of credential — the client holds ${
+      kindWords(this.held)
+    } and the operation accepts ${accepted} only`;
   }
 }
 
@@ -64,13 +102,15 @@ export class BunnyUnexpectedStatusError
 
 /**
  * Everything an operation can fail with besides its own typed
- * `BunnyResponseError`. `HttpClientError` covers transport failures
+ * `BunnyResponseError`. `BunnyCredentialsError` is raised on call, before
+ * any request. `HttpClientError` covers transport failures
  * (connection, timeout, malformed body) and comes straight from Effect's
  * `effect/http`: one class, tagged `"HttpClientError"`, whose `reason`
  * (`TransportError`, `StatusCodeError`, …) says what happened.
  */
 export type BunnyClientError =
   | BunnyInputError
+  | BunnyCredentialsError
   | BunnyDecodeError
   | BunnyUnexpectedStatusError
   | HttpClientError.HttpClientError;

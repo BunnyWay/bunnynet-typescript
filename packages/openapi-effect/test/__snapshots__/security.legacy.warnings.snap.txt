@@ -1,0 +1,4 @@
+Operation twoAtOnce security alternative { key, signature } asks for 2 schemes at once, and a client holds one credential; it is left out, which leaves none: the operation is generated without `security`.
+Operation undeclared security alternative { missing } names a scheme the spec does not declare; it is left out, which leaves none: the operation is generated without `security`.
+Operation undeclaredOrKey security alternative { missing } names a scheme the spec does not declare; it is left out.
+Operation twoAtOnceOrHttpBearer security alternative { key, signature } asks for 2 schemes at once, and a client holds one credential; it is left out.

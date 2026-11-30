@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  BunnyCredentialsError,
   BunnyDecodeError,
   BunnyInputError,
   BunnyRequestError,
@@ -292,15 +293,16 @@ describe("executeOperation", () => {
     );
   });
 
-  it("throws when an authenticated operation is called without an API key", async () => {
+  it("rejects with BunnyCredentialsError when an authenticated operation is called without a credential", async () => {
     const { fetch, seen } = stubFetch(() => json(200, {}));
     const ctx = createContext({ fetch });
     const result = await outcome(
       executeOperation(ctx, getZone, { path: { id: 1 } }),
     );
-    expect(String((result as { error: unknown }).error)).toContain(
-      "needs an API key",
-    );
+    const error = (result as { error: unknown }).error;
+    expect(error).toBeInstanceOf(BunnyCredentialsError);
+    expect((error as BunnyCredentialsError).reason).toBe("none");
+    expect(String(error)).toContain("needs an API key");
     expect(seen).toHaveLength(0);
   });
 });

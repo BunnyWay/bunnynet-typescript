@@ -33,7 +33,7 @@ const snapshots = join(
 );
 // The fixtures `packages/openapi-effect/test/codegen.snapshot.test.ts` iterates;
 // a fixture added there without an entry here gets snapshots but no gate.
-const FIXTURES = ["simple", "complex", "cyclic"] as const;
+const FIXTURES = ["simple", "complex", "cyclic", "security"] as const;
 const TARGETS = ["effect-v3", "effect-v4"] as const;
 const FILES = ["schemas", "client"] as const;
 

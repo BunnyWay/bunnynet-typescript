@@ -130,7 +130,14 @@ export type NormalizedOperation = {
   };
   requestBody?: NormalizedRequestBody;
   responses: NormalizedResponse[];
+  /** The operation's own requirement, as the spec writes it. */
   security?: Array<Record<string, string[]>>;
+  /**
+   * The schemes the operation accepts, by name, in the spec's order: what
+   * `resolveSecurity` returned for it. Both generators read this and never
+   * the raw requirement.
+   */
+  securityNames: string[];
 };
 
 export type NormalizedSpec = {
@@ -403,10 +410,17 @@ export const normalizeOpenApi = (rawSpec: OpenApiSpec): NormalizedSpec => {
       const id = ensureUniqueName(toCamelIdentifier(rawId), usedOperationIds);
 
       const params = [...commonParams, ...(operation.parameters ?? [])];
+      // Every alternative of the raw requirement, not the resolved names: the
+      // header of a scheme left out of the list must still not become an
+      // input, where an error would print it.
       const credentialHeaders = apiKeyHeaders(
         spec,
         operation.security ?? spec.security,
       );
+      const resolved = resolveSecurity(spec, operation);
+      for (const warning of resolved.warnings) {
+        warnings.push(`Operation ${id} ${warning}`);
+      }
       const normalizedParams = {
         path: [] as NormalizedParameter[],
         query: [] as NormalizedParameter[],
@@ -511,6 +525,7 @@ export const normalizeOpenApi = (rawSpec: OpenApiSpec): NormalizedSpec => {
         requestBody,
         responses,
         security: operation.security,
+        securityNames: resolved.names,
       });
     }
   }
@@ -632,11 +647,121 @@ export const partitionResponses = <T extends { status: string }>(
 export const responseMapKey = (status: string): string =>
   /^\d+$/.test(status) ? status : "default";
 
+/** The two kinds of credential a client can hold. */
+export type CredentialKind = "accessKey" | "bearerToken";
+
 /**
- * Which security scheme an operation uses: its own `security` requirement
- * if declared (an empty array means "public"), else the spec's global one.
- * Only the first scheme of the first requirement is honoured; Bunny's specs
- * declare exactly one per operation.
+ * The kind of credential a scheme takes, from its shape and not its name. A
+ * token's every shape is the `Authorization` header (compared without case),
+ * so a token never travels in a URL or a cookie; any `http` scheme other
+ * than `basic` is written `Bearer <value>` and is a token's too. Each
+ * runtime holds a copy of this table, since a runtime cannot import a
+ * generator; `scripts/` tests the four against one list of shapes.
+ */
+export const securityKind = (scheme: OpenApiSecurityScheme): CredentialKind => {
+  switch (scheme.type) {
+    case "apiKey":
+      // The diff hands this an upstream document nobody validated: a scheme
+      // without a name is a key's, not a crash of the daily sync.
+      return scheme.in === "header" && typeof scheme.name === "string" &&
+          scheme.name.toLowerCase() === "authorization"
+        ? "bearerToken"
+        : "accessKey";
+    case "http":
+      // Compared without case, as the header name is: IANA's registry of
+      // HTTP authentication schemes spells them `Basic` and `Bearer`.
+      return typeof scheme.scheme === "string" &&
+          scheme.scheme.toLowerCase() === "basic"
+        ? "accessKey"
+        : "bearerToken";
+    default:
+      return "bearerToken";
+  }
+};
+
+/** What `resolveSecurity` returns. */
+export type ResolvedSecurity = {
+  /** The schemes the operation accepts, by name, in the spec's order. */
+  names: string[];
+  /**
+   * One sentence per alternative left out for a reason worth reporting,
+   * written to follow `Operation <id> `.
+   */
+  warnings: string[];
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * The alternatives an operation accepts: its own `security` requirement when
+ * it has one (an empty array means public), else the spec's root one. Each
+ * alternative that names one declared scheme is kept, by name, in the spec's
+ * order; scopes are dropped, since the server enforces them and a client
+ * cannot send them. Left out:
+ *
+ * - two schemes at once (`{ A, B }`), with a warning: a client holds one
+ *   credential;
+ * - a scheme `components.securitySchemes` does not declare, with a warning;
+ * - the empty alternative (`{}`, anonymous access also allowed), silently.
+ *
+ * When nothing is kept the operation is generated without `security`, and
+ * each warning says so.
+ *
+ * The arguments are typed as what a raw document holds, and nothing about
+ * their shape is assumed, because the diff (`breaking.ts`) calls this on
+ * documents it never normalizes. Normalization calls it once per operation
+ * and is the only caller that reports the warnings.
+ */
+export const resolveSecurity = (
+  spec: { readonly security?: unknown; readonly components?: unknown },
+  operation: { readonly security?: unknown },
+): ResolvedSecurity => {
+  const components = isRecord(spec.components) ? spec.components : {};
+  const schemes = isRecord(components["securitySchemes"])
+    ? components["securitySchemes"]
+    : {};
+  const requirement = operation.security ?? spec.security;
+  const names: string[] = [];
+  const leftOut: string[] = [];
+  for (const alternative of Array.isArray(requirement) ? requirement : []) {
+    if (!isRecord(alternative)) {
+      leftOut.push("has a security alternative that is not an object");
+      continue;
+    }
+    const wanted = Object.keys(alternative);
+    const [name] = wanted;
+    if (name === undefined) continue;
+    if (wanted.length > 1) {
+      leftOut.push(
+        `security alternative { ${
+          wanted.join(", ")
+        } } asks for ${wanted.length} schemes at once, and a client holds one credential`,
+      );
+    } else if (!Object.hasOwn(schemes, name) || !isRecord(schemes[name])) {
+      leftOut.push(
+        `security alternative { ${name} } names a scheme the spec does not declare`,
+      );
+    } else if (!names.includes(name)) {
+      names.push(name);
+    }
+  }
+  const outcome = names.length === 0
+    ? "it is left out, which leaves none: the operation is generated without `security`."
+    : "it is left out.";
+  return { names, warnings: leftOut.map((reason) => `${reason}; ${outcome}`) };
+};
+
+/**
+ * The first scheme of the first alternative of an operation's requirement
+ * (its own if declared, an empty array meaning public, else the spec's
+ * global one), when the spec declares it. The generators no longer call
+ * this: an operation may accept several alternatives (Bunny's core and
+ * compute specs list the API key and a JWT), and `resolveSecurity` returns
+ * all of them. It stays, unchanged, for the published
+ * `@bunny.net/openapi-zod` 0.3.0, which imports it.
+ *
+ * @deprecated Use `resolveSecurity`.
  */
 export const resolveSecuritySchemeName = (
   spec: Pick<NormalizedSpec, "securitySchemes" | "globalSecurity">,

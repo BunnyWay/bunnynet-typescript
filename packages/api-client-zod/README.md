@@ -55,9 +55,11 @@ try {
 }
 ```
 
-Every client is created with your API key and optionally a `baseUrl` and a
-`fetch`. Each client's README describes its own host and credential. The same
-package for Effect is `@bunny.net/api-client-effect`. On Deno, import
+Every client is created with your API key, or with a JWT as `bearerToken` in
+place of `accessKey`, and optionally a `baseUrl` and a `fetch`. `BunnyStorage`
+is the exception: it takes its zone password as `accessKey` and no JWT. Each
+client's README describes its own host and credential. The same package for
+Effect is `@bunny.net/api-client-effect`. On Deno, import
 `npm:@bunny.net/api-client-zod`; the package also runs in browsers.
 
 ## 🔧 Contributing

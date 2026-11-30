@@ -1,0 +1,14 @@
+{
+  "$comment": "JSON merge patch applied by the three magic-containers codegen tasks (--patch) before generation. Decided by the maintainer on 2026-11-30: the API accepts a JWT wherever it accepts the key (measured that day with a token on the live API by scripts/live-auth.ts, on GET /apps and /limits: 200 with the token bare in Authorization, 401 without a credential), while the spec's root security, which every operation without a requirement of its own inherits, names the key alone. The root requirement here adds the bearer alternative, and components declare the bearer scheme as the core spec does (apiKey in the Authorization header), since this spec has none. A merge patch replaces an array whole, so this root requirement is pinned in scripts/spec-patches.test.ts against the upstream one. Delete it when the spec declares the alternative itself.",
+  "security": [{ "AccessKey": [] }, { "bearer": [] }],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Bearer token authorization header"
+      }
+    }
+  }
+}

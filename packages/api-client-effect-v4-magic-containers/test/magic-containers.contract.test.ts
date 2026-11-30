@@ -38,6 +38,20 @@ const contract: ServiceContract<BunnyMagicContainers> = {
     ),
     status: 500,
   },
+  // Every operation takes a JWT wherever it takes the key.
+  token: {
+    accepted: Effect.flatMap(
+      BunnyMagicContainers,
+      (mc) =>
+        mc.getApplicationStatistics({
+          path: { appId: "app-1" },
+          query: {
+            fromDate: new Date("2026-01-01T00:00:00.000Z"),
+            granularity: "Hourly",
+          },
+        }),
+    ),
+  },
 };
 
 describe("BunnyMagicContainers contract", () => {

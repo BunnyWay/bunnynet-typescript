@@ -24,6 +24,12 @@ const contract: ClientContract<BunnyCompute> = {
       compute.getEdgeScriptByIdEndpointGetEdgeScriptById({ path: { id: 7 } }),
     status: 500,
   },
+  // Every operation takes a JWT wherever it takes the key.
+  token: {
+    create: createBunnyCompute,
+    accepted: (compute) =>
+      compute.getEdgeScriptByIdEndpointGetEdgeScriptById({ path: { id: 42 } }),
+  },
 };
 
 describe("BunnyCompute (zod) contract", () => {

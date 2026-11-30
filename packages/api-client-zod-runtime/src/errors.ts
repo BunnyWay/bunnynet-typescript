@@ -97,7 +97,8 @@ export class BunnyUnexpectedStatusError extends Error {
 /**
  * The request never produced a response the operation could interpret:
  * `fetch` rejected (connection, DNS, abort) or the body could not be read.
- * `url` has the credential removed when the API key travels in the query.
+ * `url` has the credential removed when the API key travels in the query; a
+ * token only ever travels in the `Authorization` header.
  */
 export class BunnyRequestError extends Error {
   readonly _tag = "BunnyRequestError" as const;
@@ -126,12 +127,64 @@ export class BunnyRequestError extends Error {
   }
 }
 
+/** The two kinds of credential a client can hold: the API key or a token (a JWT). */
+export type CredentialKind = "accessKey" | "bearerToken";
+
+const kindWords: Record<CredentialKind, string> = {
+  accessKey: "an API key (accessKey)",
+  bearerToken: "a token (bearerToken)",
+};
+
+const kindsInWords = (kinds: ReadonlyArray<CredentialKind>): string =>
+  kinds.map((kind) => kindWords[kind]).join(" or ");
+
+/**
+ * The client's credential cannot authenticate the operation, and nothing
+ * was sent. `reason` says why: `none` and `both` when the client holds no
+ * credential or two (the types forbid both, a cast or a JavaScript caller
+ * does not), `kind` when it holds a token and the operation takes the API
+ * key only. `held` and `accepted` name kinds of credential; no field and no
+ * rendering carries a secret.
+ */
+export class BunnyCredentialsError extends Error {
+  readonly _tag = "BunnyCredentialsError" as const;
+  readonly operation: string;
+  readonly reason: "none" | "both" | "kind";
+  readonly held: ReadonlyArray<CredentialKind>;
+  readonly accepted: ReadonlyArray<CredentialKind>;
+  constructor(
+    args: {
+      readonly operation: string;
+      readonly reason: "none" | "both" | "kind";
+      readonly held: ReadonlyArray<CredentialKind>;
+      readonly accepted: ReadonlyArray<CredentialKind>;
+    },
+  ) {
+    const needs = `this operation needs ${kindsInWords(args.accepted)}`;
+    super(
+      `${args.operation}: ${
+        args.reason === "none"
+          ? `${needs} and the client holds no credential`
+          : args.reason === "both"
+          ? "the client holds both an API key and a token — pass accessKey or bearerToken, not both"
+          : `${needs}, not ${kindsInWords(args.held)}`
+      }`,
+    );
+    this.name = "BunnyCredentialsError";
+    this.operation = args.operation;
+    this.reason = args.reason;
+    this.held = args.held;
+    this.accepted = args.accepted;
+  }
+}
+
 /**
  * Everything an operation can reject with besides its own typed
  * `BunnyResponseError`. Narrow with `instanceof` or on `_tag`.
  */
 export type BunnyClientError =
   | BunnyInputError
+  | BunnyCredentialsError
   | BunnyDecodeError
   | BunnyUnexpectedStatusError
   | BunnyRequestError;

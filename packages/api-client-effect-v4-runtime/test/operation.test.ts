@@ -10,6 +10,7 @@ import {
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import {
   BunnyCredentials,
+  type BunnyCredentialsShape,
   BunnyDecodeError,
   BunnyInputError,
   BunnyResponseError,
@@ -73,6 +74,14 @@ const ctxWith = (
 
 const run = <A, E>(effect: Effect.Effect<A, E, never>) =>
   Effect.runPromise(Effect.result(effect));
+
+/** The key a credential holds, revealed; the shape is a union, so it is narrowed first. */
+const keyOf = (credentials: BunnyCredentialsShape): string => {
+  if (credentials.accessKey === undefined) {
+    throw new Error("expected a credential holding an API key");
+  }
+  return Redacted.value(credentials.accessKey);
+};
 
 describe("executeOperation", () => {
   it("builds the URL from path + query params, sets the API key header, decodes the success body", async () => {
@@ -252,6 +261,8 @@ describe("executeOperation", () => {
     const ctx = ctxWith(stubHttp(() => json(200, {})).client);
     expect(JSON.stringify(ctx.credentials)).not.toContain("secret-key");
     expect(String(ctx.credentials.accessKey)).not.toContain("secret-key");
+    // Positive control: the context does hold the key.
+    expect(keyOf(ctx.credentials)).toBe("secret-key");
   });
 });
 
@@ -358,22 +369,51 @@ describe("an error status declared without content", () => {
 });
 
 describe("BunnyCredentials", () => {
+  it("bearer() holds a token and no key, from a raw string or a Redacted", async () => {
+    for (const token of ["a-token", Redacted.make("a-token")]) {
+      const credentials = await Effect.runPromise(
+        BunnyCredentials.pipe(Effect.provide(BunnyCredentials.bearer(token))),
+      );
+      expect(credentials.accessKey).toBeUndefined();
+      expect(Redacted.isRedacted(credentials.bearerToken)).toBe(true);
+      expect(
+        credentials.bearerToken && Redacted.value(credentials.bearerToken),
+      ).toBe("a-token");
+      expect(JSON.stringify(credentials)).not.toContain("a-token");
+      expect(String(credentials.bearerToken)).not.toContain("a-token");
+    }
+  });
+
+  it("of two credentials layers merged, the later one wins", async () => {
+    const credentials = await Effect.runPromise(
+      BunnyCredentials.pipe(
+        Effect.provide(
+          Layer.merge(
+            BunnyCredentials.layer("a-key"),
+            BunnyCredentials.bearer("a-token"),
+          ),
+        ),
+      ),
+    );
+    expect(credentials.accessKey).toBeUndefined();
+    expect(credentials.bearerToken).toBeDefined();
+  });
+
   it("layer() wraps a raw string in Redacted; fromEnv() reads configuration", async () => {
     const fromLayer = await Effect.runPromise(
-      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+      Effect.map(BunnyCredentials, keyOf).pipe(
         Effect.provide(BunnyCredentials.layer("abc")),
       ),
     );
     expect(fromLayer).toBe("abc");
     process.env["BUNNYNET_TEST_KEY"] = "from-env";
     const fromEnv = await Effect.runPromise(
-      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+      Effect.map(BunnyCredentials, keyOf).pipe(
         Effect.provide(BunnyCredentials.fromEnv("BUNNYNET_TEST_KEY")),
       ),
     );
     expect(fromEnv).toBe("from-env");
     delete process.env["BUNNYNET_TEST_KEY"];
-    void Layer;
   });
 });
 
@@ -382,7 +422,7 @@ describe("BunnyCredentials", () => {
 describe("BunnyCredentials.fromEnv() without a name", () => {
   const read = (env: Record<string, string>) =>
     Effect.runPromise(
-      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+      Effect.map(BunnyCredentials, keyOf).pipe(
         Effect.provide(BunnyCredentials.fromEnv()),
         Effect.provideService(
           ConfigProvider.ConfigProvider,

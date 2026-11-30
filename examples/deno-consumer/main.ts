@@ -6,7 +6,7 @@
  * exercises the whole chain (service → runtime → @effect/platform) exactly
  * as a real HttpClient layer would be wired.
  */
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import {
   FetchHttpClient,
   HttpClient,
@@ -21,6 +21,7 @@ import { BunnyStorage } from "@bunny.net/api-client-effect-storage";
 // The umbrella re-exports the runtime (and namespaces the surfaces).
 import {
   BunnyCredentials,
+  type BunnyCredentialsShape,
   BunnyResponseError,
   BunnyStorage as StorageNs,
 } from "@bunny.net/api-client-effect";
@@ -53,12 +54,20 @@ const _zoneIsTyped: IsAny<typeof zone> extends false ? true : never = true;
 void _zoneIsTyped;
 
 // 2. A stub HttpClient answers every request; it records what was sent.
-const sent: Array<{ url: string; accessKey: string | undefined }> = [];
+const sent: Array<{
+  url: string;
+  accessKey: string | undefined;
+  authorization: string | undefined;
+}> = [];
 const stubHttp = Layer.succeed(
   HttpClient.HttpClient,
   HttpClient.make((request) =>
     Effect.sync(() => {
-      sent.push({ url: request.url, accessKey: request.headers["accesskey"] });
+      sent.push({
+        url: request.url,
+        accessKey: request.headers["accesskey"],
+        authorization: request.headers["authorization"],
+      });
       const notFound = request.url.endsWith("/pullzone/404");
       return HttpClientResponse.fromWeb(
         request,
@@ -138,6 +147,36 @@ assert(
   StorageNs.BunnyStorage === BunnyStorage,
   "umbrella namespaces the same service class",
 );
+
+// 3b. A JWT instead of the key, through the published types: the token goes
+//    out bare in `Authorization`, with no AccessKey beside it, and a
+//    credential is the key or the token, never both.
+await Effect.runPromise(
+  Effect.flatMap(
+    BunnyCore,
+    (core) => core.pullZonePublicIndex({ path: { id: 42 } }),
+  ).pipe(
+    Effect.provide(
+      Layer.provide(
+        BunnyCore.Default,
+        Layer.merge(stubHttp, BunnyCredentials.bearer("stub-token")),
+      ),
+    ),
+  ),
+);
+assert(
+  sent.length === 3 && sent[2]!.authorization === "stub-token" &&
+    sent[2]!.accessKey === undefined,
+  "token sent in Authorization, no AccessKey",
+);
+const _keyAlone: BunnyCredentialsShape = { accessKey: Redacted.make("k") };
+// @ts-expect-error a credential is the key or the token, never both
+const _keyAndToken: BunnyCredentialsShape = {
+  accessKey: Redacted.make("k"),
+  bearerToken: Redacted.make("t"),
+};
+void _keyAlone;
+void _keyAndToken;
 
 // 4. The real platform HttpClient layer resolves (not executed — no network).
 assert(Layer.isLayer(FetchHttpClient.layer), "FetchHttpClient layer available");
@@ -239,6 +278,36 @@ assert(
     zodGenerated.client.includes("export const createSmoke"),
   "zod generator output",
 );
+
+// 7. The Zod flavour with a JWT: the same call, the token in `Authorization`.
+//    Edge Storage takes the zone password only, so its client's options have
+//    no `bearerToken` at all.
+const zodTokenSent: Array<{ key: string | null; token: string | null }> = [];
+const zodTokenCore = createZodCore({
+  bearerToken: "stub-token",
+  fetch: (input, init) => {
+    const request = new Request(input, init);
+    zodTokenSent.push({
+      key: request.headers.get("accesskey"),
+      token: request.headers.get("authorization"),
+    });
+    return zodFetch(input, init);
+  },
+});
+await zodTokenCore.pullZonePublicIndex({ path: { id: 42 } });
+assert(
+  zodTokenSent.length === 1 && zodTokenSent[0]!.token === "stub-token" &&
+    zodTokenSent[0]!.key === null,
+  "zod token sent in Authorization, no AccessKey",
+);
+void createZodStorage({ accessKey: "zone-password" });
+// @ts-expect-error a client holds the key or the token, never both
+void createZodCore({ accessKey: "stub-key", bearerToken: "stub-token" });
+void createZodStorage({
+  accessKey: "zone-password",
+  // @ts-expect-error Edge Storage takes no token
+  bearerToken: "stub-token",
+});
 
 const runtime = typeof (globalThis as { Deno?: unknown }).Deno === "undefined"
   ? "node"

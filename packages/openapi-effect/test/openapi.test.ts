@@ -8,8 +8,10 @@ import {
   type OpenApiSpec,
   partitionResponses,
   pickContent,
+  resolveSecurity,
   resolveSecuritySchemeName,
   responseMapKey,
+  securityKind,
 } from "../src/openapi.ts";
 
 describe("normalizeOpenApi", () => {
@@ -361,6 +363,200 @@ describe("resolveSecuritySchemeName", () => {
     expect(resolveSecuritySchemeName(spec, { security: [] })).toBeUndefined();
     expect(resolveSecuritySchemeName(spec, { security: [{ Other: [] }] }))
       .toBeUndefined();
+  });
+});
+
+describe("resolveSecurity", () => {
+  const components = {
+    securitySchemes: {
+      key: { type: "apiKey", in: "header", name: "AccessKey" },
+      token: { type: "apiKey", in: "header", name: "Authorization" },
+      signature: { type: "apiKey", in: "query", name: "sig" },
+    },
+  } as const;
+  const root: Pick<OpenApiSpec, "components" | "security"> = {
+    components,
+    security: [{ key: [] }, { token: [] }],
+  };
+
+  it("keeps an alternative that names one declared scheme, without its scopes", () => {
+    expect(resolveSecurity({ components }, { security: [{ key: ["User"] }] }))
+      .toEqual({ names: ["key"], warnings: [] });
+  });
+
+  it("leaves out two schemes at once, with a warning", () => {
+    expect(
+      resolveSecurity({ components }, {
+        security: [{ key: [], signature: [] }, { token: [] }],
+      }),
+    ).toEqual({
+      names: ["token"],
+      warnings: [
+        "security alternative { key, signature } asks for 2 schemes at once, and a client holds one credential; it is left out.",
+      ],
+    });
+  });
+
+  it("leaves out a scheme the spec does not declare, with a warning", () => {
+    expect(
+      resolveSecurity({ components }, {
+        security: [{ missing: [] }, { key: [] }],
+      }),
+    ).toEqual({
+      names: ["key"],
+      warnings: [
+        "security alternative { missing } names a scheme the spec does not declare; it is left out.",
+      ],
+    });
+    // A name every object inherits is not a declared scheme.
+    expect(
+      resolveSecurity({ components }, { security: [{ toString: [] }] }).names,
+    ).toEqual([]);
+  });
+
+  it("leaves out the empty alternative silently", () => {
+    expect(resolveSecurity({ components }, { security: [{}, { key: [] }] }))
+      .toEqual({ names: ["key"], warnings: [] });
+    expect(resolveSecurity({ components }, { security: [{}] }))
+      .toEqual({ names: [], warnings: [] });
+  });
+
+  it("inherits the root requirement, in the spec's order", () => {
+    expect(resolveSecurity(root, {})).toEqual({
+      names: ["key", "token"],
+      warnings: [],
+    });
+    expect(resolveSecurity(root, { security: [{ token: [] }, { key: [] }] }))
+      .toEqual({ names: ["token", "key"], warnings: [] });
+  });
+
+  it("reads `security: []` as public, over the root requirement", () => {
+    expect(resolveSecurity(root, { security: [] })).toEqual({
+      names: [],
+      warnings: [],
+    });
+    expect(resolveSecurity({ components }, {})).toEqual({
+      names: [],
+      warnings: [],
+    });
+  });
+
+  it("says the operation is generated without security when everything is left out", () => {
+    expect(
+      resolveSecurity({ components }, {
+        security: [{ key: [], signature: [] }, { missing: [] }],
+      }),
+    ).toEqual({
+      names: [],
+      warnings: [
+        "security alternative { key, signature } asks for 2 schemes at once, and a client holds one credential; it is left out, which leaves none: the operation is generated without `security`.",
+        "security alternative { missing } names a scheme the spec does not declare; it is left out, which leaves none: the operation is generated without `security`.",
+      ],
+    });
+  });
+
+  it("lists a scheme named by two alternatives once", () => {
+    expect(
+      resolveSecurity({ components }, {
+        security: [{ key: ["User"] }, { key: ["Admin"] }],
+      }).names,
+    ).toEqual(["key"]);
+  });
+
+  it("assumes nothing about the shape of a raw document", () => {
+    expect(resolveSecurity({}, {})).toEqual({ names: [], warnings: [] });
+    expect(resolveSecurity({ components: "x", security: "key" }, {}))
+      .toEqual({ names: [], warnings: [] });
+    expect(resolveSecurity({ components }, { security: ["key"] })).toEqual({
+      names: [],
+      warnings: [
+        "has a security alternative that is not an object; it is left out, which leaves none: the operation is generated without `security`.",
+      ],
+    });
+  });
+
+  it("is stored on the normalized operation, and its warnings name the operation", () => {
+    const result = normalizeOpenApi({
+      openapi: "3.0.1",
+      ...root,
+      paths: {
+        "/a": {
+          get: {
+            operationId: "inherits",
+            responses: { "204": { description: "ok" } },
+          },
+          post: {
+            operationId: "leftOut",
+            security: [{ key: [], signature: [] }],
+            responses: { "204": { description: "ok" } },
+          },
+        },
+      },
+    });
+    expect(result.operations.map((op) => op.securityNames)).toEqual([
+      ["key", "token"],
+      [],
+    ]);
+    expect(result.warnings).toEqual([
+      "Operation leftOut security alternative { key, signature } asks for 2 schemes at once, and a client holds one credential; it is left out, which leaves none: the operation is generated without `security`.",
+    ]);
+  });
+
+  it("does not feed apiKeyHeaders: the header of a left-out scheme stays out of the input", () => {
+    const result = normalizeOpenApi({
+      openapi: "3.0.1",
+      components: {
+        securitySchemes: {
+          key: { type: "apiKey", in: "header", name: "AccessKey" },
+          second: { type: "apiKey", in: "header", name: "X-Second" },
+          token: { type: "apiKey", in: "header", name: "Authorization" },
+        },
+      },
+      paths: {
+        "/a": {
+          get: {
+            operationId: "listA",
+            security: [{ key: [], second: [] }, { token: [] }],
+            parameters: [
+              { name: "AccessKey", in: "header", schema: { type: "string" } },
+              { name: "x-second", in: "header", schema: { type: "string" } },
+              { name: "Checksum", in: "header", schema: { type: "string" } },
+            ],
+            responses: { "204": { description: "ok" } },
+          },
+        },
+      },
+    });
+    const [listA] = result.operations;
+    expect(listA!.securityNames).toEqual(["token"]);
+    expect(listA!.params.header.map((p) => p.name)).toEqual(["Checksum"]);
+  });
+});
+
+describe("securityKind", () => {
+  it("classifies a scheme by its shape", () => {
+    const kinds = [
+      securityKind({ type: "apiKey", in: "header", name: "AccessKey" }),
+      securityKind({ type: "apiKey", in: "header", name: "authorization" }),
+      securityKind({ type: "apiKey", in: "header", name: "AUTHORIZATION" }),
+      securityKind({ type: "apiKey", in: "query", name: "Authorization" }),
+      securityKind({ type: "apiKey", in: "cookie", name: "Authorization" }),
+      securityKind({ type: "http", scheme: "basic" }),
+      securityKind({ type: "http", scheme: "bearer" }),
+      securityKind({ type: "oauth2", flows: {} }),
+      securityKind({ type: "openIdConnect", openIdConnectUrl: "https://x" }),
+    ];
+    expect(kinds).toEqual([
+      "accessKey",
+      "bearerToken",
+      "bearerToken",
+      "accessKey",
+      "accessKey",
+      "accessKey",
+      "bearerToken",
+      "bearerToken",
+      "bearerToken",
+    ]);
   });
 });
 

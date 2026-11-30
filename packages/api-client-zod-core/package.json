@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-zod-core",
-  "version": "1.4.202611231408",
+  "version": "1.4.202611300846",
   "description": "Bunny.net core API client with Zod schemas, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",

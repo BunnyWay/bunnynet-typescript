@@ -20,11 +20,14 @@ export {
   normalizeOpenApi,
   partitionResponses,
   pickContent,
+  resolveSecurity,
   resolveSecuritySchemeName,
   responseMapKey,
+  securityKind,
   ZONELESS_DATE_TIME,
 } from "./src/openapi.ts";
 export type {
+  CredentialKind,
   NormalizedOperation,
   NormalizedParameter,
   NormalizedRequestBody,
@@ -39,6 +42,7 @@ export type {
   OpenApiSecurityScheme,
   OpenApiServer,
   OpenApiSpec,
+  ResolvedSecurity,
   ResponseKind,
 } from "./src/openapi.ts";
 export {

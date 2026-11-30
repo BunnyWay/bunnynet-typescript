@@ -34,6 +34,17 @@ const contract: ServiceContract<BunnyStorage> = {
     ),
     status: 400,
   },
+  // The zone password is the only credential here: a JWT is refused before
+  // any request.
+  token: {
+    refused: Effect.flatMap(
+      BunnyStorage,
+      (storage) =>
+        storage.getStorageZoneNamePath({
+          path: { storageZoneName: "zone", path: "dir" },
+        }),
+    ),
+  },
 };
 
 describe("BunnyStorage contract", () => {

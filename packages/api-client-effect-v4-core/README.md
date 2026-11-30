@@ -56,6 +56,10 @@ body, and anything else with another `BunnyClientError`. Transport failures come
 through as Effect's own `HttpClientError` from `effect/http`, so retries,
 timeouts and tracing are whatever your `HttpClient` layer does.
 
+The credential is the account API key or a JWT: provide
+`BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.fromEnv()` and the
+token is sent as `Authorization: <jwt>` instead of the key.
+
 Edge Scripting is not part of this API; it lives in
 `@bunny.net/api-client-effect-v4-compute`. The same API with Zod schemas instead
 of Effect is `@bunny.net/api-client-zod-core`. On Deno, import
