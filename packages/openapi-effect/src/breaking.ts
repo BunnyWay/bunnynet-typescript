@@ -10,7 +10,13 @@
  * callers read). The same schema referenced from both sides is checked under
  * both rule sets. Which media type counts as "the" body and how an absent
  * `operationId` is named come from the generator itself (openapi.ts), so the
- * diff cannot drift from what the generator emits.
+ * diff cannot drift from what the generator emits. The same holds for
+ * `security`: each side is read through `resolveSecurity`, so a requirement
+ * inherited from the root equals the same one written on the operation, and
+ * a root change is seen on every operation that inherits it. Alternatives
+ * are compared by the kind of credential they take, not by scheme name
+ * (which catches a scheme that keeps its name and moves to another header),
+ * and scopes are ignored.
  *
  * Beside the breaking rules, the walk records every non-breaking change it
  * passes (`changes`: added, changed, removed, docs) in the words of the
@@ -38,8 +44,26 @@
  *   property-now-required        INPUT property optional → required
  *   property-now-optional        OUTPUT property required → optional
  *   composition-changed          oneOf/anyOf/allOf arity or kind differs
+ *   security-kind-removed        a credential kind the operation accepted is
+ *                                accepted by none of its new alternatives
+ *   security-required-added      an operation without alternatives gains some
+ *   security-scheme-removed      a name left components.securitySchemes
+ *
+ * Not breaking: an operation that gains a kind and a spec that gains a
+ * scheme (added), and an operation made public, `security: []` or `[{}]`
+ * (changed): the regenerated client sends nothing and every caller keeps
+ * working. An operation left without alternatives because they were left
+ * out with a warning is not public, and `security-kind-removed` fires.
  */
-import { httpMethods, inferOperationId, pickContent } from "./openapi.ts";
+import {
+  type CredentialKind,
+  httpMethods,
+  inferOperationId,
+  type OpenApiSecurityScheme,
+  pickContent,
+  resolveSecurity,
+  securityKind,
+} from "./openapi.ts";
 import { isSuccessStatus, toCamelIdentifier } from "./utils.ts";
 
 export type Direction = "input" | "output";
@@ -158,7 +182,33 @@ class Doc {
   get componentSchemas(): Json {
     return objectAt(objectAt(this.root, "components"), "schemas");
   }
+
+  get securitySchemes(): Json {
+    return objectAt(objectAt(this.root, "components"), "securitySchemes");
+  }
+
+  /**
+   * What an operation accepts, as the generator resolves it: the credential
+   * kinds of its alternatives, in the spec's order, and whether an
+   * alternative was left out with a warning.
+   */
+  security(op: Json): { kinds: CredentialKind[]; leftOut: boolean } {
+    const { names, warnings } = resolveSecurity(this.root, op);
+    const kinds = names.map((name) =>
+      securityKind(
+        // The same reading of a raw document as `body` above;
+        // `resolveSecurity` only returns names declared as objects.
+        objectAt(this.securitySchemes, name) as OpenApiSecurityScheme,
+      )
+    );
+    return { kinds: [...new Set(kinds)], leftOut: warnings.length > 0 };
+  }
 }
+
+const kindWords: Record<CredentialKind, string> = {
+  accessKey: "an API key",
+  bearerToken: "a bearer token",
+};
 
 interface State {
   readonly oldDoc: Doc;
@@ -552,6 +602,41 @@ const compareOperation = (
     note(s, "changed", loc, `\`${newId}\` is deprecated`);
   }
 
+  const secLoc = `${loc} › security`;
+  const oldSec = s.oldDoc.security(oldOp);
+  const newSec = s.newDoc.security(newOp);
+  if (oldSec.kinds.length === 0) {
+    if (newSec.kinds.length > 0) {
+      report(
+        s,
+        "security-required-added",
+        secLoc,
+        `now needs ${newSec.kinds.map((k) => kindWords[k]).join(" or ")}`,
+      );
+    }
+  } else if (newSec.kinds.length === 0 && !newSec.leftOut) {
+    note(s, "changed", secLoc, "no longer needs a credential");
+  } else {
+    for (const kind of oldSec.kinds) {
+      if (newSec.kinds.includes(kind)) continue;
+      report(
+        s,
+        "security-kind-removed",
+        secLoc,
+        `no longer accepts ${kindWords[kind]}`,
+      );
+    }
+    const gained = newSec.kinds.filter((k) => !oldSec.kinds.includes(k));
+    if (gained.length > 0) {
+      note(
+        s,
+        "added",
+        secLoc,
+        `now also accepts ${gained.map((k) => kindWords[k]).join(" and ")}`,
+      );
+    }
+  }
+
   const oldParams = collectParams(s.oldDoc, oldItem, oldOp);
   const newParams = collectParams(s.newDoc, newItem, newOp);
   for (const [key, p] of oldParams) {
@@ -772,6 +857,24 @@ export const diffOpenApi = (oldSpec: unknown, newSpec: unknown): SpecDiff => {
   }
   for (const name of Object.keys(newSchemas)) {
     if (!(name in oldSchemas)) note(s, "added", name, "new schema");
+  }
+
+  const oldSchemes = s.oldDoc.securitySchemes;
+  const newSchemes = s.newDoc.securitySchemes;
+  for (const name of Object.keys(oldSchemes)) {
+    if (!(name in newSchemes)) {
+      report(
+        s,
+        "security-scheme-removed",
+        `#/components/securitySchemes/${name}`,
+        "the generated `securitySchemes` loses the key",
+      );
+    }
+  }
+  for (const name of Object.keys(newSchemes)) {
+    if (!(name in oldSchemes)) {
+      note(s, "added", `securitySchemes.${name}`, "new security scheme");
+    }
   }
 
   for (const [subject, parts] of s.docs) {

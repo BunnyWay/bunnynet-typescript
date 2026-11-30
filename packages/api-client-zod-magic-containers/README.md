@@ -48,6 +48,10 @@ statuses. A documented error status rejects with `BunnyResponseError`, carrying
 the status and the decoded body, and anything else with another
 `BunnyClientError`.
 
+The credential is the account API key or a JWT:
+`createBunnyMagicContainers({ bearerToken: jwt })` sends the token as
+`Authorization: <jwt>` instead of the key. Passing both is a type error.
+
 The package exports the client, `securitySchemes`, the component schemas and the
 per-operation `*Input` types. The spec names several response schemas like
 per-operation aliases, so the response aliases are not re-exported. The same API

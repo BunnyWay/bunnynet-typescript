@@ -7,9 +7,10 @@ import {
   HttpClientRequest,
   HttpClientResponse,
 } from "@effect/platform";
-import type { BunnyCredentialsShape } from "./credentials.ts";
+import type { BunnyCredentialsShape, CredentialKind } from "./credentials.ts";
 import {
   type BunnyClientError,
+  BunnyCredentialsError,
   BunnyDecodeError,
   BunnyInputError,
   BunnyResponseError,
@@ -98,8 +99,16 @@ export interface OperationDescriptor<
   readonly path: string;
   /** The spec's server URL for this operation; `ClientOptions.baseUrl` overrides it. */
   readonly baseUrl?: string;
-  /** How the credential is sent. Omit for unauthenticated operations. */
+  /**
+   * How the credential is sent: the first scheme the operation accepts. Omit
+   * for unauthenticated operations.
+   */
   readonly security?: SecurityScheme;
+  /**
+   * Every scheme the operation accepts, in the spec's order, when there are
+   * several; the client sends the first that fits the credential it holds.
+   */
+  readonly securityAlternatives?: ReadonlyArray<SecurityScheme>;
   /** `{ path?, query?, headers?, body? }` schema; omit when the operation takes no input. */
   readonly input?: Schema.Schema.Any;
   /** Request body content type; defaults to JSON. */
@@ -218,16 +227,108 @@ const encodeBody = (
 };
 
 /**
+ * Whether an `http` scheme is `basic`, compared without case as the header
+ * name is: IANA's registry of HTTP authentication schemes spells it `Basic`. The classifier and the write both
+ * ask here, so a scheme classified as a key's is written `Basic <base64>`.
+ */
+const isBasic = (scheme: { readonly scheme: string }): boolean =>
+  typeof scheme.scheme === "string" && scheme.scheme.toLowerCase() === "basic";
+
+/**
+ * The kind of credential a scheme takes, from its shape and not its name. A
+ * token's every shape is the `Authorization` header (compared without case),
+ * so a token never travels in a URL or a cookie; any `http` scheme other
+ * than `basic` is written `Bearer <value>` and is a token's too. The
+ * generators hold the same table (`@bunny.net/openapi-effect/openapi`),
+ * which this package cannot import.
+ */
+export const securityKind = (scheme: SecurityScheme): CredentialKind => {
+  switch (scheme.type) {
+    case "apiKey":
+      // Total, as the generators' copy is: a descriptor a cast or a
+      // JavaScript caller built without a name is a key's, not a `TypeError`.
+      return scheme.in === "header" && typeof scheme.name === "string" &&
+          scheme.name.toLowerCase() === "authorization"
+        ? "bearerToken"
+        : "accessKey";
+    case "http":
+      return isBasic(scheme) ? "accessKey" : "bearerToken";
+    default:
+      return "bearerToken";
+  }
+};
+
+/** The scheme one call authenticates with, and the secret it sends. */
+interface SelectedSecurity {
+  readonly scheme: SecurityScheme;
+  readonly secret: Redacted.Redacted<string>;
+}
+
+/**
+ * Which of the operation's schemes this call uses, for the credential the
+ * client holds: nothing when the operation takes none, a
+ * `BunnyCredentialsError` when the credential cannot be used. The only
+ * reader of the descriptor's security fields: the write and every redaction
+ * take its result, so they cannot disagree on where the secret is.
+ */
+const selectSecurity = (
+  op: {
+    readonly name: string;
+    readonly security?: SecurityScheme;
+    readonly securityAlternatives?: ReadonlyArray<SecurityScheme>;
+  },
+  credentials: BunnyCredentialsShape,
+): SelectedSecurity | BunnyCredentialsError | undefined => {
+  const alternatives = op.securityAlternatives ??
+    (op.security ? [op.security] : []);
+  const first = alternatives[0];
+  // A public operation: the credential is not looked at.
+  if (first === undefined) return undefined;
+  const ofKind = (kind: CredentialKind): SecurityScheme | undefined =>
+    alternatives.find((scheme) => securityKind(scheme) === kind);
+  const refused = (
+    reason: BunnyCredentialsError["reason"],
+    held: ReadonlyArray<CredentialKind>,
+  ) =>
+    new BunnyCredentialsError({
+      operation: op.name,
+      reason,
+      held,
+      accepted: (["accessKey", "bearerToken"] as const).filter((kind) =>
+        ofKind(kind) !== undefined
+      ),
+    });
+  // Presence is `!== undefined`: the types allow an explicit `undefined`,
+  // and a cast or a JavaScript caller can set both.
+  const { accessKey, bearerToken } = credentials;
+  if (accessKey !== undefined && bearerToken !== undefined) {
+    return refused("both", ["accessKey", "bearerToken"]);
+  }
+  if (accessKey !== undefined) {
+    // With no scheme of its kind the key goes to the first one, as every
+    // release so far has sent it. This fallback goes away in the next major.
+    return { scheme: ofKind("accessKey") ?? first, secret: accessKey };
+  }
+  if (bearerToken !== undefined) {
+    const scheme = ofKind("bearerToken");
+    return scheme === undefined
+      ? refused("kind", ["bearerToken"])
+      : { scheme, secret: bearerToken };
+  }
+  return refused("none", []);
+};
+
+/**
  * The ONE place the credential is revealed: setting the auth header /
  * query param on the outgoing request.
  */
 const applySecurity = (
   request: HttpClientRequest.HttpClientRequest,
-  scheme: SecurityScheme | undefined,
-  credentials: BunnyCredentialsShape,
+  selected: SelectedSecurity | undefined,
 ): HttpClientRequest.HttpClientRequest => {
-  if (!scheme) return request;
-  const secret = Redacted.value(credentials.accessKey);
+  if (!selected) return request;
+  const { scheme } = selected;
+  const secret = Redacted.value(selected.secret);
   switch (scheme.type) {
     case "apiKey":
       switch (scheme.in) {
@@ -244,7 +345,7 @@ const applySecurity = (
       }
     case "http":
       // `basic` takes the credential as `user:password`.
-      return scheme.scheme === "basic"
+      return isBasic(scheme)
         ? HttpClientRequest.setHeader(
           request,
           "authorization",
@@ -290,9 +391,11 @@ const redactRequest = (
  * render-context dependent: `Headers.currentRedactedNames` only applies inside
  * Effect's own logger context, and covers a fixed list (`authorization`,
  * `cookie`, …) rather than Bunny's `AccessKey`, so a plain `JSON.stringify`
- * in user code would still print the key. Rebuilding the error with the
- * credential scrubbed is the one layer that makes "no rendering can reveal
- * it" true. The body of a failed response has already been
+ * in user code would still print the key, or the token in `authorization`.
+ * Rebuilding the error with the credential scrubbed is the one layer that
+ * makes "no rendering can reveal it" true. `scheme` is the one the call was
+ * sent with, not the operation's first: the header to scrub is the one the
+ * secret went in. The body of a failed response has already been
  * consumed by the time a `ResponseError` is produced here, so the shell
  * response keeps only its status and headers.
  */
@@ -335,11 +438,12 @@ const redactHttpClientError =
  * `Headers.currentRedactedNames` (by default `authorization`, `cookie`,
  * `set-cookie`, `x-api-key`, not Bunny's `AccessKey`), and records `url.full`
  * and `url.query` with no redaction at all. So the credential's header name is
- * added to that list for the duration of the call, and for a key sent as a
- * query parameter the client span is disabled for the request, which also
- * stops trace-context propagation (`traceparent`) for that request; the
- * `bunny.<op>` span, which never carries the input, remains. This is the one
- * tracing decision the runtime takes; settled 2026-11-12.
+ * added to that list for the duration of the call, `authorization` included:
+ * it is on the default list, and a consumer can have emptied that. For a key
+ * sent as a query parameter the client span is disabled for the request,
+ * which also stops trace-context propagation (`traceparent`) for that
+ * request; the `bunny.<op>` span, which never carries the input, remains.
+ * This is the one tracing decision the runtime takes; settled 2026-11-12.
  */
 const sendWithCredentialRedacted = (
   http: HttpClient.HttpClient,
@@ -349,11 +453,15 @@ const sendWithCredentialRedacted = (
   HttpClientResponse.HttpClientResponse,
   HttpClientError.HttpClientError
 > => {
-  if (scheme?.type !== "apiKey") return http.execute(request);
-  if (scheme.in === "query") {
+  if (!scheme) return http.execute(request);
+  if (scheme.type === "apiKey" && scheme.in === "query") {
     return HttpClient.withTracerDisabledWhen(http, () => true).execute(request);
   }
-  const name = scheme.in === "cookie" ? "cookie" : scheme.name;
+  const name = scheme.type !== "apiKey"
+    ? "authorization"
+    : scheme.in === "cookie"
+    ? "cookie"
+    : scheme.name;
   return Effect.locallyWith(
     http.execute(request),
     HttpHeaders.currentRedactedNames,
@@ -368,6 +476,7 @@ const buildRequest = <
   ctx: ClientContext,
   op: OperationDescriptor<S, E>,
   decoded: DecodedInput,
+  selected: SelectedSecurity | undefined,
 ): HttpClientRequest.HttpClientRequest => {
   const baseUrl = ctx.options.baseUrl ?? op.baseUrl;
   if (!baseUrl) {
@@ -392,7 +501,7 @@ const buildRequest = <
       encodeBody(decoded.body, op.contentType),
     );
   }
-  return applySecurity(request, op.security, ctx.credentials);
+  return applySecurity(request, selected);
 };
 
 // ---------------------------------------------------------------------------
@@ -473,6 +582,11 @@ const lookup = (
  * the caller's `HttpClient`, and decode the response by status. Resolves
  * with `{ status, value }` for documented success statuses, fails with a
  * typed `BunnyResponseError` for documented error statuses.
+ *
+ * The scheme is selected before the generator so that one result is in
+ * scope for the request and for the redaction in the `.pipe` below. A
+ * credential the operation cannot use fails inside the span, after the
+ * input is encoded: an invalid input is reported first.
  */
 export const executeOperation = <
   S extends ResponseSpec,
@@ -485,8 +599,15 @@ export const executeOperation = <
   ResponseUnion<S>,
   BunnyClientError | OperationFailure<E>,
   never
-> =>
-  Effect.gen(function* () {
+> => {
+  const selected = selectSecurity(op, ctx.credentials);
+  const refusal = selected instanceof BunnyCredentialsError
+    ? selected
+    : undefined;
+  const security = selected instanceof BunnyCredentialsError
+    ? undefined
+    : selected;
+  return Effect.gen(function* () {
     // ENCODE, not decode: callers pass the schema's Type (Date, branded ids, …)
     // and the wire needs the Encoded form (ISO strings, …). Encoding also
     // validates the input against the Type side.
@@ -499,10 +620,11 @@ export const executeOperation = <
           new BunnyInputError({ operation: op.name, cause })
         ),
       );
-    const request = buildRequest(ctx, op, decoded);
+    if (refusal !== undefined) return yield* refusal;
+    const request = buildRequest(ctx, op, decoded, security);
     const response = yield* sendWithCredentialRedacted(
       ctx.http,
-      op.security,
+      security?.scheme,
       request,
     );
     const status = response.status;
@@ -529,9 +651,10 @@ export const executeOperation = <
       response: result,
     }) as OperationFailure<E>;
   }).pipe(
-    Effect.mapError(redactHttpClientError(op.security)),
+    Effect.mapError(redactHttpClientError(security?.scheme)),
     Effect.scoped,
     Effect.withSpan(`bunny.${op.name}`, {
       attributes: { "http.request.method": op.method, "url.template": op.path },
     }),
   );
+};

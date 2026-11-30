@@ -46,6 +46,15 @@ status the spec declares without content is typed `z.unknown()`: the runtime
 carries the body the API sends for it. Pass your own `fetch` for retries,
 timeouts or tests.
 
+An operation whose `security` lists several alternatives is generated with all
+of them, and when a token fits at least one scheme an operation accepts (an
+`apiKey` in the `Authorization` header, `http` `bearer`, `oauth2`,
+`openIdConnect`), `create<Name>` takes `{ bearerToken }` in place of
+`{ accessKey }`. Output for a spec with either needs
+`@bunny.net/api-client-zod-runtime` 1.2.0 or later: several alternatives do not
+compile against an older one, and a `bearerToken` compiles there and is then
+refused on every call.
+
 `schemas.ts` holds one `z` schema per component schema, exported with a type of
 the same name and declared dependencies first, so references are plain
 identifiers; `z.lazy` appears only inside reference cycles, with an explicit

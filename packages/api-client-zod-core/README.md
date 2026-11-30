@@ -30,7 +30,8 @@ const core = createBunnyCore({ accessKey: process.env.BUNNYNET_API_KEY! });
 
 try {
   const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
-  for (const zone of zones.value) {
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
+  for (const zone of list) {
     console.log(zone.Id, zone.Name);
   }
 } catch (error) {
@@ -38,12 +39,19 @@ try {
 }
 ```
 
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
+
 The client talks to `https://api.bunny.net`; pass `baseUrl` to target another
 host and `fetch` to supply your own, for retries, timeouts or tests. Every
 method resolves with `{ status, value }` typed by the documented success
 statuses. A documented error status rejects with `BunnyResponseError`, carrying
 the status and the decoded body, and anything else with another
 `BunnyClientError`.
+
+The credential is the account API key or a JWT:
+`createBunnyCore({ bearerToken: jwt })` sends the token as
+`Authorization: <jwt>` instead of the key. Passing both is a type error.
 
 Edge Scripting is not part of this API; it lives in
 `@bunny.net/api-client-zod-compute`. The same API for Effect is

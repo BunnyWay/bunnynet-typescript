@@ -1,10 +1,12 @@
 import { z } from "zod";
 import {
+  BunnyCredentialsError,
   BunnyDecodeError,
   BunnyInputError,
   BunnyRequestError,
   BunnyResponseError,
   BunnyUnexpectedStatusError,
+  type CredentialKind,
 } from "./errors.ts";
 
 // ---------------------------------------------------------------------------
@@ -69,6 +71,38 @@ export type SecurityScheme =
     readonly description?: string;
   };
 
+/**
+ * Whether an `http` scheme is `basic`, compared without case as the header
+ * name is: IANA's registry of HTTP authentication schemes spells it `Basic`. The classifier and the write both
+ * ask here, so a scheme classified as a key's is written `Basic <base64>`.
+ */
+const isBasic = (scheme: { readonly scheme: string }): boolean =>
+  typeof scheme.scheme === "string" && scheme.scheme.toLowerCase() === "basic";
+
+/**
+ * The kind of credential a scheme takes, from its shape and not its name. A
+ * token's every shape is the `Authorization` header (compared without case),
+ * so a token never travels in a URL or a cookie; any `http` scheme other
+ * than `basic` is written `Bearer <value>` and is a token's too. The
+ * generators hold the same table (`@bunny.net/openapi-effect/openapi`),
+ * which this package cannot import.
+ */
+export const securityKind = (scheme: SecurityScheme): CredentialKind => {
+  switch (scheme.type) {
+    case "apiKey":
+      // Total, as the generators' copy is: a descriptor a cast or a
+      // JavaScript caller built without a name is a key's, not a `TypeError`.
+      return scheme.in === "header" && typeof scheme.name === "string" &&
+          scheme.name.toLowerCase() === "authorization"
+        ? "bearerToken"
+        : "accessKey";
+    case "http":
+      return isBasic(scheme) ? "accessKey" : "bearerToken";
+    default:
+      return "bearerToken";
+  }
+};
+
 export type HttpMethod =
   | "GET"
   | "POST"
@@ -91,6 +125,12 @@ export interface OperationDescriptor<
   readonly baseUrl?: string;
   /** How the credential is sent. Omit for unauthenticated operations. */
   readonly security?: SecurityScheme;
+  /**
+   * Every scheme the operation accepts, in the spec's order, when there are
+   * several; `security` is then the first. The client sends the one its
+   * credential fits.
+   */
+  readonly securityAlternatives?: ReadonlyArray<SecurityScheme>;
   /** `{ path?, query?, headers?, body? }` schema; omit when the operation takes no input. */
   readonly input?: z.ZodType;
   /** Request body content type; defaults to JSON. */
@@ -101,7 +141,7 @@ export interface OperationDescriptor<
 
 /** What every generated `create<Name>(options)` accepts. */
 export interface ClientOptions {
-  /** The API key. Generated clients require it when their spec declares a security scheme. */
+  /** The API key. Generated clients require it, or a token where their spec accepts one, when the spec declares a security scheme. */
   readonly accessKey?: string;
   /** Overrides the spec's server URL — e.g. to point a client at a staging host. */
   readonly baseUrl?: string;
@@ -111,16 +151,30 @@ export interface ClientOptions {
   readonly headers?: Record<string, string>;
 }
 
-/** What a generated client captures once at creation. */
+/**
+ * What a generated client captures once at creation. The API key stays
+ * where it has always been, in `options.accessKey`, so a context built by
+ * hand as `{ options, fetch }` keeps sending it.
+ */
 export interface ClientContext {
   readonly options: ClientOptions;
   readonly fetch: typeof fetch;
+  /** The token (a JWT), when the client was given one. */
+  readonly bearerToken?: string;
 }
 
-export const createContext = (options: ClientOptions): ClientContext => ({
+/**
+ * Captures the options, which hold the API key, and the token. It never
+ * throws: a credential that fits no operation is refused on the call, where
+ * the error can name the operation.
+ */
+export const createContext = (
+  options: ClientOptions & { readonly bearerToken?: string },
+): ClientContext => ({
   options,
   // Bound at call time so a browser's `window.fetch` keeps its receiver.
   fetch: options.fetch ?? ((input, init) => globalThis.fetch(input, init)),
+  bearerToken: options.bearerToken,
 });
 
 // ---------------------------------------------------------------------------
@@ -234,24 +288,77 @@ const base64 = (text: string): string =>
       .join(""),
   );
 
+/** The order `accepted` names the kinds in. */
+const CREDENTIAL_KINDS: ReadonlyArray<CredentialKind> = [
+  "accessKey",
+  "bearerToken",
+];
+
+/** The scheme a call authenticates with and the secret it sends. */
+type SelectedSecurity = {
+  readonly scheme: SecurityScheme;
+  readonly secret: string;
+};
+
 /**
- * The ONE place the credential is read: setting the auth header / query
- * param on the outgoing request.
+ * Which of the operation's schemes the client's credential goes out with:
+ * `undefined` when the operation takes none, a `BunnyCredentialsError` when
+ * the credential does not fit. The only reader of the descriptor's security
+ * fields and of the client's credential (the key in `options.accessKey`, the
+ * token on the context), so the write and the redaction cannot disagree on
+ * the scheme.
  */
-const applySecurity = (
+const selectSecurity = (
   op: OperationDescriptor<ResponseSpec, ResponseSpec | undefined>,
-  options: ClientOptions,
+  ctx: ClientContext,
+): SelectedSecurity | BunnyCredentialsError | undefined => {
+  const alternatives = op.securityAlternatives ??
+    (op.security ? [op.security] : []);
+  const first = alternatives[0];
+  // A public operation: the credential is not looked at, so a client built
+  // without one keeps calling it.
+  if (first === undefined) return undefined;
+  const accessKey = ctx.options.accessKey;
+  const bearerToken = ctx.bearerToken;
+  const ofKind = (kind: CredentialKind): SecurityScheme | undefined =>
+    alternatives.find((scheme) => securityKind(scheme) === kind);
+  const refuse = (
+    reason: BunnyCredentialsError["reason"],
+    held: ReadonlyArray<CredentialKind>,
+  ) =>
+    new BunnyCredentialsError({
+      operation: op.name,
+      reason,
+      held,
+      // Each kind once, the key first, whatever the spec's order.
+      accepted: CREDENTIAL_KINDS.filter((kind) => ofKind(kind) !== undefined),
+    });
+  // `!== undefined`, not `in`: the generated options admit an explicit
+  // `undefined` for the field that is not given.
+  if (accessKey !== undefined && bearerToken !== undefined) {
+    return refuse("both", ["accessKey", "bearerToken"]);
+  }
+  if (bearerToken !== undefined) {
+    const scheme = ofKind("bearerToken");
+    return scheme === undefined
+      ? refuse("kind", ["bearerToken"])
+      : { scheme, secret: bearerToken };
+  }
+  if (accessKey !== undefined) {
+    // With no scheme of its kind the key goes out with the first one, as it
+    // always has: clients generated from other specs rely on it. Refused in
+    // the next major.
+    return { scheme: ofKind("accessKey") ?? first, secret: accessKey };
+  }
+  return refuse("none", []);
+};
+
+/** The ONE place the credential is written: the auth header, cookie or query param of the outgoing request. */
+const applySecurity = (
+  { scheme, secret }: SelectedSecurity,
   url: URL,
   headers: Headers,
 ): void => {
-  const scheme = op.security;
-  if (!scheme) return;
-  const secret = options.accessKey;
-  if (secret === undefined) {
-    throw new Error(
-      `${op.name}: this operation needs an API key — pass accessKey when creating the client`,
-    );
-  }
   switch (scheme.type) {
     case "apiKey":
       if (scheme.in === "query") url.searchParams.append(scheme.name, secret);
@@ -263,9 +370,7 @@ const applySecurity = (
       // `basic` takes the credential as `user:password`.
       headers.set(
         "authorization",
-        scheme.scheme === "basic"
-          ? `Basic ${base64(secret)}`
-          : `Bearer ${secret}`,
+        isBasic(scheme) ? `Basic ${base64(secret)}` : `Bearer ${secret}`,
       );
       return;
     default:
@@ -288,6 +393,7 @@ const buildRequest = (
   ctx: ClientContext,
   op: OperationDescriptor<ResponseSpec, ResponseSpec | undefined>,
   decoded: DecodedInput,
+  security: SelectedSecurity | undefined,
 ): { readonly url: URL; readonly init: RequestInit } => {
   const baseUrl = ctx.options.baseUrl ?? op.baseUrl;
   if (!baseUrl) {
@@ -312,7 +418,7 @@ const buildRequest = (
     body = encoded.body;
     if (encoded.contentType) headers.set("content-type", encoded.contentType);
   }
-  applySecurity(op, ctx.options, url, headers);
+  if (security !== undefined) applySecurity(security, url, headers);
   return { url, init: { method: op.method, headers, body } };
 };
 
@@ -369,11 +475,12 @@ const lookup = (
 // ---------------------------------------------------------------------------
 
 /**
- * Run one operation: encode the input, build the request, send it through
- * the client's `fetch`, and decode the response by status. Resolves with
- * `{ status, value }` for documented success statuses, rejects with a typed
- * `BunnyResponseError` for documented error statuses and with a
- * `BunnyClientError` for everything else.
+ * Run one operation: encode the input, pick the scheme the client's
+ * credential fits, build the request, send it through the client's `fetch`,
+ * and decode the response by status. Resolves with `{ status, value }` for
+ * documented success statuses, rejects with a typed `BunnyResponseError` for
+ * documented error statuses and with a `BunnyClientError` for everything
+ * else.
  */
 export const executeOperation = async <
   S extends ResponseSpec,
@@ -393,12 +500,15 @@ export const executeOperation = async <
     }
     decoded = encoded.data as DecodedInput;
   }
-  const { url, init } = buildRequest(ctx, op, decoded);
+  // After the input, so an invalid input wins over a refused credential.
+  const security = selectSecurity(op, ctx);
+  if (security instanceof BunnyCredentialsError) throw security;
+  const { url, init } = buildRequest(ctx, op, decoded, security);
   const fail = (cause: unknown) =>
     new BunnyRequestError({
       operation: op.name,
       method: op.method,
-      url: redactUrl(url, op.security),
+      url: redactUrl(url, security?.scheme),
       cause,
     });
   let response: Response;

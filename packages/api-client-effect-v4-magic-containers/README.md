@@ -57,6 +57,10 @@ the decoded body, and anything else with another `BunnyClientError`. Transport
 failures come through as Effect's own `HttpClientError` from `effect/http`, so
 retries, timeouts and tracing are whatever your `HttpClient` layer does.
 
+The credential is the account API key or a JWT: provide
+`BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.fromEnv()` and the
+token is sent as `Authorization: <jwt>` instead of the key.
+
 The package exports the service, `securitySchemes`, the component schemas and
 the per-operation `*Input` types. The spec names several response schemas like
 per-operation aliases, so the response aliases are not re-exported. The same API

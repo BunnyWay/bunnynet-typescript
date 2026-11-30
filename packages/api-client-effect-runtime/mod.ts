@@ -3,13 +3,14 @@
  *
  * The shared runtime every generated Bunny.net Effect client depends on:
  *
- * - `BunnyCredentials` — the service that carries the API key (a
- *   `Redacted` string). Provide it with `BunnyCredentials.layer(key)` or
- *   `BunnyCredentials.fromEnv()`.
+ * - `BunnyCredentials` — the service that carries one credential, the
+ *   API key or a JWT (a `Redacted` string). Provide it with
+ *   `BunnyCredentials.layer(key)`, `BunnyCredentials.fromEnv()` or
+ *   `BunnyCredentials.bearer(jwt)`.
  * - The error taxonomy — tagged errors on the Effect error channel
- *   (`BunnyInputError`, `BunnyResponseError`, `BunnyDecodeError`,
- *   `BunnyUnexpectedStatusError`); transport failures surface as
- *   `@effect/platform`'s own `HttpClientError`.
+ *   (`BunnyInputError`, `BunnyCredentialsError`, `BunnyResponseError`,
+ *   `BunnyDecodeError`, `BunnyUnexpectedStatusError`); transport failures
+ *   surface as `@effect/platform`'s own `HttpClientError`.
  * - `executeOperation` — runs one generated operation descriptor
  *   against the `HttpClient` from context. Generated clients never
  *   touch `fetch`: whichever `HttpClient` layer the caller provides

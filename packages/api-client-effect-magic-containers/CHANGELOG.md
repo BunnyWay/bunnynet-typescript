@@ -1,5 +1,13 @@
 # @bunny.net/api-client-effect-magic-containers
 
+## 1.5.202611300846
+
+The client can now authenticate with a JWT instead of the API key, on every operation. With Effect (`@bunny.net/api-client-effect-magic-containers`, `@bunny.net/api-client-effect-v4-magic-containers`), provide `BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.layer(key)`; with Zod (`@bunny.net/api-client-zod-magic-containers`), pass `createBunnyMagicContainers({ bearerToken: jwt })` in place of `{ accessKey }`. A client holds one or the other, and the token is sent bare in the `Authorization` header. Nothing changes for a client built with an API key.
+
+Bunny's spec declares the key alone. `specs/patches/magic-containers.json` adds the token scheme, so `securitySchemes` gains `bearer`, and accepts it on all 59 operations. The API accepts it: measured on 2026-11-30 on the application listing and the limits, which answer 200 to the token and 401 without a credential.
+
+A token needs the runtime that understands it, and each package's peer range now starts there: `@bunny.net/api-client-effect-runtime` `^1.3.0`, `@bunny.net/api-client-effect-v4-runtime` `^1.3.0`, `@bunny.net/api-client-zod-runtime` `^1.2.0`.
+
 ## 1.5.202611260609
 
 Upstream release v1.12.2.2 (`info.version` 1.0.0, fetched 2026-11-26T06:09Z).

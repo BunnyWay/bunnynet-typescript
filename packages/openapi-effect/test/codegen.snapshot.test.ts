@@ -12,7 +12,7 @@ const snap = (file: string) =>
   fileURLToPath(new URL(`./__snapshots__/${file}`, import.meta.url));
 
 describe("codegen snapshots", () => {
-  for (const name of ["simple", "complex", "cyclic"]) {
+  for (const name of ["simple", "complex", "cyclic", "security"]) {
     it(`${name}: legacy makeClient mode`, async () => {
       const result = await generateFromOpenApi(fixturePath(name));
       await expect(result.schemas).toMatchFileSnapshot(

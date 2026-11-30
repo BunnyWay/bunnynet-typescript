@@ -35,7 +35,8 @@ import { BunnyCredentials } from "@bunny.net/api-client-effect-v4-runtime";
 const program = Effect.gen(function* () {
   const core = yield* BunnyCore;
   const zones = yield* core.pullZonePublicIndexAll({ query: { perPage: 10 } });
-  for (const zone of zones.value) {
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
+  for (const zone of list) {
     console.log(zone.Id, zone.Name);
   }
 });
@@ -48,6 +49,9 @@ const Live = BunnyCore.Default.pipe(
 await Effect.runPromise(program.pipe(Effect.provide(Live)));
 ```
 
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
+
 `BunnyCore.Default` talks to `https://api.bunny.net`;
 `BunnyCore.layer({ baseUrl })` targets another host. Every method returns
 `{ status, value }` typed by the documented success statuses. A documented error
@@ -55,6 +59,10 @@ status fails with `BunnyResponseError`, carrying the status and the decoded
 body, and anything else with another `BunnyClientError`. Transport failures come
 through as Effect's own `HttpClientError` from `effect/http`, so retries,
 timeouts and tracing are whatever your `HttpClient` layer does.
+
+The credential is the account API key or a JWT: provide
+`BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.fromEnv()` and the
+token is sent as `Authorization: <jwt>` instead of the key.
 
 Edge Scripting is not part of this API; it lives in
 `@bunny.net/api-client-effect-v4-compute`. The same API with Zod schemas instead

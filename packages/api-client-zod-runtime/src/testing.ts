@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
+  BunnyCredentialsError,
   BunnyRequestError,
   BunnyResponseError,
   BunnyUnexpectedStatusError,
@@ -230,6 +231,26 @@ export interface ClientContract<C> {
     readonly call: (client: C) => Promise<unknown>;
     readonly status: number;
   };
+  /**
+   * The same client built with a token instead of the API key. Name
+   * `accepted` when the spec declares a scheme a token fits, and `refused`
+   * when the client's options take a token and one of its operations does
+   * not: an omitted member is a case not run.
+   */
+  readonly token?: {
+    /** The generated `create<Name>` function, which must accept `bearerToken`. */
+    readonly create: (
+      options: Omit<ClientOptions, "accessKey"> & { bearerToken: string },
+    ) => C;
+    /** A call to an operation that accepts a token. */
+    readonly accepted?: (
+      client: C,
+    ) => Promise<{ readonly status: number; readonly value: unknown }>;
+    /** A call to an operation that accepts the API key only. */
+    readonly refused?: (
+      client: C,
+    ) => Promise<{ readonly status: number; readonly value: unknown }>;
+  };
 }
 
 export interface ContractCase {
@@ -238,6 +259,8 @@ export interface ContractCase {
 }
 
 const KEY = "contract-secret-key-9f1c";
+/** Short and not shaped like a JWT, so no scanner takes it for a real one. */
+const TOKEN = "contract-secret-token-4b7e";
 
 type Outcome<A = { status: number; value: unknown }> =
   | { readonly ok: true; readonly value: A }
@@ -265,10 +288,12 @@ const assertRedacted = (error: unknown): void => {
     (error as { message?: string })?.message ?? "",
     (error as { stack?: string })?.stack ?? "",
   ].join("\n");
-  assert.ok(
-    !rendered.includes(KEY),
-    "the credential leaked into an error's rendering",
-  );
+  for (const secret of [KEY, TOKEN]) {
+    assert.ok(
+      !rendered.includes(secret),
+      "the credential leaked into an error's rendering",
+    );
+  }
 };
 
 const assertFailed = <A>(outcome: Outcome<A>): unknown => {
@@ -321,26 +346,44 @@ export const clientContract = <C>(
     }
   };
 
-  const call = (t: TestTransport, options?: ClientOptions): Promise<Outcome> =>
+  type Options = Omit<ClientOptions, "accessKey">;
+
+  const call = (t: TestTransport, options?: Options): Promise<Outcome> =>
     callOf(op.call, t, options);
 
-  const callOf = async <A>(
-    operation: (client: C) => Promise<A>,
-    t: TestTransport,
-    options?: ClientOptions,
-  ): Promise<Outcome<A>> => {
+  /** Everything a client is built with but its credential. */
+  const optionsFor = (t: TestTransport, options?: Options): Options => ({
+    fetch: t.fetch,
     // The stub accepts any host, so it exercises the documented server itself.
-    const client = create({
-      accessKey: KEY,
-      fetch: t.fetch,
-      ...(t.baseUrl !== undefined && { baseUrl: t.baseUrl }),
-      ...options,
-    });
+    ...(t.baseUrl !== undefined && { baseUrl: t.baseUrl }),
+    ...options,
+  });
+
+  const attempt = async <A>(run: () => Promise<A>): Promise<Outcome<A>> => {
     try {
-      return { ok: true, value: await operation(client) };
+      return { ok: true, value: await run() };
     } catch (error) {
       return { ok: false, error };
     }
+  };
+
+  const callOf = <A>(
+    operation: (client: C) => Promise<A>,
+    t: TestTransport,
+    options?: Options,
+  ): Promise<Outcome<A>> => {
+    const client = create({ accessKey: KEY, ...optionsFor(t, options) });
+    return attempt(() => operation(client));
+  };
+
+  const token = contract.token;
+  const tokenCallOf = <A>(
+    createWithToken: NonNullable<typeof token>["create"],
+    operation: (client: C) => Promise<A>,
+    t: TestTransport,
+  ): Promise<Outcome<A>> => {
+    const client = createWithToken({ bearerToken: TOKEN, ...optionsFor(t) });
+    return attempt(() => operation(client));
   };
 
   const expectedUrl = (t: TestTransport): URL => {
@@ -383,6 +426,55 @@ export const clientContract = <C>(
           );
         }),
     },
+    // Only when the contract names them, as for `error` below.
+    ...(token?.accepted === undefined ? [] : [{
+      name: "token: sent in Authorization, no AccessKey",
+      run: () =>
+        withTransport(async (t) => {
+          await tokenCallOf(token.create, token.accepted!, t);
+          assert.equal(
+            t.requests.length,
+            1,
+            `expected one request, saw ${t.requests.length}`,
+          );
+          const req = t.requests[0]!;
+          assert.equal(
+            req.headers["authorization"],
+            TOKEN,
+            "authorization header must carry the token, bare",
+          );
+          assert.equal(
+            req.headers[authHeader],
+            undefined,
+            `no ${authHeader} header is sent for a token`,
+          );
+        }),
+    }]),
+    ...(token?.refused === undefined ? [] : [{
+      name: "token: refused before any request",
+      run: () =>
+        withTransport(async (t) => {
+          const err = assertFailed(
+            await tokenCallOf(token.create, token.refused!, t),
+          );
+          assert.ok(
+            err instanceof BunnyCredentialsError,
+            `expected BunnyCredentialsError, got ${String(err)}`,
+          );
+          assert.equal(err.reason, "kind", "reason");
+          assertSameJson(err.held, ["bearerToken"], "held");
+          assert.ok(
+            !err.accepted.includes("bearerToken"),
+            "the operation must not accept a token",
+          );
+          assert.equal(
+            t.requests.length,
+            0,
+            `expected no request, saw ${t.requests.length}`,
+          );
+          assertRedacted(err);
+        }),
+    }]),
     {
       name: "decodes a documented success body into { status, value }",
       run: () =>

@@ -25,21 +25,37 @@ takes a decision away from every consumer at once. The `makeClient` mode of
 packages do not use it.
 
 **The error channel is the contract.** `executeOperation` fails with exactly:
-`BunnyInputError` (nothing was sent), `BunnyResponseError<R>` (a documented
-error status, body decoded by that status's schema; for one declared without
-content, a body the schema rejects is dropped, not a `BunnyDecodeError`),
-`BunnyDecodeError` (a documented status whose body the schema rejects: the drift
-signal), `BunnyUnexpectedStatusError` (undocumented status, raw body), and
-Effect's own `HttpClientError` for transport: two classes (`RequestError`,
-`ResponseError`) on Effect 3, one class tagged `"HttpClientError"` with a
-`reason` on Effect 4, so the transport member is the one place the two Effect
-runtimes differ, by design, and a consumer re-targets `catchTag` when moving.
-All are `Data.TaggedError` and narrow with `Effect.catchTag`. Collapsing two of
-these (a decode failure reported as a response error, an undocumented 404
-reported as a documented one) sends a consumer to the wrong repair. The Zod
-runtime mirrors the taxonomy one to one plus `BunnyRequestError`; a change on
-one side without the other is a finding (see `release.md` for why they version
-apart).
+`BunnyInputError` (nothing was sent), `BunnyCredentialsError` (the operation
+does not accept the credential the client holds, and nothing was sent; an
+invalid input wins over it), `BunnyResponseError<R>` (a documented error status,
+body decoded by that status's schema; for one declared without content, a body
+the schema rejects is dropped, not a `BunnyDecodeError`), `BunnyDecodeError` (a
+documented status whose body the schema rejects: the drift signal),
+`BunnyUnexpectedStatusError` (undocumented status, raw body), and Effect's own
+`HttpClientError` for transport: two classes (`RequestError`, `ResponseError`)
+on Effect 3, one class tagged `"HttpClientError"` with a `reason` on Effect 4,
+so the transport member is the one place the two Effect runtimes differ, by
+design, and a consumer re-targets `catchTag` when moving. All are
+`Data.TaggedError` and narrow with `Effect.catchTag`. Collapsing two of these (a
+decode failure reported as a response error, an undocumented 404 reported as a
+documented one) sends a consumer to the wrong repair. The Zod runtime mirrors
+the taxonomy one to one plus `BunnyRequestError`; a change on one side without
+the other is a finding (see `release.md` for why they version apart).
+
+**The security selection is computed before `Effect.gen`.**
+`selectSecurity(op,
+ctx.credentials)` is a pure function called at the top of
+`executeOperation`, outside the generator, in both runtimes. Its result is then
+in scope for the generator, where a refusal is yielded as the error instance
+right after the input is encoded (a typed `Fail` inside the `bunny.<op>` span),
+and for the `.pipe` outside it, where `redactHttpClientError` takes the selected
+scheme, as the send wrapper does inside (`sendWithCredentialRedacted` on Effect
+3, `withCredentialRedacted` on Effect 4). `selectSecurity` returns the error
+rather than an `Either`, which would not be yieldable on Effect 4. Moving the
+selection into the generator leaves the redaction outside it reading
+`op.security`, which may not be the scheme the secret went out under; moving the
+refusal into `buildRequest`, which throws, turns it into a defect. Either is a
+finding.
 
 **`Layer.provide` composes, `Effect.provide` chains do not.** The
 language-service diagnostic `multipleEffectProvide` flags
@@ -58,11 +74,17 @@ const Live = Layer.mergeAll(BunnyCore.Default, BunnyCompute.Default).pipe(
 `Layer.provide` sequences right to left; check every ordering comment against
 that.
 
-**The credential is `Redacted` end to end.** `BunnyCredentials.layer` wraps a
-raw string immediately; `fromEnv` uses `Config.redacted` (`Config.Redacted` on
-Effect 4). The value is revealed at one line in each runtime's
-`src/operation.ts`, when the auth header is set. A second `Redacted.value` call,
-or an `accessKey` typed `string` anywhere on the Effect side, is a finding for
+**The credential is `Redacted` end to end.** `BunnyCredentials.layer` (the API
+key) and `BunnyCredentials.bearer` (a JWT) wrap a raw string immediately;
+`fromEnv` reads the key with `Config.redacted` (`Config.Redacted` on Effect 4),
+and no variable is read for a token. `BunnyCredentialsShape` is a union,
+`{ accessKey } | { bearerToken }`, so a service holds one credential; the
+service is shared by every client and cannot be narrowed per surface, so a
+credential an operation does not accept compiles and fails on call, as a JWT
+provided to `BunnyStorage` does: Edge Storage takes its zone password only. The
+value is revealed at one line in each runtime's `src/operation.ts`, when the
+auth header is set. A second `Redacted.value` call, or an `accessKey` or
+`bearerToken` typed `string` anywhere on the Effect side, is a finding for
 `security.md` as much as for you.
 
 **Every operation runs in a span** named `bunny.<operationId>`. A change to the

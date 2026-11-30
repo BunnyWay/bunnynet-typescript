@@ -1,6 +1,85 @@
 {
-  "$comment": "Upstream defect: GET /billing/payment-request-invoice/{id}/pdf documents a 404 only, so the PDF the endpoint actually returns had no success response (a 2xx would fail as an unexpected status). Declares the 200 as the PDF's bytes. Second upstream defect: ExecutionPhase is declared as 0, 1 or 2, but live pull zones carry EdgeScriptExecutionPhase 3 (reported from production 2026-11-23), and the strict enum then rejected the whole pull zone. Adds 3 to the enum as BeforeCache, the name its maintainer gave it. Delete each part when the spec fixes it.",
+  "$comment": "Upstream defect: GET /billing/payment-request-invoice/{id}/pdf documents a 404 only, so the PDF the endpoint actually returns had no success response (a 2xx would fail as an unexpected status). Declares the 200 as the PDF's bytes. Second upstream defect: ExecutionPhase is declared as 0, 1 or 2, but live pull zones carry EdgeScriptExecutionPhase 3 (reported from production 2026-11-23), and the strict enum then rejected the whole pull zone. Adds 3 to the enum as BeforeCache, the name its maintainer gave it. Delete each part when the spec fixes it. Third part, decided by the maintainer on 2026-11-30: the API accepts a JWT wherever it accepts the key (measured that day with a token on the live API by scripts/live-auth.ts, on GET /pullzone, /dnszone and /storagezone among the operations patched here: 200 with the token bare in Authorization, 401 without a credential), while the spec's root security, which every operation without a requirement of its own inherits, names the key alone. The root requirement here adds the bearer alternative, which the operations that state their own requirement already declare. A merge patch replaces an array whole, so this root requirement is pinned in scripts/spec-patches.test.ts against the upstream one. Delete it when the spec declares the alternative itself. Fourth part, three listings whose reply has two shapes: GET /pullzone, /storagezone and /videolibrary answer a plain array when page is unset or 0 and a page object (Items, CurrentPage, TotalItems, HasMoreItems) when it is above 0 (measured on the live API on 2026-11-30; the spec says so in words, in the 200 description of all three and in the page parameter of the first two), while each schema declares one of the two, so the clients failed to decode the other. Each 200 here is a oneOf of both, with a page schema added for pull zones and storage zones, copied from the spec's own PaginationListModelOfDnsZoneModel. Items is required on the three page schemas, where upstream's require nothing: every page reply measured carried it, and without it any object would decode as an empty page and a caller could not tell the two shapes apart. The nulls delete what each replaced schema held, since a merge patch merges objects. Delete this part when the spec declares both shapes (the pin in scripts/spec-patches.test.ts stops that sync before it opens a pull request); the sync run again without this part, which compares the unpatched documents, will report composition-changed and a breaking minor for generated code that does not move: say so in the pull request it opens.",
+  "security": [{ "AccessKey": [] }, { "bearer": [] }],
   "paths": {
+    "/pullzone": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": null,
+                  "items": null,
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/PullZoneModel" }
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationListModelOfPullZoneModel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/storagezone": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": null,
+                  "items": null,
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorageZoneModel"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationListModelOfStorageZoneModel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/videolibrary": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": null,
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/VideoLibraryModel"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationListModelOfVideoLibraryModel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/billing/payment-request-invoice/{id}/pdf": {
       "get": {
         "responses": {
@@ -18,6 +97,37 @@
   },
   "components": {
     "schemas": {
+      "PaginationListModelOfPullZoneModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["Items"],
+        "properties": {
+          "CurrentPage": { "type": "integer", "format": "int32" },
+          "HasMoreItems": { "type": "boolean" },
+          "Items": {
+            "type": "array",
+            "nullable": true,
+            "items": { "$ref": "#/components/schemas/PullZoneModel" }
+          },
+          "TotalItems": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PaginationListModelOfStorageZoneModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["Items"],
+        "properties": {
+          "CurrentPage": { "type": "integer", "format": "int32" },
+          "HasMoreItems": { "type": "boolean" },
+          "Items": {
+            "type": "array",
+            "nullable": true,
+            "items": { "$ref": "#/components/schemas/StorageZoneModel" }
+          },
+          "TotalItems": { "type": "integer", "format": "int32" }
+        }
+      },
+      "PaginationListModelOfVideoLibraryModel": { "required": ["Items"] },
       "ExecutionPhase": {
         "description": "0 = Cache\n1 = Load Balancer\n2 = Pre-Cache\n3 = Before Cache",
         "x-enumNames": ["Cache", "LoadBalancer", "PreCache", "BeforeCache"],

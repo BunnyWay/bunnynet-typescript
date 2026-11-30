@@ -12,7 +12,6 @@ import {
   type OpenApiSchema,
   type OpenApiSpec,
   partitionResponses,
-  resolveSecuritySchemeName,
   type ResponseKind,
   responseMapKey,
   ZONELESS_DATE_TIME,
@@ -1717,7 +1716,12 @@ ${mapEntries(errorSchemaNames)}
 
     const descriptorName = `${opName}Operation`;
     if (service) {
-      const securityName = resolveSecuritySchemeName(spec, operation);
+      // `security` is the first alternative, which is all a runtime older
+      // than `securityAlternatives` reads; the full list goes beside it, on
+      // one line, only when there is more than one.
+      const securityRefs = operation.securityNames.map((name) =>
+        `securitySchemes[${JSON.stringify(name)}]`
+      );
       const descriptorFields = [
         `name: ${JSON.stringify(opName)}`,
         `method: ${JSON.stringify(operation.method.toUpperCase())}`,
@@ -1725,8 +1729,9 @@ ${mapEntries(errorSchemaNames)}
         ...(operation.baseUrl
           ? [`baseUrl: ${JSON.stringify(operation.baseUrl)}`]
           : []),
-        ...(securityName
-          ? [`security: securitySchemes[${JSON.stringify(securityName)}]`]
+        ...securityRefs.slice(0, 1).map((ref) => `security: ${ref}`),
+        ...(securityRefs.length > 1
+          ? [`securityAlternatives: [${securityRefs.join(", ")}]`]
           : []),
         ...(hasInput ? [`input: ${inputSchemaName}`] : []),
         ...(bodySchema

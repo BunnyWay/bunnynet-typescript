@@ -908,133 +908,6 @@ export const PaginationListModelOfDnsZoneModel = Schema.Struct({
 
 export type PaginationListModelOfDnsZoneModel = typeof PaginationListModelOfDnsZoneModel.Type;
 
-export const PullZoneType = Schema.Literal(0, 1);
-
-export type PullZoneType = typeof PullZoneType.Type;
-
-export const VideoGeoBlocking = Schema.Struct({
-    Enabled: Schema.optional(Schema.Boolean),
-    AllowedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    BlockedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
-  });
-
-export type VideoGeoBlocking = typeof VideoGeoBlocking.Type;
-
-export const VideoLibraryModel = Schema.Struct({
-    Id: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Name: Schema.optional(Schema.NullOr(Schema.String)),
-    VideoCount: Schema.optional(Schema.Number.pipe(Schema.int())),
-    LiveStreamCount: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    TotalCount: Schema.optional(Schema.Number.pipe(Schema.int())),
-    TrafficUsage: Schema.optional(Schema.Number.pipe(Schema.int())),
-    StorageUsage: Schema.optional(Schema.Number.pipe(Schema.int())),
-    DateCreated: Schema.optional(DateTimeZ),
-    DateModified: Schema.optional(DateTimeZ),
-    ReplicationRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    ApiKey: Schema.optional(Schema.NullOr(Schema.String)),
-    ReadOnlyApiKey: Schema.optional(Schema.NullOr(Schema.String)),
-    HasWatermark: Schema.optional(Schema.Boolean),
-    WatermarkPositionLeft: Schema.optional(Schema.Number.pipe(Schema.int())),
-    WatermarkPositionTop: Schema.optional(Schema.Number.pipe(Schema.int())),
-    WatermarkWidth: Schema.optional(Schema.Number.pipe(Schema.int())),
-    PullZoneId: Schema.optional(Schema.Number.pipe(Schema.int())),
-    StorageZoneId: Schema.optional(Schema.Number.pipe(Schema.int())),
-    WatermarkHeight: Schema.optional(Schema.Number.pipe(Schema.int())),
-    EnabledResolutions: Schema.optional(Schema.NullOr(Schema.String)),
-    ViAiPublisherId: Schema.optional(Schema.NullOr(Schema.String)),
-    VastTagUrl: Schema.optional(Schema.NullOr(Schema.String)),
-    WebhookUrl: Schema.optional(Schema.NullOr(Schema.String)),
-    CaptionsFontSize: Schema.optional(Schema.Number.pipe(Schema.int())),
-    CaptionsFontColor: Schema.optional(Schema.NullOr(Schema.String)),
-    CaptionsBackground: Schema.optional(Schema.NullOr(Schema.String)),
-    UILanguage: Schema.optional(Schema.NullOr(Schema.String)),
-    AllowEarlyPlay: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    PlayerTokenAuthenticationEnabled: Schema.optional(Schema.Boolean),
-    AllowedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    BlockedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    BlockNoneReferrer: Schema.optional(Schema.Boolean),
-    EnableMP4Fallback: Schema.optional(Schema.Boolean),
-    KeepOriginalFiles: Schema.optional(Schema.Boolean),
-    AllowDirectPlay: Schema.optional(Schema.Boolean),
-    EnableDRM: Schema.optional(Schema.Boolean),
-    DrmVersion: Schema.optional(Schema.Union(DrmVersion)),
-    AppleFairPlayDrm: Schema.optional(Schema.NullOr(Schema.Union(AppleFairPlayDrm))),
-    GoogleWidevineDrm: Schema.optional(Schema.NullOr(Schema.Union(GoogleWidevineDrm))),
-    Bitrate240p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Bitrate360p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Bitrate480p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Bitrate720p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Bitrate1080p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Bitrate1440p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Bitrate2160p: Schema.optional(Schema.Number.pipe(Schema.int())),
-    ApiAccessKey: Schema.optional(Schema.NullOr(Schema.String)),
-    ShowHeatmap: Schema.optional(Schema.Boolean),
-    EnableContentTagging: Schema.optional(Schema.Boolean),
-    PullZoneType: Schema.optional(Schema.Union(PullZoneType)),
-    CustomHTML: Schema.optional(Schema.NullOr(Schema.String)),
-    Controls: Schema.optional(Schema.NullOr(Schema.String)),
-    PlaybackSpeeds: Schema.optional(Schema.NullOr(Schema.String)),
-    PlayerKeyColor: Schema.optional(Schema.NullOr(Schema.String)),
-    FontFamily: Schema.optional(Schema.NullOr(Schema.String)),
-    WatermarkVersion: Schema.optional(Schema.Number.pipe(Schema.int())),
-    EnableTranscribing: Schema.optional(Schema.Boolean),
-    EnableTranscribingTitleGeneration: Schema.optional(Schema.Boolean),
-    EnableTranscribingDescriptionGeneration: Schema.optional(Schema.Boolean),
-    EnableTranscribingChaptersGeneration: Schema.optional(Schema.Boolean),
-    EnableTranscribingMomentsGeneration: Schema.optional(Schema.Boolean),
-    TranscribingCaptionLanguages: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    EnableCaptionsInPlaylist: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    RememberPlayerPosition: Schema.optional(Schema.Boolean),
-    EnableMultiAudioTrackSupport: Schema.optional(Schema.Boolean),
-    UseSeparateAudioStream: Schema.optional(Schema.Boolean),
-    JitEncodingEnabled: Schema.optional(Schema.Boolean),
-    EncodingTier: Schema.optional(Schema.Union(EncodingTier)),
-    OutputCodecs: Schema.optional(Schema.NullOr(Schema.String)),
-    DrmBasePriceOverride: Schema.optional(Schema.NullOr(Schema.Number)),
-    DrmCostPerLicenseOverride: Schema.optional(Schema.NullOr(Schema.Number)),
-    TranscribingPriceOverride: Schema.optional(Schema.NullOr(Schema.Number)),
-    PremiumEncodingPriceOverride: Schema.optional(Schema.NullOr(Schema.Number)),
-    MonthlyChargesTranscribing: Schema.optional(Schema.Number),
-    MonthlyChargesPremiumEncoding: Schema.optional(Schema.Number),
-    MonthlyChargesEnterpriseDrm: Schema.optional(Schema.Number),
-    FeatureFlags: Schema.optional(Schema.NullOr(Schema.String)),
-    PlayerVersion: Schema.optional(Schema.Number.pipe(Schema.int())),
-    RemoveMetadataFromFallbackVideos: Schema.optional(Schema.Boolean),
-    ScaleVideoUsingBothDimensions: Schema.optional(Schema.Boolean),
-    ExposeOriginals: Schema.optional(Schema.Boolean),
-    ExposeVideoMetadata: Schema.optional(Schema.Boolean),
-    EnableCompactControls: Schema.optional(Schema.Boolean),
-    GeoBlocking: Schema.optional(Schema.NullOr(Schema.Union(VideoGeoBlocking)))
-  });
-
-export type VideoLibraryModel = typeof VideoLibraryModel.Type;
-
-export const PaginationListModelOfVideoLibraryModel = Schema.Struct({
-    Items: Schema.optional(Schema.NullOr(Schema.Array(VideoLibraryModel))),
-    CurrentPage: Schema.optional(Schema.Number.pipe(Schema.int())),
-    TotalItems: Schema.optional(Schema.Number.pipe(Schema.int())),
-    HasMoreItems: Schema.optional(Schema.Boolean)
-  });
-
-export type PaginationListModelOfVideoLibraryModel = typeof PaginationListModelOfVideoLibraryModel.Type;
-
-export const PaymentRequestModel = Schema.Struct({
-    Id: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Amount: Schema.optional(Schema.Number),
-    DateGenerated: Schema.optional(DateTimeZ),
-    DateDue: Schema.optional(DateTimeZ),
-    Description: Schema.optional(Schema.NullOr(Schema.String)),
-    Paid: Schema.optional(Schema.Boolean),
-    DatePaid: Schema.optional(Schema.NullOr(DateTimeZ)),
-    BillingInvoiceId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    BillingInvoiceDownloadLink: Schema.optional(Schema.NullOr(Schema.String)),
-    BankTransferReference: Schema.optional(Schema.NullOr(Schema.String)),
-    TaxRate: Schema.optional(Schema.Number),
-    TaxedAmount: Schema.optional(Schema.Number)
-  });
-
-export type PaymentRequestModel = typeof PaymentRequestModel.Type;
-
 export const PermaCacheType = Schema.Literal(0, 1);
 
 export type PermaCacheType = typeof PermaCacheType.Type;
@@ -1042,36 +915,6 @@ export type PermaCacheType = typeof PermaCacheType.Type;
 export const PreloadingScreenTheme = Schema.Literal(0, 1);
 
 export type PreloadingScreenTheme = typeof PreloadingScreenTheme.Type;
-
-export const PriceEstimationBreakdownLine = Schema.Struct({
-    Description: Schema.optional(Schema.NullOr(Schema.String)),
-    Units: Schema.optional(Schema.Number.pipe(Schema.int())),
-    PricePerUnit: Schema.optional(Schema.Number),
-    Cost: Schema.optional(Schema.Number)
-  });
-
-export type PriceEstimationBreakdownLine = typeof PriceEstimationBreakdownLine.Type;
-
-export const PriceEstimationModel = Schema.Struct({
-    PricingType: Schema.optional(Schema.Union(AppliedPricingType)),
-    PricePerUnit: Schema.optional(Schema.Number),
-    UnitDescription: Schema.optional(Schema.NullOr(Schema.String)),
-    EstimatedCost: Schema.optional(Schema.NullOr(Schema.Number)),
-    Breakdown: Schema.optional(Schema.NullOr(Schema.Array(PriceEstimationBreakdownLine)))
-  });
-
-export type PriceEstimationModel = typeof PriceEstimationModel.Type;
-
-export const PricingEstimationSource = Schema.Literal(1101, 1102, 1103, 1104, 1105, 1106, 1201, 1202, 1203, 1204, 1205, 1206, 1301, 1302, 1303, 1304, 1305, 1306, 1401, 1402, 1403, 1404, 1405, 1406, 1501, 1502, 1503, 1504, 1505, 1506, 1511, 1512, 1513, 1514, 1515, 1516, 1630, 1701, 1702, 1703, 1704, 1705, 1706, 1711, 1712, 1713, 1714, 1715, 1716, 1801, 1802, 1803, 1804, 1805, 1806, 1811, 1812, 1813, 1814, 1815, 1816, 2100, 2200, 2300, 2400, 4100, 4200, 4300, 4400, 4501, 4502, 4503, 5200, 5300);
-
-export type PricingEstimationSource = typeof PricingEstimationSource.Type;
-
-export const PrivateKeyUpdateModel = Schema.Struct({
-    Hostname: Schema.String,
-    KeyType: Schema.Union(PrivateKeyType)
-  });
-
-export type PrivateKeyUpdateModel = typeof PrivateKeyUpdateModel.Type;
 
 export const PullZoneLogFormat = Schema.Literal(0, 1);
 
@@ -1081,16 +924,13 @@ export const PullZoneLogForwarderProtocolType = Schema.Literal(0, 1, 2, 3);
 
 export type PullZoneLogForwarderProtocolType = typeof PullZoneLogForwarderProtocolType.Type;
 
-export const PullZoneOptimizerClassModel = Schema.Struct({
-    Name: Schema.optional(Schema.NullOr(Schema.String)),
-    Properties: Schema.optional(Schema.NullOr(Schema.Record({ key: Schema.String, value: Schema.String })))
-  });
-
-export type PullZoneOptimizerClassModel = typeof PullZoneOptimizerClassModel.Type;
-
 export const PullZoneOriginType = Schema.Literal(0, 1, 2, 3, 4, 5, 6);
 
 export type PullZoneOriginType = typeof PullZoneOriginType.Type;
+
+export const PullZoneType = Schema.Literal(0, 1);
+
+export type PullZoneType = typeof PullZoneType.Type;
 
 export const ShieldDDosProtectionType = Schema.Literal(0, 1, 2);
 
@@ -1103,168 +943,6 @@ export type StickySessionType = typeof StickySessionType.Type;
 export const TlsSecurityLevelType = Schema.Literal(0, 1, 2);
 
 export type TlsSecurityLevelType = typeof TlsSecurityLevelType.Type;
-
-export const PullZoneAddModel = Schema.Struct({
-    OriginUrl: Schema.optional(Schema.NullOr(Schema.String)),
-    AllowedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    BlockedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    BlockNoneReferrer: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    BlockedIps: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    EnableGeoZoneUS: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableGeoZoneEU: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableGeoZoneASIA: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableGeoZoneSA: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableGeoZoneAF: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    IpFamilyPolicy: Schema.optional(Schema.NullOr(Schema.Union(IpFamilyPolicy))),
-    BlockRootPathAccess: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    BlockPostRequests: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableQueryStringOrdering: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableWebpVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableAvifVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableMobileVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableCountryCodeVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableCountryStateCodeVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableHostnameVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableCacheSlice: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    ZoneSecurityEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    ZoneSecurityIncludeHashRemoteIP: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    IgnoreQueryStrings: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    MonthlyBandwidthLimit: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    AccessControlOriginHeaderExtensions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    EnableAccessControlOriginHeader: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    DisableCookies: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    BudgetRedirectedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    BlockedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    CacheControlMaxAgeOverride: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    CacheControlPublicMaxAgeOverride: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    CacheControlBrowserMaxAgeOverride: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    AddHostHeader: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    AddCanonicalHeader: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableLogging: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    LoggingIPAnonymizationEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    PermaCacheStorageZoneId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    PermaCacheType: Schema.optional(Schema.NullOr(Schema.Union(PermaCacheType))),
-    AWSSigningEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    AWSSigningKey: Schema.optional(Schema.NullOr(Schema.String)),
-    AWSSigningRegionName: Schema.optional(Schema.NullOr(Schema.String)),
-    AWSSigningSecret: Schema.optional(Schema.NullOr(Schema.String)),
-    EnableOriginShield: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginShieldZoneCode: Schema.optional(Schema.NullOr(Schema.String)),
-    EnableTLS1: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableTLS1_1: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    TlsSecurityLevel: Schema.optional(Schema.NullOr(Schema.Union(TlsSecurityLevelType))),
-    CacheErrorResponses: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    VerifyOriginSSL: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    LogForwardingEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    LogForwardingHostname: Schema.optional(Schema.NullOr(Schema.String)),
-    LogForwardingPort: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    LogForwardingToken: Schema.optional(Schema.NullOr(Schema.String)),
-    LogForwardingProtocol: Schema.optional(Schema.NullOr(Schema.Union(PullZoneLogForwarderProtocolType))),
-    LoggingSaveToStorage: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    LoggingStorageZoneId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    FollowRedirects: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    ConnectionLimitPerIPCount: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    RequestLimit: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    LimitRateAfter: Schema.optional(Schema.NullOr(Schema.Number)),
-    LimitRatePerSecond: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    BurstSize: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    ErrorPageEnableCustomCode: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    ErrorPageCustomCode: Schema.optional(Schema.NullOr(Schema.String)),
-    ErrorPageEnableStatuspageWidget: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    ErrorPageStatuspageCode: Schema.optional(Schema.NullOr(Schema.String)),
-    ErrorPageWhitelabel: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerTunnelEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerTunnelActiveProbingEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerDesktopMaxWidth: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OptimizerMobileMaxWidth: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OptimizerImageQuality: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OptimizerMobileImageQuality: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OptimizerEnableWebP: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerPrerenderHtml: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerHtmlToMarkdown: Schema.optional(Schema.NullOr(Schema.Union(OptimizerHtmlToMarkdownType))),
-    OptimizerLlmsTxt: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerEnableManipulationEngine: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerMinifyCSS: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerMinifyJavaScript: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerWatermarkEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerWatermarkUrl: Schema.optional(Schema.NullOr(Schema.String)),
-    OptimizerWatermarkPosition: Schema.optional(Schema.NullOr(Schema.Union(OptimizerWatermarkPosition))),
-    OptimizerWatermarkOffset: Schema.optional(Schema.NullOr(Schema.Number)),
-    OptimizerWatermarkMinImageSize: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OptimizerAutomaticOptimizationEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerClasses: Schema.optional(Schema.NullOr(Schema.Array(PullZoneOptimizerClassModel))),
-    OptimizerForceClasses: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerStaticHtmlEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OptimizerStaticHtmlWordPressPath: Schema.optional(Schema.NullOr(Schema.String)),
-    OptimizerStaticHtmlWordPressBypassCookie: Schema.optional(Schema.NullOr(Schema.String)),
-    Type: Schema.optional(Schema.NullOr(Schema.Union(PullZoneType))),
-    OriginRetries: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OriginConnectTimeout: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OriginResponseTimeout: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    UseStaleWhileUpdating: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    UseStaleWhileOffline: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginRetry5XXResponses: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginRetryConnectionTimeout: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginRetryResponseTimeout: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginRetryDelay: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    DnsOriginPort: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    DnsOriginScheme: Schema.optional(Schema.NullOr(Schema.String)),
-    QueryStringVaryParameters: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    OriginShieldEnableConcurrencyLimit: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginShieldMaxConcurrentRequests: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    EnableCookieVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    CookieVaryParameters: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    EnableSafeHop: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginShieldQueueMaxWaitTime: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    OriginShieldMaxQueuedRequests: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    UseBackgroundUpdate: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableAutoSSL: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    LogAnonymizationType: Schema.optional(Schema.NullOr(Schema.Union(LogAnonymizationType))),
-    StorageZoneId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    EdgeScriptId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    MiddlewareScriptId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    EdgeScriptExecutionPhase: Schema.optional(Schema.NullOr(Schema.Union(ExecutionPhase))),
-    OriginType: Schema.optional(Schema.NullOr(Schema.Union(PullZoneOriginType))),
-    MagicContainersAppId: Schema.optional(Schema.NullOr(Schema.String)),
-    MagicContainersEndpointId: Schema.optional(Schema.NullOr(Schema.String)),
-    LogFormat: Schema.optional(Schema.NullOr(Schema.Union(PullZoneLogFormat))),
-    LogForwardingFormat: Schema.optional(Schema.NullOr(Schema.Union(PullZoneLogFormat))),
-    ShieldDDosProtectionType: Schema.optional(Schema.NullOr(Schema.Union(ShieldDDosProtectionType))),
-    ShieldDDosProtectionEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    OriginHostHeader: Schema.optional(Schema.NullOr(Schema.String)),
-    EnableSmartCache: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableRequestCoalescing: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    RequestCoalescingTimeout: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    DisableLetsEncrypt: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableBunnyImageAi: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    BunnyAiImageBlueprints: Schema.optional(Schema.NullOr(Schema.Array(BunnyAiImageBlueprintModel))),
-    PreloadingScreenEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    PreloadingScreenCode: Schema.optional(Schema.NullOr(Schema.String)),
-    PreloadingScreenLogoUrl: Schema.optional(Schema.NullOr(Schema.String)),
-    PreloadingScreenShowOnFirstVisit: Schema.optional(Schema.Boolean),
-    PreloadingScreenTheme: Schema.optional(Schema.NullOr(Schema.Union(PreloadingScreenTheme))),
-    PreloadingScreenCodeEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    PreloadingScreenDelay: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    RoutingFilters: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    StickySessionType: Schema.optional(Schema.NullOr(Schema.Union(StickySessionType))),
-    StickySessionCookieName: Schema.optional(Schema.NullOr(Schema.String)),
-    StickySessionClientHeaders: Schema.optional(Schema.NullOr(Schema.String)),
-    OptimizerEnableUpscaling: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    EnableWebSockets: Schema.optional(Schema.NullOr(Schema.Boolean)),
-    MaxWebSocketConnections: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    CacheKeyHeaders: Schema.optional(Schema.NullOr(Schema.String)),
-    LoadBalancerId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
-    Name: Schema.String
-  });
-
-export type PullZoneAddModel = typeof PullZoneAddModel.Type;
-
-export const PullZoneCountModel = Schema.Struct({
-    Count: Schema.optional(Schema.Number.pipe(Schema.int()))
-  });
-
-export type PullZoneCountModel = typeof PullZoneCountModel.Type;
 
 export const PullZoneModel = Schema.Struct({
     Id: Schema.optional(Schema.Number.pipe(Schema.int())),
@@ -1441,6 +1119,380 @@ export const PullZoneModel = Schema.Struct({
   });
 
 export type PullZoneModel = typeof PullZoneModel.Type;
+
+export const PaginationListModelOfPullZoneModel = Schema.Struct({
+    CurrentPage: Schema.optional(Schema.Number.pipe(Schema.int())),
+    HasMoreItems: Schema.optional(Schema.Boolean),
+    Items: Schema.NullOr(Schema.Array(PullZoneModel)),
+    TotalItems: Schema.optional(Schema.Number.pipe(Schema.int()))
+  });
+
+export type PaginationListModelOfPullZoneModel = typeof PaginationListModelOfPullZoneModel.Type;
+
+export const StorageZoneS3Type = Schema.Literal(0, 1);
+
+export type StorageZoneS3Type = typeof StorageZoneS3Type.Type;
+
+export const StorageZoneTier = Schema.Literal(0, 1);
+
+export type StorageZoneTier = typeof StorageZoneTier.Type;
+
+export const StorageZoneModel = Schema.Struct({
+    Id: Schema.optional(Schema.Number.pipe(Schema.int())),
+    UserId: Schema.optional(Schema.NullOr(Schema.String)),
+    Name: Schema.optional(Schema.NullOr(Schema.String)),
+    Password: Schema.optional(Schema.NullOr(Schema.String)),
+    DateModified: Schema.optional(DateTimeZ),
+    Deleted: Schema.optional(Schema.Boolean),
+    StorageUsed: Schema.optional(Schema.Number.pipe(Schema.int())),
+    FilesStored: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Region: Schema.optional(Schema.NullOr(Schema.String)),
+    ReplicationRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    PullZones: Schema.optional(Schema.NullOr(Schema.Array(PullZoneModel))),
+    ReadOnlyPassword: Schema.optional(Schema.NullOr(Schema.String)),
+    Rewrite404To200: Schema.optional(Schema.Boolean),
+    Custom404FilePath: Schema.optional(Schema.NullOr(Schema.String)),
+    StorageHostname: Schema.optional(Schema.NullOr(Schema.String)),
+    S3Hostname: Schema.optional(Schema.NullOr(Schema.String)),
+    ZoneTier: Schema.optional(Schema.Union(StorageZoneTier)),
+    ReplicationChangeInProgress: Schema.optional(Schema.Boolean),
+    PriceOverride: Schema.optional(Schema.Number),
+    Discount: Schema.optional(Schema.Number.pipe(Schema.int())),
+    StorageZoneType: Schema.optional(Schema.Union(StorageZoneS3Type))
+  });
+
+export type StorageZoneModel = typeof StorageZoneModel.Type;
+
+export const PaginationListModelOfStorageZoneModel = Schema.Struct({
+    CurrentPage: Schema.optional(Schema.Number.pipe(Schema.int())),
+    HasMoreItems: Schema.optional(Schema.Boolean),
+    Items: Schema.NullOr(Schema.Array(StorageZoneModel)),
+    TotalItems: Schema.optional(Schema.Number.pipe(Schema.int()))
+  });
+
+export type PaginationListModelOfStorageZoneModel = typeof PaginationListModelOfStorageZoneModel.Type;
+
+export const VideoGeoBlocking = Schema.Struct({
+    Enabled: Schema.optional(Schema.Boolean),
+    AllowedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    BlockedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
+  });
+
+export type VideoGeoBlocking = typeof VideoGeoBlocking.Type;
+
+export const VideoLibraryModel = Schema.Struct({
+    Id: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Name: Schema.optional(Schema.NullOr(Schema.String)),
+    VideoCount: Schema.optional(Schema.Number.pipe(Schema.int())),
+    LiveStreamCount: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    TotalCount: Schema.optional(Schema.Number.pipe(Schema.int())),
+    TrafficUsage: Schema.optional(Schema.Number.pipe(Schema.int())),
+    StorageUsage: Schema.optional(Schema.Number.pipe(Schema.int())),
+    DateCreated: Schema.optional(DateTimeZ),
+    DateModified: Schema.optional(DateTimeZ),
+    ReplicationRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    ApiKey: Schema.optional(Schema.NullOr(Schema.String)),
+    ReadOnlyApiKey: Schema.optional(Schema.NullOr(Schema.String)),
+    HasWatermark: Schema.optional(Schema.Boolean),
+    WatermarkPositionLeft: Schema.optional(Schema.Number.pipe(Schema.int())),
+    WatermarkPositionTop: Schema.optional(Schema.Number.pipe(Schema.int())),
+    WatermarkWidth: Schema.optional(Schema.Number.pipe(Schema.int())),
+    PullZoneId: Schema.optional(Schema.Number.pipe(Schema.int())),
+    StorageZoneId: Schema.optional(Schema.Number.pipe(Schema.int())),
+    WatermarkHeight: Schema.optional(Schema.Number.pipe(Schema.int())),
+    EnabledResolutions: Schema.optional(Schema.NullOr(Schema.String)),
+    ViAiPublisherId: Schema.optional(Schema.NullOr(Schema.String)),
+    VastTagUrl: Schema.optional(Schema.NullOr(Schema.String)),
+    WebhookUrl: Schema.optional(Schema.NullOr(Schema.String)),
+    CaptionsFontSize: Schema.optional(Schema.Number.pipe(Schema.int())),
+    CaptionsFontColor: Schema.optional(Schema.NullOr(Schema.String)),
+    CaptionsBackground: Schema.optional(Schema.NullOr(Schema.String)),
+    UILanguage: Schema.optional(Schema.NullOr(Schema.String)),
+    AllowEarlyPlay: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    PlayerTokenAuthenticationEnabled: Schema.optional(Schema.Boolean),
+    AllowedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    BlockedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    BlockNoneReferrer: Schema.optional(Schema.Boolean),
+    EnableMP4Fallback: Schema.optional(Schema.Boolean),
+    KeepOriginalFiles: Schema.optional(Schema.Boolean),
+    AllowDirectPlay: Schema.optional(Schema.Boolean),
+    EnableDRM: Schema.optional(Schema.Boolean),
+    DrmVersion: Schema.optional(Schema.Union(DrmVersion)),
+    AppleFairPlayDrm: Schema.optional(Schema.NullOr(Schema.Union(AppleFairPlayDrm))),
+    GoogleWidevineDrm: Schema.optional(Schema.NullOr(Schema.Union(GoogleWidevineDrm))),
+    Bitrate240p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Bitrate360p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Bitrate480p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Bitrate720p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Bitrate1080p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Bitrate1440p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Bitrate2160p: Schema.optional(Schema.Number.pipe(Schema.int())),
+    ApiAccessKey: Schema.optional(Schema.NullOr(Schema.String)),
+    ShowHeatmap: Schema.optional(Schema.Boolean),
+    EnableContentTagging: Schema.optional(Schema.Boolean),
+    PullZoneType: Schema.optional(Schema.Union(PullZoneType)),
+    CustomHTML: Schema.optional(Schema.NullOr(Schema.String)),
+    Controls: Schema.optional(Schema.NullOr(Schema.String)),
+    PlaybackSpeeds: Schema.optional(Schema.NullOr(Schema.String)),
+    PlayerKeyColor: Schema.optional(Schema.NullOr(Schema.String)),
+    FontFamily: Schema.optional(Schema.NullOr(Schema.String)),
+    WatermarkVersion: Schema.optional(Schema.Number.pipe(Schema.int())),
+    EnableTranscribing: Schema.optional(Schema.Boolean),
+    EnableTranscribingTitleGeneration: Schema.optional(Schema.Boolean),
+    EnableTranscribingDescriptionGeneration: Schema.optional(Schema.Boolean),
+    EnableTranscribingChaptersGeneration: Schema.optional(Schema.Boolean),
+    EnableTranscribingMomentsGeneration: Schema.optional(Schema.Boolean),
+    TranscribingCaptionLanguages: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    EnableCaptionsInPlaylist: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    RememberPlayerPosition: Schema.optional(Schema.Boolean),
+    EnableMultiAudioTrackSupport: Schema.optional(Schema.Boolean),
+    UseSeparateAudioStream: Schema.optional(Schema.Boolean),
+    JitEncodingEnabled: Schema.optional(Schema.Boolean),
+    EncodingTier: Schema.optional(Schema.Union(EncodingTier)),
+    OutputCodecs: Schema.optional(Schema.NullOr(Schema.String)),
+    DrmBasePriceOverride: Schema.optional(Schema.NullOr(Schema.Number)),
+    DrmCostPerLicenseOverride: Schema.optional(Schema.NullOr(Schema.Number)),
+    TranscribingPriceOverride: Schema.optional(Schema.NullOr(Schema.Number)),
+    PremiumEncodingPriceOverride: Schema.optional(Schema.NullOr(Schema.Number)),
+    MonthlyChargesTranscribing: Schema.optional(Schema.Number),
+    MonthlyChargesPremiumEncoding: Schema.optional(Schema.Number),
+    MonthlyChargesEnterpriseDrm: Schema.optional(Schema.Number),
+    FeatureFlags: Schema.optional(Schema.NullOr(Schema.String)),
+    PlayerVersion: Schema.optional(Schema.Number.pipe(Schema.int())),
+    RemoveMetadataFromFallbackVideos: Schema.optional(Schema.Boolean),
+    ScaleVideoUsingBothDimensions: Schema.optional(Schema.Boolean),
+    ExposeOriginals: Schema.optional(Schema.Boolean),
+    ExposeVideoMetadata: Schema.optional(Schema.Boolean),
+    EnableCompactControls: Schema.optional(Schema.Boolean),
+    GeoBlocking: Schema.optional(Schema.NullOr(Schema.Union(VideoGeoBlocking)))
+  });
+
+export type VideoLibraryModel = typeof VideoLibraryModel.Type;
+
+export const PaginationListModelOfVideoLibraryModel = Schema.Struct({
+    Items: Schema.NullOr(Schema.Array(VideoLibraryModel)),
+    CurrentPage: Schema.optional(Schema.Number.pipe(Schema.int())),
+    TotalItems: Schema.optional(Schema.Number.pipe(Schema.int())),
+    HasMoreItems: Schema.optional(Schema.Boolean)
+  });
+
+export type PaginationListModelOfVideoLibraryModel = typeof PaginationListModelOfVideoLibraryModel.Type;
+
+export const PaymentRequestModel = Schema.Struct({
+    Id: Schema.optional(Schema.Number.pipe(Schema.int())),
+    Amount: Schema.optional(Schema.Number),
+    DateGenerated: Schema.optional(DateTimeZ),
+    DateDue: Schema.optional(DateTimeZ),
+    Description: Schema.optional(Schema.NullOr(Schema.String)),
+    Paid: Schema.optional(Schema.Boolean),
+    DatePaid: Schema.optional(Schema.NullOr(DateTimeZ)),
+    BillingInvoiceId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    BillingInvoiceDownloadLink: Schema.optional(Schema.NullOr(Schema.String)),
+    BankTransferReference: Schema.optional(Schema.NullOr(Schema.String)),
+    TaxRate: Schema.optional(Schema.Number),
+    TaxedAmount: Schema.optional(Schema.Number)
+  });
+
+export type PaymentRequestModel = typeof PaymentRequestModel.Type;
+
+export const PriceEstimationBreakdownLine = Schema.Struct({
+    Description: Schema.optional(Schema.NullOr(Schema.String)),
+    Units: Schema.optional(Schema.Number.pipe(Schema.int())),
+    PricePerUnit: Schema.optional(Schema.Number),
+    Cost: Schema.optional(Schema.Number)
+  });
+
+export type PriceEstimationBreakdownLine = typeof PriceEstimationBreakdownLine.Type;
+
+export const PriceEstimationModel = Schema.Struct({
+    PricingType: Schema.optional(Schema.Union(AppliedPricingType)),
+    PricePerUnit: Schema.optional(Schema.Number),
+    UnitDescription: Schema.optional(Schema.NullOr(Schema.String)),
+    EstimatedCost: Schema.optional(Schema.NullOr(Schema.Number)),
+    Breakdown: Schema.optional(Schema.NullOr(Schema.Array(PriceEstimationBreakdownLine)))
+  });
+
+export type PriceEstimationModel = typeof PriceEstimationModel.Type;
+
+export const PricingEstimationSource = Schema.Literal(1101, 1102, 1103, 1104, 1105, 1106, 1201, 1202, 1203, 1204, 1205, 1206, 1301, 1302, 1303, 1304, 1305, 1306, 1401, 1402, 1403, 1404, 1405, 1406, 1501, 1502, 1503, 1504, 1505, 1506, 1511, 1512, 1513, 1514, 1515, 1516, 1630, 1701, 1702, 1703, 1704, 1705, 1706, 1711, 1712, 1713, 1714, 1715, 1716, 1801, 1802, 1803, 1804, 1805, 1806, 1811, 1812, 1813, 1814, 1815, 1816, 2100, 2200, 2300, 2400, 4100, 4200, 4300, 4400, 4501, 4502, 4503, 5200, 5300);
+
+export type PricingEstimationSource = typeof PricingEstimationSource.Type;
+
+export const PrivateKeyUpdateModel = Schema.Struct({
+    Hostname: Schema.String,
+    KeyType: Schema.Union(PrivateKeyType)
+  });
+
+export type PrivateKeyUpdateModel = typeof PrivateKeyUpdateModel.Type;
+
+export const PullZoneOptimizerClassModel = Schema.Struct({
+    Name: Schema.optional(Schema.NullOr(Schema.String)),
+    Properties: Schema.optional(Schema.NullOr(Schema.Record({ key: Schema.String, value: Schema.String })))
+  });
+
+export type PullZoneOptimizerClassModel = typeof PullZoneOptimizerClassModel.Type;
+
+export const PullZoneAddModel = Schema.Struct({
+    OriginUrl: Schema.optional(Schema.NullOr(Schema.String)),
+    AllowedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    BlockedReferrers: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    BlockNoneReferrer: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    BlockedIps: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    EnableGeoZoneUS: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableGeoZoneEU: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableGeoZoneASIA: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableGeoZoneSA: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableGeoZoneAF: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    IpFamilyPolicy: Schema.optional(Schema.NullOr(Schema.Union(IpFamilyPolicy))),
+    BlockRootPathAccess: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    BlockPostRequests: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableQueryStringOrdering: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableWebpVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableAvifVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableMobileVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableCountryCodeVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableCountryStateCodeVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableHostnameVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableCacheSlice: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    ZoneSecurityEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    ZoneSecurityIncludeHashRemoteIP: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    IgnoreQueryStrings: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    MonthlyBandwidthLimit: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    AccessControlOriginHeaderExtensions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    EnableAccessControlOriginHeader: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    DisableCookies: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    BudgetRedirectedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    BlockedCountries: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    CacheControlMaxAgeOverride: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    CacheControlPublicMaxAgeOverride: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    CacheControlBrowserMaxAgeOverride: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    AddHostHeader: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    AddCanonicalHeader: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableLogging: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    LoggingIPAnonymizationEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    PermaCacheStorageZoneId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    PermaCacheType: Schema.optional(Schema.NullOr(Schema.Union(PermaCacheType))),
+    AWSSigningEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    AWSSigningKey: Schema.optional(Schema.NullOr(Schema.String)),
+    AWSSigningRegionName: Schema.optional(Schema.NullOr(Schema.String)),
+    AWSSigningSecret: Schema.optional(Schema.NullOr(Schema.String)),
+    EnableOriginShield: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginShieldZoneCode: Schema.optional(Schema.NullOr(Schema.String)),
+    EnableTLS1: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableTLS1_1: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    TlsSecurityLevel: Schema.optional(Schema.NullOr(Schema.Union(TlsSecurityLevelType))),
+    CacheErrorResponses: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    VerifyOriginSSL: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    LogForwardingEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    LogForwardingHostname: Schema.optional(Schema.NullOr(Schema.String)),
+    LogForwardingPort: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    LogForwardingToken: Schema.optional(Schema.NullOr(Schema.String)),
+    LogForwardingProtocol: Schema.optional(Schema.NullOr(Schema.Union(PullZoneLogForwarderProtocolType))),
+    LoggingSaveToStorage: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    LoggingStorageZoneId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    FollowRedirects: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    ConnectionLimitPerIPCount: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    RequestLimit: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    LimitRateAfter: Schema.optional(Schema.NullOr(Schema.Number)),
+    LimitRatePerSecond: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    BurstSize: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    ErrorPageEnableCustomCode: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    ErrorPageCustomCode: Schema.optional(Schema.NullOr(Schema.String)),
+    ErrorPageEnableStatuspageWidget: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    ErrorPageStatuspageCode: Schema.optional(Schema.NullOr(Schema.String)),
+    ErrorPageWhitelabel: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerTunnelEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerTunnelActiveProbingEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerDesktopMaxWidth: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OptimizerMobileMaxWidth: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OptimizerImageQuality: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OptimizerMobileImageQuality: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OptimizerEnableWebP: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerPrerenderHtml: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerHtmlToMarkdown: Schema.optional(Schema.NullOr(Schema.Union(OptimizerHtmlToMarkdownType))),
+    OptimizerLlmsTxt: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerEnableManipulationEngine: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerMinifyCSS: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerMinifyJavaScript: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerWatermarkEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerWatermarkUrl: Schema.optional(Schema.NullOr(Schema.String)),
+    OptimizerWatermarkPosition: Schema.optional(Schema.NullOr(Schema.Union(OptimizerWatermarkPosition))),
+    OptimizerWatermarkOffset: Schema.optional(Schema.NullOr(Schema.Number)),
+    OptimizerWatermarkMinImageSize: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OptimizerAutomaticOptimizationEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerClasses: Schema.optional(Schema.NullOr(Schema.Array(PullZoneOptimizerClassModel))),
+    OptimizerForceClasses: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerStaticHtmlEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OptimizerStaticHtmlWordPressPath: Schema.optional(Schema.NullOr(Schema.String)),
+    OptimizerStaticHtmlWordPressBypassCookie: Schema.optional(Schema.NullOr(Schema.String)),
+    Type: Schema.optional(Schema.NullOr(Schema.Union(PullZoneType))),
+    OriginRetries: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OriginConnectTimeout: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OriginResponseTimeout: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    UseStaleWhileUpdating: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    UseStaleWhileOffline: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginRetry5XXResponses: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginRetryConnectionTimeout: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginRetryResponseTimeout: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginRetryDelay: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    DnsOriginPort: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    DnsOriginScheme: Schema.optional(Schema.NullOr(Schema.String)),
+    QueryStringVaryParameters: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    OriginShieldEnableConcurrencyLimit: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginShieldMaxConcurrentRequests: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    EnableCookieVary: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    CookieVaryParameters: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    EnableSafeHop: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginShieldQueueMaxWaitTime: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    OriginShieldMaxQueuedRequests: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    UseBackgroundUpdate: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableAutoSSL: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    LogAnonymizationType: Schema.optional(Schema.NullOr(Schema.Union(LogAnonymizationType))),
+    StorageZoneId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    EdgeScriptId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    MiddlewareScriptId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    EdgeScriptExecutionPhase: Schema.optional(Schema.NullOr(Schema.Union(ExecutionPhase))),
+    OriginType: Schema.optional(Schema.NullOr(Schema.Union(PullZoneOriginType))),
+    MagicContainersAppId: Schema.optional(Schema.NullOr(Schema.String)),
+    MagicContainersEndpointId: Schema.optional(Schema.NullOr(Schema.String)),
+    LogFormat: Schema.optional(Schema.NullOr(Schema.Union(PullZoneLogFormat))),
+    LogForwardingFormat: Schema.optional(Schema.NullOr(Schema.Union(PullZoneLogFormat))),
+    ShieldDDosProtectionType: Schema.optional(Schema.NullOr(Schema.Union(ShieldDDosProtectionType))),
+    ShieldDDosProtectionEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    OriginHostHeader: Schema.optional(Schema.NullOr(Schema.String)),
+    EnableSmartCache: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableRequestCoalescing: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    RequestCoalescingTimeout: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    DisableLetsEncrypt: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableBunnyImageAi: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    BunnyAiImageBlueprints: Schema.optional(Schema.NullOr(Schema.Array(BunnyAiImageBlueprintModel))),
+    PreloadingScreenEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    PreloadingScreenCode: Schema.optional(Schema.NullOr(Schema.String)),
+    PreloadingScreenLogoUrl: Schema.optional(Schema.NullOr(Schema.String)),
+    PreloadingScreenShowOnFirstVisit: Schema.optional(Schema.Boolean),
+    PreloadingScreenTheme: Schema.optional(Schema.NullOr(Schema.Union(PreloadingScreenTheme))),
+    PreloadingScreenCodeEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    PreloadingScreenDelay: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    RoutingFilters: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    StickySessionType: Schema.optional(Schema.NullOr(Schema.Union(StickySessionType))),
+    StickySessionCookieName: Schema.optional(Schema.NullOr(Schema.String)),
+    StickySessionClientHeaders: Schema.optional(Schema.NullOr(Schema.String)),
+    OptimizerEnableUpscaling: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    EnableWebSockets: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    MaxWebSocketConnections: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    CacheKeyHeaders: Schema.optional(Schema.NullOr(Schema.String)),
+    LoadBalancerId: Schema.optional(Schema.NullOr(Schema.Number.pipe(Schema.int()))),
+    Name: Schema.String
+  });
+
+export type PullZoneAddModel = typeof PullZoneAddModel.Type;
+
+export const PullZoneCountModel = Schema.Struct({
+    Count: Schema.optional(Schema.Number.pipe(Schema.int()))
+  });
+
+export type PullZoneCountModel = typeof PullZoneCountModel.Type;
 
 export const PullZonePurgeModel = Schema.Struct({
     CacheTag: Schema.optional(Schema.NullOr(Schema.String))
@@ -1736,40 +1788,6 @@ export const StorageZoneEgressStatisticsModel = Schema.Struct({
   });
 
 export type StorageZoneEgressStatisticsModel = typeof StorageZoneEgressStatisticsModel.Type;
-
-export const StorageZoneS3Type = Schema.Literal(0, 1);
-
-export type StorageZoneS3Type = typeof StorageZoneS3Type.Type;
-
-export const StorageZoneTier = Schema.Literal(0, 1);
-
-export type StorageZoneTier = typeof StorageZoneTier.Type;
-
-export const StorageZoneModel = Schema.Struct({
-    Id: Schema.optional(Schema.Number.pipe(Schema.int())),
-    UserId: Schema.optional(Schema.NullOr(Schema.String)),
-    Name: Schema.optional(Schema.NullOr(Schema.String)),
-    Password: Schema.optional(Schema.NullOr(Schema.String)),
-    DateModified: Schema.optional(DateTimeZ),
-    Deleted: Schema.optional(Schema.Boolean),
-    StorageUsed: Schema.optional(Schema.Number.pipe(Schema.int())),
-    FilesStored: Schema.optional(Schema.Number.pipe(Schema.int())),
-    Region: Schema.optional(Schema.NullOr(Schema.String)),
-    ReplicationRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
-    PullZones: Schema.optional(Schema.NullOr(Schema.Array(PullZoneModel))),
-    ReadOnlyPassword: Schema.optional(Schema.NullOr(Schema.String)),
-    Rewrite404To200: Schema.optional(Schema.Boolean),
-    Custom404FilePath: Schema.optional(Schema.NullOr(Schema.String)),
-    StorageHostname: Schema.optional(Schema.NullOr(Schema.String)),
-    S3Hostname: Schema.optional(Schema.NullOr(Schema.String)),
-    ZoneTier: Schema.optional(Schema.Union(StorageZoneTier)),
-    ReplicationChangeInProgress: Schema.optional(Schema.Boolean),
-    PriceOverride: Schema.optional(Schema.Number),
-    Discount: Schema.optional(Schema.Number.pipe(Schema.int())),
-    StorageZoneType: Schema.optional(Schema.Union(StorageZoneS3Type))
-  });
-
-export type StorageZoneModel = typeof StorageZoneModel.Type;
 
 export const StorageZoneModelAdd = Schema.Struct({
     Name: Schema.String,

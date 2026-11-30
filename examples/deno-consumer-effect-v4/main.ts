@@ -7,7 +7,7 @@
  * effect/http) exactly as a real HttpClient layer would be wired. The
  * Effect 3 twin in ../deno-consumer also covers the generators and Zod.
  */
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import { BunnyCore, PullZoneModel } from "@bunny.net/api-client-effect-v4-core";
 import {
@@ -18,6 +18,7 @@ import { BunnyStorage } from "@bunny.net/api-client-effect-v4-storage";
 // The umbrella re-exports the runtime (and namespaces the surfaces).
 import {
   BunnyCredentials,
+  type BunnyCredentialsShape,
   BunnyResponseError,
   BunnyStorage as StorageNs,
 } from "@bunny.net/api-client-effect-v4";
@@ -38,7 +39,11 @@ const _zoneIsTyped: IsAny<typeof zone> extends false ? true : never = true;
 void _zoneIsTyped;
 
 // 2. A stub HttpClient answers every request; it records what was sent.
-const sent: Array<{ url: string; accessKey: string | undefined }> = [];
+const sent: Array<{
+  url: string;
+  accessKey: string | undefined;
+  authorization: string | undefined;
+}> = [];
 const stubHttp = Layer.succeed(
   HttpClient.HttpClient,
   HttpClient.make((request, url) =>
@@ -46,6 +51,7 @@ const stubHttp = Layer.succeed(
       sent.push({
         url: url.toString(),
         accessKey: request.headers["accesskey"],
+        authorization: request.headers["authorization"],
       });
       const notFound = url.pathname.endsWith("/pullzone/404");
       return HttpClientResponse.fromWeb(
@@ -126,6 +132,36 @@ assert(
   StorageNs.BunnyStorage === BunnyStorage,
   "umbrella namespaces the same service class",
 );
+
+// 3b. A JWT instead of the key, through the published types: the token goes
+//    out bare in `Authorization`, with no AccessKey beside it, and a
+//    credential is the key or the token, never both.
+await Effect.runPromise(
+  Effect.flatMap(
+    BunnyCore,
+    (core) => core.pullZonePublicIndex({ path: { id: 42 } }),
+  ).pipe(
+    Effect.provide(
+      Layer.provide(
+        BunnyCore.Default,
+        Layer.merge(stubHttp, BunnyCredentials.bearer("stub-token")),
+      ),
+    ),
+  ),
+);
+assert(
+  sent.length === 3 && sent[2]!.authorization === "stub-token" &&
+    sent[2]!.accessKey === undefined,
+  "token sent in Authorization, no AccessKey",
+);
+const _keyAlone: BunnyCredentialsShape = { accessKey: Redacted.make("k") };
+// @ts-expect-error a credential is the key or the token, never both
+const _keyAndToken: BunnyCredentialsShape = {
+  accessKey: Redacted.make("k"),
+  bearerToken: Redacted.make("t"),
+};
+void _keyAlone;
+void _keyAndToken;
 
 // 4. The real HttpClient layer resolves (not executed — no network).
 assert(Layer.isLayer(FetchHttpClient.layer), "FetchHttpClient layer available");

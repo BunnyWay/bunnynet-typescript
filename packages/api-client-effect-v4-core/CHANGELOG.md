@@ -1,5 +1,19 @@
 # @bunny.net/api-client-effect-v4-core
 
+## 1.5.202611301050
+
+**Breaking: the minor was raised.** Three listings now return an array or a page: `pullZonePublicIndexAll` (`GET /pullzone`), `storageZonePublicIndexAll` (`GET /storagezone`) and `listVideoLibrariesEndpointListVideoLibraries` (`GET /videolibrary`). The API answers a plain array when `page` is unset or 0, and a page object (`Items`, `CurrentPage`, `TotalItems`, `HasMoreItems`) when it is above 0; Bunny's spec declares one of the two for each, so the client failed to decode the other. Asking pull zones or storage zones for a page failed, and so did listing video libraries without one. Both work now, and the `value` of the three is typed as either shape, whatever `page` you sent. Read the items from both with `const list = "Items" in result.value ? result.value.Items ?? [] : result.value;`. Code that iterated `value`, or read `value.Items` on the video libraries, no longer compiles until it reads the items that way. Corrected by `specs/patches/core.json`, on replies measured on the live API on 2026-11-30, until the spec declares both shapes. To stay on the previous minor until you have changed your code, use a `~1.4.202611231408` range; that also means staying without the token described next.
+
+This version also carries the change of `1.4.202611300846`, which was not published on its own: the client can now authenticate with a JWT instead of the API key, on every operation. With Effect (`@bunny.net/api-client-effect-core`, `@bunny.net/api-client-effect-v4-core`), provide `BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.layer(key)`; with Zod (`@bunny.net/api-client-zod-core`), pass `createBunnyCore({ bearerToken: jwt })` in place of `{ accessKey }`. A client holds one or the other, and the token is sent bare in the `Authorization` header. Nothing changes for a client built with an API key. A token needs the runtime that understands it, and each package's peer range now starts there: `@bunny.net/api-client-effect-runtime` `^1.3.0`, `@bunny.net/api-client-effect-v4-runtime` `^1.3.0`, `@bunny.net/api-client-zod-runtime` `^1.2.0`.
+
+## 1.4.202611300846
+
+The client can now authenticate with a JWT instead of the API key, on every operation. With Effect (`@bunny.net/api-client-effect-core`, `@bunny.net/api-client-effect-v4-core`), provide `BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.layer(key)`; with Zod (`@bunny.net/api-client-zod-core`), pass `createBunnyCore({ bearerToken: jwt })` in place of `{ accessKey }`. A client holds one or the other, and the token is sent bare in the `Authorization` header. Nothing changes for a client built with an API key.
+
+60 operations already declared the token in Bunny's spec; the 53 others (pull zones, DNS zones, storage zones, countries, purge, regions) inherit the document's default, which names the key alone. `specs/patches/core.json` adds the token to that default. The API accepts it there: measured on 2026-11-30 on the pull zone, DNS zone and storage zone listings, which answer 200 to the token and 401 without a credential.
+
+A token needs the runtime that understands it, and each package's peer range now starts there: `@bunny.net/api-client-effect-runtime` `^1.3.0`, `@bunny.net/api-client-effect-v4-runtime` `^1.3.0`, `@bunny.net/api-client-zod-runtime` `^1.2.0`.
+
 ## 1.4.202611231408
 
 **Breaking: the minor was raised.** A `date-time` the API writes without a zone (`2026-11-18T10:00:00`) is now read as UTC. It was read in the machine's local zone, so every such date was off by that zone's offset; on a machine in UTC nothing changes. If you corrected these dates yourself, remove the correction. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.

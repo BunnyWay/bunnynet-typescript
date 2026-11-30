@@ -71,6 +71,7 @@ export default defineConfig({
         "scripts/stage-gates.ts",
         "scripts/stage-consumer.ts",
         "scripts/fix-dts-extensions.ts",
+        "scripts/live-auth.ts",
       ],
       reporter: ["text-summary", "lcov"],
     },

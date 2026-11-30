@@ -6,7 +6,10 @@ import {
   HttpClientResponse,
 } from "@effect/platform";
 import {
+  type BunnyClientError,
   BunnyCredentials,
+  BunnyCredentialsError,
+  type BunnyCredentialsShape,
   BunnyDecodeError,
   BunnyInputError,
   BunnyResponseError,
@@ -67,6 +70,10 @@ const ctxWith = (
   credentials: { accessKey: Redacted.make("secret-key") },
   options,
 });
+
+/** The secret a credential holds, whichever kind it is. */
+const reveal = (credentials: BunnyCredentialsShape): string =>
+  Redacted.value(credentials.accessKey ?? credentials.bearerToken);
 
 const run = <A, E>(effect: Effect.Effect<A, E, never>) =>
   Effect.runPromise(Effect.either(effect));
@@ -252,6 +259,56 @@ describe("executeOperation", () => {
   });
 });
 
+describe("BunnyClientError", () => {
+  it("is matched exhaustively by _tag, BunnyCredentialsError included", () => {
+    const tagOf = (error: BunnyClientError): string => {
+      switch (error._tag) {
+        case "BunnyInputError":
+        case "BunnyCredentialsError":
+        case "BunnyDecodeError":
+        case "BunnyUnexpectedStatusError":
+        case "RequestError":
+        case "ResponseError":
+          return error._tag;
+        default: {
+          // A member added to the union stops this from compiling.
+          const unhandled: never = error;
+          return unhandled;
+        }
+      }
+    };
+    const refused = new BunnyCredentialsError({
+      operation: "getZone",
+      reason: "kind",
+      held: ["bearerToken"],
+      accepted: ["accessKey"],
+    });
+    expect(tagOf(refused)).toBe("BunnyCredentialsError");
+  });
+
+  it("BunnyCredentialsError names the operation and the reason in words", () => {
+    const messageOf = (
+      reason: BunnyCredentialsError["reason"],
+      held: BunnyCredentialsError["held"],
+    ) =>
+      new BunnyCredentialsError({
+        operation: "getZone",
+        reason,
+        held,
+        accepted: ["accessKey"],
+      }).message;
+    expect(messageOf("kind", ["bearerToken"])).toBe(
+      "getZone: wrong kind of credential — the client holds a token and the operation accepts an API key only",
+    );
+    expect(messageOf("none", [])).toBe(
+      "getZone: no credential — the operation needs an API key and the client holds none",
+    );
+    expect(messageOf("both", ["accessKey", "bearerToken"])).toBe(
+      "getZone: two credentials — the client holds an API key and a token, and authenticates with one",
+    );
+  });
+});
+
 /**
  * An error status the spec declares without content. A generated client
  * types it `Schema.Unknown`; one generated before that carries
@@ -357,14 +414,14 @@ describe("an error status declared without content", () => {
 describe("BunnyCredentials", () => {
   it("layer() wraps a raw string in Redacted; fromEnv() reads configuration", async () => {
     const fromLayer = await Effect.runPromise(
-      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+      Effect.map(BunnyCredentials, reveal).pipe(
         Effect.provide(BunnyCredentials.layer("abc")),
       ),
     );
     expect(fromLayer).toBe("abc");
     process.env["BUNNYNET_TEST_KEY"] = "from-env";
     const fromEnv = await Effect.runPromise(
-      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+      Effect.map(BunnyCredentials, reveal).pipe(
         Effect.provide(BunnyCredentials.fromEnv("BUNNYNET_TEST_KEY")),
       ),
     );
@@ -372,12 +429,41 @@ describe("BunnyCredentials", () => {
     delete process.env["BUNNYNET_TEST_KEY"];
     void Layer;
   });
+
+  it("layer() and fromEnv() hold an accessKey, bearer() a bearerToken, each as given or wrapped", async () => {
+    const held = (layer: Layer.Layer<BunnyCredentials>) =>
+      Effect.runPromise(BunnyCredentials.pipe(Effect.provide(layer)));
+    const key = await held(BunnyCredentials.layer("abc"));
+    expect(key.bearerToken).toBeUndefined();
+    expect(reveal(key)).toBe("abc");
+    const token = await held(BunnyCredentials.bearer("tok"));
+    expect(token.accessKey).toBeUndefined();
+    expect(Redacted.isRedacted(token.bearerToken)).toBe(true);
+    expect(reveal(token)).toBe("tok");
+    const wrapped = Redacted.make("tok-2");
+    expect((await held(BunnyCredentials.bearer(wrapped))).bearerToken).toBe(
+      wrapped,
+    );
+    expect(JSON.stringify(token)).not.toContain("tok");
+  });
+
+  it("two credentials layers merged resolve to the later one", async () => {
+    const merged = Layer.merge(
+      BunnyCredentials.layer("abc"),
+      BunnyCredentials.bearer("tok"),
+    );
+    const held = await Effect.runPromise(
+      BunnyCredentials.pipe(Effect.provide(merged)),
+    );
+    expect(held.accessKey).toBeUndefined();
+    expect(reveal(held)).toBe("tok");
+  });
 });
 
 describe("BunnyCredentials.fromEnv() without a name", () => {
   const read = () =>
     Effect.runPromise(
-      Effect.map(BunnyCredentials, (c) => Redacted.value(c.accessKey)).pipe(
+      Effect.map(BunnyCredentials, reveal).pipe(
         Effect.provide(BunnyCredentials.fromEnv()),
       ),
     );

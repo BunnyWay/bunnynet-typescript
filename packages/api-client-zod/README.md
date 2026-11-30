@@ -45,19 +45,25 @@ const compute = BunnyCompute.createBunnyCompute({ accessKey });
 
 try {
   const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
   const scripts = await compute.listEdgeScriptsEndpointListEdgeScriptsByAccount(
     {},
   );
-  console.log(zones.value.length, "pull zones");
+  console.log(list.length, "pull zones");
   console.log(scripts.value.Items?.length ?? 0, "scripts");
 } catch (error) {
   if (error instanceof BunnyResponseError) console.log(error.response.status);
 }
 ```
 
-Every client is created with your API key and optionally a `baseUrl` and a
-`fetch`. Each client's README describes its own host and credential. The same
-package for Effect is `@bunny.net/api-client-effect`. On Deno, import
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
+
+Every client is created with your API key, or with a JWT as `bearerToken` in
+place of `accessKey`, and optionally a `baseUrl` and a `fetch`. `BunnyStorage`
+is the exception: it takes its zone password as `accessKey` and no JWT. Each
+client's README describes its own host and credential. The same package for
+Effect is `@bunny.net/api-client-effect`. On Deno, import
 `npm:@bunny.net/api-client-zod`; the package also runs in browsers.
 
 ## 🔧 Contributing

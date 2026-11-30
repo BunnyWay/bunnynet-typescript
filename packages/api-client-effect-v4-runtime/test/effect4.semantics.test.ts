@@ -1,4 +1,5 @@
 import process from "node:process";
+import { inspect } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
   Cause,
@@ -12,9 +13,16 @@ import {
   SchemaTransformation,
   Tracer,
 } from "effect";
-import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
+import {
+  Headers as HttpHeaders,
+  HttpClient,
+  HttpClientError,
+  HttpClientResponse,
+} from "effect/http";
 import {
   BunnyCredentials,
+  BunnyCredentialsError,
+  type BunnyCredentialsShape,
   BunnyDecodeError,
   type ClientContext,
   executeOperation,
@@ -31,13 +39,20 @@ import { fetchHttpClient, stubHttpClient } from "../src/testing.ts";
  * `Config.Redacted`, and the span every operation opens.
  */
 const KEY = "stub-secret-key-7b3e";
+/** Not shaped like a JWT, so nothing can treat it as one. */
+const TOKEN = "stub-token-5c2d";
+const keyScheme = { type: "apiKey", in: "header", name: "AccessKey" } as const;
+const tokenScheme = {
+  type: "apiKey",
+  in: "header",
+  name: "Authorization",
+} as const;
 const Zone = Schema.Struct({ Id: Schema.Int, Name: Schema.String });
-const getZone = {
+const unsecured = {
   name: "getZone",
   method: "GET",
   path: "/zones/{id}",
   baseUrl: "https://api.example.test",
-  security: { type: "apiKey", in: "header", name: "AccessKey" },
   input: Schema.Struct({ path: Schema.Struct({ id: Schema.Int }) }),
   success: { 200: { schema: Zone, kind: "json" } },
   error: { 404: { schema: Schema.Undefined, kind: "empty" } },
@@ -45,88 +60,224 @@ const getZone = {
   { 200: { schema: typeof Zone; kind: "json" } },
   { 404: { schema: typeof Schema.Undefined; kind: "empty" } }
 >;
+/** Takes the key or a token, as an operation of the core API does. */
+const getZone = {
+  ...unsecured,
+  security: keyScheme,
+  securityAlternatives: [keyScheme, tokenScheme],
+} as const satisfies OperationDescriptor<
+  { 200: { schema: typeof Zone; kind: "json" } },
+  { 404: { schema: typeof Schema.Undefined; kind: "empty" } }
+>;
 
-const ctxWith = (http: HttpClient.HttpClient): ClientContext => ({
-  http,
-  credentials: { accessKey: Redacted.make(KEY) },
-  options: {},
-});
+const ctxWith = (
+  http: HttpClient.HttpClient,
+  credentials: BunnyCredentialsShape = { accessKey: Redacted.make(KEY) },
+): ClientContext => ({ http, credentials, options: {} });
+
+/** One entry per kind of credential: what the client holds, and the header `getZone` sends it in. */
+const kinds = [
+  {
+    kind: "accessKey",
+    secret: KEY,
+    credentials: { accessKey: Redacted.make(KEY) },
+    header: "accesskey",
+  },
+  {
+    kind: "bearerToken",
+    secret: TOKEN,
+    credentials: { bearerToken: Redacted.make(TOKEN) },
+    header: "authorization",
+  },
+] as const satisfies ReadonlyArray<
+  {
+    kind: string;
+    secret: string;
+    credentials: BunnyCredentialsShape;
+    header: string;
+  }
+>;
+
 const clientOf = (layer: Layer.Layer<HttpClient.HttpClient>) =>
   Effect.runPromise(Effect.provide(HttpClient.HttpClient, layer));
 
+interface SeenSpan {
+  readonly name: string;
+  readonly attributes: Map<string, unknown>;
+}
+
+/** A tracer that keeps every span it opens, with the attributes set on it. */
+const recordingTracer = () => {
+  const seen: SeenSpan[] = [];
+  const tracer = Tracer.make({
+    span(options) {
+      const attributes = new Map<string, unknown>();
+      seen.push({ name: options.name, attributes });
+      return {
+        _tag: "Span",
+        name: options.name,
+        spanId: `span-${seen.length}`,
+        traceId: "trace",
+        parent: options.parent,
+        annotations: options.annotations,
+        status: { _tag: "Started", startTime: options.startTime },
+        attributes,
+        links: options.links,
+        sampled: options.sampled,
+        kind: options.kind,
+        end() {},
+        attribute(key, value) {
+          attributes.set(key, value);
+        },
+        event() {},
+        addLinks() {},
+      } satisfies Tracer.Span;
+    },
+  });
+  return { tracer, seen };
+};
+
+const expectNoSpanCarries = (
+  seen: ReadonlyArray<SeenSpan>,
+  secret: string,
+): void => {
+  for (const { name, attributes } of seen) {
+    for (const [key, value] of attributes) {
+      expect(
+        `${name} ${key} ${String(value)} ${JSON.stringify(value) ?? ""}`,
+      ).not.toContain(secret);
+    }
+  }
+};
+
 /** Every rendering a consumer or a logger could produce for a failure. */
 const renderings = (error: unknown, exit: Exit.Exit<unknown, unknown>) => {
-  const e = error as { message?: string; stack?: string; reason?: unknown };
+  const e = error as {
+    message?: string;
+    stack?: string;
+    reason?: unknown;
+    request?: unknown;
+  };
   return [
     String(error),
     JSON.stringify(error) ?? "",
     JSON.stringify(e.reason) ?? "",
     e.message ?? "",
     e.stack ?? "",
+    inspect(error, { depth: 8 }),
+    String(e.request),
+    JSON.stringify(e.request) ?? "",
+    inspect(e.request, { depth: 8 }),
     Exit.isFailure(exit) ? Cause.pretty(exit.cause) : "",
   ];
 };
 
 describe("redaction under Effect 4's HttpClientError", () => {
-  it("a transport failure carries the request with the credential scrubbed, in every rendering", async () => {
+  it.each(kinds)(
+    "a transport failure carries the request with the credential scrubbed, in every rendering ($kind)",
+    async ({ secret, credentials, header }) => {
+      const t = stubHttpClient();
+      t.failTransport();
+      const effect = executeOperation(
+        ctxWith(await clientOf(t.layer), credentials),
+        getZone,
+        { path: { id: 1 } },
+      );
+      const exit = await Effect.runPromiseExit(effect);
+      const result = await Effect.runPromise(Effect.result(effect));
+      expect(Result.isFailure(result)).toBe(true);
+      const error = (result as Result.Failure<unknown, unknown>).failure;
+      expect(HttpClientError.isHttpClientError(error)).toBe(true);
+      const err = error as HttpClientError.HttpClientError;
+      expect(err.reason._tag).toBe("TransportError");
+      // Positive control: the secret was on the request the transport saw.
+      expect(t.requests[0]!.headers[header]).toBe(secret);
+      // The field itself: on Effect 4 no rendering shows a header left in
+      // place, so the renderings below cannot stand in for this.
+      expect(err.request.headers[header]).toBe("<redacted>");
+      for (const text of renderings(err, exit)) {
+        expect(text.split(secret).length - 1).toBe(0);
+      }
+    },
+  );
+
+  it.each(kinds)(
+    "a response-reason failure keeps the status and headers, drops the body, and scrubs the request ($kind)",
+    async ({ secret, credentials, header }) => {
+      const sent: Array<string | undefined> = [];
+      const layer = responseFailure(secret, sent, header);
+      const effect = executeOperation(
+        ctxWith(await clientOf(layer), credentials),
+        getZone,
+        { path: { id: 1 } },
+      );
+      const exit = await Effect.runPromiseExit(effect);
+      const result = await Effect.runPromise(Effect.result(effect));
+      const err = (result as Result.Failure<unknown, unknown>)
+        .failure as HttpClientError.HttpClientError;
+      expect(err.reason._tag).toBe("StatusCodeError");
+      expect(err.response?.status).toBe(503);
+      expect(err.response?.headers["retry-after"]).toBe("1");
+      expect(sent[0]).toBe(secret);
+      expect(err.request.headers[header]).toBe("<redacted>");
+      const body = await Effect.runPromise(err.response!.text);
+      expect(body).toBe("");
+      for (const text of renderings(err, exit)) {
+        expect(text.split(secret).length - 1).toBe(0);
+      }
+    },
+  );
+
+  it("the refusal of a client holding both credentials carries neither, in every rendering", async () => {
     const t = stubHttpClient();
-    t.failTransport();
+    const both = {
+      accessKey: Redacted.make(KEY),
+      bearerToken: Redacted.make(TOKEN),
+    } as unknown as BunnyCredentialsShape;
     const effect = executeOperation(
-      ctxWith(await clientOf(t.layer)),
+      ctxWith(await clientOf(t.layer), both),
       getZone,
       { path: { id: 1 } },
     );
     const exit = await Effect.runPromiseExit(effect);
     const result = await Effect.runPromise(Effect.result(effect));
-    expect(Result.isFailure(result)).toBe(true);
-    const error = (result as Result.Failure<unknown, unknown>).failure;
-    expect(HttpClientError.isHttpClientError(error)).toBe(true);
-    const err = error as HttpClientError.HttpClientError;
-    expect(err.reason._tag).toBe("TransportError");
-    expect(err.request.headers["accesskey"]).toBe("<redacted>");
+    const err = (result as Result.Failure<unknown, unknown>).failure;
+    expect(err).toBeInstanceOf(BunnyCredentialsError);
+    expect((err as BunnyCredentialsError).reason).toBe("both");
+    expect(t.requests).toHaveLength(0);
     for (const text of renderings(err, exit)) {
-      expect(text.split(KEY).length - 1).toBe(0);
-    }
-  });
-
-  it("a response-reason failure keeps the status and headers, drops the body, and scrubs the request", async () => {
-    const layer = Layer.succeed(
-      HttpClient.HttpClient,
-      HttpClient.make((request) =>
-        Effect.fail(
-          new HttpClientError.HttpClientError({
-            reason: new HttpClientError.StatusCodeError({
-              request,
-              response: HttpClientResponse.fromWeb(
-                request,
-                new Response(`body mentions ${KEY}`, {
-                  status: 503,
-                  headers: { "retry-after": "1" },
-                }),
-              ),
-            }),
-          }),
-        )
-      ),
-    );
-    const effect = executeOperation(ctxWith(await clientOf(layer)), getZone, {
-      path: { id: 1 },
-    });
-    const exit = await Effect.runPromiseExit(effect);
-    const result = await Effect.runPromise(Effect.result(effect));
-    const err = (result as Result.Failure<unknown, unknown>)
-      .failure as HttpClientError.HttpClientError;
-    expect(err.reason._tag).toBe("StatusCodeError");
-    expect(err.response?.status).toBe(503);
-    expect(err.response?.headers["retry-after"]).toBe("1");
-    expect(err.request.headers["accesskey"]).toBe("<redacted>");
-    const body = await Effect.runPromise(err.response!.text);
-    expect(body).toBe("");
-    for (const text of renderings(err, exit)) {
-      expect(text.split(KEY).length - 1).toBe(0);
+      expect(text).not.toContain(KEY);
+      expect(text).not.toContain(TOKEN);
     }
   });
 });
+
+/** A client whose every request fails with a `StatusCodeError` whose body mentions the secret; `sent` records the header it saw. */
+const responseFailure = (
+  secret: string,
+  sent: Array<string | undefined>,
+  header: string,
+) =>
+  Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make((request) => {
+      sent.push(request.headers[header]);
+      return Effect.fail(
+        new HttpClientError.HttpClientError({
+          reason: new HttpClientError.StatusCodeError({
+            request,
+            response: HttpClientResponse.fromWeb(
+              request,
+              new Response(`body mentions ${secret}`, {
+                status: 503,
+                headers: { "retry-after": "1" },
+              }),
+            ),
+          }),
+        }),
+      );
+    }),
+  );
 
 describe("the executor's requirements", () => {
   it("a schema that needs a decoding or an encoding service is not a ServiceFreeCodec", () => {
@@ -250,32 +401,7 @@ describe("the executor's requirements", () => {
   });
 
   it("no span, ours or the HTTP client's, carries the credential, for a header, a cookie and a query scheme, with header capture off and on", async () => {
-    const seen: Array<{ name: string; attributes: Map<string, unknown> }> = [];
-    const tracer = Tracer.make({
-      span(options) {
-        const attributes = new Map<string, unknown>();
-        seen.push({ name: options.name, attributes });
-        return {
-          _tag: "Span",
-          name: options.name,
-          spanId: `span-${seen.length}`,
-          traceId: "trace",
-          parent: options.parent,
-          annotations: options.annotations,
-          status: { _tag: "Started", startTime: options.startTime },
-          attributes,
-          links: options.links,
-          sampled: options.sampled,
-          kind: options.kind,
-          end() {},
-          attribute(key, value) {
-            attributes.set(key, value);
-          },
-          event() {},
-          addLinks() {},
-        } satisfies Tracer.Span;
-      },
-    });
+    const { tracer, seen } = recordingTracer();
     const schemes = [
       { type: "apiKey", in: "header", name: "AccessKey" },
       { type: "apiKey", in: "cookie", name: "session" },
@@ -289,7 +415,7 @@ describe("the executor's requirements", () => {
         await Effect.runPromise(
           executeOperation(
             ctxWith(await clientOf(t.layer)),
-            { ...getZone, security },
+            { ...unsecured, security },
             { path: { id: 1 } },
           ).pipe(
             Effect.withTracer(tracer),
@@ -318,16 +444,153 @@ describe("the executor's requirements", () => {
             `${attribute} recorded on a span`,
           ).toBe(true);
         }
-        for (const { name, attributes } of seen) {
-          for (const [key, value] of attributes) {
-            expect(
-              `${name} ${key} ${String(value)} ${JSON.stringify(value) ?? ""}`,
-            ).not.toContain(KEY);
-          }
-        }
+        expectNoSpanCarries(seen, KEY);
       }
     }
   });
+
+  it("no span, ours or the HTTP client's, carries the token, for each scheme a token fits, with header capture off and on", async () => {
+    const { tracer, seen } = recordingTracer();
+    const schemes = [
+      tokenScheme,
+      { type: "http", scheme: "bearer" },
+      { type: "oauth2", flows: {} },
+    ] as const;
+    for (const captureHeaders of [false, true]) {
+      for (const scheme of schemes) {
+        seen.length = 0;
+        const t = stubHttpClient();
+        t.reply({ status: 200, body: { Id: 1, Name: "z" } });
+        await Effect.runPromise(
+          executeOperation(
+            ctxWith(await clientOf(t.layer), {
+              bearerToken: Redacted.make(TOKEN),
+            }),
+            {
+              ...unsecured,
+              security: keyScheme,
+              securityAlternatives: [keyScheme, scheme],
+            },
+            { path: { id: 1 } },
+          ).pipe(
+            Effect.withTracer(tracer),
+            Effect.provideService(
+              HttpClient.TracerHeaderFilter,
+              () => captureHeaders,
+            ),
+          ),
+        );
+        // Positive control: the token was sent on the wire.
+        expect(t.requests[0]!.headers["authorization"]).toContain(TOKEN);
+        expect(seen.length).toBeGreaterThanOrEqual(2);
+        if (captureHeaders) {
+          expect(
+            seen.some((span) =>
+              span.attributes.has("http.request.header.authorization")
+            ),
+            "authorization recorded on a span",
+          ).toBe(true);
+        }
+        expectNoSpanCarries(seen, TOKEN);
+      }
+    }
+  });
+
+  // A consumer can replace the HTTP client's default redacted names, so the
+  // send wrapper adds `authorization` itself and must not rely on them.
+  it.each(
+    [
+      {
+        name: "an http bearer scheme",
+        scheme: { type: "http", scheme: "bearer" },
+      },
+      { name: "an oauth2 scheme", scheme: { type: "oauth2", flows: {} } },
+      { name: "an apiKey scheme in Authorization", scheme: tokenScheme },
+    ] as const,
+  )(
+    "$name with the default redacted names emptied: the secret is not in the span",
+    async ({ scheme }) => {
+      const { tracer, seen } = recordingTracer();
+      // The token, then the key through the fallback to the first alternative.
+      for (const { secret, credentials } of kinds) {
+        seen.length = 0;
+        const t = stubHttpClient();
+        t.reply({ status: 200, body: { Id: 1, Name: "z" } });
+        await Effect.runPromise(
+          executeOperation(
+            ctxWith(await clientOf(t.layer), credentials),
+            { ...unsecured, security: scheme },
+            { path: { id: 1 } },
+          ).pipe(
+            Effect.withTracer(tracer),
+            Effect.provideService(HttpClient.TracerHeaderFilter, () => true),
+            Effect.provideService(HttpHeaders.CurrentRedactedNames, []),
+          ),
+        );
+        expect(t.requests[0]!.headers["authorization"]).toContain(secret);
+        expect(
+          seen.some((span) =>
+            span.attributes.has("http.request.header.authorization")
+          ),
+          "authorization recorded on a span",
+        ).toBe(true);
+        expectNoSpanCarries(seen, secret);
+      }
+    },
+  );
+
+  // Two alternatives, the credential fitting the second: the names added
+  // for the call must be the sent scheme's, not the descriptor's first.
+  it.each(
+    [
+      {
+        name: "a token on [key, token]",
+        alternatives: [keyScheme, tokenScheme],
+        credentials: { bearerToken: Redacted.make(TOKEN) },
+        header: "authorization",
+        secret: TOKEN,
+      },
+      {
+        name: "a key on [token, key]",
+        alternatives: [tokenScheme, keyScheme],
+        credentials: { accessKey: Redacted.make(KEY) },
+        header: "accesskey",
+        secret: KEY,
+      },
+    ] as const,
+  )(
+    "$name with the default redacted names emptied: the secret is not in the span",
+    async ({ alternatives, credentials, header, secret }) => {
+      const { tracer, seen } = recordingTracer();
+      const t = stubHttpClient();
+      t.reply({ status: 200, body: { Id: 1, Name: "z" } });
+      await Effect.runPromise(
+        executeOperation(
+          ctxWith(await clientOf(t.layer), credentials),
+          {
+            ...unsecured,
+            security: alternatives[0],
+            securityAlternatives: alternatives,
+          },
+          { path: { id: 1 } },
+        ).pipe(
+          Effect.withTracer(tracer),
+          Effect.provideService(HttpClient.TracerHeaderFilter, () => true),
+          Effect.provideService(HttpHeaders.CurrentRedactedNames, []),
+        ),
+      );
+      // Positive controls: the secret went out in that header, and the
+      // client's span recorded the header.
+      expect(t.requests[0]!.headers[header]).toBe(secret);
+      expect(
+        seen.some((span) =>
+          span.attributes.has(`http.request.header.${header}`)
+        ),
+        `${header} recorded on a span`,
+      ).toBe(true);
+      expectNoSpanCarries(seen, secret);
+    },
+  );
 });
 
 describe("the constructors the generator emits for Effect 4", () => {
@@ -459,8 +722,11 @@ describe("BunnyCredentials.fromEnv", () => {
           Effect.provide(BunnyCredentials.fromEnv("BUNNYNET_TEST_KEY")),
         ),
       );
-      expect(Redacted.isRedacted(credentials.accessKey)).toBe(true);
-      expect(Redacted.value(credentials.accessKey)).toBe(KEY);
+      const { accessKey } = credentials;
+      if (accessKey === undefined) throw new Error("expected an API key");
+      expect(Redacted.isRedacted(accessKey)).toBe(true);
+      expect(Redacted.value(accessKey)).toBe(KEY);
+      expect(credentials.bearerToken).toBeUndefined();
       expect(String(credentials.accessKey)).not.toContain(KEY);
       expect(JSON.stringify(credentials)).not.toContain(KEY);
     } finally {

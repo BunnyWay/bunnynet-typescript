@@ -25,7 +25,11 @@ import {
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { BunnyCredentials } from "./credentials.ts";
-import { BunnyResponseError, BunnyUnexpectedStatusError } from "./errors.ts";
+import {
+  BunnyCredentialsError,
+  BunnyResponseError,
+  BunnyUnexpectedStatusError,
+} from "./errors.ts";
 import type { ClientOptions } from "./operation.ts";
 
 // ---------------------------------------------------------------------------
@@ -259,6 +263,18 @@ export interface ServiceContract<Id> {
     readonly call: Effect.Effect<unknown, unknown, Id>;
     readonly status: number;
   };
+  /**
+   * Calls made by a client holding a JWT instead of the API key. Name
+   * `accepted` when the spec declares a scheme a token fits, and `refused`
+   * when an operation takes the API key only; a member left out is a case
+   * not run.
+   */
+  readonly token?: {
+    /** A call whose operation accepts a token: it goes out in `Authorization`, with no API-key header. */
+    readonly accepted?: ServiceContract<Id>["operation"]["call"];
+    /** A call whose operation takes the API key only: it fails with `BunnyCredentialsError` and nothing is sent. */
+    readonly refused?: ServiceContract<Id>["operation"]["call"];
+  };
 }
 
 export interface ContractCase {
@@ -267,6 +283,8 @@ export interface ContractCase {
 }
 
 const KEY = "contract-secret-key-9f1c";
+/** Not shaped like a JWT, so that nothing can pass by recognising one. */
+const TOKEN = "contract-token-4d2a";
 
 /** JSON with object keys sorted at every depth: equality of decoded values must not depend on property order. */
 const canonicalJson = (value: unknown): string =>
@@ -304,10 +322,12 @@ const assertRedacted = (error: unknown): void => {
     (error as { message?: string })?.message ?? "",
     (error as { stack?: string })?.stack ?? "",
   ].join("\n");
-  assert.ok(
-    !rendered.includes(KEY),
-    "the credential leaked into an error's rendering",
-  );
+  for (const secret of [KEY, TOKEN]) {
+    assert.ok(
+      !rendered.includes(secret),
+      "the credential leaked into an error's rendering",
+    );
+  }
 };
 
 const trimSlash = (path: string): string => path.replace(/\/+$/, "");
@@ -362,6 +382,7 @@ export const serviceContract = <Id>(
     effect: Effect.Effect<A, unknown, Id>,
     t: TestTransport,
     options?: ClientOptions,
+    credentials: Layer.Layer<BunnyCredentials> = BunnyCredentials.layer(KEY),
   ) =>
     Effect.runPromise(
       Effect.either(effect).pipe(
@@ -371,7 +392,7 @@ export const serviceContract = <Id>(
             options !== undefined || t.baseUrl !== undefined
               ? service.layer({ baseUrl: t.baseUrl, ...options })
               : service.Default,
-            Layer.merge(t.layer, BunnyCredentials.layer(KEY)),
+            Layer.merge(t.layer, credentials),
           ),
         ),
       ),
@@ -512,6 +533,66 @@ export const serviceContract = <Id>(
           assertRedacted(err);
         }),
     },
+    // Only when the contract names them, as for `error`.
+    ...(contract.token?.accepted === undefined ? [] : [{
+      name: "token: sent in Authorization, no AccessKey",
+      run: () =>
+        withTransport(async (t) => {
+          const result = await callOf(
+            contract.token!.accepted!,
+            t,
+            undefined,
+            BunnyCredentials.bearer(TOKEN),
+          );
+          assert.equal(
+            t.requests.length,
+            1,
+            `expected one request, saw ${t.requests.length}`,
+          );
+          const req = t.requests[0]!;
+          assert.equal(
+            req.headers["authorization"],
+            TOKEN,
+            "authorization header must carry the token, with no prefix",
+          );
+          assert.equal(
+            req.headers[authHeader],
+            undefined,
+            `no ${authHeader} header is sent for a token`,
+          );
+          if (Either.isLeft(result)) assertRedacted(result.left);
+        }),
+    }]),
+    ...(contract.token?.refused === undefined ? [] : [{
+      name: "token: refused before any request",
+      run: () =>
+        withTransport(async (t) => {
+          const result = await callOf(
+            contract.token!.refused!,
+            t,
+            undefined,
+            BunnyCredentials.bearer(TOKEN),
+          );
+          assert.ok(Either.isLeft(result), "expected Left");
+          const err = result.left;
+          assert.ok(
+            err instanceof BunnyCredentialsError,
+            `expected BunnyCredentialsError, got ${String(err)}`,
+          );
+          assert.equal(err.reason, "kind", "reason");
+          assert.deepEqual(err.held, ["bearerToken"], "held");
+          assert.ok(
+            !err.accepted.includes("bearerToken"),
+            "the operation must not accept a token",
+          );
+          assert.equal(
+            t.requests.length,
+            0,
+            `expected no request, saw ${t.requests.length}`,
+          );
+          assertRedacted(err);
+        }),
+    }]),
     {
       name:
         "ClientOptions.baseUrl replaces the documented server, keeping the path",

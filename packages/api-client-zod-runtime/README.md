@@ -50,6 +50,10 @@ on the tag both narrow them:
 
 - `BunnyInputError`: the input was rejected by the operation's schema and
   nothing was sent.
+- `BunnyCredentialsError`: the client's credential does not fit the operation
+  and nothing was sent. `reason` is `none` (no credential), `both` (an API key
+  and a token) or `kind` (a token on an operation that takes the API key only);
+  `held` and `accepted` name the kinds.
 - `BunnyResponseError`: a documented error status, with `response` holding the
   status and the body decoded by that status's schema. A status the spec
   declares without content carries the body the API sent anyway, parsed when it
@@ -58,11 +62,18 @@ on the tag both narrow them:
   the signal that the live API drifted from its spec.
 - `BunnyUnexpectedStatusError`: a status the spec doesn't document, with the raw
   body attached.
-- `BunnyRequestError`: `fetch` rejected or the body could not be read. The API
-  key never appears in it.
+- `BunnyRequestError`: `fetch` rejected or the body could not be read. The
+  credential never appears in it.
 
-A client built without the API key or base URL an operation needs is a
-programming error and throws a plain `Error` at the call instead.
+A client built without the base URL an operation needs is a programming error
+and throws a plain `Error` at the call instead.
+
+A client holds one credential, fixed when it is created: the API key
+(`accessKey`), or a token (`bearerToken`, a JWT) where its spec accepts one.
+Passing both is a type error. Each call sends it the way the operation's spec
+declares: the API key in the `AccessKey` header, the token as
+`Authorization: <jwt>` with no `Bearer` prefix. An operation without a security
+scheme sends no credential, and a token that expires means a new client.
 
 Inputs are encoded with their Zod schema before they are sent, so a `Date`
 becomes an ISO string on the wire, and responses are decoded by status.

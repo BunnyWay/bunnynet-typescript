@@ -51,6 +51,10 @@ statuses. A documented error status rejects with `BunnyResponseError`, carrying
 the status and the decoded body, and anything else with another
 `BunnyClientError`.
 
+The credential is the account API key or a JWT:
+`createBunnyCompute({ bearerToken: jwt })` sends the token as
+`Authorization: <jwt>` instead of the key. Passing both is a type error.
+
 The same API for Effect is `@bunny.net/api-client-effect-compute`. On Deno,
 import `npm:@bunny.net/api-client-zod-compute`; the package also runs in
 browsers.

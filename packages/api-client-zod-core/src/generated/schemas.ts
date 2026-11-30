@@ -915,133 +915,6 @@ export const PaginationListModelOfDnsZoneModel = z.object({
 
 export type PaginationListModelOfDnsZoneModel = z.infer<typeof PaginationListModelOfDnsZoneModel>;
 
-export const PullZoneType = z.literal([0, 1]);
-
-export type PullZoneType = z.infer<typeof PullZoneType>;
-
-export const VideoGeoBlocking = z.object({
-    Enabled: z.boolean().optional(),
-    AllowedCountries: z.array(z.string()).nullable().optional(),
-    BlockedCountries: z.array(z.string()).nullable().optional()
-  });
-
-export type VideoGeoBlocking = z.infer<typeof VideoGeoBlocking>;
-
-export const VideoLibraryModel = z.object({
-    Id: z.int().optional(),
-    Name: z.string().nullable().optional(),
-    VideoCount: z.int().optional(),
-    LiveStreamCount: z.int().nullable().optional(),
-    TotalCount: z.int().optional(),
-    TrafficUsage: z.int().optional(),
-    StorageUsage: z.int().optional(),
-    DateCreated: DateTime.optional(),
-    DateModified: DateTime.optional(),
-    ReplicationRegions: z.array(z.string()).nullable().optional(),
-    ApiKey: z.string().nullable().optional(),
-    ReadOnlyApiKey: z.string().nullable().optional(),
-    HasWatermark: z.boolean().optional(),
-    WatermarkPositionLeft: z.int().optional(),
-    WatermarkPositionTop: z.int().optional(),
-    WatermarkWidth: z.int().optional(),
-    PullZoneId: z.int().optional(),
-    StorageZoneId: z.int().optional(),
-    WatermarkHeight: z.int().optional(),
-    EnabledResolutions: z.string().nullable().optional(),
-    ViAiPublisherId: z.string().nullable().optional(),
-    VastTagUrl: z.string().nullable().optional(),
-    WebhookUrl: z.string().nullable().optional(),
-    CaptionsFontSize: z.int().optional(),
-    CaptionsFontColor: z.string().nullable().optional(),
-    CaptionsBackground: z.string().nullable().optional(),
-    UILanguage: z.string().nullable().optional(),
-    AllowEarlyPlay: z.boolean().nullable().optional(),
-    PlayerTokenAuthenticationEnabled: z.boolean().optional(),
-    AllowedReferrers: z.array(z.string()).nullable().optional(),
-    BlockedReferrers: z.array(z.string()).nullable().optional(),
-    BlockNoneReferrer: z.boolean().optional(),
-    EnableMP4Fallback: z.boolean().optional(),
-    KeepOriginalFiles: z.boolean().optional(),
-    AllowDirectPlay: z.boolean().optional(),
-    EnableDRM: z.boolean().optional(),
-    DrmVersion: DrmVersion.optional(),
-    AppleFairPlayDrm: AppleFairPlayDrm.nullable().optional(),
-    GoogleWidevineDrm: GoogleWidevineDrm.nullable().optional(),
-    Bitrate240p: z.int().optional(),
-    Bitrate360p: z.int().optional(),
-    Bitrate480p: z.int().optional(),
-    Bitrate720p: z.int().optional(),
-    Bitrate1080p: z.int().optional(),
-    Bitrate1440p: z.int().optional(),
-    Bitrate2160p: z.int().optional(),
-    ApiAccessKey: z.string().nullable().optional(),
-    ShowHeatmap: z.boolean().optional(),
-    EnableContentTagging: z.boolean().optional(),
-    PullZoneType: PullZoneType.optional(),
-    CustomHTML: z.string().nullable().optional(),
-    Controls: z.string().nullable().optional(),
-    PlaybackSpeeds: z.string().nullable().optional(),
-    PlayerKeyColor: z.string().nullable().optional(),
-    FontFamily: z.string().nullable().optional(),
-    WatermarkVersion: z.int().optional(),
-    EnableTranscribing: z.boolean().optional(),
-    EnableTranscribingTitleGeneration: z.boolean().optional(),
-    EnableTranscribingDescriptionGeneration: z.boolean().optional(),
-    EnableTranscribingChaptersGeneration: z.boolean().optional(),
-    EnableTranscribingMomentsGeneration: z.boolean().optional(),
-    TranscribingCaptionLanguages: z.array(z.string()).nullable().optional(),
-    EnableCaptionsInPlaylist: z.boolean().nullable().optional(),
-    RememberPlayerPosition: z.boolean().optional(),
-    EnableMultiAudioTrackSupport: z.boolean().optional(),
-    UseSeparateAudioStream: z.boolean().optional(),
-    JitEncodingEnabled: z.boolean().optional(),
-    EncodingTier: EncodingTier.optional(),
-    OutputCodecs: z.string().nullable().optional(),
-    DrmBasePriceOverride: z.number().nullable().optional(),
-    DrmCostPerLicenseOverride: z.number().nullable().optional(),
-    TranscribingPriceOverride: z.number().nullable().optional(),
-    PremiumEncodingPriceOverride: z.number().nullable().optional(),
-    MonthlyChargesTranscribing: z.number().optional(),
-    MonthlyChargesPremiumEncoding: z.number().optional(),
-    MonthlyChargesEnterpriseDrm: z.number().optional(),
-    FeatureFlags: z.string().nullable().optional(),
-    PlayerVersion: z.int().optional(),
-    RemoveMetadataFromFallbackVideos: z.boolean().optional(),
-    ScaleVideoUsingBothDimensions: z.boolean().optional(),
-    ExposeOriginals: z.boolean().optional(),
-    ExposeVideoMetadata: z.boolean().optional(),
-    EnableCompactControls: z.boolean().optional(),
-    GeoBlocking: VideoGeoBlocking.nullable().optional()
-  });
-
-export type VideoLibraryModel = z.infer<typeof VideoLibraryModel>;
-
-export const PaginationListModelOfVideoLibraryModel = z.object({
-    Items: z.array(VideoLibraryModel).nullable().optional(),
-    CurrentPage: z.int().optional(),
-    TotalItems: z.int().optional(),
-    HasMoreItems: z.boolean().optional()
-  });
-
-export type PaginationListModelOfVideoLibraryModel = z.infer<typeof PaginationListModelOfVideoLibraryModel>;
-
-export const PaymentRequestModel = z.object({
-    Id: z.int().optional(),
-    Amount: z.number().optional(),
-    DateGenerated: DateTime.optional(),
-    DateDue: DateTime.optional(),
-    Description: z.string().nullable().optional(),
-    Paid: z.boolean().optional(),
-    DatePaid: DateTime.nullable().optional(),
-    BillingInvoiceId: z.int().nullable().optional(),
-    BillingInvoiceDownloadLink: z.string().nullable().optional(),
-    BankTransferReference: z.string().nullable().optional(),
-    TaxRate: z.number().optional(),
-    TaxedAmount: z.number().optional()
-  });
-
-export type PaymentRequestModel = z.infer<typeof PaymentRequestModel>;
-
 export const PermaCacheType = z.literal([0, 1]);
 
 export type PermaCacheType = z.infer<typeof PermaCacheType>;
@@ -1049,36 +922,6 @@ export type PermaCacheType = z.infer<typeof PermaCacheType>;
 export const PreloadingScreenTheme = z.literal([0, 1]);
 
 export type PreloadingScreenTheme = z.infer<typeof PreloadingScreenTheme>;
-
-export const PriceEstimationBreakdownLine = z.object({
-    Description: z.string().nullable().optional(),
-    Units: z.int().optional(),
-    PricePerUnit: z.number().optional(),
-    Cost: z.number().optional()
-  });
-
-export type PriceEstimationBreakdownLine = z.infer<typeof PriceEstimationBreakdownLine>;
-
-export const PriceEstimationModel = z.object({
-    PricingType: AppliedPricingType.optional(),
-    PricePerUnit: z.number().optional(),
-    UnitDescription: z.string().nullable().optional(),
-    EstimatedCost: z.number().nullable().optional(),
-    Breakdown: z.array(PriceEstimationBreakdownLine).nullable().optional()
-  });
-
-export type PriceEstimationModel = z.infer<typeof PriceEstimationModel>;
-
-export const PricingEstimationSource = z.literal([1101, 1102, 1103, 1104, 1105, 1106, 1201, 1202, 1203, 1204, 1205, 1206, 1301, 1302, 1303, 1304, 1305, 1306, 1401, 1402, 1403, 1404, 1405, 1406, 1501, 1502, 1503, 1504, 1505, 1506, 1511, 1512, 1513, 1514, 1515, 1516, 1630, 1701, 1702, 1703, 1704, 1705, 1706, 1711, 1712, 1713, 1714, 1715, 1716, 1801, 1802, 1803, 1804, 1805, 1806, 1811, 1812, 1813, 1814, 1815, 1816, 2100, 2200, 2300, 2400, 4100, 4200, 4300, 4400, 4501, 4502, 4503, 5200, 5300]);
-
-export type PricingEstimationSource = z.infer<typeof PricingEstimationSource>;
-
-export const PrivateKeyUpdateModel = z.object({
-    Hostname: z.string(),
-    KeyType: PrivateKeyType
-  });
-
-export type PrivateKeyUpdateModel = z.infer<typeof PrivateKeyUpdateModel>;
 
 export const PullZoneLogFormat = z.literal([0, 1]);
 
@@ -1088,16 +931,13 @@ export const PullZoneLogForwarderProtocolType = z.literal([0, 1, 2, 3]);
 
 export type PullZoneLogForwarderProtocolType = z.infer<typeof PullZoneLogForwarderProtocolType>;
 
-export const PullZoneOptimizerClassModel = z.object({
-    Name: z.string().nullable().optional(),
-    Properties: z.record(z.string(), z.string()).nullable().optional()
-  });
-
-export type PullZoneOptimizerClassModel = z.infer<typeof PullZoneOptimizerClassModel>;
-
 export const PullZoneOriginType = z.literal([0, 1, 2, 3, 4, 5, 6]);
 
 export type PullZoneOriginType = z.infer<typeof PullZoneOriginType>;
+
+export const PullZoneType = z.literal([0, 1]);
+
+export type PullZoneType = z.infer<typeof PullZoneType>;
 
 export const ShieldDDosProtectionType = z.literal([0, 1, 2]);
 
@@ -1110,168 +950,6 @@ export type StickySessionType = z.infer<typeof StickySessionType>;
 export const TlsSecurityLevelType = z.literal([0, 1, 2]);
 
 export type TlsSecurityLevelType = z.infer<typeof TlsSecurityLevelType>;
-
-export const PullZoneAddModel = z.object({
-    OriginUrl: z.string().nullable().optional(),
-    AllowedReferrers: z.array(z.string()).nullable().optional(),
-    BlockedReferrers: z.array(z.string()).nullable().optional(),
-    BlockNoneReferrer: z.boolean().nullable().optional(),
-    BlockedIps: z.array(z.string()).nullable().optional(),
-    EnableGeoZoneUS: z.boolean().nullable().optional(),
-    EnableGeoZoneEU: z.boolean().nullable().optional(),
-    EnableGeoZoneASIA: z.boolean().nullable().optional(),
-    EnableGeoZoneSA: z.boolean().nullable().optional(),
-    EnableGeoZoneAF: z.boolean().nullable().optional(),
-    IpFamilyPolicy: IpFamilyPolicy.nullable().optional(),
-    BlockRootPathAccess: z.boolean().nullable().optional(),
-    BlockPostRequests: z.boolean().nullable().optional(),
-    EnableQueryStringOrdering: z.boolean().nullable().optional(),
-    EnableWebpVary: z.boolean().nullable().optional(),
-    EnableAvifVary: z.boolean().nullable().optional(),
-    EnableMobileVary: z.boolean().nullable().optional(),
-    EnableCountryCodeVary: z.boolean().nullable().optional(),
-    EnableCountryStateCodeVary: z.boolean().nullable().optional(),
-    EnableHostnameVary: z.boolean().nullable().optional(),
-    EnableCacheSlice: z.boolean().nullable().optional(),
-    ZoneSecurityEnabled: z.boolean().nullable().optional(),
-    ZoneSecurityIncludeHashRemoteIP: z.boolean().nullable().optional(),
-    IgnoreQueryStrings: z.boolean().nullable().optional(),
-    MonthlyBandwidthLimit: z.int().nullable().optional(),
-    AccessControlOriginHeaderExtensions: z.array(z.string()).nullable().optional(),
-    EnableAccessControlOriginHeader: z.boolean().nullable().optional(),
-    DisableCookies: z.boolean().nullable().optional(),
-    BudgetRedirectedCountries: z.array(z.string()).nullable().optional(),
-    BlockedCountries: z.array(z.string()).nullable().optional(),
-    CacheControlMaxAgeOverride: z.int().nullable().optional(),
-    CacheControlPublicMaxAgeOverride: z.int().nullable().optional(),
-    CacheControlBrowserMaxAgeOverride: z.int().nullable().optional(),
-    AddHostHeader: z.boolean().nullable().optional(),
-    AddCanonicalHeader: z.boolean().nullable().optional(),
-    EnableLogging: z.boolean().nullable().optional(),
-    LoggingIPAnonymizationEnabled: z.boolean().nullable().optional(),
-    PermaCacheStorageZoneId: z.int().nullable().optional(),
-    PermaCacheType: PermaCacheType.nullable().optional(),
-    AWSSigningEnabled: z.boolean().nullable().optional(),
-    AWSSigningKey: z.string().nullable().optional(),
-    AWSSigningRegionName: z.string().nullable().optional(),
-    AWSSigningSecret: z.string().nullable().optional(),
-    EnableOriginShield: z.boolean().nullable().optional(),
-    OriginShieldZoneCode: z.string().nullable().optional(),
-    EnableTLS1: z.boolean().nullable().optional(),
-    EnableTLS1_1: z.boolean().nullable().optional(),
-    TlsSecurityLevel: TlsSecurityLevelType.nullable().optional(),
-    CacheErrorResponses: z.boolean().nullable().optional(),
-    VerifyOriginSSL: z.boolean().nullable().optional(),
-    LogForwardingEnabled: z.boolean().nullable().optional(),
-    LogForwardingHostname: z.string().nullable().optional(),
-    LogForwardingPort: z.int().nullable().optional(),
-    LogForwardingToken: z.string().nullable().optional(),
-    LogForwardingProtocol: PullZoneLogForwarderProtocolType.nullable().optional(),
-    LoggingSaveToStorage: z.boolean().nullable().optional(),
-    LoggingStorageZoneId: z.int().nullable().optional(),
-    FollowRedirects: z.boolean().nullable().optional(),
-    ConnectionLimitPerIPCount: z.int().nullable().optional(),
-    RequestLimit: z.int().nullable().optional(),
-    LimitRateAfter: z.number().nullable().optional(),
-    LimitRatePerSecond: z.int().nullable().optional(),
-    BurstSize: z.int().nullable().optional(),
-    ErrorPageEnableCustomCode: z.boolean().nullable().optional(),
-    ErrorPageCustomCode: z.string().nullable().optional(),
-    ErrorPageEnableStatuspageWidget: z.boolean().nullable().optional(),
-    ErrorPageStatuspageCode: z.string().nullable().optional(),
-    ErrorPageWhitelabel: z.boolean().nullable().optional(),
-    OptimizerEnabled: z.boolean().nullable().optional(),
-    OptimizerTunnelEnabled: z.boolean().nullable().optional(),
-    OptimizerTunnelActiveProbingEnabled: z.boolean().nullable().optional(),
-    OptimizerDesktopMaxWidth: z.int().nullable().optional(),
-    OptimizerMobileMaxWidth: z.int().nullable().optional(),
-    OptimizerImageQuality: z.int().nullable().optional(),
-    OptimizerMobileImageQuality: z.int().nullable().optional(),
-    OptimizerEnableWebP: z.boolean().nullable().optional(),
-    OptimizerPrerenderHtml: z.boolean().nullable().optional(),
-    OptimizerHtmlToMarkdown: OptimizerHtmlToMarkdownType.nullable().optional(),
-    OptimizerLlmsTxt: z.boolean().nullable().optional(),
-    OptimizerEnableManipulationEngine: z.boolean().nullable().optional(),
-    OptimizerMinifyCSS: z.boolean().nullable().optional(),
-    OptimizerMinifyJavaScript: z.boolean().nullable().optional(),
-    OptimizerWatermarkEnabled: z.boolean().nullable().optional(),
-    OptimizerWatermarkUrl: z.string().nullable().optional(),
-    OptimizerWatermarkPosition: OptimizerWatermarkPosition.nullable().optional(),
-    OptimizerWatermarkOffset: z.number().nullable().optional(),
-    OptimizerWatermarkMinImageSize: z.int().nullable().optional(),
-    OptimizerAutomaticOptimizationEnabled: z.boolean().nullable().optional(),
-    OptimizerClasses: z.array(PullZoneOptimizerClassModel).nullable().optional(),
-    OptimizerForceClasses: z.boolean().nullable().optional(),
-    OptimizerStaticHtmlEnabled: z.boolean().nullable().optional(),
-    OptimizerStaticHtmlWordPressPath: z.string().nullable().optional(),
-    OptimizerStaticHtmlWordPressBypassCookie: z.string().nullable().optional(),
-    Type: PullZoneType.nullable().optional(),
-    OriginRetries: z.int().nullable().optional(),
-    OriginConnectTimeout: z.int().nullable().optional(),
-    OriginResponseTimeout: z.int().nullable().optional(),
-    UseStaleWhileUpdating: z.boolean().nullable().optional(),
-    UseStaleWhileOffline: z.boolean().nullable().optional(),
-    OriginRetry5XXResponses: z.boolean().nullable().optional(),
-    OriginRetryConnectionTimeout: z.boolean().nullable().optional(),
-    OriginRetryResponseTimeout: z.boolean().nullable().optional(),
-    OriginRetryDelay: z.int().nullable().optional(),
-    DnsOriginPort: z.int().nullable().optional(),
-    DnsOriginScheme: z.string().nullable().optional(),
-    QueryStringVaryParameters: z.array(z.string()).nullable().optional(),
-    OriginShieldEnableConcurrencyLimit: z.boolean().nullable().optional(),
-    OriginShieldMaxConcurrentRequests: z.int().nullable().optional(),
-    EnableCookieVary: z.boolean().nullable().optional(),
-    CookieVaryParameters: z.array(z.string()).nullable().optional(),
-    EnableSafeHop: z.boolean().nullable().optional(),
-    OriginShieldQueueMaxWaitTime: z.int().nullable().optional(),
-    OriginShieldMaxQueuedRequests: z.int().nullable().optional(),
-    UseBackgroundUpdate: z.boolean().nullable().optional(),
-    EnableAutoSSL: z.boolean().nullable().optional(),
-    LogAnonymizationType: LogAnonymizationType.nullable().optional(),
-    StorageZoneId: z.int().nullable().optional(),
-    EdgeScriptId: z.int().nullable().optional(),
-    MiddlewareScriptId: z.int().nullable().optional(),
-    EdgeScriptExecutionPhase: ExecutionPhase.nullable().optional(),
-    OriginType: PullZoneOriginType.nullable().optional(),
-    MagicContainersAppId: z.string().nullable().optional(),
-    MagicContainersEndpointId: z.string().nullable().optional(),
-    LogFormat: PullZoneLogFormat.nullable().optional(),
-    LogForwardingFormat: PullZoneLogFormat.nullable().optional(),
-    ShieldDDosProtectionType: ShieldDDosProtectionType.nullable().optional(),
-    ShieldDDosProtectionEnabled: z.boolean().nullable().optional(),
-    OriginHostHeader: z.string().nullable().optional(),
-    EnableSmartCache: z.boolean().nullable().optional(),
-    EnableRequestCoalescing: z.boolean().nullable().optional(),
-    RequestCoalescingTimeout: z.int().nullable().optional(),
-    DisableLetsEncrypt: z.boolean().nullable().optional(),
-    EnableBunnyImageAi: z.boolean().nullable().optional(),
-    BunnyAiImageBlueprints: z.array(BunnyAiImageBlueprintModel).nullable().optional(),
-    PreloadingScreenEnabled: z.boolean().nullable().optional(),
-    PreloadingScreenCode: z.string().nullable().optional(),
-    PreloadingScreenLogoUrl: z.string().nullable().optional(),
-    PreloadingScreenShowOnFirstVisit: z.boolean().optional(),
-    PreloadingScreenTheme: PreloadingScreenTheme.nullable().optional(),
-    PreloadingScreenCodeEnabled: z.boolean().nullable().optional(),
-    PreloadingScreenDelay: z.int().nullable().optional(),
-    RoutingFilters: z.array(z.string()).nullable().optional(),
-    StickySessionType: StickySessionType.nullable().optional(),
-    StickySessionCookieName: z.string().nullable().optional(),
-    StickySessionClientHeaders: z.string().nullable().optional(),
-    OptimizerEnableUpscaling: z.boolean().nullable().optional(),
-    EnableWebSockets: z.boolean().nullable().optional(),
-    MaxWebSocketConnections: z.int().nullable().optional(),
-    CacheKeyHeaders: z.string().nullable().optional(),
-    LoadBalancerId: z.int().nullable().optional(),
-    Name: z.string()
-  });
-
-export type PullZoneAddModel = z.infer<typeof PullZoneAddModel>;
-
-export const PullZoneCountModel = z.object({
-    Count: z.int().optional()
-  });
-
-export type PullZoneCountModel = z.infer<typeof PullZoneCountModel>;
 
 export const PullZoneModel = z.object({
     Id: z.int().optional(),
@@ -1448,6 +1126,380 @@ export const PullZoneModel = z.object({
   });
 
 export type PullZoneModel = z.infer<typeof PullZoneModel>;
+
+export const PaginationListModelOfPullZoneModel = z.object({
+    CurrentPage: z.int().optional(),
+    HasMoreItems: z.boolean().optional(),
+    Items: z.array(PullZoneModel).nullable(),
+    TotalItems: z.int().optional()
+  });
+
+export type PaginationListModelOfPullZoneModel = z.infer<typeof PaginationListModelOfPullZoneModel>;
+
+export const StorageZoneS3Type = z.literal([0, 1]);
+
+export type StorageZoneS3Type = z.infer<typeof StorageZoneS3Type>;
+
+export const StorageZoneTier = z.literal([0, 1]);
+
+export type StorageZoneTier = z.infer<typeof StorageZoneTier>;
+
+export const StorageZoneModel = z.object({
+    Id: z.int().optional(),
+    UserId: z.string().nullable().optional(),
+    Name: z.string().nullable().optional(),
+    Password: z.string().nullable().optional(),
+    DateModified: DateTime.optional(),
+    Deleted: z.boolean().optional(),
+    StorageUsed: z.int().optional(),
+    FilesStored: z.int().optional(),
+    Region: z.string().nullable().optional(),
+    ReplicationRegions: z.array(z.string()).nullable().optional(),
+    PullZones: z.array(PullZoneModel).nullable().optional(),
+    ReadOnlyPassword: z.string().nullable().optional(),
+    Rewrite404To200: z.boolean().optional(),
+    Custom404FilePath: z.string().nullable().optional(),
+    StorageHostname: z.string().nullable().optional(),
+    S3Hostname: z.string().nullable().optional(),
+    ZoneTier: StorageZoneTier.optional(),
+    ReplicationChangeInProgress: z.boolean().optional(),
+    PriceOverride: z.number().optional(),
+    Discount: z.int().optional(),
+    StorageZoneType: StorageZoneS3Type.optional()
+  });
+
+export type StorageZoneModel = z.infer<typeof StorageZoneModel>;
+
+export const PaginationListModelOfStorageZoneModel = z.object({
+    CurrentPage: z.int().optional(),
+    HasMoreItems: z.boolean().optional(),
+    Items: z.array(StorageZoneModel).nullable(),
+    TotalItems: z.int().optional()
+  });
+
+export type PaginationListModelOfStorageZoneModel = z.infer<typeof PaginationListModelOfStorageZoneModel>;
+
+export const VideoGeoBlocking = z.object({
+    Enabled: z.boolean().optional(),
+    AllowedCountries: z.array(z.string()).nullable().optional(),
+    BlockedCountries: z.array(z.string()).nullable().optional()
+  });
+
+export type VideoGeoBlocking = z.infer<typeof VideoGeoBlocking>;
+
+export const VideoLibraryModel = z.object({
+    Id: z.int().optional(),
+    Name: z.string().nullable().optional(),
+    VideoCount: z.int().optional(),
+    LiveStreamCount: z.int().nullable().optional(),
+    TotalCount: z.int().optional(),
+    TrafficUsage: z.int().optional(),
+    StorageUsage: z.int().optional(),
+    DateCreated: DateTime.optional(),
+    DateModified: DateTime.optional(),
+    ReplicationRegions: z.array(z.string()).nullable().optional(),
+    ApiKey: z.string().nullable().optional(),
+    ReadOnlyApiKey: z.string().nullable().optional(),
+    HasWatermark: z.boolean().optional(),
+    WatermarkPositionLeft: z.int().optional(),
+    WatermarkPositionTop: z.int().optional(),
+    WatermarkWidth: z.int().optional(),
+    PullZoneId: z.int().optional(),
+    StorageZoneId: z.int().optional(),
+    WatermarkHeight: z.int().optional(),
+    EnabledResolutions: z.string().nullable().optional(),
+    ViAiPublisherId: z.string().nullable().optional(),
+    VastTagUrl: z.string().nullable().optional(),
+    WebhookUrl: z.string().nullable().optional(),
+    CaptionsFontSize: z.int().optional(),
+    CaptionsFontColor: z.string().nullable().optional(),
+    CaptionsBackground: z.string().nullable().optional(),
+    UILanguage: z.string().nullable().optional(),
+    AllowEarlyPlay: z.boolean().nullable().optional(),
+    PlayerTokenAuthenticationEnabled: z.boolean().optional(),
+    AllowedReferrers: z.array(z.string()).nullable().optional(),
+    BlockedReferrers: z.array(z.string()).nullable().optional(),
+    BlockNoneReferrer: z.boolean().optional(),
+    EnableMP4Fallback: z.boolean().optional(),
+    KeepOriginalFiles: z.boolean().optional(),
+    AllowDirectPlay: z.boolean().optional(),
+    EnableDRM: z.boolean().optional(),
+    DrmVersion: DrmVersion.optional(),
+    AppleFairPlayDrm: AppleFairPlayDrm.nullable().optional(),
+    GoogleWidevineDrm: GoogleWidevineDrm.nullable().optional(),
+    Bitrate240p: z.int().optional(),
+    Bitrate360p: z.int().optional(),
+    Bitrate480p: z.int().optional(),
+    Bitrate720p: z.int().optional(),
+    Bitrate1080p: z.int().optional(),
+    Bitrate1440p: z.int().optional(),
+    Bitrate2160p: z.int().optional(),
+    ApiAccessKey: z.string().nullable().optional(),
+    ShowHeatmap: z.boolean().optional(),
+    EnableContentTagging: z.boolean().optional(),
+    PullZoneType: PullZoneType.optional(),
+    CustomHTML: z.string().nullable().optional(),
+    Controls: z.string().nullable().optional(),
+    PlaybackSpeeds: z.string().nullable().optional(),
+    PlayerKeyColor: z.string().nullable().optional(),
+    FontFamily: z.string().nullable().optional(),
+    WatermarkVersion: z.int().optional(),
+    EnableTranscribing: z.boolean().optional(),
+    EnableTranscribingTitleGeneration: z.boolean().optional(),
+    EnableTranscribingDescriptionGeneration: z.boolean().optional(),
+    EnableTranscribingChaptersGeneration: z.boolean().optional(),
+    EnableTranscribingMomentsGeneration: z.boolean().optional(),
+    TranscribingCaptionLanguages: z.array(z.string()).nullable().optional(),
+    EnableCaptionsInPlaylist: z.boolean().nullable().optional(),
+    RememberPlayerPosition: z.boolean().optional(),
+    EnableMultiAudioTrackSupport: z.boolean().optional(),
+    UseSeparateAudioStream: z.boolean().optional(),
+    JitEncodingEnabled: z.boolean().optional(),
+    EncodingTier: EncodingTier.optional(),
+    OutputCodecs: z.string().nullable().optional(),
+    DrmBasePriceOverride: z.number().nullable().optional(),
+    DrmCostPerLicenseOverride: z.number().nullable().optional(),
+    TranscribingPriceOverride: z.number().nullable().optional(),
+    PremiumEncodingPriceOverride: z.number().nullable().optional(),
+    MonthlyChargesTranscribing: z.number().optional(),
+    MonthlyChargesPremiumEncoding: z.number().optional(),
+    MonthlyChargesEnterpriseDrm: z.number().optional(),
+    FeatureFlags: z.string().nullable().optional(),
+    PlayerVersion: z.int().optional(),
+    RemoveMetadataFromFallbackVideos: z.boolean().optional(),
+    ScaleVideoUsingBothDimensions: z.boolean().optional(),
+    ExposeOriginals: z.boolean().optional(),
+    ExposeVideoMetadata: z.boolean().optional(),
+    EnableCompactControls: z.boolean().optional(),
+    GeoBlocking: VideoGeoBlocking.nullable().optional()
+  });
+
+export type VideoLibraryModel = z.infer<typeof VideoLibraryModel>;
+
+export const PaginationListModelOfVideoLibraryModel = z.object({
+    Items: z.array(VideoLibraryModel).nullable(),
+    CurrentPage: z.int().optional(),
+    TotalItems: z.int().optional(),
+    HasMoreItems: z.boolean().optional()
+  });
+
+export type PaginationListModelOfVideoLibraryModel = z.infer<typeof PaginationListModelOfVideoLibraryModel>;
+
+export const PaymentRequestModel = z.object({
+    Id: z.int().optional(),
+    Amount: z.number().optional(),
+    DateGenerated: DateTime.optional(),
+    DateDue: DateTime.optional(),
+    Description: z.string().nullable().optional(),
+    Paid: z.boolean().optional(),
+    DatePaid: DateTime.nullable().optional(),
+    BillingInvoiceId: z.int().nullable().optional(),
+    BillingInvoiceDownloadLink: z.string().nullable().optional(),
+    BankTransferReference: z.string().nullable().optional(),
+    TaxRate: z.number().optional(),
+    TaxedAmount: z.number().optional()
+  });
+
+export type PaymentRequestModel = z.infer<typeof PaymentRequestModel>;
+
+export const PriceEstimationBreakdownLine = z.object({
+    Description: z.string().nullable().optional(),
+    Units: z.int().optional(),
+    PricePerUnit: z.number().optional(),
+    Cost: z.number().optional()
+  });
+
+export type PriceEstimationBreakdownLine = z.infer<typeof PriceEstimationBreakdownLine>;
+
+export const PriceEstimationModel = z.object({
+    PricingType: AppliedPricingType.optional(),
+    PricePerUnit: z.number().optional(),
+    UnitDescription: z.string().nullable().optional(),
+    EstimatedCost: z.number().nullable().optional(),
+    Breakdown: z.array(PriceEstimationBreakdownLine).nullable().optional()
+  });
+
+export type PriceEstimationModel = z.infer<typeof PriceEstimationModel>;
+
+export const PricingEstimationSource = z.literal([1101, 1102, 1103, 1104, 1105, 1106, 1201, 1202, 1203, 1204, 1205, 1206, 1301, 1302, 1303, 1304, 1305, 1306, 1401, 1402, 1403, 1404, 1405, 1406, 1501, 1502, 1503, 1504, 1505, 1506, 1511, 1512, 1513, 1514, 1515, 1516, 1630, 1701, 1702, 1703, 1704, 1705, 1706, 1711, 1712, 1713, 1714, 1715, 1716, 1801, 1802, 1803, 1804, 1805, 1806, 1811, 1812, 1813, 1814, 1815, 1816, 2100, 2200, 2300, 2400, 4100, 4200, 4300, 4400, 4501, 4502, 4503, 5200, 5300]);
+
+export type PricingEstimationSource = z.infer<typeof PricingEstimationSource>;
+
+export const PrivateKeyUpdateModel = z.object({
+    Hostname: z.string(),
+    KeyType: PrivateKeyType
+  });
+
+export type PrivateKeyUpdateModel = z.infer<typeof PrivateKeyUpdateModel>;
+
+export const PullZoneOptimizerClassModel = z.object({
+    Name: z.string().nullable().optional(),
+    Properties: z.record(z.string(), z.string()).nullable().optional()
+  });
+
+export type PullZoneOptimizerClassModel = z.infer<typeof PullZoneOptimizerClassModel>;
+
+export const PullZoneAddModel = z.object({
+    OriginUrl: z.string().nullable().optional(),
+    AllowedReferrers: z.array(z.string()).nullable().optional(),
+    BlockedReferrers: z.array(z.string()).nullable().optional(),
+    BlockNoneReferrer: z.boolean().nullable().optional(),
+    BlockedIps: z.array(z.string()).nullable().optional(),
+    EnableGeoZoneUS: z.boolean().nullable().optional(),
+    EnableGeoZoneEU: z.boolean().nullable().optional(),
+    EnableGeoZoneASIA: z.boolean().nullable().optional(),
+    EnableGeoZoneSA: z.boolean().nullable().optional(),
+    EnableGeoZoneAF: z.boolean().nullable().optional(),
+    IpFamilyPolicy: IpFamilyPolicy.nullable().optional(),
+    BlockRootPathAccess: z.boolean().nullable().optional(),
+    BlockPostRequests: z.boolean().nullable().optional(),
+    EnableQueryStringOrdering: z.boolean().nullable().optional(),
+    EnableWebpVary: z.boolean().nullable().optional(),
+    EnableAvifVary: z.boolean().nullable().optional(),
+    EnableMobileVary: z.boolean().nullable().optional(),
+    EnableCountryCodeVary: z.boolean().nullable().optional(),
+    EnableCountryStateCodeVary: z.boolean().nullable().optional(),
+    EnableHostnameVary: z.boolean().nullable().optional(),
+    EnableCacheSlice: z.boolean().nullable().optional(),
+    ZoneSecurityEnabled: z.boolean().nullable().optional(),
+    ZoneSecurityIncludeHashRemoteIP: z.boolean().nullable().optional(),
+    IgnoreQueryStrings: z.boolean().nullable().optional(),
+    MonthlyBandwidthLimit: z.int().nullable().optional(),
+    AccessControlOriginHeaderExtensions: z.array(z.string()).nullable().optional(),
+    EnableAccessControlOriginHeader: z.boolean().nullable().optional(),
+    DisableCookies: z.boolean().nullable().optional(),
+    BudgetRedirectedCountries: z.array(z.string()).nullable().optional(),
+    BlockedCountries: z.array(z.string()).nullable().optional(),
+    CacheControlMaxAgeOverride: z.int().nullable().optional(),
+    CacheControlPublicMaxAgeOverride: z.int().nullable().optional(),
+    CacheControlBrowserMaxAgeOverride: z.int().nullable().optional(),
+    AddHostHeader: z.boolean().nullable().optional(),
+    AddCanonicalHeader: z.boolean().nullable().optional(),
+    EnableLogging: z.boolean().nullable().optional(),
+    LoggingIPAnonymizationEnabled: z.boolean().nullable().optional(),
+    PermaCacheStorageZoneId: z.int().nullable().optional(),
+    PermaCacheType: PermaCacheType.nullable().optional(),
+    AWSSigningEnabled: z.boolean().nullable().optional(),
+    AWSSigningKey: z.string().nullable().optional(),
+    AWSSigningRegionName: z.string().nullable().optional(),
+    AWSSigningSecret: z.string().nullable().optional(),
+    EnableOriginShield: z.boolean().nullable().optional(),
+    OriginShieldZoneCode: z.string().nullable().optional(),
+    EnableTLS1: z.boolean().nullable().optional(),
+    EnableTLS1_1: z.boolean().nullable().optional(),
+    TlsSecurityLevel: TlsSecurityLevelType.nullable().optional(),
+    CacheErrorResponses: z.boolean().nullable().optional(),
+    VerifyOriginSSL: z.boolean().nullable().optional(),
+    LogForwardingEnabled: z.boolean().nullable().optional(),
+    LogForwardingHostname: z.string().nullable().optional(),
+    LogForwardingPort: z.int().nullable().optional(),
+    LogForwardingToken: z.string().nullable().optional(),
+    LogForwardingProtocol: PullZoneLogForwarderProtocolType.nullable().optional(),
+    LoggingSaveToStorage: z.boolean().nullable().optional(),
+    LoggingStorageZoneId: z.int().nullable().optional(),
+    FollowRedirects: z.boolean().nullable().optional(),
+    ConnectionLimitPerIPCount: z.int().nullable().optional(),
+    RequestLimit: z.int().nullable().optional(),
+    LimitRateAfter: z.number().nullable().optional(),
+    LimitRatePerSecond: z.int().nullable().optional(),
+    BurstSize: z.int().nullable().optional(),
+    ErrorPageEnableCustomCode: z.boolean().nullable().optional(),
+    ErrorPageCustomCode: z.string().nullable().optional(),
+    ErrorPageEnableStatuspageWidget: z.boolean().nullable().optional(),
+    ErrorPageStatuspageCode: z.string().nullable().optional(),
+    ErrorPageWhitelabel: z.boolean().nullable().optional(),
+    OptimizerEnabled: z.boolean().nullable().optional(),
+    OptimizerTunnelEnabled: z.boolean().nullable().optional(),
+    OptimizerTunnelActiveProbingEnabled: z.boolean().nullable().optional(),
+    OptimizerDesktopMaxWidth: z.int().nullable().optional(),
+    OptimizerMobileMaxWidth: z.int().nullable().optional(),
+    OptimizerImageQuality: z.int().nullable().optional(),
+    OptimizerMobileImageQuality: z.int().nullable().optional(),
+    OptimizerEnableWebP: z.boolean().nullable().optional(),
+    OptimizerPrerenderHtml: z.boolean().nullable().optional(),
+    OptimizerHtmlToMarkdown: OptimizerHtmlToMarkdownType.nullable().optional(),
+    OptimizerLlmsTxt: z.boolean().nullable().optional(),
+    OptimizerEnableManipulationEngine: z.boolean().nullable().optional(),
+    OptimizerMinifyCSS: z.boolean().nullable().optional(),
+    OptimizerMinifyJavaScript: z.boolean().nullable().optional(),
+    OptimizerWatermarkEnabled: z.boolean().nullable().optional(),
+    OptimizerWatermarkUrl: z.string().nullable().optional(),
+    OptimizerWatermarkPosition: OptimizerWatermarkPosition.nullable().optional(),
+    OptimizerWatermarkOffset: z.number().nullable().optional(),
+    OptimizerWatermarkMinImageSize: z.int().nullable().optional(),
+    OptimizerAutomaticOptimizationEnabled: z.boolean().nullable().optional(),
+    OptimizerClasses: z.array(PullZoneOptimizerClassModel).nullable().optional(),
+    OptimizerForceClasses: z.boolean().nullable().optional(),
+    OptimizerStaticHtmlEnabled: z.boolean().nullable().optional(),
+    OptimizerStaticHtmlWordPressPath: z.string().nullable().optional(),
+    OptimizerStaticHtmlWordPressBypassCookie: z.string().nullable().optional(),
+    Type: PullZoneType.nullable().optional(),
+    OriginRetries: z.int().nullable().optional(),
+    OriginConnectTimeout: z.int().nullable().optional(),
+    OriginResponseTimeout: z.int().nullable().optional(),
+    UseStaleWhileUpdating: z.boolean().nullable().optional(),
+    UseStaleWhileOffline: z.boolean().nullable().optional(),
+    OriginRetry5XXResponses: z.boolean().nullable().optional(),
+    OriginRetryConnectionTimeout: z.boolean().nullable().optional(),
+    OriginRetryResponseTimeout: z.boolean().nullable().optional(),
+    OriginRetryDelay: z.int().nullable().optional(),
+    DnsOriginPort: z.int().nullable().optional(),
+    DnsOriginScheme: z.string().nullable().optional(),
+    QueryStringVaryParameters: z.array(z.string()).nullable().optional(),
+    OriginShieldEnableConcurrencyLimit: z.boolean().nullable().optional(),
+    OriginShieldMaxConcurrentRequests: z.int().nullable().optional(),
+    EnableCookieVary: z.boolean().nullable().optional(),
+    CookieVaryParameters: z.array(z.string()).nullable().optional(),
+    EnableSafeHop: z.boolean().nullable().optional(),
+    OriginShieldQueueMaxWaitTime: z.int().nullable().optional(),
+    OriginShieldMaxQueuedRequests: z.int().nullable().optional(),
+    UseBackgroundUpdate: z.boolean().nullable().optional(),
+    EnableAutoSSL: z.boolean().nullable().optional(),
+    LogAnonymizationType: LogAnonymizationType.nullable().optional(),
+    StorageZoneId: z.int().nullable().optional(),
+    EdgeScriptId: z.int().nullable().optional(),
+    MiddlewareScriptId: z.int().nullable().optional(),
+    EdgeScriptExecutionPhase: ExecutionPhase.nullable().optional(),
+    OriginType: PullZoneOriginType.nullable().optional(),
+    MagicContainersAppId: z.string().nullable().optional(),
+    MagicContainersEndpointId: z.string().nullable().optional(),
+    LogFormat: PullZoneLogFormat.nullable().optional(),
+    LogForwardingFormat: PullZoneLogFormat.nullable().optional(),
+    ShieldDDosProtectionType: ShieldDDosProtectionType.nullable().optional(),
+    ShieldDDosProtectionEnabled: z.boolean().nullable().optional(),
+    OriginHostHeader: z.string().nullable().optional(),
+    EnableSmartCache: z.boolean().nullable().optional(),
+    EnableRequestCoalescing: z.boolean().nullable().optional(),
+    RequestCoalescingTimeout: z.int().nullable().optional(),
+    DisableLetsEncrypt: z.boolean().nullable().optional(),
+    EnableBunnyImageAi: z.boolean().nullable().optional(),
+    BunnyAiImageBlueprints: z.array(BunnyAiImageBlueprintModel).nullable().optional(),
+    PreloadingScreenEnabled: z.boolean().nullable().optional(),
+    PreloadingScreenCode: z.string().nullable().optional(),
+    PreloadingScreenLogoUrl: z.string().nullable().optional(),
+    PreloadingScreenShowOnFirstVisit: z.boolean().optional(),
+    PreloadingScreenTheme: PreloadingScreenTheme.nullable().optional(),
+    PreloadingScreenCodeEnabled: z.boolean().nullable().optional(),
+    PreloadingScreenDelay: z.int().nullable().optional(),
+    RoutingFilters: z.array(z.string()).nullable().optional(),
+    StickySessionType: StickySessionType.nullable().optional(),
+    StickySessionCookieName: z.string().nullable().optional(),
+    StickySessionClientHeaders: z.string().nullable().optional(),
+    OptimizerEnableUpscaling: z.boolean().nullable().optional(),
+    EnableWebSockets: z.boolean().nullable().optional(),
+    MaxWebSocketConnections: z.int().nullable().optional(),
+    CacheKeyHeaders: z.string().nullable().optional(),
+    LoadBalancerId: z.int().nullable().optional(),
+    Name: z.string()
+  });
+
+export type PullZoneAddModel = z.infer<typeof PullZoneAddModel>;
+
+export const PullZoneCountModel = z.object({
+    Count: z.int().optional()
+  });
+
+export type PullZoneCountModel = z.infer<typeof PullZoneCountModel>;
 
 export const PullZonePurgeModel = z.object({
     CacheTag: z.string().nullable().optional()
@@ -1743,40 +1795,6 @@ export const StorageZoneEgressStatisticsModel = z.object({
   });
 
 export type StorageZoneEgressStatisticsModel = z.infer<typeof StorageZoneEgressStatisticsModel>;
-
-export const StorageZoneS3Type = z.literal([0, 1]);
-
-export type StorageZoneS3Type = z.infer<typeof StorageZoneS3Type>;
-
-export const StorageZoneTier = z.literal([0, 1]);
-
-export type StorageZoneTier = z.infer<typeof StorageZoneTier>;
-
-export const StorageZoneModel = z.object({
-    Id: z.int().optional(),
-    UserId: z.string().nullable().optional(),
-    Name: z.string().nullable().optional(),
-    Password: z.string().nullable().optional(),
-    DateModified: DateTime.optional(),
-    Deleted: z.boolean().optional(),
-    StorageUsed: z.int().optional(),
-    FilesStored: z.int().optional(),
-    Region: z.string().nullable().optional(),
-    ReplicationRegions: z.array(z.string()).nullable().optional(),
-    PullZones: z.array(PullZoneModel).nullable().optional(),
-    ReadOnlyPassword: z.string().nullable().optional(),
-    Rewrite404To200: z.boolean().optional(),
-    Custom404FilePath: z.string().nullable().optional(),
-    StorageHostname: z.string().nullable().optional(),
-    S3Hostname: z.string().nullable().optional(),
-    ZoneTier: StorageZoneTier.optional(),
-    ReplicationChangeInProgress: z.boolean().optional(),
-    PriceOverride: z.number().optional(),
-    Discount: z.int().optional(),
-    StorageZoneType: StorageZoneS3Type.optional()
-  });
-
-export type StorageZoneModel = z.infer<typeof StorageZoneModel>;
 
 export const StorageZoneModelAdd = z.object({
     Name: z.string(),

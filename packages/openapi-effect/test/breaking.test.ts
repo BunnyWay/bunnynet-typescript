@@ -251,6 +251,215 @@ describe("diffOpenApi — operations", () => {
   });
 });
 
+describe("diffOpenApi — security", () => {
+  const key = { type: "apiKey", in: "header", name: "AccessKey" };
+  const token = { type: "apiKey", in: "header", name: "Authorization" };
+  /** Both schemes declared; `patch` sets the requirements. */
+  const secured = (patch: (s: Json) => void = () => {}): Json =>
+    spec((s) => {
+      path(s, "components")["securitySchemes"] = {
+        AccessKey: { ...key },
+        bearer: { ...token },
+      };
+      patch(s);
+    });
+  const schemes = (s: Json) => path(s, "components", "securitySchemes");
+  const keyOrToken = [{ AccessKey: [] }, { bearer: [] }];
+  const diff = (oldSpec: Json, newSpec: Json) => {
+    const { breaking, changes } = diffOpenApi(oldSpec, newSpec);
+    return {
+      breaking: breaking.map((b) => `${b.rule} @ ${b.location}: ${b.detail}`),
+      changes: changes.map((c) => `${c.kind} @ ${c.location}: ${c.detail}`),
+    };
+  };
+
+  it("security-kind-removed", () => {
+    const old = secured((s) => {
+      getOp(s)["security"] = keyOrToken;
+    });
+    const next = secured((s) => {
+      getOp(s)["security"] = [{ AccessKey: [] }];
+    });
+    expect(diff(old, next)).toEqual({
+      breaking: [
+        "security-kind-removed @ GET /zones/{id} › security: no longer accepts a bearer token",
+      ],
+      changes: [],
+    });
+  });
+
+  it("a scheme upstream wrote without a name is a key's, not a crash", () => {
+    const nameless = (requirement: Json[]) =>
+      secured((s) => {
+        schemes(s)["bearer"] = { type: "apiKey", in: "header" };
+        getOp(s)["security"] = requirement;
+      });
+    expect(diff(nameless(keyOrToken), nameless(keyOrToken))).toEqual({
+      breaking: [],
+      changes: [],
+    });
+  });
+
+  it("security-kind-removed is by kind, not by name", () => {
+    const old = secured((s) => {
+      s["security"] = keyOrToken;
+    });
+    // The scheme keeps its name and moves to another header.
+    const moved = secured((s) => {
+      s["security"] = keyOrToken;
+      schemes(s)["bearer"] = { type: "apiKey", in: "header", name: "X-Jwt" };
+    });
+    expect(rules(old, moved)).toEqual([
+      "security-kind-removed",
+      "security-kind-removed",
+    ]);
+    // Another name, another order, other scopes: the same two kinds.
+    const renamed = secured((s) => {
+      schemes(s)["jwt"] = { type: "http", scheme: "bearer" };
+      s["security"] = [{ jwt: ["Admin"] }, { AccessKey: ["User"] }];
+    });
+    expect(diff(old, renamed)).toEqual({
+      breaking: [],
+      changes: ["added @ securitySchemes.jwt: new security scheme"],
+    });
+  });
+
+  it("security-kind-removed when the alternatives are left out with a warning", () => {
+    const old = secured((s) => {
+      getOp(s)["security"] = [{ AccessKey: [] }];
+    });
+    const twoAtOnce = secured((s) => {
+      getOp(s)["security"] = [{ AccessKey: [], bearer: [] }];
+    });
+    expect(rules(old, twoAtOnce)).toEqual(["security-kind-removed"]);
+    // The requirement still names a scheme the spec no longer declares.
+    const undeclared = secured((s) => {
+      getOp(s)["security"] = [{ AccessKey: [] }];
+      delete schemes(s)["AccessKey"];
+    });
+    expect(rules(old, undeclared)).toEqual([
+      "security-kind-removed",
+      "security-scheme-removed",
+    ]);
+  });
+
+  it("an operation made public is a change, not a finding", () => {
+    const old = secured((s) => {
+      s["security"] = keyOrToken;
+    });
+    for (const open of [[], [{}]]) {
+      const next = secured((s) => {
+        s["security"] = keyOrToken;
+        getOp(s)["security"] = open;
+      });
+      expect(diff(old, next)).toEqual({
+        breaking: [],
+        changes: [
+          "changed @ GET /zones/{id} › security: no longer needs a credential",
+        ],
+      });
+    }
+  });
+
+  it("security-required-added", () => {
+    const old = secured((s) => {
+      s["security"] = keyOrToken;
+      getOp(s)["security"] = [];
+    });
+    const next = secured((s) => {
+      s["security"] = keyOrToken;
+    });
+    expect(diff(old, next)).toEqual({
+      breaking: [
+        "security-required-added @ GET /zones/{id} › security: now needs an API key or a bearer token",
+      ],
+      changes: [],
+    });
+    // `[{}, { K }]` goes from public to authenticated with K.
+    const anonymous = secured((s) => {
+      s["security"] = keyOrToken;
+      getOp(s)["security"] = [{}];
+    });
+    const orKey = secured((s) => {
+      s["security"] = keyOrToken;
+      getOp(s)["security"] = [{}, { AccessKey: [] }];
+    });
+    expect(rules(anonymous, orKey)).toEqual(["security-required-added"]);
+  });
+
+  it("security-scheme-removed", () => {
+    const next = secured((s) => {
+      delete schemes(s)["bearer"];
+    });
+    expect(diff(secured(), next)).toEqual({
+      breaking: [
+        "security-scheme-removed @ #/components/securitySchemes/bearer: the generated `securitySchemes` loses the key",
+      ],
+      changes: [],
+    });
+  });
+
+  it("a gained kind and a new scheme are listed under Added", () => {
+    const old = spec((s) => {
+      path(s, "components")["securitySchemes"] = { AccessKey: { ...key } };
+      s["security"] = [{ AccessKey: [] }];
+    });
+    const next = secured((s) => {
+      s["security"] = keyOrToken;
+    });
+    expect(diff(old, next)).toEqual({
+      breaking: [],
+      changes: [
+        "added @ GET /zones/{id} › security: now also accepts a bearer token",
+        "added @ POST /zones/{id} › security: now also accepts a bearer token",
+        "added @ securitySchemes.bearer: new security scheme",
+      ],
+    });
+  });
+
+  it("an inherited requirement equals the same one written on the operation", () => {
+    const inherited = secured((s) => {
+      s["security"] = keyOrToken;
+    });
+    const written = secured((s) => {
+      getOp(s)["security"] = [{ AccessKey: ["User"] }, { bearer: [] }];
+      postOp(s)["security"] = keyOrToken;
+    });
+    expect(diffOpenApi(inherited, written)).toEqual({
+      breaking: [],
+      changes: [],
+    });
+    expect(diffOpenApi(written, inherited)).toEqual({
+      breaking: [],
+      changes: [],
+    });
+  });
+
+  it("a root change is seen on every operation that inherits it", () => {
+    const old = secured((s) => {
+      s["security"] = keyOrToken;
+      postOp(s)["security"] = keyOrToken;
+    });
+    const next = secured((s) => {
+      s["security"] = [{ AccessKey: [] }];
+      postOp(s)["security"] = keyOrToken;
+    });
+    expect(diff(old, next).breaking).toEqual([
+      "security-kind-removed @ GET /zones/{id} › security: no longer accepts a bearer token",
+    ]);
+    const bothInherit = secured((s) => {
+      s["security"] = keyOrToken;
+    });
+    const keyOnly = secured((s) => {
+      s["security"] = [{ AccessKey: [] }];
+    });
+    expect(rules(bothInherit, keyOnly)).toEqual([
+      "security-kind-removed",
+      "security-kind-removed",
+    ]);
+  });
+});
+
 describe("diffOpenApi — schemas", () => {
   it("schema-removed", () => {
     const next = spec((s) => {
