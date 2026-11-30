@@ -19,7 +19,8 @@
     "cdn",
     "edge-scripting",
     "magic-containers",
-    "storage"
+    "storage",
+    "database"
   ],
   "files": [
     "dist",
@@ -40,6 +41,7 @@
   "dependencies": {
     "@bunny.net/api-client-zod-core": "workspace:^",
     "@bunny.net/api-client-zod-compute": "workspace:^",
+    "@bunny.net/api-client-zod-database": "workspace:^",
     "@bunny.net/api-client-zod-magic-containers": "workspace:^",
     "@bunny.net/api-client-zod-runtime": "workspace:^",
     "@bunny.net/api-client-zod-storage": "workspace:^"

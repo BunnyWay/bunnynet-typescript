@@ -8,8 +8,8 @@
 
 This package contains `@bunny.net/api-client-zod`, the whole Bunny API as one
 package with [Zod](https://zod.dev) schemas and plain `async` methods over
-`fetch`, for projects that don't use Effect. It re-exports the four generated
-clients under a namespace each, plus the runtime they share:
+`fetch`, for projects that don't use Effect. It re-exports the generated clients
+under a namespace each, plus the runtime they share:
 
 - `BunnyCore`: pull zones, storage zone management, DNS, video, billing, purge
   and statistics (`@bunny.net/api-client-zod-core`)
@@ -17,6 +17,7 @@ clients under a namespace each, plus the runtime they share:
 - `BunnyMagicContainers`: Magic Containers
   (`@bunny.net/api-client-zod-magic-containers`)
 - `BunnyStorage`: Edge Storage files (`@bunny.net/api-client-zod-storage`)
+- `BunnyDatabase`: Bunny Database (`@bunny.net/api-client-zod-database`)
 - the error types (`@bunny.net/api-client-zod-runtime`)
 
 Install a single client instead if that is all you need; each one is published
