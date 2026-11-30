@@ -5,11 +5,18 @@ import { BunnyCore } from "@bunny.net/api-client-effect-core";
 import { BunnyCompute } from "@bunny.net/api-client-effect-compute";
 import { BunnyMagicContainers } from "@bunny.net/api-client-effect-magic-containers";
 import { BunnyStorage } from "@bunny.net/api-client-effect-storage";
+import { BunnyDatabase } from "@bunny.net/api-client-effect-database";
 import { BunnyCredentials } from "@bunny.net/api-client-effect-runtime";
 
 test("every surface is an Effect service with make/layer/Default", () => {
   for (
-    const svc of [BunnyCore, BunnyCompute, BunnyMagicContainers, BunnyStorage]
+    const svc of [
+      BunnyCore,
+      BunnyCompute,
+      BunnyMagicContainers,
+      BunnyStorage,
+      BunnyDatabase,
+    ]
   ) {
     expect(typeof svc.make).toBe("function");
     expect(typeof svc.layer).toBe("function");
@@ -17,12 +24,13 @@ test("every surface is an Effect service with make/layer/Default", () => {
   }
 });
 
-test("the umbrella namespaces all four surfaces and re-exports the runtime", () => {
+test("the umbrella namespaces all five surfaces and re-exports the runtime", () => {
   expect(Umbrella.BunnyCore.BunnyCore).toBe(BunnyCore);
   expect(Umbrella.BunnyCompute.BunnyCompute).toBe(BunnyCompute);
   expect(Umbrella.BunnyMagicContainers.BunnyMagicContainers).toBe(
     BunnyMagicContainers,
   );
   expect(Umbrella.BunnyStorage.BunnyStorage).toBe(BunnyStorage);
+  expect(Umbrella.BunnyDatabase.BunnyDatabase).toBe(BunnyDatabase);
   expect(Umbrella.BunnyCredentials).toBe(BunnyCredentials);
 });

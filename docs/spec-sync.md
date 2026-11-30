@@ -56,6 +56,11 @@ and to `packageVersion` in `specs.json`. `pnpm specs:verify` (every CI push,
 offline) fails unless they are all equal. Never bump these packages by hand or
 with a changeset.
 
+The two `info.version` rows have happened to no spec yet, and database is where
+to expect them: its `info.version` moves upstream (`0.0.157` on 2026-11-26,
+`1.0.1` on 2026-11-30), while core, compute, magic-containers and storage have
+never moved theirs.
+
 ## The changelog
 
 The sync PR carries no changeset, on purpose: a changeset would bump the version
@@ -123,6 +128,9 @@ send), response schemas as **output** (what callers read). One example each, old
 | `property-now-required`        | input `Name` optional → required                                            |
 | `property-now-optional`        | output `Name` required → optional                                           |
 | `composition-changed`          | `oneOf: [string, integer]` → `oneOf: [string]`                              |
+| `security-kind-removed`        | `security: [{ AccessKey }, { bearer }]` → `[{ AccessKey }]` (no JWT now)    |
+| `security-required-added`      | `security: []` → `[{ AccessKey }]`, written or inherited from the root      |
+| `security-scheme-removed`      | `components.securitySchemes.bearer` → gone (an exported key disappears)     |
 | (not a change)                 | `$ref: X` ↔ `oneOf: [$ref: X]` — a single-member composition is its member  |
 
 Not breaking, and listed under Added, Changed or Removed: new operations,
@@ -130,10 +138,22 @@ schemas, properties, optional parameters, responses and optional bodies; input
 enum values added or output enum values dropped; input nullability gained or
 output nullability lost; output optional → required, input required → optional,
 parameters or bodies made optional; deprecations; a changed `servers` list;
-error statuses removed. Changed descriptions and summaries are collected under
-Documentation, one line per operation or schema.
+error statuses removed; an operation that accepts one more kind of credential, a
+new security scheme; an operation made public. Changed descriptions and
+summaries are collected under Documentation, one line per operation or schema.
 
 A shared schema referenced from many operations is reported once per direction.
+
+Security is compared as the generator resolves it (`resolveSecurity`), per
+operation and by the kind of credential an alternative takes, an API key or a
+token, not by scheme name. A requirement inherited from the root equals the same
+one written on the operation, a root change is seen on every operation that
+inherits it, a scheme that keeps its name and moves out of the `Authorization`
+header loses the token kind, and scopes are ignored. An operation made public
+(`security: []` or `[{}]`) is listed under Changed: the regenerated client sends
+nothing and every caller keeps working. One left without alternatives because
+they cannot be generated (two schemes at once, a scheme no longer declared) is
+`security-kind-removed`.
 
 The same rules judge a generator change that moves the emitted code without a
 spec change: an output it widens is breaking (2026-11-17: error statuses
@@ -141,9 +161,13 @@ declared without content went from `undefined` to `unknown`), and the clients
 republish with `pnpm specs:restamp <name> --breaking`. So is a change that makes
 the same wire bytes decode to a different value, which no row of the table
 describes because every type stays put (2026-11-23: a `date-time` written
-without a zone went from local time to UTC). A caret range still takes the new
-minor, so the changelog section is what tells a consumer; write it for someone
-who compensated for the old value.
+without a zone went from local time to UTC). A spec patch that moves the emitted
+code is judged the same way, by the diff between the patched documents, since
+the sync compares the unpatched ones and sees nothing (2026-11-30: the 200 of
+three core listings went from one shape to a union of an array and a page,
+`composition-changed`, and core was restamped with `--breaking`). A caret range
+still takes the new minor, so the changelog section is what tells a consumer;
+write it for someone who compensated for the old value.
 
 ## Files
 
@@ -151,7 +175,7 @@ who compensated for the old value.
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `specs.json`                              | registry: url, packages (one per flavour), hash, `specVersion`, `fetchedAt`, `packageVersion`                  |
 | `specs/<name>.json`                       | canonical snapshot (sorted keys), the diff baseline                                                            |
-| `specs/patches/<name>.json`               | merge patch applied before generation, for defects in the upstream spec                                        |
+| `specs/patches/<name>.json`               | merge patch applied before generation: upstream defects, and what the API accepts beyond the spec              |
 | `scripts/specs.ts`                        | `check`, `record`, `sync`, `restamp` (`--breaking` raises the minor), `adopt` (first version of a new flavour) |
 | `scripts/changelog.ts`                    | the CHANGELOG.md sections the sync writes, unit-tested                                                         |
 | `scripts/version.ts`                      | the version arithmetic, unit-tested                                                                            |

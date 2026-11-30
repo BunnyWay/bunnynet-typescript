@@ -15,10 +15,12 @@ import {
   securitySchemes,
 } from "@bunny.net/api-client-effect-v4-compute";
 import { BunnyStorage } from "@bunny.net/api-client-effect-v4-storage";
+import { BunnyDatabase } from "@bunny.net/api-client-effect-v4-database";
 // The umbrella re-exports the runtime (and namespaces the surfaces).
 import {
   BunnyCredentials,
   type BunnyCredentialsShape,
+  BunnyDatabase as DatabaseNs,
   BunnyResponseError,
   BunnyStorage as StorageNs,
 } from "@bunny.net/api-client-effect-v4";
@@ -38,7 +40,36 @@ assert(zone.Id === 1 && zone.Name === "example", "PullZoneModel decode");
 const _zoneIsTyped: IsAny<typeof zone> extends false ? true : never = true;
 void _zoneIsTyped;
 
-// 2. A stub HttpClient answers every request; it records what was sent.
+// 2. The three core listings answer a plain array, or a page object when `page`
+//    is above 0. The stubs give one of them an array, one a page and one a page
+//    whose `Items` is null, so both sides of the narrowing run.
+const listingReply = (pathname: string): unknown => {
+  switch (pathname) {
+    case "/pullzone":
+      return [{ Id: 1, Name: "one" }, { Id: 2, Name: "two" }];
+    case "/storagezone":
+      return {
+        Items: [{ Id: 3, Name: "three" }],
+        CurrentPage: 1,
+        TotalItems: 1,
+        HasMoreItems: false,
+      };
+    case "/videolibrary":
+      return {
+        Items: null,
+        CurrentPage: 1,
+        TotalItems: 0,
+        HasMoreItems: false,
+      };
+    // The one database reply: the account's database count against its limit.
+    case "/database/v3/config/limits":
+      return { CurrentDatabases: 1, MaxDatabases: 50 };
+    default:
+      return undefined;
+  }
+};
+
+// A stub HttpClient answers every request; it records what was sent.
 const sent: Array<{
   url: string;
   accessKey: string | undefined;
@@ -60,7 +91,7 @@ const stubHttp = Layer.succeed(
           JSON.stringify(
             notFound
               ? { ErrorKey: "pullzone.not_found" }
-              : { Id: 42, Name: "from-stub" },
+              : listingReply(url.pathname) ?? { Id: 42, Name: "from-stub" },
           ),
           {
             status: notFound ? 404 : 200,
@@ -88,6 +119,54 @@ const program = Effect.gen(function* () {
     "typed 404 failure",
   );
 
+  // The listings: `value` is an array or a page, narrowed by the line the
+  // READMEs print. Using each list as a list fails to compile if a page schema
+  // loses its required `Items`, and the guard does if the items degrade to
+  // `any`.
+  {
+    const result = yield* core.pullZonePublicIndexAll({});
+    const list = "Items" in result.value
+      ? result.value.Items ?? []
+      : result.value;
+    let ids = 0;
+    for (const item of list) ids += item.Id ?? 0;
+    assert(list.length === 2 && ids === 3, "pull zones listed, from an array");
+    const _typed: IsAny<(typeof list)[number]> extends false ? true : never =
+      true;
+    void _typed;
+  }
+  {
+    const result = yield* core.storageZonePublicIndexAll({
+      query: { page: 1 },
+    });
+    const list = "Items" in result.value
+      ? result.value.Items ?? []
+      : result.value;
+    let ids = 0;
+    for (const item of list) ids += item.Id ?? 0;
+    assert(list.length === 1 && ids === 3, "storage zones listed, from a page");
+    const _typed: IsAny<(typeof list)[number]> extends false ? true : never =
+      true;
+    void _typed;
+  }
+  {
+    const result = yield* core.listVideoLibrariesEndpointListVideoLibraries({
+      query: { page: 1 },
+    });
+    const list = "Items" in result.value
+      ? result.value.Items ?? []
+      : result.value;
+    let ids = 0;
+    for (const item of list) ids += item.Id ?? 0;
+    assert(
+      list.length === 0 && ids === 0,
+      "video libraries listed, from a page whose `Items` is null",
+    );
+    const _typed: IsAny<(typeof list)[number]> extends false ? true : never =
+      true;
+    void _typed;
+  }
+
   const compute = yield* BunnyCompute;
   const storage = yield* BunnyStorage;
   assert(
@@ -99,6 +178,19 @@ const program = Effect.gen(function* () {
     typeof storage.getStorageZoneNamePath === "function",
     "storage service",
   );
+
+  // Database lists its JWT scheme first on every operation: a runtime that
+  // ignored the alternatives would put the key in `Authorization`.
+  const database = yield* BunnyDatabase;
+  const limits = yield* database.getLimitsV3();
+  assert(
+    limits.status === 200 && limits.value.CurrentDatabases === 1 &&
+      limits.value.MaxDatabases === 50,
+    "database limits read",
+  );
+  const _limitsIsTyped: IsAny<typeof limits> extends false ? true : never =
+    true;
+  void _limitsIsTyped;
 });
 
 // One provide with merged layers: the services sit on top of the stub
@@ -107,6 +199,7 @@ const services = Layer.mergeAll(
   BunnyCore.Default,
   BunnyCompute.Default,
   BunnyStorage.layer({ baseUrl: "https://storage.example.invalid" }),
+  BunnyDatabase.Default,
 );
 await Effect.runPromise(
   program.pipe(
@@ -118,7 +211,7 @@ await Effect.runPromise(
     ),
   ),
 );
-assert(sent.length === 2, "two requests sent");
+assert(sent.length === 6, "six requests sent");
 assert(
   sent[0]!.url === "https://api.bunny.net/pullzone/42",
   `spec host used: ${sent[0]!.url}`,
@@ -127,10 +220,19 @@ assert(
   sent.every((s) => s.accessKey === "stub-key"),
   "AccessKey header set from BunnyCredentials",
 );
+assert(
+  sent[5]!.url === "https://api.bunny.net/database/v3/config/limits" &&
+    sent[5]!.authorization === undefined,
+  "database key sent in AccessKey, no Authorization",
+);
 assert(securitySchemes.AccessKey.type === "apiKey", "securitySchemes are data");
 assert(
   StorageNs.BunnyStorage === BunnyStorage,
   "umbrella namespaces the same service class",
+);
+assert(
+  DatabaseNs.BunnyDatabase === BunnyDatabase,
+  "umbrella namespaces the database service class",
 );
 
 // 3b. A JWT instead of the key, through the published types: the token goes
@@ -150,9 +252,27 @@ await Effect.runPromise(
   ),
 );
 assert(
-  sent.length === 3 && sent[2]!.authorization === "stub-token" &&
-    sent[2]!.accessKey === undefined,
+  sent.length === 7 && sent[6]!.authorization === "stub-token" &&
+    sent[6]!.accessKey === undefined,
   "token sent in Authorization, no AccessKey",
+);
+// The same token to database, whose spec accepts either credential.
+await Effect.runPromise(
+  Effect.flatMap(BunnyDatabase, (database) => database.getLimitsV3()).pipe(
+    Effect.provide(
+      Layer.provide(
+        BunnyDatabase.Default,
+        Layer.merge(stubHttp, BunnyCredentials.bearer("stub-token")),
+      ),
+    ),
+  ),
+);
+assert(
+  sent.length === 8 &&
+    sent[7]!.url === "https://api.bunny.net/database/v3/config/limits" &&
+    sent[7]!.authorization === "stub-token" &&
+    sent[7]!.accessKey === undefined,
+  "database token sent in Authorization, no AccessKey",
 );
 const _keyAlone: BunnyCredentialsShape = { accessKey: Redacted.make("k") };
 // @ts-expect-error a credential is the key or the token, never both

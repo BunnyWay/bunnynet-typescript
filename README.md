@@ -10,8 +10,8 @@ This repository contains the TypeScript libraries to work with bunny/net,
 published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
 
 - [@bunny.net/api-client-effect](./packages/api-client-effect/): the whole Bunny
-  API as one [Effect](https://effect.website) package. It bundles the four
-  clients below plus the runtime, each under its own namespace.
+  API as one [Effect](https://effect.website) package. It bundles the clients
+  below plus the runtime, each under its own namespace.
 - [@bunny.net/api-client-effect-core](./packages/api-client-effect-core/): the
   core API: pull zones, storage zones, DNS, video, billing, purge and
   statistics.
@@ -21,6 +21,9 @@ published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
   Magic Containers: apps, containers, endpoints, volumes and registries.
 - [@bunny.net/api-client-effect-storage](./packages/api-client-effect-storage/):
   Edge Storage files: upload, download, list and delete inside a storage zone.
+- [@bunny.net/api-client-effect-database](./packages/api-client-effect-database/):
+  Bunny Database: databases, their usage and statistics, their access tokens,
+  the regions and limits, and live metrics.
 - [@bunny.net/api-client-effect-runtime](./packages/api-client-effect-runtime/):
   what the clients share: the `BunnyCredentials` service and the error types.
   You get it with any client.
@@ -29,8 +32,9 @@ published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
   `effect` is the only dependency. Also published per API as
   [-core](./packages/api-client-effect-v4-core/),
   [-compute](./packages/api-client-effect-v4-compute/),
-  [-magic-containers](./packages/api-client-effect-v4-magic-containers/) and
-  [-storage](./packages/api-client-effect-v4-storage/), sharing
+  [-magic-containers](./packages/api-client-effect-v4-magic-containers/),
+  [-storage](./packages/api-client-effect-v4-storage/) and
+  [-database](./packages/api-client-effect-v4-database/), sharing
   [@bunny.net/api-client-effect-v4-runtime](./packages/api-client-effect-v4-runtime/).
   Same exported names as the Effect 3 packages: on the Bunny side, moving to
   Effect 4 means changing the import specifiers and matching transport failures
@@ -43,8 +47,9 @@ published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
   for projects that don't use Effect. Also published per API as
   [-core](./packages/api-client-zod-core/),
   [-compute](./packages/api-client-zod-compute/),
-  [-magic-containers](./packages/api-client-zod-magic-containers/) and
-  [-storage](./packages/api-client-zod-storage/), sharing
+  [-magic-containers](./packages/api-client-zod-magic-containers/),
+  [-storage](./packages/api-client-zod-storage/) and
+  [-database](./packages/api-client-zod-database/), sharing
   [@bunny.net/api-client-zod-runtime](./packages/api-client-zod-runtime/).
 - [@bunny.net/openapi-zod](./packages/openapi-zod/): the OpenAPI to Zod
   generator behind them.
@@ -75,7 +80,8 @@ import { BunnyCredentials } from "@bunny.net/api-client-effect-runtime";
 const program = Effect.gen(function* () {
   const core = yield* BunnyCore;
   const zones = yield* core.pullZonePublicIndexAll({ query: { perPage: 10 } });
-  for (const zone of zones.value) {
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
+  for (const zone of list) {
     console.log(zone.Id, zone.Name);
   }
 });
@@ -87,6 +93,9 @@ const Live = BunnyCore.Default.pipe(
 
 await Effect.runPromise(program.pipe(Effect.provide(Live)));
 ```
+
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
 
 Errors land on the Effect error channel: a `BunnyResponseError` carries the
 status and the decoded body of a documented error response, and transport
@@ -123,13 +132,17 @@ const core = createBunnyCore({ accessKey: process.env.BUNNYNET_API_KEY! });
 
 try {
   const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
-  for (const zone of zones.value) {
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
+  for (const zone of list) {
     console.log(zone.Id, zone.Name);
   }
 } catch (error) {
   if (error instanceof BunnyResponseError) console.log(error.response.status);
 }
 ```
+
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
 
 A documented error status rejects with `BunnyResponseError`, carrying the status
 and the decoded body; anything else rejects with another `BunnyClientError`.

@@ -8,10 +8,11 @@
 
 This package contains `@bunny.net/api-client-effect-runtime`, what every Effect
 3 client (`@bunny.net/api-client-effect-core`, `-compute`, `-magic-containers`,
-`-storage`) shares: the `BunnyCredentials` service, the error types and the
-operation executor. The Effect 4 clients (`@bunny.net/api-client-effect-v4-*`)
-share `@bunny.net/api-client-effect-v4-runtime` instead. You get it with any
-client; import it directly for the credential layers and to match on errors.
+`-storage`, `-database`) shares: the `BunnyCredentials` service, the error types
+and the operation executor. The Effect 4 clients
+(`@bunny.net/api-client-effect-v4-*`) share
+`@bunny.net/api-client-effect-v4-runtime` instead. You get it with any client;
+import it directly for the credential layers and to match on errors.
 
 ## 🥕 Usage
 

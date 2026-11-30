@@ -27,22 +27,41 @@ that a test decodes a captured drifted body AND a normal one. A merge patch
 replaces an array whole and the sync compares the unpatched documents, so a
 patch that replaces or removes what upstream wrote (an enum, a response body)
 also needs a test in `scripts/spec-patches.test.ts` pinning the snapshot value
-it assumes; without it a value upstream adds later is erased silently. Each of
-the four specs has a patch file. Those of core and magic-containers replace the
-root `security` with the key scheme and a `bearer` alternative, and the second
-declares the `bearer` scheme itself, as core's spec declares it (`apiKey` in the
-`Authorization` header). That is not a defect reported upstream: the maintainer
-decided on 2026-11-30 that the API accepts a JWT wherever it accepts the key,
-`scripts/live-auth.ts` measured it that day on five of the patched operations
-(200 with the token, 401 without a credential), and both patch files say so. The
-test pins that the root requirement upstream is still the key alone and that no
-operation states a requirement of its own without the token, which the patch
-would not reach. Edge Storage is the exception, ruled the same day: it takes its
-zone password only, and the test pins that the storage patch has no `security`
-and no `securitySchemes`. A patch that adds a token scheme to the storage spec
-is a finding. The test counts no operations on purpose (2026-11-30: a first
-version pinned 113, 59 and 4, and would have turned red any sync that added an
-operation, before the pull request was opened).
+it assumes; without it a value upstream adds later is erased silently. Core,
+compute, magic-containers and storage each have a patch file. Database has none,
+nothing being known to be wrong in its spec, and its three codegen tasks pass no
+`--patch`; the day it gains one, the same file requires the flag on all three.
+Those of core and magic-containers replace the root `security` with the key
+scheme and a `bearer` alternative, and the second declares the `bearer` scheme
+itself, as core's spec declares it (`apiKey` in the `Authorization` header).
+That is not a defect reported upstream: the maintainer decided on 2026-11-30
+that the API accepts a JWT wherever it accepts the key, `scripts/live-auth.ts`
+measured it that day on five of the patched operations (200 with the token, 401
+without a credential), and both patch files say so. The test pins that the root
+requirement upstream is still the key alone and that no operation states a
+requirement of its own without the token, which the patch would not reach. Edge
+Storage is the exception, ruled the same day: it takes its zone password only,
+and the test pins that the storage patch has no `security` and no
+`securitySchemes`. A patch that adds a token scheme to the storage spec is a
+finding. Core's patch has a fourth part, the listings with two shapes:
+`GET /pullzone`, `/storagezone` and `/videolibrary` answer a plain array when
+`page` is unset or 0 and a page object above 0 (measured on the live API,
+2026-11-30), while the spec declares one of the two, so the 200 of each is
+patched to a `oneOf` of the array and a `PaginationListModelOf…` page, two of
+which the patch adds. `Items` is required, still nullable, on the three page
+schemas, where upstream's pages require nothing: without it `{}` or any object
+decodes as an empty page, and a caller cannot tell the union's two members
+apart, which is what the narrowing line of the READMEs
+(`"Items" in zones.value`) rests on. A change that drops that `required`, or
+extends it to the pages of DNS zones, DNS records or API keys, which were not
+measured, is a finding. The test pins the three upstream schemas the patch
+replaces, the absence upstream of the two added page schemas, and that the video
+library page requires nothing and has one user; each core package's
+`test/drift.test.ts` decodes both shapes and refuses an object without `Items`;
+the consumer examples compile the narrowing line against the packed packages.
+`scripts/spec-patches.test.ts` counts no operations on purpose (2026-11-30: a
+first version pinned 113, 59 and 4, and would have turned red any sync that
+added an operation, before the pull request was opened).
 
 **Both generators read one spec the same way.** `openapi-zod` imports the
 loader, normalizer, `buildComponentNameMap`, `componentOrder`,
@@ -111,19 +130,54 @@ operation through the stub transport and a loopback server (`serviceContract` in
 `@bunny.net/api-client-zod-runtime/testing`). A new package without one is NOT
 READY. The operation named in the contract must exist in the generated client; a
 renamed operation breaks the contract at compile time, which is the point.
+Database is the first OpenAPI 3.1 surface and has no recorded reply, so each of
+its packages also has a `test/decode.test.ts` that drives the client over the
+stub transport with bodies written from the spec's shapes: a `Problem` error
+served as `application/problem+json`, a `Datapoint` tuple (decoded, and refused
+when malformed), a region that is null, a `LiveStatusV3` in each of its three
+states (a `oneOf` told apart by a `const`, refused with an unknown `State`), and
+dates without a zone read as UTC, in a zone forced the way the compute
+`test/dates.test.ts` forces it.
 
 **Operation names come from the spec and are the public API.** Long names like
 `listEdgeScriptsEndpointListEdgeScriptsByAccount` are the spec's `operationId`
 and stay as they are. A generator that prettifies names renames every method for
 every consumer at the next sync. Collisions are resolved by `ensureUniqueName`;
-a change there is a breaking change for consumers.
+a change there is a breaking change for consumers. An operation without an
+`operationId` is named from its method and path (`inferOperationId`), with no
+warning. Storage's four operations have always been named that way. Database's
+are all upstream's own, each ending in `V3`, so `scripts/spec-patches.test.ts`
+has "database: every operation has an operationId", over the snapshot with the
+patch applied when one exists. It is the only signal: a sync that brings an
+operation without an id fails its job before it opens a pull request, the id is
+added upstream or by a patch, and the sync is run again. The test covers
+database alone.
 
 **Barrels are narrow when the spec forces it.** The magic-containers spec names
 response component schemas identically to per-operation response aliases, so all
 three magic-containers barrels export the schemas, the service or factory,
 `securitySchemes` and the `*Input` types only. A blanket
 `export * from "./src/generated/client.ts"` there is a TS2308 on the next
-codegen. Other surfaces re-export both files whole.
+codegen. The three database barrels are narrow for the same reason, on three
+names: `CreateDatabaseV3Response`, `ListConfigV3Response` and
+`UpdateDatabaseV3Response` are exported by both generated files. They export
+`schemas.ts` whole and, from `client.ts`, the service or factory,
+`securitySchemes` and the `*Input` types by name. That list is written by hand,
+so a sync that adds an operation with an input must add its `*Input` to the
+three barrels; nothing fails if it does not. Core, compute and storage re-export
+both files whole.
+
+**A new spec gets its first record from a sync, never by hand.** `loadRegistry`
+refuses an entry without `sha256`, `specVersion`, `fetchedAt` and
+`packageVersion`, for every command, so a new entry is seeded with placeholders
+(`"none"`, `"0.0.0"`, `"1970-01-01T00:00Z"`, `"0.0.0"`) with its packages at
+`0.0.0`, and `pnpm specs:sync <name>` is run in the same step: it generates
+every flavour, writes the snapshot, records the hash, derives the version and
+writes each `CHANGELOG.md` its first section ("No previous snapshot to diff
+against"). Database was recorded that way on 2026-11-30. A placeholder left in
+`specs.json`, or a snapshot or `packageVersion` written by hand, is a finding.
+The recipe is step 5 of "Adding a library" in `docs/agent_development.md`. A new
+flavour of an existing spec is the other case, `specs:adopt`, step 8 there.
 
 **Settled mapping choices** (argue only with new evidence):
 
@@ -146,7 +200,8 @@ codegen. Other surfaces re-export both files whole.
   in every `schemas.ts`, used or not. `format: date` keeps the plain date schema
   on Effect (`Schema.Date`, `Schema.DateFromString`) and shares `DateTime` on
   Zod. Each compute client's `test/dates.test.ts` runs the case table against
-  the emitted codec in a forced zone.
+  the emitted codec in a forced zone, and each database client's
+  `test/decode.test.ts` pins two dates of its replies the same way.
 - Effect 3 (`--target effect-v3`, the default): integers are
   `Schema.Number.pipe(Schema.int())`; objects are `Schema.Struct` and keep
   unknown keys; a reference is the component's constant, and inside a reference
@@ -168,8 +223,8 @@ codegen. Other surfaces re-export both files whole.
   in `generator.ts` and the emitters read from it; a target-conditional inside a
   template is a finding, and so is a new spelling difference that is not a field
   of the record. A change that adds a target must leave the default one
-  byte-identical: regenerate the four Effect 3 clients from `specs/<name>.json`
-  on a copy and compare sorted lines (trailing commas normalised, the
+  byte-identical: regenerate every Effect 3 client from `specs/<name>.json` on a
+  copy and compare sorted lines (trailing commas normalised, the
   `securitySchemes` literal excluded); expect 0. A change meant to move every
   target, as the date codec was, says so and is judged on the fixtures that must
   not move instead (the `simple` and `complex` Effect snapshots carry no date
@@ -181,7 +236,7 @@ codegen. Other surfaces re-export both files whole.
   enums are `z.literal([...])`; objects are `z.looseObject` unless the spec says
   `additionalProperties: false`; components are emitted dependencies first and
   `z.lazy` with an explicit `z.ZodType<T>` appears only inside reference cycles.
-  Bunny's four specs have no cycles today; the `cyclic` fixture does, in both
+  None of Bunny's specs has a cycle today; the `cyclic` fixture does, in both
   flavours' snapshots, and the Effect 4 snapshots carry `.effect-v4.` in their
   name.
 - A 2xx status is a success; `default` and every other status are errors, also
@@ -196,13 +251,15 @@ codegen. Other surfaces re-export both files whole.
   several schemes gains `securityAlternatives`, the full list, on one line.
   Redundant by one entry on purpose: a published runtime reads `security` alone
   and keeps sending what it sent, where a `security` that became a list made it
-  send `Authorization: Bearer <API key>` (measured on the three runtimes). An
-  operation with one scheme is emitted without the second field, and one whose
-  list is empty without either. A Zod client whose spec has at least one
-  operation accepting a scheme a token fits takes
-  `{ accessKey } | { bearerToken }`, written inline in the options type of
-  `create*` rather than imported, because against a runtime that lacks the
-  export `skipLibCheck` turns the options into `any`.
+  send `Authorization: Bearer <API key>` (measured on the three runtimes).
+  Database is the one spec that lists the token scheme first, so there
+  `security` is `Bearer` and a runtime that reads `security` alone sends a key
+  under it; what holds that is in `reviewer/security.md`. An operation with one
+  scheme is emitted without the second field, and one whose list is empty
+  without either. A Zod client whose spec has at least one operation accepting a
+  scheme a token fits takes `{ accessKey } | { bearerToken }`, written inline in
+  the options type of `create*` rather than imported, because against a runtime
+  that lacks the export `skipLibCheck` turns the options into `any`.
 - A single-member `oneOf`/`anyOf`/`allOf` wrapper is transparent to the
   breaking-change diff (`packages/openapi-effect/src/breaking.ts`), because
   Bunny's specs wrap and unwrap `$ref`s between releases without changing the

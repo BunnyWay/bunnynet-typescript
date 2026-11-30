@@ -36,6 +36,7 @@ const EFFECT_V4_PACKAGES = new Set([
   "@bunny.net/api-client-effect-v4-compute",
   "@bunny.net/api-client-effect-v4-magic-containers",
   "@bunny.net/api-client-effect-v4-storage",
+  "@bunny.net/api-client-effect-v4-database",
   "@bunny.net/api-client-effect-v4",
 ]);
 const consumerFor = (name: string): string =>

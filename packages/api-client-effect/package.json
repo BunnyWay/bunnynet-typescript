@@ -20,7 +20,8 @@
     "cdn",
     "edge-scripting",
     "magic-containers",
-    "storage"
+    "storage",
+    "database"
   ],
   "files": [
     "dist",
@@ -41,6 +42,7 @@
   "dependencies": {
     "@bunny.net/api-client-effect-core": "workspace:^",
     "@bunny.net/api-client-effect-compute": "workspace:^",
+    "@bunny.net/api-client-effect-database": "workspace:^",
     "@bunny.net/api-client-effect-magic-containers": "workspace:^",
     "@bunny.net/api-client-effect-runtime": "workspace:^",
     "@bunny.net/api-client-effect-storage": "workspace:^"

@@ -7,8 +7,8 @@
 # Bunny API client for Effect
 
 This package contains `@bunny.net/api-client-effect`, the whole Bunny API as one
-[Effect](https://effect.website) package. It re-exports the four generated
-clients under a namespace each, plus the runtime they share:
+[Effect](https://effect.website) package. It re-exports the generated clients
+under a namespace each, plus the runtime they share:
 
 - `BunnyCore`: pull zones, storage zone management, DNS, video, billing, purge
   and statistics (`@bunny.net/api-client-effect-core`)
@@ -16,6 +16,7 @@ clients under a namespace each, plus the runtime they share:
 - `BunnyMagicContainers`: Magic Containers
   (`@bunny.net/api-client-effect-magic-containers`)
 - `BunnyStorage`: Edge Storage files (`@bunny.net/api-client-effect-storage`)
+- `BunnyDatabase`: Bunny Database (`@bunny.net/api-client-effect-database`)
 - `BunnyCredentials` and the error types
   (`@bunny.net/api-client-effect-runtime`)
 

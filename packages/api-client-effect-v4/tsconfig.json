@@ -9,7 +9,8 @@
     { "path": "../api-client-effect-v4-core" },
     { "path": "../api-client-effect-v4-compute" },
     { "path": "../api-client-effect-v4-magic-containers" },
-    { "path": "../api-client-effect-v4-storage" }
+    { "path": "../api-client-effect-v4-storage" },
+    { "path": "../api-client-effect-v4-database" }
   ],
   "include": ["mod.ts"],
   "exclude": ["dist", "node_modules", "test"]

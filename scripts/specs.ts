@@ -286,7 +286,7 @@ const check = async (
 ): Promise<number> => {
   const reg = await loadRegistry();
   const targets = selectEntries(reg, opts.only);
-  // The four fetches are independent; results are reported in registry order.
+  // The fetches are independent; results are reported in registry order.
   const live = opts.offline
     ? []
     : await Promise.allSettled(targets.map((e) =>

@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
+import { mergePatch } from "../packages/openapi-effect/openapi.ts";
 
 /**
  * A spec patch is written against the upstream document of one day. The daily
@@ -93,6 +94,7 @@ const HTTP_METHODS = [
   "patch",
   "head",
   "options",
+  "trace",
 ];
 
 type Requirement = ReadonlyArray<Record<string, unknown>>;
@@ -210,4 +212,61 @@ test("magic-containers: the root security is still the key alone upstream, no be
   expect(patch.security).toEqual([{ AccessKey: [] }, { bearer: [] }]);
   expect(patch.components.securitySchemes).toEqual({ bearer: BEARER });
   expect(withoutToken(snapshot)).toEqual([]);
+});
+
+test("database: every operation has an operationId", async () => {
+  // The generators name an operation without an `operationId` from its
+  // method and path, with no warning, and this spec's names are all
+  // upstream's own. A sync that brings an operation without one fails its job
+  // here, before it opens a pull request: the id is added upstream, or by a
+  // patch (which the codegen tasks must then pass), and the sync is run
+  // again. Read as the generators read it, with the patch when there is one.
+  // Database alone: Edge Storage's operations have never had one.
+  const snapshot = await read("specs/database.json");
+  const patch = await read("specs/patches/database.json").catch(() => ({}));
+  const document = mergePatch(snapshot, patch) as typeof snapshot;
+  const missing = Object.entries<Record<string, { operationId?: string }>>(
+    document.paths,
+  ).flatMap(([path, item]) =>
+    HTTP_METHODS.filter((method) =>
+      item[method] !== undefined && !item[method].operationId
+    ).map((method) => `${method.toUpperCase()} ${path}`)
+  );
+  expect(missing).toEqual([]);
+});
+
+test("the database clients are private, or the runtimes are at the floor", async () => {
+  // Database lists its JWT scheme first, so a runtime that does not read
+  // `securityAlternatives` sends an API key in `Authorization`. The clients'
+  // peer range on their runtime is the barrier, and it is written from the
+  // workspace's version when a package is packed. The three packages were
+  // private until the runtimes that read the field existed (2026-11-30); this
+  // fails if they are ever publishable against an older one, a downgrade or a
+  // revert of the runtimes included.
+  const FLOOR: ReadonlyArray<readonly [string, number, number]> = [
+    ["effect", 1, 3],
+    ["effect-v4", 1, 3],
+    ["zod", 1, 2],
+  ];
+  for (const [flavour, major, minor] of FLOOR) {
+    const client = await read(
+      `packages/api-client-${flavour}-database/package.json`,
+    );
+    const runtime = await read(
+      `packages/api-client-${flavour}-runtime/package.json`,
+    );
+    const [runtimeMajor, runtimeMinor] = String(runtime.version).split(".")
+      .map(Number);
+    const atFloor = runtimeMajor! > major ||
+      (runtimeMajor === major && runtimeMinor! >= minor);
+    // The range is derived from the workspace only while the specifier says
+    // so: a literal range written here would be packed as it stands.
+    expect(client.peerDependencies[runtime.name], client.name).toBe(
+      "workspace:^",
+    );
+    expect(
+      client.private === true || atFloor,
+      `${client.name} is publishable against ${runtime.name} ${runtime.version}, below ${major}.${minor}.0`,
+    ).toBe(true);
+  }
 });

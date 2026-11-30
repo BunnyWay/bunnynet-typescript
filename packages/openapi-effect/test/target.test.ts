@@ -27,8 +27,8 @@ describe("--target effect-v4", () => {
 
   // The implicit and the explicit default share one code path, so this pins
   // only the name. The byte-for-byte proof of the default is the unmodified v3
-  // snapshots and the regeneration of the four v3 clients from their snapshots
-  // to zero differing lines.
+  // snapshots and the regeneration of the v3 clients from their snapshots to
+  // zero differing lines.
   it("the default target is effect-v3", async () => {
     const [implicit, explicit] = await Promise.all([
       generateFromOpenApi(fixturePath("complex"), { service: { name: "F" } }),

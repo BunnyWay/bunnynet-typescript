@@ -19,6 +19,9 @@
     },
     {
       "path": "../api-client-zod-storage"
+    },
+    {
+      "path": "../api-client-zod-database"
     }
   ],
   "include": [
