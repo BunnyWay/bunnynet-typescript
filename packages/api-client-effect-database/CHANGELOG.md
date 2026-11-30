@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-database
 
+## 1.0.202611301935
+
+Republished without a code change (restamped at 2026-11-30T19:35Z): the same generated code as the previous version.
+
 ## 1.0.202611301153
 
 Regenerated from the upstream spec (`info.version` 1.0.1, fetched 2026-11-30T11:53Z).
