@@ -27,18 +27,56 @@ that a test decodes a captured drifted body AND a normal one. A merge patch
 replaces an array whole and the sync compares the unpatched documents, so a
 patch that replaces or removes what upstream wrote (an enum, a response body)
 also needs a test in `scripts/spec-patches.test.ts` pinning the snapshot value
-it assumes; without it a value upstream adds later is erased silently.
+it assumes; without it a value upstream adds later is erased silently. Each of
+the four specs has a patch file. Those of core and magic-containers replace the
+root `security` with the key scheme and a `bearer` alternative, and the second
+declares the `bearer` scheme itself, as core's spec declares it (`apiKey` in the
+`Authorization` header). That is not a defect reported upstream: the maintainer
+decided on 2026-11-30 that the API accepts a JWT wherever it accepts the key,
+`scripts/live-auth.ts` measured it that day on five of the patched operations
+(200 with the token, 401 without a credential), and both patch files say so. The
+test pins that the root requirement upstream is still the key alone and that no
+operation states a requirement of its own without the token, which the patch
+would not reach. Edge Storage is the exception, ruled the same day: it takes its
+zone password only, and the test pins that the storage patch has no `security`
+and no `securitySchemes`. A patch that adds a token scheme to the storage spec
+is a finding. The test counts no operations on purpose (2026-11-30: a first
+version pinned 113, 59 and 4, and would have turned red any sync that added an
+operation, before the pull request was opened).
 
 **Both generators read one spec the same way.** `openapi-zod` imports the
 loader, normalizer, `buildComponentNameMap`, `componentOrder`,
-`partitionResponses`, `responseMapKey`, `resolveSecuritySchemeName`,
-`mergeAllOf`, `inferResponseKind` and the CLI's `getFlagValue` from
-`openapi-effect/openapi` rather than carrying its own. A rule that lives in one
-generator only (a response-partition rule, a naming rule) produces two packages
-of the same version that disagree on an operation's name, input shape or on
-whether a status is a success. A local reimplementation of a helper the front
-end exports is a finding. When a generator change touches naming, diff the
-operation lists of the Effect and Zod package of the same spec.
+`partitionResponses`, `responseMapKey`, `securityKind`, `mergeAllOf`,
+`inferResponseKind` and the CLI's `getFlagValue` from `openapi-effect/openapi`
+rather than carrying its own. A rule that lives in one generator only (a
+response-partition rule, a naming rule) produces two packages of the same
+version that disagree on an operation's name, input shape or on whether a status
+is a success. A local reimplementation of a helper the front end exports is a
+finding. When a generator change touches naming, diff the operation lists of the
+Effect and Zod package of the same spec.
+
+**Security is resolved once, in the front end.**
+`resolveSecurity(spec,
+operation)` returns the alternatives an operation
+accepts, by scheme name, in the spec's order, from the operation's own
+requirement or else the root one. It keeps an alternative that names one
+declared scheme and leaves out two schemes at once and an undeclared scheme,
+each with a warning, and the empty alternative silently; scopes are dropped.
+Normalization calls it once per operation, stores the result as `securityNames`
+and is the only caller that reports the warnings; both generators read
+`securityNames` and never the raw requirement. The diff (`breaking.ts`) walks
+raw documents, so it calls `resolveSecurity` itself, once per side.
+`securityKind(scheme)` sits beside it: the kind of credential a scheme takes,
+from its shape. The Zod generator calls it to decide whether a client's options
+offer `bearerToken`, and each runtime holds its own copy of the table, which
+`scripts/security-kinds.test.ts` holds to the front end's. A generator that
+reads `operation.security` directly, or classifies a scheme by its name, is a
+finding. Two things stay as they were on purpose. `resolveSecuritySchemeName` is
+exported with its body and its test unchanged though neither generator calls it,
+because the published `@bunny.net/openapi-zod` 0.3.0 imports it. `apiKeyHeaders`
+reads every alternative of the raw requirement, not the resolved names, so the
+header of a scheme left out of the list is still dropped from the operation's
+input, where an error would print it.
 
 **References are kept, not inlined.** `loadOpenApi` bundles (external files into
 the document) and never dereferences: a `$ref` to `#/components/schemas/<key>`
@@ -55,12 +93,16 @@ and loops forever on a self-referential schema.
 **The snapshot suites are the regression gate.**
 `packages/openapi-effect/test/codegen.snapshot.test.ts` and
 `packages/openapi-zod/test/codegen.snapshot.test.ts` run the fixtures under
-`packages/openapi-effect/fixtures/` (`simple`, `complex`, `cyclic`) and compare
-whole output files. A generator change with no snapshot diff changed nothing
-observable, or the fixture does not exercise it; say which. A snapshot update
-(`vitest run --project snapshot -u`) is a decision about the emitted code and
-must be reviewed as code: read the diff of the `.snap.ts`, not the fact that the
-suite is green.
+`packages/openapi-effect/fixtures/` (`simple`, `complex`, `cyclic`, `security`)
+and compare whole output files, warnings included. `security` is the fixture for
+requirements: a root one of two alternatives, an operation inheriting it, a
+public operation, an `http` `bearer` scheme and one operation per alternative
+that is left out. A fixture is listed in both snapshot tests and in
+`scripts/stage-gates.ts`, or it gets snapshots and no compile gate. A generator
+change with no snapshot diff changed nothing observable, or the fixture does not
+exercise it; say which. A snapshot update (`vitest run --project snapshot -u`)
+is a decision about the emitted code and must be reviewed as code: read the diff
+of the `.snap.ts`, not the fact that the suite is green.
 
 **The contract suites prove the generated packages, not the generator.** Every
 generated package has a `test/<name>.contract.test.ts` driving one real
@@ -149,6 +191,18 @@ codegen. Other surfaces re-export both files whole.
   the response (`specs/patches/core.json` does that for the invoice PDF
   download). "Nothing better is documented" never makes a 404 resolve as a
   value.
+- Security on a descriptor, all flavours (settled 2026-11-27): `security` is the
+  first name of the resolved list, as before, and an operation that accepts
+  several schemes gains `securityAlternatives`, the full list, on one line.
+  Redundant by one entry on purpose: a published runtime reads `security` alone
+  and keeps sending what it sent, where a `security` that became a list made it
+  send `Authorization: Bearer <API key>` (measured on the three runtimes). An
+  operation with one scheme is emitted without the second field, and one whose
+  list is empty without either. A Zod client whose spec has at least one
+  operation accepting a scheme a token fits takes
+  `{ accessKey } | { bearerToken }`, written inline in the options type of
+  `create*` rather than imported, because against a runtime that lacks the
+  export `skipLibCheck` turns the options into `any`.
 - A single-member `oneOf`/`anyOf`/`allOf` wrapper is transparent to the
   breaking-change diff (`packages/openapi-effect/src/breaking.ts`), because
   Bunny's specs wrap and unwrap `$ref`s between releases without changing the

@@ -52,6 +52,16 @@ they republish with the new peer range. A proposal to put a runtime back on
 `0.x`, or to make a client depend on its runtime as a regular dependency,
 reopens that ruling and needs the argument.
 
+**A widened error union in a runtime is a minor, named in the changeset.** A new
+member of `BunnyClientError` stops an exhaustive match over it from compiling
+and changes nothing for a published client at run time, so it ships as a minor
+whose changeset names the member and says such a match must handle it (ruled
+2026-11-27 for `BunnyCredentialsError`, in the three runtimes). The same holds
+for a type that becomes a union, as `BunnyCredentialsShape` did. A widening
+shipped as a patch, or as a minor whose changeset does not name it, is a
+finding; calling it a major reopens the ruling above, since a runtime major
+republishes every client.
+
 **Every flavour of one spec ships together.** One spec entry, three packages
 (Effect 3, Effect 4, Zod), one version, one sync PR; `pnpm specs:adopt` gives a
 new flavour its first version from the entry, and
