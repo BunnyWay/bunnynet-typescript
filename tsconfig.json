@@ -20,10 +20,14 @@
       "path": "./packages/api-client-effect-storage"
     },
     {
+      "path": "./packages/api-client-effect-database"
+    },
+    {
       "path": "./packages/api-client-effect"
     },
     { "path": "./packages/api-client-effect-v4-runtime" },
     { "path": "./packages/api-client-effect-v4-storage" },
+    { "path": "./packages/api-client-effect-v4-database" },
     { "path": "./packages/api-client-effect-v4" },
     { "path": "./packages/api-client-effect-v4-magic-containers" },
     { "path": "./packages/api-client-effect-v4-compute" },
@@ -45,6 +49,9 @@
     },
     {
       "path": "./packages/api-client-zod-storage"
+    },
+    {
+      "path": "./packages/api-client-zod-database"
     },
     {
       "path": "./packages/api-client-zod"
