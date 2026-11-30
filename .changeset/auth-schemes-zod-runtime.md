@@ -24,6 +24,12 @@ before; this fallback goes away in the next major.
 An `http` scheme a spec spells `Basic` is now sent as `Basic <base64>`; the name
 was compared with its case, and that spelling was sent as `Bearer`.
 
+The message of `BunnyDecodeError` and `BunnyInputError` no longer stops at a
+union. Where a schema is "this or that" and the value fits neither, it said
+`Invalid input`; it now says what the closest alternative rejected and where, as
+it does for any other field. Which alternative is closest is a guess (the one
+that got furthest); `cause` still holds every alternative's issues.
+
 `securityKind` and the type `CredentialKind` are exported.
 
 `/testing`: `ClientContract` gains an optional `token` member, with its own

@@ -23,8 +23,8 @@
       ],
       "sha256": "8c82353e6b3e67108d17edf6ed25c5ac48f61077101864c130a41acb8f5a5347",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-30T08:46Z",
-      "packageVersion": "1.4.202611300846"
+      "fetchedAt": "2026-11-30T10:50Z",
+      "packageVersion": "1.5.202611301050"
     },
     {
       "name": "compute",
