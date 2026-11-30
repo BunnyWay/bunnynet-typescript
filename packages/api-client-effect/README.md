@@ -45,9 +45,10 @@ const program = Effect.gen(function* () {
   const core = yield* BunnyCore.BunnyCore;
   const compute = yield* BunnyCompute.BunnyCompute;
   const zones = yield* core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
   const scripts = yield* compute
     .listEdgeScriptsEndpointListEdgeScriptsByAccount({});
-  console.log(zones.value.length, "pull zones");
+  console.log(list.length, "pull zones");
   console.log(scripts.value.Items?.length ?? 0, "scripts");
 });
 
@@ -63,6 +64,9 @@ const Live = services.pipe(
 
 await Effect.runPromise(program.pipe(Effect.provide(Live)));
 ```
+
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
 
 Every client is an Effect service that needs an `HttpClient` and
 `BunnyCredentials`; merge the ones you use and provide both once. Each client's

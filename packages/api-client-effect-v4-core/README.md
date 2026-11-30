@@ -35,7 +35,8 @@ import { BunnyCredentials } from "@bunny.net/api-client-effect-v4-runtime";
 const program = Effect.gen(function* () {
   const core = yield* BunnyCore;
   const zones = yield* core.pullZonePublicIndexAll({ query: { perPage: 10 } });
-  for (const zone of zones.value) {
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
+  for (const zone of list) {
     console.log(zone.Id, zone.Name);
   }
 });
@@ -47,6 +48,9 @@ const Live = BunnyCore.Default.pipe(
 
 await Effect.runPromise(program.pipe(Effect.provide(Live)));
 ```
+
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
 
 `BunnyCore.Default` talks to `https://api.bunny.net`;
 `BunnyCore.layer({ baseUrl })` targets another host. Every method returns

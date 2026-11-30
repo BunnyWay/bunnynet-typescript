@@ -551,7 +551,7 @@ export const PullZonePublicIndexAllInput = z.object({
 
 export type PullZonePublicIndexAllInput = z.infer<typeof PullZonePublicIndexAllInput>;
 
-export const PullZonePublicIndexAllResponseStatus200 = z.array(Schemas.PullZoneModel);
+export const PullZonePublicIndexAllResponseStatus200 = z.union([z.array(Schemas.PullZoneModel), Schemas.PaginationListModelOfPullZoneModel]);
 export const PullZonePublicIndexAllResponseStatus401 = z.unknown();
 export const PullZonePublicIndexAllResponseStatus500 = z.unknown();
 const PullZonePublicIndexAllSuccessSchemas = {
@@ -1779,7 +1779,7 @@ export const StorageZonePublicIndexAllInput = z.object({
 
 export type StorageZonePublicIndexAllInput = z.infer<typeof StorageZonePublicIndexAllInput>;
 
-export const StorageZonePublicIndexAllResponseStatus200 = z.array(Schemas.StorageZoneModel);
+export const StorageZonePublicIndexAllResponseStatus200 = z.union([z.array(Schemas.StorageZoneModel), Schemas.PaginationListModelOfStorageZoneModel]);
 export const StorageZonePublicIndexAllResponseStatus401 = z.unknown();
 export const StorageZonePublicIndexAllResponseStatus500 = z.unknown();
 const StorageZonePublicIndexAllSuccessSchemas = {
@@ -2162,7 +2162,7 @@ export const ListVideoLibrariesEndpointListVideoLibrariesInput = z.object({
 
 export type ListVideoLibrariesEndpointListVideoLibrariesInput = z.infer<typeof ListVideoLibrariesEndpointListVideoLibrariesInput>;
 
-export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200 = Schemas.PaginationListModelOfVideoLibraryModel;
+export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200 = z.union([z.array(Schemas.VideoLibraryModel), Schemas.PaginationListModelOfVideoLibraryModel]);
 export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus401 = z.unknown();
 export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus500 = z.unknown();
 const ListVideoLibrariesEndpointListVideoLibrariesSuccessSchemas = {

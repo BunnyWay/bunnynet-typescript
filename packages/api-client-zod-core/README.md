@@ -30,13 +30,17 @@ const core = createBunnyCore({ accessKey: process.env.BUNNYNET_API_KEY! });
 
 try {
   const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
-  for (const zone of zones.value) {
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
+  for (const zone of list) {
     console.log(zone.Id, zone.Name);
   }
 } catch (error) {
   if (error instanceof BunnyResponseError) console.log(error.response.status);
 }
 ```
+
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
 
 The client talks to `https://api.bunny.net`; pass `baseUrl` to target another
 host and `fetch` to supply your own, for retries, timeouts or tests. Every

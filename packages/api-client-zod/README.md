@@ -45,15 +45,19 @@ const compute = BunnyCompute.createBunnyCompute({ accessKey });
 
 try {
   const zones = await core.pullZonePublicIndexAll({ query: { perPage: 10 } });
+  const list = "Items" in zones.value ? zones.value.Items ?? [] : zones.value;
   const scripts = await compute.listEdgeScriptsEndpointListEdgeScriptsByAccount(
     {},
   );
-  console.log(zones.value.length, "pull zones");
+  console.log(list.length, "pull zones");
   console.log(scripts.value.Items?.length ?? 0, "scripts");
 } catch (error) {
   if (error instanceof BunnyResponseError) console.log(error.response.status);
 }
 ```
+
+The pull zone listing answers an array, or a page object when `page` is above 0;
+the `list` line reads the zones from either.
 
 Every client is created with your API key, or with a JWT as `bearerToken` in
 place of `accessKey`, and optionally a `baseUrl` and a `fetch`. `BunnyStorage`

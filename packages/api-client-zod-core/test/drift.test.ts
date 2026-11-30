@@ -35,3 +35,87 @@ test("a pull zone with a documented execution phase decodes, and an unknown one 
     /body does not match the spec/,
   );
 });
+
+/**
+ * Upstream drift corrected by `specs/patches/core.json`: `GET /pullzone`,
+ * `/storagezone` and `/videolibrary` answer a plain array when `page` is unset
+ * or 0 and a page object when it is above 0, and the spec declares one of the
+ * two. The patch declares both, with `Items` required on the page so that an
+ * object that is not a page is refused. The page body below is written from the
+ * keys measured on the live API on 2026-11-30 (`Items`, `CurrentPage`,
+ * `TotalItems`, `HasMoreItems`), not from a recording.
+ */
+const paged = { query: { page: 1 } };
+type ListingInput = Record<string, never> | typeof paged;
+
+const answering = (body: unknown) =>
+  createBunnyCore({
+    accessKey: "k",
+    fetch: () =>
+      Promise.resolve(
+        new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      ),
+  });
+
+const listings = [
+  {
+    name: "GET /pullzone",
+    call: (input: ListingInput, body: unknown) =>
+      answering(body).pullZonePublicIndexAll(input),
+    bad: { Id: 3, EdgeScriptExecutionPhase: 99 },
+  },
+  {
+    name: "GET /storagezone",
+    call: (input: ListingInput, body: unknown) =>
+      answering(body).storageZonePublicIndexAll(input),
+    bad: { Id: "three" },
+  },
+  {
+    name: "GET /videolibrary",
+    call: (input: ListingInput, body: unknown) =>
+      answering(body).listVideoLibrariesEndpointListVideoLibraries(input),
+    bad: { Id: "three" },
+  },
+];
+
+const page = (items: unknown) => ({
+  Items: items,
+  CurrentPage: 1,
+  TotalItems: 2,
+  HasMoreItems: false,
+});
+
+for (const { name, call, bad } of listings) {
+  const items = [{ Id: 1, Name: "one" }, { Id: 2, Name: "two" }];
+
+  test(`${name}: an array reply decodes, empty or not`, async () => {
+    expect((await call({}, items)).value).toEqual(items);
+    expect((await call({}, [])).value).toEqual([]);
+  });
+
+  test(`${name}: a page reply decodes, with items or with Items null`, async () => {
+    expect((await call(paged, page(items))).value).toEqual(page(items));
+    expect((await call(paged, page(null))).value).toEqual(page(null));
+  });
+
+  test(`${name}: an array or a page with one bad item is refused`, async () => {
+    await expect(call({}, [...items, bad])).rejects.toThrow(
+      /body does not match the spec/,
+    );
+    await expect(call(paged, page([...items, bad]))).rejects.toThrow(
+      /body does not match the spec/,
+    );
+  });
+
+  test(`${name}: an object that is not a page is refused`, async () => {
+    await expect(call(paged, {})).rejects.toThrow(
+      /body does not match the spec/,
+    );
+    await expect(
+      call(paged, { CurrentPage: 1, TotalItems: 0, HasMoreItems: false }),
+    ).rejects.toThrow(/body does not match the spec/);
+  });
+}

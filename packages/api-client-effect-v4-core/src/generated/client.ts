@@ -554,7 +554,7 @@ export const PullZonePublicIndexAllInput = Schema.Struct({
 
 export type PullZonePublicIndexAllInput = SchemaType<typeof PullZonePublicIndexAllInput>;
 
-export const PullZonePublicIndexAllResponseStatus200 = Schema.Array(Schemas.PullZoneModel);
+export const PullZonePublicIndexAllResponseStatus200 = Schema.Union([Schema.Array(Schemas.PullZoneModel), Schemas.PaginationListModelOfPullZoneModel]);
 export const PullZonePublicIndexAllResponseStatus401 = Schema.Unknown;
 export const PullZonePublicIndexAllResponseStatus500 = Schema.Unknown;
 const PullZonePublicIndexAllSuccessSchemas = {
@@ -1782,7 +1782,7 @@ export const StorageZonePublicIndexAllInput = Schema.Struct({
 
 export type StorageZonePublicIndexAllInput = SchemaType<typeof StorageZonePublicIndexAllInput>;
 
-export const StorageZonePublicIndexAllResponseStatus200 = Schema.Array(Schemas.StorageZoneModel);
+export const StorageZonePublicIndexAllResponseStatus200 = Schema.Union([Schema.Array(Schemas.StorageZoneModel), Schemas.PaginationListModelOfStorageZoneModel]);
 export const StorageZonePublicIndexAllResponseStatus401 = Schema.Unknown;
 export const StorageZonePublicIndexAllResponseStatus500 = Schema.Unknown;
 const StorageZonePublicIndexAllSuccessSchemas = {
@@ -2165,7 +2165,7 @@ export const ListVideoLibrariesEndpointListVideoLibrariesInput = Schema.Struct({
 
 export type ListVideoLibrariesEndpointListVideoLibrariesInput = SchemaType<typeof ListVideoLibrariesEndpointListVideoLibrariesInput>;
 
-export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200 = Schemas.PaginationListModelOfVideoLibraryModel;
+export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus200 = Schema.Union([Schema.Array(Schemas.VideoLibraryModel), Schemas.PaginationListModelOfVideoLibraryModel]);
 export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus401 = Schema.Unknown;
 export const ListVideoLibrariesEndpointListVideoLibrariesResponseStatus500 = Schema.Unknown;
 const ListVideoLibrariesEndpointListVideoLibrariesSuccessSchemas = {
