@@ -16,10 +16,11 @@ difference decides how you work on them:
 
 - **Generated clients** (`api-client-effect-<surface>`,
   `api-client-effect-v4-<surface>`, `api-client-zod-<surface>` for `core`,
-  `compute`, `magic-containers` and `storage`). Their code is produced from
-  Bunny's OpenAPI specs by the generators in this repository. You never edit it,
-  and you never choose its version: a daily job regenerates it when Bunny
-  changes a spec, and the version is derived from the spec and the fetch time.
+  `compute`, `magic-containers`, `storage` and `database`). Their code is
+  produced from Bunny's OpenAPI specs by the generators in this repository. You
+  never edit it, and you never choose its version: a daily job regenerates it
+  when Bunny changes a spec, and the version is derived from the spec and the
+  fetch time.
 - **Hand-maintained packages**: the three runtimes the clients run on
   (`api-client-effect-runtime`, `api-client-effect-v4-runtime`,
   `api-client-zod-runtime`), the three umbrellas (`api-client-effect`,
@@ -104,7 +105,12 @@ survive the next regeneration.
 - **Bunny's spec is wrong or incomplete.** A response documented without a body,
   a wrong type. Write a JSON merge patch in `specs/patches/<name>.json`; every
   codegen task of that spec applies it. The storage download and the core
-  invoice PDF are the standing examples.
+  invoice PDF are the standing examples. The same file also holds what the API
+  accepts and the spec does not say: since 2026-11-30 the core and
+  magic-containers patches add the JWT as an alternative to the key on every
+  operation. `scripts/live-auth.ts` measured it that day on five of the patched
+  operations; run it again with a token before extending such a patch. The
+  storage patch adds none: Edge Storage takes its zone password only.
 - **The live API disagrees with a correct spec.** A `null` where the spec says
   `number`. Put a corrected schema in a `patches.ts` next to the package's
   `mod.ts` and re-export it from the barrel under the generated name.
@@ -189,11 +195,52 @@ The order matters when a changeset is pending: a new name is hand-published
 before any version PR merges. While changesets are pending, the Release run on
 `main` opens or updates the version PR and publishes nothing, so the merge that
 adds the new packages is green; hand-publish from that `main`
-(`changeset publish` ignores pending changesets and publishes exactly the names
-not on npm), add the trusted publishers, and only then merge the version PR,
-whose Release run publishes the pending bumps over OIDC and skips the new names.
-Merging the version PR first would publish its bump and then fail on the new
-names, leaving that bump on npm without its tag and release.
+(`changeset publish` ignores pending changesets and publishes every version that
+is not on npm, the new names or not), add the trusted publishers, and only then
+merge the version PR, whose Release run publishes the pending bumps over OIDC
+and skips the new names. Merging the version PR first would publish its bump and
+then fail on the new names, leaving that bump on npm without its tag and
+release. When the bump is an umbrella that gains the new client, it also leaves
+on npm an umbrella that depends on a client npm does not have: it is `latest`,
+and it cannot be installed until the hand publish.
+
+A changeset is pending when a new generated client lands, because the commit
+that adds it includes the changeset of its umbrella. A new package with no
+umbrella to change (a runtime, a generator, the umbrella of a new flavour) has
+no such guarantee: with no changeset pending, the Release run on `main` runs
+`changeset publish`, which would try to publish the new names from CI, where
+they have no trusted publisher.
+
+The hand publish comes right after the merge that adds the new names, and
+spec-sync pull requests are held until it is done. A sync merged while a
+changeset is pending is published by nothing: the Release run only updates the
+version PR. `publish-plan` then lists the sync's versions beside the new names,
+and the rule below, go ahead only if it lists the new names alone, has no way
+out: the run that would publish the sync is the one that follows the version PR,
+and the version PR waits for the hand publish. So do not merge a sync in that
+window.
+
+Before any hand publish, read what it would send. `changeset publish` ships
+every version npm does not have, a merged spec sync included, and from your
+machine it ships them without provenance. Run `pnpm changeset publish-plan` and
+go ahead only if it lists the new names alone. Then run `pnpm pack` in each new
+package and read two things in the tarball: its file list, and, for a client,
+the peer range on its runtime in the packed `package.json`. pnpm writes that
+range from `workspace:^` and the runtime's version in the checkout, and a
+published version is never replaced.
+
+So a new client that needs a runtime still waiting in a pending changeset waits
+for that release. Published before it, the client would carry the old floor for
+good: its version is derived, and cannot be bumped by hand to ship a corrected
+range.
+
+The three database clients were held `"private": true` on 2026-11-30 for this
+reason. Their spec lists the JWT scheme first on every operation, and a runtime
+older than 1.3.0 (Effect 3 and Effect 4) or 1.2.0 (Zod), the first versions that
+read `securityAlternatives`, sends an API key in the `Authorization` header
+there. They became public, and joined the umbrellas, once those runtimes were on
+`main`; a test in `scripts/spec-patches.test.ts` fails if the workspace runtimes
+ever fall below those versions while the packages are public.
 
 Two repository settings complete the loop. `main` requires the checks
 `CI (Node)` and `CI (Deno)`, the job names in the two CI workflows; renaming a

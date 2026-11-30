@@ -27,7 +27,7 @@ pnpm test               # vitest
 pnpm example            # pack the packages into both consumer examples, type-check the codegen gates, run the examples on Node
 pnpm publish:dry-run    # what `pnpm publish` would ship
 pnpm codegen            # regenerate every client, every flavour, from the live specs
-pnpm codegen:<name>     # the Effect 3 client: core | compute | magic-containers | storage
+pnpm codegen:<name>     # the Effect 3 client: core | compute | magic-containers | storage | database
 pnpm codegen:<name>-effect-v4 # the Effect 4 client of the same spec
 pnpm codegen:<name>-zod # the Zod client of the same spec
 pnpm specs:check        # detect upstream OpenAPI drift against specs.json
@@ -48,15 +48,15 @@ deno task example       # both consumer examples under Deno
 
 ```
 packages/
-├── api-client-effect-<surface>/ # one generated Effect client per Bunny API
+├── api-client-effect-<surface>/ # one generated Effect client per Bunny API: core, compute, magic-containers, storage, database
 │   ├── mod.ts                   # the barrel consumers import
 │   └── src/generated/           # codegen output: schemas.ts + client.ts (never hand-edit)
 ├── api-client-effect-runtime/   # BunnyCredentials, errors, the operation executor over @effect/platform's HttpClient
-├── api-client-effect/           # umbrella re-exporting the surfaces and the runtime
-├── api-client-effect-v4-<surface>/ # the same four APIs for Effect 4 (effect/http), same layout
+├── api-client-effect/           # umbrella re-exporting the runtime and every surface
+├── api-client-effect-v4-<surface>/ # the same APIs for Effect 4 (effect/http), same layout
 ├── api-client-effect-v4-runtime/ # the Effect 4 port of the runtime
 ├── api-client-effect-v4/        # the Effect 4 umbrella
-├── api-client-zod-<surface>/    # the same four APIs with Zod schemas, same layout
+├── api-client-zod-<surface>/    # the same APIs with Zod schemas, same layout
 ├── api-client-zod-runtime/      # errors and the operation executor over fetch
 ├── api-client-zod/              # the Zod umbrella
 ├── openapi-effect/              # the Effect generator and its CLI; /openapi is the shared front end
@@ -73,10 +73,11 @@ scripts/
 ├── fix-dts-extensions.ts        # post-build .d.ts specifier fix
 ├── stage-consumer.ts            # pnpm pack → extract into the examples' node_modules, split by Effect major
 ├── stage-gates.ts               # copy the generator snapshots into the compile-gate members
-└── peer-ranges.ts               # the changeset for a catalog bump, and the clients it leaves to do by hand
+├── peer-ranges.ts               # the changeset for a catalog bump, and the clients it leaves to do by hand
+└── live-auth.ts                 # run by hand with a JWT: does the live API take it where the clients send it
 specs.json                       # registry: spec URL, its generated packages (one per flavour), sha256, version
-specs/<name>.json                # the spec snapshot (sorted keys) each client was generated from
-specs/patches/<name>.json        # JSON merge patch applied to that spec before generation
+specs/<name>.json                # the spec snapshot (sorted keys) each client was generated from, one per entry of specs.json
+specs/patches/<name>.json        # JSON merge patch applied to that spec before generation; database has none
 tsconfig.base.json               # shared compiler options; each package extends it
 tsconfig.lint.json               # the single program both linters check
 pnpm-workspace.yaml              # workspace globs; the named `catalogs` (effect-v3, effect-v4) hold the Effect ranges
@@ -204,7 +205,18 @@ them. A defect lives in one of two places, and both survive a codegen re-run:
   wrong type): `specs/patches/<name>.json` is a JSON merge patch (RFC 7386) that
   every codegen task of the spec applies with `--patch` before generating, so
   all flavours see the same corrected document. The storage spec's download is
-  the standing example.
+  the standing example. A spec with nothing known to correct has no patch file
+  and its codegen tasks no `--patch`: database is the one such spec. The patches
+  of core and magic-containers also add a JWT alternative to the root `security`
+  (and the second the `bearer` scheme itself, declared as core declares it), so
+  every operation of those two specs accepts a token. That one is the
+  maintainer's decision of 2026-11-30, not a defect reported upstream:
+  `scripts/live-auth.ts` measured it that day with a token on five of the
+  patched operations (200 with the token, 401 without a credential), and both
+  patch files say so. Run the script again with a token before extending such a
+  patch to more operations. Compute's spec declares the alternative itself. Edge
+  Storage takes its zone password only: the storage patch adds no token, and
+  `scripts/spec-patches.test.ts` pins that.
 - **Live Bunny disagrees with a correct spec at decode time** (a `null` where
   the spec says `number`, a 5xx where it says 404): put the fix in a
   `patches.ts` next to the surface's `mod.ts` and re-export the patched name
@@ -213,7 +225,7 @@ them. A defect lives in one of two places, and both survive a codegen re-run:
 Document the upstream bug next to the patch and delete the patch when the spec
 is fixed.
 
-A spec patch that changes moves the generated code while the upstream hash stays
+Changing a spec patch moves the generated code while the upstream hash stays
 put, so nothing syncs. Regenerate every task of the entry, then restamp it with
 `--changed` for each package and a `--body`, adding `--breaking` when the
 patched document breaks a consumer against the previous patched one by the rules
@@ -223,10 +235,12 @@ sync) is regenerated with `--input specs/<name>.json`, or the whole file
 reorders.
 
 The daily sync compares the unpatched documents and cannot see a patch go stale.
-A patch that replaces or removes what upstream wrote (an enum, a response body)
-therefore has a test in `scripts/spec-patches.test.ts` pinning what it assumes
-about the snapshot, and a `drift.test.ts` in each package decoding the reply the
-patch is for and a normal one.
+A patch that replaces or removes what upstream wrote (an enum, a response body,
+the root `security`) therefore has a test in `scripts/spec-patches.test.ts`
+pinning what it assumes about the snapshot. One that changes a reply's schema
+also has a `drift.test.ts` in each package decoding the reply the patch is for
+and a normal one; the root `security` patches have the `token` case of each
+package's contract test instead.
 
 `pnpm specs:check` canonicalizes each live spec (recursive key sort plus
 minify), hashes it and compares the hash with `specs.json`. `--diff` lists the
@@ -260,6 +274,10 @@ version:
 - The runtimes, the umbrellas and the generators are hand-maintained and version
   through changesets. An umbrella depends on its clients with `workspace:^`, so
   its ranges follow their versions at publish time.
+- A widened error union in a runtime is a minor, named in the changeset. A new
+  member of `BunnyClientError` stops an exhaustive match over it from compiling,
+  and every published client keeps working, so the changeset says which member
+  was added and that such a match must handle it.
 - The clients declare their runtime as a peer dependency (`workspace:^`), so an
   app gets one runtime copy and one set of service tags and error classes.
   Changesets only bumps a peer dependent when the peer leaves its range
@@ -299,20 +317,43 @@ from `dist/`. Node, Bun and Deno (`npm:` specifiers) consume them from there.
    `LICENSE`.
 2. Add it to the root `tsconfig.json` `references`; the root `build` script
    already runs `fix-dts-extensions` over `packages/*/dist`.
-3. Add its entry point to the `check` task in `deno.json`.
+3. Add it to `deno.json` twice: its entry point to the `check` task, and the
+   package, with each subpath, to the `imports` map. `vitest.config.ts` builds
+   its aliases from that map, so the map is also what makes the tests resolve
+   the package to its sources.
 4. If a consumer example should cover it, add its runtime deps to that example's
    `package.json` (`examples/deno-consumer` for Effect 3 and Zod,
    `examples/deno-consumer-effect-v4` for Effect 4), import it from its
-   `main.ts`, and list the package in `scripts/stage-consumer.ts` when it is an
-   Effect 4 package.
+   `main.ts`. An Effect 4 package goes into `EFFECT_V4_PACKAGES` in
+   `scripts/stage-consumer.ts` whether or not an example imports it: the script
+   packs every package, and a name missing from the list is staged into the
+   Effect 3 example without anything failing.
 5. For a generated client, add the spec to `specs.json` with one `packages`
    entry per flavour, and the matching scripts: `codegen:<name>` with
    `--service <Name> --service-tag @bunny.net/<name>/<Name>` for Effect 3,
    `codegen:<name>-effect-v4` with the same flags plus `--target effect-v4` and
    the `-v4-` package in the tag and output for Effect 4, `codegen:<name>-zod`
-   with `--client <Name>` for Zod. Declare the flavour's runtime (`workspace:^`)
-   under both `peerDependencies` and `devDependencies`, reference it in
-   `tsconfig.json`, and add the package to the flavour's umbrella.
+   with `--client <Name>` for Zod, each added to its aggregate
+   (`codegen:effect`, `codegen:effect-v4`, `codegen:zod`). Declare the flavour's
+   runtime (`workspace:^`) under both `peerDependencies` and `devDependencies`,
+   reference it in `tsconfig.json`, and add the package to the flavour's
+   umbrella. A client that needs a runtime still waiting in a pending changeset
+   is not published, and not added to the umbrella, until that runtime is
+   released: it stays `"private": true` meanwhile, as the database clients did
+   (the human guide, "The order matters"). In its contract test, a surface whose
+   spec declares a scheme a token fits names `token.accepted`, and one with an
+   operation a token cannot use names `token.refused` (in Zod only when the
+   client's options accept `bearerToken`). A member left out is a case not run,
+   see [testing.md](./testing.md).
+
+   The first record of a new spec: `loadRegistry` refuses, for every command, an
+   entry without `sha256`, `specVersion`, `fetchedAt` and `packageVersion`, so
+   there is no empty entry to sync from. Seed the four with placeholders
+   (`"none"`, `"0.0.0"`, `"1970-01-01T00:00Z"`, `"0.0.0"`), keep the packages at
+   version `0.0.0`, and run `pnpm specs:sync <name>` in the same step: it
+   generates, writes the snapshot, records the hash and derives the first
+   version, and each `CHANGELOG.md` gets its first section. Never leave an
+   unsynced entry in the tree.
 6. Declare `effect` (and, on Effect 3, `@effect/platform`) as
    `catalog:effect-v3` or `catalog:effect-v4`, and `zod` as `catalog:`, in
    `peerDependencies` and `devDependencies`. Each range lives once in
