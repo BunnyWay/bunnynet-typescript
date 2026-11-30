@@ -8,7 +8,7 @@ what they must not do, and the failure modes they exist to catch.
 | `codegen.md`    | the generators, the generated packages, drift patches, snapshots   |
 | `typescript.md` | types that assert rather than describe; casts, `any`, both linters |
 | `effect-ts.md`  | Effect idiom in the runtime and the generated services             |
-| `security.md`   | API keys and zone passwords never leak; what CI may hold           |
+| `security.md`   | API keys, tokens and zone passwords never leak; what CI may hold   |
 | `release.md`    | versions, the spec registry, changesets, what npm receives         |
 | `compliance.md` | the house rules in `CLAUDE.md` and `docs/`                         |
 | `prose.md`      | READMEs, docs and comments a human can read                        |
@@ -102,8 +102,8 @@ justify it. "Mostly fine" is not a verdict.
 - **Do not re-litigate settled rulings.** If a decision was taken with its
   reasoning recorded (in `docs/`, in a docblock, in a reviewer file), argue it
   only with new evidence.
-- **Do not echo secrets.** Names and lengths, never values. An API key or zone
-  password that reaches a review file is published.
+- **Do not echo secrets.** Names and lengths, never values. An API key, token or
+  zone password that reaches a review file is published.
 - **Do not fetch the live specs or call the live API.** The snapshots in
   `specs/` are the input under review; the registry says whether they are
   current.
