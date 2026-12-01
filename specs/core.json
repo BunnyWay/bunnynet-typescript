@@ -218,6 +218,20 @@
         ],
         "type": "object"
       },
+      "AddPullZoneTagsModel": {
+        "additionalProperties": false,
+        "properties": {
+          "Tags": {
+            "description": "The tags to add. A tag whose key already exists on the Pull Zone overwrites the existing value; other tags are left unchanged.",
+            "items": {
+              "$ref": "#/components/schemas/PullZoneTagModel"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "ApiErrorData": {
         "additionalProperties": false,
         "properties": {
@@ -3112,6 +3126,30 @@
           "Items": {
             "items": {
               "$ref": "#/components/schemas/DnsZoneModel"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "TotalItems": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PaginationListModelOfPullZoneTagsModel": {
+        "additionalProperties": false,
+        "properties": {
+          "CurrentPage": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "HasMoreItems": {
+            "type": "boolean"
+          },
+          "Items": {
+            "items": {
+              "$ref": "#/components/schemas/PullZoneTagsModel"
             },
             "nullable": true,
             "type": "array"
@@ -6232,6 +6270,41 @@
             "description": "Determines if the token authentication IP validation should be enabled",
             "nullable": true,
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "PullZoneTagModel": {
+        "additionalProperties": false,
+        "properties": {
+          "Key": {
+            "description": "The tag key. Keys are unique per Pull Zone, compared case-insensitively.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Value": {
+            "description": "The tag value. May be empty.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PullZoneTagsModel": {
+        "additionalProperties": false,
+        "properties": {
+          "PullZoneId": {
+            "description": "The ID of the Pull Zone",
+            "format": "int64",
+            "type": "integer"
+          },
+          "Tags": {
+            "description": "All tags on the Pull Zone",
+            "items": {
+              "$ref": "#/components/schemas/PullZoneTagModel"
+            },
+            "nullable": true,
+            "type": "array"
           }
         },
         "type": "object"
@@ -11906,6 +11979,103 @@
         ]
       }
     },
+    "/pullzone/tags": {
+      "get": {
+        "operationId": "ListPullZoneTagsEndpoint_ListTags",
+        "parameters": [
+          {
+            "description": "Only return Pull Zones that have a tag with this key",
+            "in": "query",
+            "name": "key",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            },
+            "x-position": 1
+          },
+          {
+            "description": "Only return Pull Zones whose tag with the given key has this value. Requires key.",
+            "in": "query",
+            "name": "value",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            },
+            "x-position": 2
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "x-position": 3
+          },
+          {
+            "in": "query",
+            "name": "perPage",
+            "schema": {
+              "default": 1000,
+              "format": "int32",
+              "maximum": 1000,
+              "minimum": 5,
+              "type": "integer"
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationListModelOfPullZoneTagsModel"
+                }
+              }
+            },
+            "description": "The tagged Pull Zones on the account with all their tags, ordered by Pull Zone ID"
+          },
+          "401": {
+            "description": "The request authorization failed"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          }
+        ],
+        "summary": "List Tags Across Pull Zones",
+        "tags": [
+          "Pull Zone"
+        ]
+      }
+    },
     "/pullzone/{id}": {
       "delete": {
         "operationId": "PullZonePublic_Delete",
@@ -12830,6 +13000,291 @@
         ]
       }
     },
+    "/pullzone/{id}/tags": {
+      "delete": {
+        "operationId": "RemovePullZoneTagsEndpoint_RemoveTags",
+        "parameters": [
+          {
+            "description": "The ID of the Pull Zone",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "x-position": 1
+          },
+          {
+            "description": "The keys of the tags to remove. Keys that don't exist are ignored.",
+            "explode": true,
+            "in": "query",
+            "name": "keys",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "nullable": true,
+              "type": "array"
+            },
+            "style": "form",
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PullZoneTagModel"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "The tags were removed. Returns the remaining tags on the Pull Zone."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "No keys were given"
+          },
+          "401": {
+            "description": "The request authorization failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The Pull Zone with the requested ID was not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          }
+        ],
+        "summary": "Remove Pull Zone Tags",
+        "tags": [
+          "Pull Zone"
+        ]
+      },
+      "get": {
+        "operationId": "GetPullZoneTagsEndpoint_GetTags",
+        "parameters": [
+          {
+            "description": "The ID of the Pull Zone",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PullZoneTagModel"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "The tags on the Pull Zone"
+          },
+          "401": {
+            "description": "The request authorization failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The Pull Zone with the requested ID was not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          }
+        ],
+        "summary": "List Pull Zone Tags",
+        "tags": [
+          "Pull Zone"
+        ]
+      },
+      "post": {
+        "operationId": "AddPullZoneTagsEndpoint_AddTags",
+        "parameters": [
+          {
+            "description": "The ID of the Pull Zone",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPullZoneTagsModel"
+              }
+            }
+          },
+          "description": "The tags to add or overwrite",
+          "required": true,
+          "x-name": "model",
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PullZoneTagModel"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "The tags were added. Returns all tags on the Pull Zone."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The tags are invalid"
+          },
+          "401": {
+            "description": "The request authorization failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The Pull Zone with the requested ID was not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "A tag key conflicts with an existing key, or the tags were changed concurrently"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "SubuserAPIPullZones",
+              "SubuserPullZones",
+              "SubuserManage",
+              "SubuserAPIManage",
+              "ScopedApiKey"
+            ]
+          }
+        ],
+        "summary": "Add Pull Zone Tags",
+        "tags": [
+          "Pull Zone"
+        ]
+      }
+    },
     "/pullzone/{id}/updatePrivateKeyType": {
       "post": {
         "operationId": "PullZonePublic_UpdatePrivateKeyType",
@@ -13538,7 +13993,7 @@
             "x-position": 2
           },
           {
-            "description": "(Optional) If set, the statistics will be only returned for the given Pull Zone",
+            "description": "(Optional) If set, the statistics will be only returned for the given Pull Zone. Scoped API keys need access to all Pull Zones when this is not set.",
             "in": "query",
             "name": "pullZone",
             "schema": {
@@ -13650,7 +14105,7 @@
             "x-position": 13
           },
           {
-            "description": "Load User Balance History",
+            "description": "Load User Balance History. For scoped API keys without the Billing.Read permission, the balance history is returned as zeros.",
             "in": "query",
             "name": "loadUserBalanceHistory",
             "schema": {
@@ -14874,6 +15329,16 @@
         "responses": {
           "204": {
             "description": "The requested video library has been successfully deleted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "A live stream in the library has an active ingest; stop the ingest first"
           },
           "401": {
             "description": "The request authorization failed"

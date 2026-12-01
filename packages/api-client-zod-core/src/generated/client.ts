@@ -2390,6 +2390,7 @@ export const DeleteVideoLibraryEndpointDeleteVideoLibraryInput = z.object({
 export type DeleteVideoLibraryEndpointDeleteVideoLibraryInput = z.infer<typeof DeleteVideoLibraryEndpointDeleteVideoLibraryInput>;
 
 export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus204 = z.undefined();
+export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus400 = Schemas.ApiErrorData;
 export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus401 = z.unknown();
 export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus404 = z.unknown();
 export const DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus500 = z.unknown();
@@ -2397,6 +2398,7 @@ const DeleteVideoLibraryEndpointDeleteVideoLibrarySuccessSchemas = {
     "204": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus204, kind: "empty" },
   } as const;
 const DeleteVideoLibraryEndpointDeleteVideoLibraryErrorSchemas = {
+    "400": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus400, kind: "json" },
     "401": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus401, kind: "empty" },
     "404": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus404, kind: "empty" },
     "500": { schema: DeleteVideoLibraryEndpointDeleteVideoLibraryResponseStatus500, kind: "empty" },
@@ -3295,6 +3297,166 @@ const searchPublicGlobalSearchEndpointOperation: OperationDescriptor<typeof Sear
     input: SearchPublicGlobalSearchEndpointInput,
     success: SearchPublicGlobalSearchEndpointSuccessSchemas,
     error: SearchPublicGlobalSearchEndpointErrorSchemas,
+  };
+export const GetPullZoneTagsEndpointGetTagsInput = z.object({
+    path: z.object({
+      id: z.int()
+    })
+  });
+
+export type GetPullZoneTagsEndpointGetTagsInput = z.infer<typeof GetPullZoneTagsEndpointGetTagsInput>;
+
+export const GetPullZoneTagsEndpointGetTagsResponseStatus200 = z.array(Schemas.PullZoneTagModel);
+export const GetPullZoneTagsEndpointGetTagsResponseStatus401 = z.unknown();
+export const GetPullZoneTagsEndpointGetTagsResponseStatus404 = Schemas.ApiErrorData;
+export const GetPullZoneTagsEndpointGetTagsResponseStatus500 = z.unknown();
+const GetPullZoneTagsEndpointGetTagsSuccessSchemas = {
+    "200": { schema: GetPullZoneTagsEndpointGetTagsResponseStatus200, kind: "json" },
+  } as const;
+const GetPullZoneTagsEndpointGetTagsErrorSchemas = {
+    "401": { schema: GetPullZoneTagsEndpointGetTagsResponseStatus401, kind: "empty" },
+    "404": { schema: GetPullZoneTagsEndpointGetTagsResponseStatus404, kind: "json" },
+    "500": { schema: GetPullZoneTagsEndpointGetTagsResponseStatus500, kind: "empty" },
+  } as const;
+
+export type GetPullZoneTagsEndpointGetTagsSuccess = ResponseUnion<typeof GetPullZoneTagsEndpointGetTagsSuccessSchemas>;
+export type GetPullZoneTagsEndpointGetTagsError = ResponseUnion<typeof GetPullZoneTagsEndpointGetTagsErrorSchemas>;
+export type GetPullZoneTagsEndpointGetTagsResponse = GetPullZoneTagsEndpointGetTagsSuccess | GetPullZoneTagsEndpointGetTagsError;
+export type GetPullZoneTagsEndpointGetTagsFailure = OperationFailure<typeof GetPullZoneTagsEndpointGetTagsErrorSchemas>;
+
+const getPullZoneTagsEndpointGetTagsOperation: OperationDescriptor<typeof GetPullZoneTagsEndpointGetTagsSuccessSchemas, typeof GetPullZoneTagsEndpointGetTagsErrorSchemas> = {
+    name: "getPullZoneTagsEndpointGetTags",
+    method: "GET",
+    path: "/pullzone/{id}/tags",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: GetPullZoneTagsEndpointGetTagsInput,
+    success: GetPullZoneTagsEndpointGetTagsSuccessSchemas,
+    error: GetPullZoneTagsEndpointGetTagsErrorSchemas,
+  };
+export const AddPullZoneTagsEndpointAddTagsInput = z.object({
+    path: z.object({
+      id: z.int()
+    }),
+    body: Schemas.AddPullZoneTagsModel
+  });
+
+export type AddPullZoneTagsEndpointAddTagsInput = z.infer<typeof AddPullZoneTagsEndpointAddTagsInput>;
+
+export const AddPullZoneTagsEndpointAddTagsResponseStatus200 = z.array(Schemas.PullZoneTagModel);
+export const AddPullZoneTagsEndpointAddTagsResponseStatus400 = Schemas.ApiErrorData;
+export const AddPullZoneTagsEndpointAddTagsResponseStatus401 = z.unknown();
+export const AddPullZoneTagsEndpointAddTagsResponseStatus404 = Schemas.ApiErrorData;
+export const AddPullZoneTagsEndpointAddTagsResponseStatus409 = Schemas.ApiErrorData;
+export const AddPullZoneTagsEndpointAddTagsResponseStatus500 = z.unknown();
+const AddPullZoneTagsEndpointAddTagsSuccessSchemas = {
+    "200": { schema: AddPullZoneTagsEndpointAddTagsResponseStatus200, kind: "json" },
+  } as const;
+const AddPullZoneTagsEndpointAddTagsErrorSchemas = {
+    "400": { schema: AddPullZoneTagsEndpointAddTagsResponseStatus400, kind: "json" },
+    "401": { schema: AddPullZoneTagsEndpointAddTagsResponseStatus401, kind: "empty" },
+    "404": { schema: AddPullZoneTagsEndpointAddTagsResponseStatus404, kind: "json" },
+    "409": { schema: AddPullZoneTagsEndpointAddTagsResponseStatus409, kind: "json" },
+    "500": { schema: AddPullZoneTagsEndpointAddTagsResponseStatus500, kind: "empty" },
+  } as const;
+
+export type AddPullZoneTagsEndpointAddTagsSuccess = ResponseUnion<typeof AddPullZoneTagsEndpointAddTagsSuccessSchemas>;
+export type AddPullZoneTagsEndpointAddTagsError = ResponseUnion<typeof AddPullZoneTagsEndpointAddTagsErrorSchemas>;
+export type AddPullZoneTagsEndpointAddTagsResponse = AddPullZoneTagsEndpointAddTagsSuccess | AddPullZoneTagsEndpointAddTagsError;
+export type AddPullZoneTagsEndpointAddTagsFailure = OperationFailure<typeof AddPullZoneTagsEndpointAddTagsErrorSchemas>;
+
+const addPullZoneTagsEndpointAddTagsOperation: OperationDescriptor<typeof AddPullZoneTagsEndpointAddTagsSuccessSchemas, typeof AddPullZoneTagsEndpointAddTagsErrorSchemas> = {
+    name: "addPullZoneTagsEndpointAddTags",
+    method: "POST",
+    path: "/pullzone/{id}/tags",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: AddPullZoneTagsEndpointAddTagsInput,
+    contentType: "application/json",
+    success: AddPullZoneTagsEndpointAddTagsSuccessSchemas,
+    error: AddPullZoneTagsEndpointAddTagsErrorSchemas,
+  };
+export const RemovePullZoneTagsEndpointRemoveTagsInput = z.object({
+    path: z.object({
+      id: z.int()
+    }),
+    query: z.object({
+      keys: z.array(z.string()).nullable().optional()
+    }).optional()
+  });
+
+export type RemovePullZoneTagsEndpointRemoveTagsInput = z.infer<typeof RemovePullZoneTagsEndpointRemoveTagsInput>;
+
+export const RemovePullZoneTagsEndpointRemoveTagsResponseStatus200 = z.array(Schemas.PullZoneTagModel);
+export const RemovePullZoneTagsEndpointRemoveTagsResponseStatus400 = Schemas.ApiErrorData;
+export const RemovePullZoneTagsEndpointRemoveTagsResponseStatus401 = z.unknown();
+export const RemovePullZoneTagsEndpointRemoveTagsResponseStatus404 = Schemas.ApiErrorData;
+export const RemovePullZoneTagsEndpointRemoveTagsResponseStatus500 = z.unknown();
+const RemovePullZoneTagsEndpointRemoveTagsSuccessSchemas = {
+    "200": { schema: RemovePullZoneTagsEndpointRemoveTagsResponseStatus200, kind: "json" },
+  } as const;
+const RemovePullZoneTagsEndpointRemoveTagsErrorSchemas = {
+    "400": { schema: RemovePullZoneTagsEndpointRemoveTagsResponseStatus400, kind: "json" },
+    "401": { schema: RemovePullZoneTagsEndpointRemoveTagsResponseStatus401, kind: "empty" },
+    "404": { schema: RemovePullZoneTagsEndpointRemoveTagsResponseStatus404, kind: "json" },
+    "500": { schema: RemovePullZoneTagsEndpointRemoveTagsResponseStatus500, kind: "empty" },
+  } as const;
+
+export type RemovePullZoneTagsEndpointRemoveTagsSuccess = ResponseUnion<typeof RemovePullZoneTagsEndpointRemoveTagsSuccessSchemas>;
+export type RemovePullZoneTagsEndpointRemoveTagsError = ResponseUnion<typeof RemovePullZoneTagsEndpointRemoveTagsErrorSchemas>;
+export type RemovePullZoneTagsEndpointRemoveTagsResponse = RemovePullZoneTagsEndpointRemoveTagsSuccess | RemovePullZoneTagsEndpointRemoveTagsError;
+export type RemovePullZoneTagsEndpointRemoveTagsFailure = OperationFailure<typeof RemovePullZoneTagsEndpointRemoveTagsErrorSchemas>;
+
+const removePullZoneTagsEndpointRemoveTagsOperation: OperationDescriptor<typeof RemovePullZoneTagsEndpointRemoveTagsSuccessSchemas, typeof RemovePullZoneTagsEndpointRemoveTagsErrorSchemas> = {
+    name: "removePullZoneTagsEndpointRemoveTags",
+    method: "DELETE",
+    path: "/pullzone/{id}/tags",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: RemovePullZoneTagsEndpointRemoveTagsInput,
+    success: RemovePullZoneTagsEndpointRemoveTagsSuccessSchemas,
+    error: RemovePullZoneTagsEndpointRemoveTagsErrorSchemas,
+  };
+export const ListPullZoneTagsEndpointListTagsInput = z.object({
+    query: z.object({
+      key: z.string().nullable().optional(),
+      value: z.string().nullable().optional(),
+      page: z.int().optional(),
+      perPage: z.int().optional()
+    }).optional()
+  });
+
+export type ListPullZoneTagsEndpointListTagsInput = z.infer<typeof ListPullZoneTagsEndpointListTagsInput>;
+
+export const ListPullZoneTagsEndpointListTagsResponseStatus200 = Schemas.PaginationListModelOfPullZoneTagsModel;
+export const ListPullZoneTagsEndpointListTagsResponseStatus401 = z.unknown();
+export const ListPullZoneTagsEndpointListTagsResponseStatus500 = z.unknown();
+const ListPullZoneTagsEndpointListTagsSuccessSchemas = {
+    "200": { schema: ListPullZoneTagsEndpointListTagsResponseStatus200, kind: "json" },
+  } as const;
+const ListPullZoneTagsEndpointListTagsErrorSchemas = {
+    "401": { schema: ListPullZoneTagsEndpointListTagsResponseStatus401, kind: "empty" },
+    "500": { schema: ListPullZoneTagsEndpointListTagsResponseStatus500, kind: "empty" },
+  } as const;
+
+export type ListPullZoneTagsEndpointListTagsSuccess = ResponseUnion<typeof ListPullZoneTagsEndpointListTagsSuccessSchemas>;
+export type ListPullZoneTagsEndpointListTagsError = ResponseUnion<typeof ListPullZoneTagsEndpointListTagsErrorSchemas>;
+export type ListPullZoneTagsEndpointListTagsResponse = ListPullZoneTagsEndpointListTagsSuccess | ListPullZoneTagsEndpointListTagsError;
+export type ListPullZoneTagsEndpointListTagsFailure = OperationFailure<typeof ListPullZoneTagsEndpointListTagsErrorSchemas>;
+
+const listPullZoneTagsEndpointListTagsOperation: OperationDescriptor<typeof ListPullZoneTagsEndpointListTagsSuccessSchemas, typeof ListPullZoneTagsEndpointListTagsErrorSchemas> = {
+    name: "listPullZoneTagsEndpointListTags",
+    method: "GET",
+    path: "/pullzone/tags",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: ListPullZoneTagsEndpointListTagsInput,
+    success: ListPullZoneTagsEndpointListTagsSuccessSchemas,
+    error: ListPullZoneTagsEndpointListTagsErrorSchemas,
   };
 export const GetPriceEstimationEndpointGetPriceEstimationInput = z.object({
     path: z.object({
@@ -4433,6 +4595,10 @@ export interface BunnyCore {
   readonly getSafeHopStatisticsEndpointGetSafeHopStatistics: (input: GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput) => Promise<GetSafeHopStatisticsEndpointGetSafeHopStatisticsSuccess>
   readonly statisticsPublicGetStatistics: (input: StatisticsPublicGetStatisticsInput) => Promise<StatisticsPublicGetStatisticsSuccess>
   readonly searchPublicGlobalSearchEndpoint: (input: SearchPublicGlobalSearchEndpointInput) => Promise<SearchPublicGlobalSearchEndpointSuccess>
+  readonly getPullZoneTagsEndpointGetTags: (input: GetPullZoneTagsEndpointGetTagsInput) => Promise<GetPullZoneTagsEndpointGetTagsSuccess>
+  readonly addPullZoneTagsEndpointAddTags: (input: AddPullZoneTagsEndpointAddTagsInput) => Promise<AddPullZoneTagsEndpointAddTagsSuccess>
+  readonly removePullZoneTagsEndpointRemoveTags: (input: RemovePullZoneTagsEndpointRemoveTagsInput) => Promise<RemovePullZoneTagsEndpointRemoveTagsSuccess>
+  readonly listPullZoneTagsEndpointListTags: (input: ListPullZoneTagsEndpointListTagsInput) => Promise<ListPullZoneTagsEndpointListTagsSuccess>
   readonly getPriceEstimationEndpointGetPriceEstimation: (input: GetPriceEstimationEndpointGetPriceEstimationInput) => Promise<GetPriceEstimationEndpointGetPriceEstimationSuccess>
   readonly loadBalancerOriginEndpointAddOrigin: (input: LoadBalancerOriginEndpointAddOriginInput) => Promise<LoadBalancerOriginEndpointAddOriginSuccess>
   readonly loadBalancerOriginEndpointUpdateOrigin: (input: LoadBalancerOriginEndpointUpdateOriginInput) => Promise<LoadBalancerOriginEndpointUpdateOriginSuccess>
@@ -4554,6 +4720,10 @@ export const createBunnyCore = (options: ClientOptions & ({ readonly accessKey: 
     getSafeHopStatisticsEndpointGetSafeHopStatistics: (input) => executeOperation(ctx, getSafeHopStatisticsEndpointGetSafeHopStatisticsOperation, input),
     statisticsPublicGetStatistics: (input) => executeOperation(ctx, statisticsPublicGetStatisticsOperation, input),
     searchPublicGlobalSearchEndpoint: (input) => executeOperation(ctx, searchPublicGlobalSearchEndpointOperation, input),
+    getPullZoneTagsEndpointGetTags: (input) => executeOperation(ctx, getPullZoneTagsEndpointGetTagsOperation, input),
+    addPullZoneTagsEndpointAddTags: (input) => executeOperation(ctx, addPullZoneTagsEndpointAddTagsOperation, input),
+    removePullZoneTagsEndpointRemoveTags: (input) => executeOperation(ctx, removePullZoneTagsEndpointRemoveTagsOperation, input),
+    listPullZoneTagsEndpointListTags: (input) => executeOperation(ctx, listPullZoneTagsEndpointListTagsOperation, input),
     getPriceEstimationEndpointGetPriceEstimation: (input) => executeOperation(ctx, getPriceEstimationEndpointGetPriceEstimationOperation, input),
     loadBalancerOriginEndpointAddOrigin: (input) => executeOperation(ctx, loadBalancerOriginEndpointAddOriginOperation, input),
     loadBalancerOriginEndpointUpdateOrigin: (input) => executeOperation(ctx, loadBalancerOriginEndpointUpdateOriginOperation, input),

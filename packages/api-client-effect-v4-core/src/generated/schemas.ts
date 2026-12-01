@@ -97,6 +97,19 @@ export const AddHostnameRequestModel = Schema.Struct({
 
 export type AddHostnameRequestModel = typeof AddHostnameRequestModel.Type;
 
+export const PullZoneTagModel = Schema.Struct({
+    Key: Schema.optional(Schema.NullOr(Schema.String)),
+    Value: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type PullZoneTagModel = typeof PullZoneTagModel.Type;
+
+export const AddPullZoneTagsModel = Schema.Struct({
+    Tags: Schema.optional(Schema.NullOr(Schema.Array(PullZoneTagModel)))
+  });
+
+export type AddPullZoneTagsModel = typeof AddPullZoneTagsModel.Type;
+
 export const ApiErrorData = Schema.Struct({
     ErrorKey: Schema.optional(Schema.NullOr(Schema.String)),
     Field: Schema.optional(Schema.NullOr(Schema.String)),
@@ -1129,6 +1142,22 @@ export const PaginationListModelOfPullZoneModel = Schema.Struct({
   });
 
 export type PaginationListModelOfPullZoneModel = typeof PaginationListModelOfPullZoneModel.Type;
+
+export const PullZoneTagsModel = Schema.Struct({
+    PullZoneId: Schema.optional(Schema.Int),
+    Tags: Schema.optional(Schema.NullOr(Schema.Array(PullZoneTagModel)))
+  });
+
+export type PullZoneTagsModel = typeof PullZoneTagsModel.Type;
+
+export const PaginationListModelOfPullZoneTagsModel = Schema.Struct({
+    Items: Schema.optional(Schema.NullOr(Schema.Array(PullZoneTagsModel))),
+    CurrentPage: Schema.optional(Schema.Int),
+    TotalItems: Schema.optional(Schema.Int),
+    HasMoreItems: Schema.optional(Schema.Boolean)
+  });
+
+export type PaginationListModelOfPullZoneTagsModel = typeof PaginationListModelOfPullZoneTagsModel.Type;
 
 export const StorageZoneS3Type = Schema.Literals([0, 1]);
 

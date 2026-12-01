@@ -1,5 +1,27 @@
 # @bunny.net/api-client-effect-core
 
+## 1.5.202612010613
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-01T06:13Z).
+
+No breaking changes.
+
+### Added
+
+- `DELETE /videolibrary/{id} › response 400`: new response, ApiErrorData
+- `GET /pullzone/{id}/tags`: new operation `getPullZoneTagsEndpointGetTags`
+- `POST /pullzone/{id}/tags`: new operation `addPullZoneTagsEndpointAddTags`
+- `DELETE /pullzone/{id}/tags`: new operation `removePullZoneTagsEndpointRemoveTags`
+- `GET /pullzone/tags`: new operation `listPullZoneTagsEndpointListTags`
+- `PullZoneTagModel`: new schema
+- `AddPullZoneTagsModel`: new schema
+- `PaginationListModelOfPullZoneTagsModel`: new schema
+- `PullZoneTagsModel`: new schema
+
+### Documentation
+
+- `GET /statistics`: query parameter `pullZone`, query parameter `loadUserBalanceHistory` updated
+
 ## 1.5.202611301050
 
 **Breaking: the minor was raised.** Three listings now return an array or a page: `pullZonePublicIndexAll` (`GET /pullzone`), `storageZonePublicIndexAll` (`GET /storagezone`) and `listVideoLibrariesEndpointListVideoLibraries` (`GET /videolibrary`). The API answers a plain array when `page` is unset or 0, and a page object (`Items`, `CurrentPage`, `TotalItems`, `HasMoreItems`) when it is above 0; Bunny's spec declares one of the two for each, so the client failed to decode the other. Asking pull zones or storage zones for a page failed, and so did listing video libraries without one. Both work now, and the `value` of the three is typed as either shape, whatever `page` you sent. Read the items from both with `const list = "Items" in result.value ? result.value.Items ?? [] : result.value;`. Code that iterated `value`, or read `value.Items` on the video libraries, no longer compiles until it reads the items that way. Corrected by `specs/patches/core.json`, on replies measured on the live API on 2026-11-30, until the spec declares both shapes. To stay on the previous minor until you have changed your code, use a `~1.4.202611231408` range; that also means staying without the token described next.
