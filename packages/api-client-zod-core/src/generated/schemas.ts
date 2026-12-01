@@ -103,6 +103,19 @@ export const AddHostnameRequestModel = z.object({
 
 export type AddHostnameRequestModel = z.infer<typeof AddHostnameRequestModel>;
 
+export const PullZoneTagModel = z.object({
+    Key: z.string().nullable().optional(),
+    Value: z.string().nullable().optional()
+  });
+
+export type PullZoneTagModel = z.infer<typeof PullZoneTagModel>;
+
+export const AddPullZoneTagsModel = z.object({
+    Tags: z.array(PullZoneTagModel).nullable().optional()
+  });
+
+export type AddPullZoneTagsModel = z.infer<typeof AddPullZoneTagsModel>;
+
 export const ApiErrorData = z.object({
     ErrorKey: z.string().nullable().optional(),
     Field: z.string().nullable().optional(),
@@ -1135,6 +1148,22 @@ export const PaginationListModelOfPullZoneModel = z.object({
   });
 
 export type PaginationListModelOfPullZoneModel = z.infer<typeof PaginationListModelOfPullZoneModel>;
+
+export const PullZoneTagsModel = z.object({
+    PullZoneId: z.int().optional(),
+    Tags: z.array(PullZoneTagModel).nullable().optional()
+  });
+
+export type PullZoneTagsModel = z.infer<typeof PullZoneTagsModel>;
+
+export const PaginationListModelOfPullZoneTagsModel = z.object({
+    Items: z.array(PullZoneTagsModel).nullable().optional(),
+    CurrentPage: z.int().optional(),
+    TotalItems: z.int().optional(),
+    HasMoreItems: z.boolean().optional()
+  });
+
+export type PaginationListModelOfPullZoneTagsModel = z.infer<typeof PaginationListModelOfPullZoneTagsModel>;
 
 export const StorageZoneS3Type = z.literal([0, 1]);
 
