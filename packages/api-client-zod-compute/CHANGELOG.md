@@ -1,5 +1,11 @@
 # @bunny.net/api-client-zod-compute
 
+## 1.3.202612030612
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-03T06:12Z).
+
+No breaking changes. The spec moved only in parts the generated code does not read (examples or vendor extensions).
+
 ## 1.3.202611300846
 
 The client can now authenticate with a JWT instead of the API key, on every operation. With Effect (`@bunny.net/api-client-effect-compute`, `@bunny.net/api-client-effect-v4-compute`), provide `BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.layer(key)`; with Zod (`@bunny.net/api-client-zod-compute`), pass `createBunnyCompute({ bearerToken: jwt })` in place of `{ accessKey }`. A client holds one or the other, and the token is sent bare in the `Authorization` header. Nothing changes for a client built with an API key.

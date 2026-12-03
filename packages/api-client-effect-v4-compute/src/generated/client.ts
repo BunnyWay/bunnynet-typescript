@@ -6,84 +6,84 @@ import * as Schemas from "./schemas.ts";
 type SchemaType<S extends Schema.Top> = S["Type"];
 
 export const securitySchemes = {
-    AccessKey: {"description":"API Access Key authorization header","in":"header","name":"AccessKey","type":"apiKey"} as SecurityScheme,
-    bearer: {"description":"Bearer token authorization header","in":"header","name":"Authorization","type":"apiKey"} as SecurityScheme
+    AccessKey: {"type":"apiKey","description":"API Access Key authorization header","name":"AccessKey","in":"header"} as SecurityScheme,
+    bearer: {"type":"apiKey","description":"Bearer token authorization header","name":"Authorization","in":"header"} as SecurityScheme
   } as const;
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = Schema.Struct({
-    query: Schema.optional(Schema.Struct({
-      type: Schema.optional(Schema.NullOr(Schema.Array(Schemas.EdgeScriptTypes2))),
-      page: Schema.optional(Schema.Int),
-      perPage: Schema.optional(Schema.Int),
-      search: Schema.optional(Schema.NullOr(Schema.String)),
-      includeLinkedPullzones: Schema.optional(Schema.Boolean),
-      integrationId: Schema.optional(Schema.NullOr(Schema.Int))
-    }))
+export const GetEdgeScriptCodeEndpointGetCodeInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.Int
+    })
   });
 
-export type ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = SchemaType<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountInput>;
+export type GetEdgeScriptCodeEndpointGetCodeInput = SchemaType<typeof GetEdgeScriptCodeEndpointGetCodeInput>;
 
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptModel;
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401 = Schema.Unknown;
-export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500 = Schema.Unknown;
-const ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas = {
-    "200": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200, kind: "json" },
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus200 = Schemas.EdgeScriptCodeModel;
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptCodeEndpointGetCodeResponseStatus500 = Schema.Unknown;
+const GetEdgeScriptCodeEndpointGetCodeSuccessSchemas = {
+    "200": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus200, kind: "json" },
   } as const;
-const ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas = {
-    "401": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401, kind: "empty" },
-    "500": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500, kind: "empty" },
+const GetEdgeScriptCodeEndpointGetCodeErrorSchemas = {
+    "401": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus401, kind: "empty" },
+    "404": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus404, kind: "empty" },
+    "500": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus500, kind: "empty" },
   } as const;
 
-export type ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess = ResponseUnion<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas>;
-export type ListEdgeScriptsEndpointListEdgeScriptsByAccountError = ResponseUnion<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas>;
-export type ListEdgeScriptsEndpointListEdgeScriptsByAccountResponse = ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess | ListEdgeScriptsEndpointListEdgeScriptsByAccountError;
-export type ListEdgeScriptsEndpointListEdgeScriptsByAccountFailure = OperationFailure<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas>;
+export type GetEdgeScriptCodeEndpointGetCodeSuccess = ResponseUnion<typeof GetEdgeScriptCodeEndpointGetCodeSuccessSchemas>;
+export type GetEdgeScriptCodeEndpointGetCodeError = ResponseUnion<typeof GetEdgeScriptCodeEndpointGetCodeErrorSchemas>;
+export type GetEdgeScriptCodeEndpointGetCodeResponse = GetEdgeScriptCodeEndpointGetCodeSuccess | GetEdgeScriptCodeEndpointGetCodeError;
+export type GetEdgeScriptCodeEndpointGetCodeFailure = OperationFailure<typeof GetEdgeScriptCodeEndpointGetCodeErrorSchemas>;
 
-const listEdgeScriptsEndpointListEdgeScriptsByAccountOperation: OperationDescriptor<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas, typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas> = {
-    name: "listEdgeScriptsEndpointListEdgeScriptsByAccount",
+const getEdgeScriptCodeEndpointGetCodeOperation: OperationDescriptor<typeof GetEdgeScriptCodeEndpointGetCodeSuccessSchemas, typeof GetEdgeScriptCodeEndpointGetCodeErrorSchemas> = {
+    name: "getEdgeScriptCodeEndpointGetCode",
     method: "GET",
-    path: "/compute/script",
+    path: "/compute/script/{id}/code",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput,
-    success: ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas,
-    error: ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas,
+    input: GetEdgeScriptCodeEndpointGetCodeInput,
+    success: GetEdgeScriptCodeEndpointGetCodeSuccessSchemas,
+    error: GetEdgeScriptCodeEndpointGetCodeErrorSchemas,
   };
-export const CreateEdgeScriptEndpointAddScriptInput = Schema.Struct({
-    body: Schemas.AddEdgeScriptModel
+export const UploadEdgeScriptCodeEndpointSetCodeInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.Int
+    }),
+    body: Schemas.UpdateEdgeScriptCodeModel
   });
 
-export type CreateEdgeScriptEndpointAddScriptInput = SchemaType<typeof CreateEdgeScriptEndpointAddScriptInput>;
+export type UploadEdgeScriptCodeEndpointSetCodeInput = SchemaType<typeof UploadEdgeScriptCodeEndpointSetCodeInput>;
 
-export const CreateEdgeScriptEndpointAddScriptResponseStatus201 = Schemas.EdgeScriptModel;
-export const CreateEdgeScriptEndpointAddScriptResponseStatus400 = Schemas.ApiErrorData;
-export const CreateEdgeScriptEndpointAddScriptResponseStatus401 = Schema.Unknown;
-export const CreateEdgeScriptEndpointAddScriptResponseStatus500 = Schema.Unknown;
-const CreateEdgeScriptEndpointAddScriptSuccessSchemas = {
-    "201": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus201, kind: "json" },
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus204 = Schema.Undefined;
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus401 = Schema.Unknown;
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus404 = Schema.Unknown;
+export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus500 = Schema.Unknown;
+const UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas = {
+    "204": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus204, kind: "empty" },
   } as const;
-const CreateEdgeScriptEndpointAddScriptErrorSchemas = {
-    "400": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus400, kind: "json" },
-    "401": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus401, kind: "empty" },
-    "500": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus500, kind: "empty" },
+const UploadEdgeScriptCodeEndpointSetCodeErrorSchemas = {
+    "401": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus401, kind: "empty" },
+    "404": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus404, kind: "empty" },
+    "500": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus500, kind: "empty" },
   } as const;
 
-export type CreateEdgeScriptEndpointAddScriptSuccess = ResponseUnion<typeof CreateEdgeScriptEndpointAddScriptSuccessSchemas>;
-export type CreateEdgeScriptEndpointAddScriptError = ResponseUnion<typeof CreateEdgeScriptEndpointAddScriptErrorSchemas>;
-export type CreateEdgeScriptEndpointAddScriptResponse = CreateEdgeScriptEndpointAddScriptSuccess | CreateEdgeScriptEndpointAddScriptError;
-export type CreateEdgeScriptEndpointAddScriptFailure = OperationFailure<typeof CreateEdgeScriptEndpointAddScriptErrorSchemas>;
+export type UploadEdgeScriptCodeEndpointSetCodeSuccess = ResponseUnion<typeof UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas>;
+export type UploadEdgeScriptCodeEndpointSetCodeError = ResponseUnion<typeof UploadEdgeScriptCodeEndpointSetCodeErrorSchemas>;
+export type UploadEdgeScriptCodeEndpointSetCodeResponse = UploadEdgeScriptCodeEndpointSetCodeSuccess | UploadEdgeScriptCodeEndpointSetCodeError;
+export type UploadEdgeScriptCodeEndpointSetCodeFailure = OperationFailure<typeof UploadEdgeScriptCodeEndpointSetCodeErrorSchemas>;
 
-const createEdgeScriptEndpointAddScriptOperation: OperationDescriptor<typeof CreateEdgeScriptEndpointAddScriptSuccessSchemas, typeof CreateEdgeScriptEndpointAddScriptErrorSchemas> = {
-    name: "createEdgeScriptEndpointAddScript",
+const uploadEdgeScriptCodeEndpointSetCodeOperation: OperationDescriptor<typeof UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas, typeof UploadEdgeScriptCodeEndpointSetCodeErrorSchemas> = {
+    name: "uploadEdgeScriptCodeEndpointSetCode",
     method: "POST",
-    path: "/compute/script",
+    path: "/compute/script/{id}/code",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: CreateEdgeScriptEndpointAddScriptInput,
+    input: UploadEdgeScriptCodeEndpointSetCodeInput,
     contentType: "application/json",
-    success: CreateEdgeScriptEndpointAddScriptSuccessSchemas,
-    error: CreateEdgeScriptEndpointAddScriptErrorSchemas,
+    success: UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas,
+    error: UploadEdgeScriptCodeEndpointSetCodeErrorSchemas,
   };
 export const GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput = Schema.Struct({
     path: Schema.Struct({
@@ -203,81 +203,124 @@ const deleteEdgeScriptEndpointDeleteOperation: OperationDescriptor<typeof Delete
     success: DeleteEdgeScriptEndpointDeleteSuccessSchemas,
     error: DeleteEdgeScriptEndpointDeleteErrorSchemas,
   };
-export const GetEdgeScriptCodeEndpointGetCodeInput = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Int
-    })
-  });
-
-export type GetEdgeScriptCodeEndpointGetCodeInput = SchemaType<typeof GetEdgeScriptCodeEndpointGetCodeInput>;
-
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus200 = Schemas.EdgeScriptCodeModel;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus401 = Schema.Unknown;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus404 = Schema.Unknown;
-export const GetEdgeScriptCodeEndpointGetCodeResponseStatus500 = Schema.Unknown;
-const GetEdgeScriptCodeEndpointGetCodeSuccessSchemas = {
-    "200": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus200, kind: "json" },
-  } as const;
-const GetEdgeScriptCodeEndpointGetCodeErrorSchemas = {
-    "401": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus401, kind: "empty" },
-    "404": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus404, kind: "empty" },
-    "500": { schema: GetEdgeScriptCodeEndpointGetCodeResponseStatus500, kind: "empty" },
-  } as const;
-
-export type GetEdgeScriptCodeEndpointGetCodeSuccess = ResponseUnion<typeof GetEdgeScriptCodeEndpointGetCodeSuccessSchemas>;
-export type GetEdgeScriptCodeEndpointGetCodeError = ResponseUnion<typeof GetEdgeScriptCodeEndpointGetCodeErrorSchemas>;
-export type GetEdgeScriptCodeEndpointGetCodeResponse = GetEdgeScriptCodeEndpointGetCodeSuccess | GetEdgeScriptCodeEndpointGetCodeError;
-export type GetEdgeScriptCodeEndpointGetCodeFailure = OperationFailure<typeof GetEdgeScriptCodeEndpointGetCodeErrorSchemas>;
-
-const getEdgeScriptCodeEndpointGetCodeOperation: OperationDescriptor<typeof GetEdgeScriptCodeEndpointGetCodeSuccessSchemas, typeof GetEdgeScriptCodeEndpointGetCodeErrorSchemas> = {
-    name: "getEdgeScriptCodeEndpointGetCode",
-    method: "GET",
-    path: "/compute/script/{id}/code",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: GetEdgeScriptCodeEndpointGetCodeInput,
-    success: GetEdgeScriptCodeEndpointGetCodeSuccessSchemas,
-    error: GetEdgeScriptCodeEndpointGetCodeErrorSchemas,
-  };
-export const UploadEdgeScriptCodeEndpointSetCodeInput = Schema.Struct({
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = Schema.Struct({
     path: Schema.Struct({
       id: Schema.Int
     }),
-    body: Schemas.UpdateEdgeScriptCodeModel
+    query: Schema.optional(Schema.Struct({
+      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
+      loadLatest: Schema.optional(Schema.Boolean),
+      hourly: Schema.optional(Schema.Boolean)
+    }))
   });
 
-export type UploadEdgeScriptCodeEndpointSetCodeInput = SchemaType<typeof UploadEdgeScriptCodeEndpointSetCodeInput>;
+export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = SchemaType<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput>;
 
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus204 = Schema.Undefined;
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus401 = Schema.Unknown;
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus404 = Schema.Unknown;
-export const UploadEdgeScriptCodeEndpointSetCodeResponseStatus500 = Schema.Unknown;
-const UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas = {
-    "204": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus204, kind: "empty" },
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200 = Schemas.EdgeScriptStatisticsModel;
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401 = Schema.Unknown;
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404 = Schema.Unknown;
+export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500 = Schema.Unknown;
+const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas = {
+    "200": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200, kind: "json" },
   } as const;
-const UploadEdgeScriptCodeEndpointSetCodeErrorSchemas = {
-    "401": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus401, kind: "empty" },
-    "404": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus404, kind: "empty" },
-    "500": { schema: UploadEdgeScriptCodeEndpointSetCodeResponseStatus500, kind: "empty" },
+const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas = {
+    "401": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401, kind: "empty" },
+    "404": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404, kind: "empty" },
+    "500": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500, kind: "empty" },
   } as const;
 
-export type UploadEdgeScriptCodeEndpointSetCodeSuccess = ResponseUnion<typeof UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas>;
-export type UploadEdgeScriptCodeEndpointSetCodeError = ResponseUnion<typeof UploadEdgeScriptCodeEndpointSetCodeErrorSchemas>;
-export type UploadEdgeScriptCodeEndpointSetCodeResponse = UploadEdgeScriptCodeEndpointSetCodeSuccess | UploadEdgeScriptCodeEndpointSetCodeError;
-export type UploadEdgeScriptCodeEndpointSetCodeFailure = OperationFailure<typeof UploadEdgeScriptCodeEndpointSetCodeErrorSchemas>;
+export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess = ResponseUnion<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas>;
+export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointError = ResponseUnion<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas>;
+export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponse = EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess | EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointError;
+export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointFailure = OperationFailure<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas>;
 
-const uploadEdgeScriptCodeEndpointSetCodeOperation: OperationDescriptor<typeof UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas, typeof UploadEdgeScriptCodeEndpointSetCodeErrorSchemas> = {
-    name: "uploadEdgeScriptCodeEndpointSetCode",
-    method: "POST",
-    path: "/compute/script/{id}/code",
+const edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation: OperationDescriptor<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas, typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas> = {
+    name: "edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint",
+    method: "GET",
+    path: "/compute/script/{id}/statistics",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: UploadEdgeScriptCodeEndpointSetCodeInput,
+    input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput,
+    success: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas,
+    error: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas,
+  };
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = Schema.Struct({
+    query: Schema.optional(Schema.Struct({
+      type: Schema.optional(Schema.NullOr(Schema.Array(Schemas.EdgeScriptTypes2))),
+      page: Schema.optional(Schema.Int),
+      perPage: Schema.optional(Schema.Int),
+      search: Schema.optional(Schema.NullOr(Schema.String)),
+      includeLinkedPullzones: Schema.optional(Schema.Boolean),
+      integrationId: Schema.optional(Schema.NullOr(Schema.Int))
+    }))
+  });
+
+export type ListEdgeScriptsEndpointListEdgeScriptsByAccountInput = SchemaType<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountInput>;
+
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptModel;
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401 = Schema.Unknown;
+export const ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500 = Schema.Unknown;
+const ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas = {
+    "200": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus200, kind: "json" },
+  } as const;
+const ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas = {
+    "401": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus401, kind: "empty" },
+    "500": { schema: ListEdgeScriptsEndpointListEdgeScriptsByAccountResponseStatus500, kind: "empty" },
+  } as const;
+
+export type ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess = ResponseUnion<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas>;
+export type ListEdgeScriptsEndpointListEdgeScriptsByAccountError = ResponseUnion<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas>;
+export type ListEdgeScriptsEndpointListEdgeScriptsByAccountResponse = ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess | ListEdgeScriptsEndpointListEdgeScriptsByAccountError;
+export type ListEdgeScriptsEndpointListEdgeScriptsByAccountFailure = OperationFailure<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas>;
+
+const listEdgeScriptsEndpointListEdgeScriptsByAccountOperation: OperationDescriptor<typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas, typeof ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas> = {
+    name: "listEdgeScriptsEndpointListEdgeScriptsByAccount",
+    method: "GET",
+    path: "/compute/script",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput,
+    success: ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas,
+    error: ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas,
+  };
+export const CreateEdgeScriptEndpointAddScriptInput = Schema.Struct({
+    body: Schemas.AddEdgeScriptModel
+  });
+
+export type CreateEdgeScriptEndpointAddScriptInput = SchemaType<typeof CreateEdgeScriptEndpointAddScriptInput>;
+
+export const CreateEdgeScriptEndpointAddScriptResponseStatus201 = Schemas.EdgeScriptModel;
+export const CreateEdgeScriptEndpointAddScriptResponseStatus400 = Schemas.ApiErrorData;
+export const CreateEdgeScriptEndpointAddScriptResponseStatus401 = Schema.Unknown;
+export const CreateEdgeScriptEndpointAddScriptResponseStatus500 = Schema.Unknown;
+const CreateEdgeScriptEndpointAddScriptSuccessSchemas = {
+    "201": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus201, kind: "json" },
+  } as const;
+const CreateEdgeScriptEndpointAddScriptErrorSchemas = {
+    "400": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus400, kind: "json" },
+    "401": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus401, kind: "empty" },
+    "500": { schema: CreateEdgeScriptEndpointAddScriptResponseStatus500, kind: "empty" },
+  } as const;
+
+export type CreateEdgeScriptEndpointAddScriptSuccess = ResponseUnion<typeof CreateEdgeScriptEndpointAddScriptSuccessSchemas>;
+export type CreateEdgeScriptEndpointAddScriptError = ResponseUnion<typeof CreateEdgeScriptEndpointAddScriptErrorSchemas>;
+export type CreateEdgeScriptEndpointAddScriptResponse = CreateEdgeScriptEndpointAddScriptSuccess | CreateEdgeScriptEndpointAddScriptError;
+export type CreateEdgeScriptEndpointAddScriptFailure = OperationFailure<typeof CreateEdgeScriptEndpointAddScriptErrorSchemas>;
+
+const createEdgeScriptEndpointAddScriptOperation: OperationDescriptor<typeof CreateEdgeScriptEndpointAddScriptSuccessSchemas, typeof CreateEdgeScriptEndpointAddScriptErrorSchemas> = {
+    name: "createEdgeScriptEndpointAddScript",
+    method: "POST",
+    path: "/compute/script",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: CreateEdgeScriptEndpointAddScriptInput,
     contentType: "application/json",
-    success: UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas,
-    error: UploadEdgeScriptCodeEndpointSetCodeErrorSchemas,
+    success: CreateEdgeScriptEndpointAddScriptSuccessSchemas,
+    error: CreateEdgeScriptEndpointAddScriptErrorSchemas,
   };
 export const RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput = Schema.Struct({
     path: Schema.Struct({
@@ -316,167 +359,203 @@ const rotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyOperatio
     success: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeySuccessSchemas,
     error: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyErrorSchemas,
   };
-export const PublishEdgeScriptReleaseEndpointPublishInput = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Int,
-      uuid: Schema.NullOr(Schema.String)
-    }),
-    body: Schemas.PublishEdgeScriptModel
-  });
-
-export type PublishEdgeScriptReleaseEndpointPublishInput = SchemaType<typeof PublishEdgeScriptReleaseEndpointPublishInput>;
-
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus204 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus400 = Schema.Unknown;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus401 = Schema.Unknown;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus404 = Schema.Unknown;
-export const PublishEdgeScriptReleaseEndpointPublishResponseStatus500 = Schema.Unknown;
-const PublishEdgeScriptReleaseEndpointPublishSuccessSchemas = {
-    "204": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus204, kind: "empty" },
-  } as const;
-const PublishEdgeScriptReleaseEndpointPublishErrorSchemas = {
-    "400": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus400, kind: "empty" },
-    "401": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus401, kind: "empty" },
-    "404": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus404, kind: "empty" },
-    "500": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus500, kind: "empty" },
-  } as const;
-
-export type PublishEdgeScriptReleaseEndpointPublishSuccess = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublishSuccessSchemas>;
-export type PublishEdgeScriptReleaseEndpointPublishError = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublishErrorSchemas>;
-export type PublishEdgeScriptReleaseEndpointPublishResponse = PublishEdgeScriptReleaseEndpointPublishSuccess | PublishEdgeScriptReleaseEndpointPublishError;
-export type PublishEdgeScriptReleaseEndpointPublishFailure = OperationFailure<typeof PublishEdgeScriptReleaseEndpointPublishErrorSchemas>;
-
-const publishEdgeScriptReleaseEndpointPublishOperation: OperationDescriptor<typeof PublishEdgeScriptReleaseEndpointPublishSuccessSchemas, typeof PublishEdgeScriptReleaseEndpointPublishErrorSchemas> = {
-    name: "publishEdgeScriptReleaseEndpointPublish",
-    method: "POST",
-    path: "/compute/script/{id}/publish",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: PublishEdgeScriptReleaseEndpointPublishInput,
-    contentType: "application/json",
-    success: PublishEdgeScriptReleaseEndpointPublishSuccessSchemas,
-    error: PublishEdgeScriptReleaseEndpointPublishErrorSchemas,
-  };
-export const PublishEdgeScriptReleaseEndpointPublish2Input = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Int,
-      uuid: Schema.NullOr(Schema.String)
-    }),
-    body: Schemas.PublishEdgeScriptModel
-  });
-
-export type PublishEdgeScriptReleaseEndpointPublish2Input = SchemaType<typeof PublishEdgeScriptReleaseEndpointPublish2Input>;
-
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204 = Schema.Undefined;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400 = Schema.Unknown;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401 = Schema.Unknown;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404 = Schema.Unknown;
-export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500 = Schema.Unknown;
-const PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas = {
-    "204": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204, kind: "empty" },
-  } as const;
-const PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas = {
-    "400": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400, kind: "empty" },
-    "401": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401, kind: "empty" },
-    "404": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404, kind: "empty" },
-    "500": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500, kind: "empty" },
-  } as const;
-
-export type PublishEdgeScriptReleaseEndpointPublish2Success = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas>;
-export type PublishEdgeScriptReleaseEndpointPublish2Error = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas>;
-export type PublishEdgeScriptReleaseEndpointPublish2Response = PublishEdgeScriptReleaseEndpointPublish2Success | PublishEdgeScriptReleaseEndpointPublish2Error;
-export type PublishEdgeScriptReleaseEndpointPublish2Failure = OperationFailure<typeof PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas>;
-
-const publishEdgeScriptReleaseEndpointPublish2Operation: OperationDescriptor<typeof PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas, typeof PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas> = {
-    name: "publishEdgeScriptReleaseEndpointPublish2",
-    method: "POST",
-    path: "/compute/script/{id}/publish/{uuid}",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: PublishEdgeScriptReleaseEndpointPublish2Input,
-    contentType: "application/json",
-    success: PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas,
-    error: PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas,
-  };
-export const GetEdgeScriptReleaseEndpointGetReleasesInput = Schema.Struct({
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = Schema.Struct({
     path: Schema.Struct({
       id: Schema.Int
     }),
-    query: Schema.optional(Schema.Struct({
-      page: Schema.optional(Schema.Int),
-      perPage: Schema.optional(Schema.Int)
-    }))
+    body: Schemas.AddEdgeScriptVariableModel
   });
 
-export type GetEdgeScriptReleaseEndpointGetReleasesInput = SchemaType<typeof GetEdgeScriptReleaseEndpointGetReleasesInput>;
+export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = SchemaType<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput>;
 
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptReleaseModel;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401 = Schema.Unknown;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404 = Schema.Unknown;
-export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500 = Schema.Unknown;
-const GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas = {
-    "200": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200, kind: "json" },
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401 = Schema.Unknown;
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404 = Schema.Unknown;
+export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500 = Schema.Unknown;
+const AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas = {
+    "200": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200, kind: "json" },
   } as const;
-const GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas = {
-    "401": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401, kind: "empty" },
-    "404": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404, kind: "empty" },
-    "500": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500, kind: "empty" },
+const AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas = {
+    "401": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401, kind: "empty" },
+    "404": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404, kind: "empty" },
+    "500": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500, kind: "empty" },
   } as const;
 
-export type GetEdgeScriptReleaseEndpointGetReleasesSuccess = ResponseUnion<typeof GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas>;
-export type GetEdgeScriptReleaseEndpointGetReleasesError = ResponseUnion<typeof GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas>;
-export type GetEdgeScriptReleaseEndpointGetReleasesResponse = GetEdgeScriptReleaseEndpointGetReleasesSuccess | GetEdgeScriptReleaseEndpointGetReleasesError;
-export type GetEdgeScriptReleaseEndpointGetReleasesFailure = OperationFailure<typeof GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas>;
+export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccess = ResponseUnion<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas>;
+export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableError = ResponseUnion<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas>;
+export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponse = AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccess | AddEdgeScriptVariableEndpointAddEdgeScriptVariableError;
+export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableFailure = OperationFailure<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas>;
 
-const getEdgeScriptReleaseEndpointGetReleasesOperation: OperationDescriptor<typeof GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas, typeof GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas> = {
-    name: "getEdgeScriptReleaseEndpointGetReleases",
-    method: "GET",
-    path: "/compute/script/{id}/releases",
+const addEdgeScriptVariableEndpointAddEdgeScriptVariableOperation: OperationDescriptor<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas, typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas> = {
+    name: "addEdgeScriptVariableEndpointAddEdgeScriptVariable",
+    method: "POST",
+    path: "/compute/script/{id}/variables/add",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: GetEdgeScriptReleaseEndpointGetReleasesInput,
-    success: GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas,
-    error: GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas,
+    input: AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput,
+    contentType: "application/json",
+    success: AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas,
+    error: AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas,
   };
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput = Schema.Struct({
+export const GetEdgeScriptVariableEndpointGetVariableInput = Schema.Struct({
     path: Schema.Struct({
-      id: Schema.Int
+      id: Schema.Int,
+      variableId: Schema.Int
     })
   });
 
-export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput = SchemaType<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput>;
+export type GetEdgeScriptVariableEndpointGetVariableInput = SchemaType<typeof GetEdgeScriptVariableEndpointGetVariableInput>;
 
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200 = Schemas.EdgeScriptReleaseModel;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401 = Schema.Unknown;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404 = Schema.Unknown;
-export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500 = Schema.Unknown;
-const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas = {
-    "200": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200, kind: "json" },
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptVariableEndpointGetVariableResponseStatus500 = Schema.Unknown;
+const GetEdgeScriptVariableEndpointGetVariableSuccessSchemas = {
+    "200": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus200, kind: "json" },
   } as const;
-const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas = {
-    "401": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401, kind: "empty" },
-    "404": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404, kind: "empty" },
-    "500": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500, kind: "empty" },
+const GetEdgeScriptVariableEndpointGetVariableErrorSchemas = {
+    "401": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus401, kind: "empty" },
+    "404": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus404, kind: "empty" },
+    "500": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus500, kind: "empty" },
   } as const;
 
-export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccess = ResponseUnion<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas>;
-export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointError = ResponseUnion<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas>;
-export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponse = GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccess | GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointError;
-export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointFailure = OperationFailure<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas>;
+export type GetEdgeScriptVariableEndpointGetVariableSuccess = ResponseUnion<typeof GetEdgeScriptVariableEndpointGetVariableSuccessSchemas>;
+export type GetEdgeScriptVariableEndpointGetVariableError = ResponseUnion<typeof GetEdgeScriptVariableEndpointGetVariableErrorSchemas>;
+export type GetEdgeScriptVariableEndpointGetVariableResponse = GetEdgeScriptVariableEndpointGetVariableSuccess | GetEdgeScriptVariableEndpointGetVariableError;
+export type GetEdgeScriptVariableEndpointGetVariableFailure = OperationFailure<typeof GetEdgeScriptVariableEndpointGetVariableErrorSchemas>;
 
-const getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointOperation: OperationDescriptor<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas, typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas> = {
-    name: "getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint",
+const getEdgeScriptVariableEndpointGetVariableOperation: OperationDescriptor<typeof GetEdgeScriptVariableEndpointGetVariableSuccessSchemas, typeof GetEdgeScriptVariableEndpointGetVariableErrorSchemas> = {
+    name: "getEdgeScriptVariableEndpointGetVariable",
     method: "GET",
-    path: "/compute/script/{id}/releases/active",
+    path: "/compute/script/{id}/variables/{variableId}",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput,
-    success: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas,
-    error: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas,
+    input: GetEdgeScriptVariableEndpointGetVariableInput,
+    success: GetEdgeScriptVariableEndpointGetVariableSuccessSchemas,
+    error: GetEdgeScriptVariableEndpointGetVariableErrorSchemas,
+  };
+export const UpdateEdgeScriptVariableEndpointUpdateVariableInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.Int,
+      variableId: Schema.Int
+    }),
+    body: Schemas.UpdateEdgeScriptVariableModel
+  });
+
+export type UpdateEdgeScriptVariableEndpointUpdateVariableInput = SchemaType<typeof UpdateEdgeScriptVariableEndpointUpdateVariableInput>;
+
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401 = Schema.Unknown;
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404 = Schema.Unknown;
+export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500 = Schema.Unknown;
+const UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas = {
+    "200": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200, kind: "json" },
+  } as const;
+const UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas = {
+    "401": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401, kind: "empty" },
+    "404": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404, kind: "empty" },
+    "500": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500, kind: "empty" },
+  } as const;
+
+export type UpdateEdgeScriptVariableEndpointUpdateVariableSuccess = ResponseUnion<typeof UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas>;
+export type UpdateEdgeScriptVariableEndpointUpdateVariableError = ResponseUnion<typeof UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas>;
+export type UpdateEdgeScriptVariableEndpointUpdateVariableResponse = UpdateEdgeScriptVariableEndpointUpdateVariableSuccess | UpdateEdgeScriptVariableEndpointUpdateVariableError;
+export type UpdateEdgeScriptVariableEndpointUpdateVariableFailure = OperationFailure<typeof UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas>;
+
+const updateEdgeScriptVariableEndpointUpdateVariableOperation: OperationDescriptor<typeof UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas, typeof UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas> = {
+    name: "updateEdgeScriptVariableEndpointUpdateVariable",
+    method: "POST",
+    path: "/compute/script/{id}/variables/{variableId}",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: UpdateEdgeScriptVariableEndpointUpdateVariableInput,
+    contentType: "application/json",
+    success: UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas,
+    error: UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas,
+  };
+export const DeleteEdgeScriptVariableEndpointDeleteVariableInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.Int,
+      variableId: Schema.Int
+    })
+  });
+
+export type DeleteEdgeScriptVariableEndpointDeleteVariableInput = SchemaType<typeof DeleteEdgeScriptVariableEndpointDeleteVariableInput>;
+
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204 = Schema.Undefined;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus400 = Schemas.ApiErrorData;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401 = Schema.Unknown;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404 = Schema.Unknown;
+export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500 = Schema.Unknown;
+const DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas = {
+    "204": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204, kind: "empty" },
+  } as const;
+const DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas = {
+    "400": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus400, kind: "json" },
+    "401": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401, kind: "empty" },
+    "404": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404, kind: "empty" },
+    "500": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500, kind: "empty" },
+  } as const;
+
+export type DeleteEdgeScriptVariableEndpointDeleteVariableSuccess = ResponseUnion<typeof DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas>;
+export type DeleteEdgeScriptVariableEndpointDeleteVariableError = ResponseUnion<typeof DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas>;
+export type DeleteEdgeScriptVariableEndpointDeleteVariableResponse = DeleteEdgeScriptVariableEndpointDeleteVariableSuccess | DeleteEdgeScriptVariableEndpointDeleteVariableError;
+export type DeleteEdgeScriptVariableEndpointDeleteVariableFailure = OperationFailure<typeof DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas>;
+
+const deleteEdgeScriptVariableEndpointDeleteVariableOperation: OperationDescriptor<typeof DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas, typeof DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas> = {
+    name: "deleteEdgeScriptVariableEndpointDeleteVariable",
+    method: "DELETE",
+    path: "/compute/script/{id}/variables/{variableId}",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: DeleteEdgeScriptVariableEndpointDeleteVariableInput,
+    success: DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas,
+    error: DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas,
+  };
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.Int
+    }),
+    body: Schemas.UpsertEdgeScriptVariableModel
+  });
+
+export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = SchemaType<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput>;
+
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schema.Undefined;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = Schema.Unknown;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = Schema.Unknown;
+export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = Schema.Unknown;
+const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas = {
+    "200": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200, kind: "json" },
+    "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "empty" },
+  } as const;
+const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas = {
+    "401": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401, kind: "empty" },
+    "404": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404, kind: "empty" },
+    "500": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500, kind: "empty" },
+  } as const;
+
+export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccess = ResponseUnion<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas>;
+export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableError = ResponseUnion<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas>;
+export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponse = UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccess | UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableError;
+export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableFailure = OperationFailure<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas>;
+
+const upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableOperation: OperationDescriptor<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas, typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas> = {
+    name: "upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable",
+    method: "PUT",
+    path: "/compute/script/{id}/variables",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput,
+    contentType: "application/json",
+    success: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas,
+    error: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas,
   };
 export const ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput = Schema.Struct({
     path: Schema.Struct({
@@ -679,272 +758,193 @@ const deleteEdgeScriptSecretEndpointDeleteSecretOperation: OperationDescriptor<t
     success: DeleteEdgeScriptSecretEndpointDeleteSecretSuccessSchemas,
     error: DeleteEdgeScriptSecretEndpointDeleteSecretErrorSchemas,
   };
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = Schema.Struct({
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput = Schema.Struct({
+    path: Schema.Struct({
+      id: Schema.Int
+    })
+  });
+
+export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput = SchemaType<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput>;
+
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200 = Schemas.EdgeScriptReleaseModel;
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500 = Schema.Unknown;
+const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas = {
+    "200": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus200, kind: "json" },
+  } as const;
+const GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas = {
+    "401": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus401, kind: "empty" },
+    "404": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus404, kind: "empty" },
+    "500": { schema: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponseStatus500, kind: "empty" },
+  } as const;
+
+export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccess = ResponseUnion<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas>;
+export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointError = ResponseUnion<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas>;
+export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointResponse = GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccess | GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointError;
+export type GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointFailure = OperationFailure<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas>;
+
+const getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointOperation: OperationDescriptor<typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas, typeof GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas> = {
+    name: "getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint",
+    method: "GET",
+    path: "/compute/script/{id}/releases/active",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput,
+    success: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas,
+    error: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas,
+  };
+export const GetEdgeScriptReleaseEndpointGetReleasesInput = Schema.Struct({
     path: Schema.Struct({
       id: Schema.Int
     }),
     query: Schema.optional(Schema.Struct({
-      dateFrom: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
-      dateTo: Schema.optional(Schema.NullOr(Schemas.DateTimeZ)),
-      loadLatest: Schema.optional(Schema.Boolean),
-      hourly: Schema.optional(Schema.Boolean)
+      page: Schema.optional(Schema.Int),
+      perPage: Schema.optional(Schema.Int)
     }))
   });
 
-export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = SchemaType<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput>;
+export type GetEdgeScriptReleaseEndpointGetReleasesInput = SchemaType<typeof GetEdgeScriptReleaseEndpointGetReleasesInput>;
 
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200 = Schemas.EdgeScriptStatisticsModel;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401 = Schema.Unknown;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404 = Schema.Unknown;
-export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500 = Schema.Unknown;
-const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas = {
-    "200": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus200, kind: "json" },
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200 = Schemas.PaginationListModelOfEdgeScriptReleaseModel;
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401 = Schema.Unknown;
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404 = Schema.Unknown;
+export const GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500 = Schema.Unknown;
+const GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas = {
+    "200": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus200, kind: "json" },
   } as const;
-const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas = {
-    "401": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus401, kind: "empty" },
-    "404": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus404, kind: "empty" },
-    "500": { schema: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponseStatus500, kind: "empty" },
+const GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas = {
+    "401": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus401, kind: "empty" },
+    "404": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus404, kind: "empty" },
+    "500": { schema: GetEdgeScriptReleaseEndpointGetReleasesResponseStatus500, kind: "empty" },
   } as const;
 
-export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess = ResponseUnion<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas>;
-export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointError = ResponseUnion<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas>;
-export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointResponse = EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess | EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointError;
-export type EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointFailure = OperationFailure<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas>;
+export type GetEdgeScriptReleaseEndpointGetReleasesSuccess = ResponseUnion<typeof GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas>;
+export type GetEdgeScriptReleaseEndpointGetReleasesError = ResponseUnion<typeof GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas>;
+export type GetEdgeScriptReleaseEndpointGetReleasesResponse = GetEdgeScriptReleaseEndpointGetReleasesSuccess | GetEdgeScriptReleaseEndpointGetReleasesError;
+export type GetEdgeScriptReleaseEndpointGetReleasesFailure = OperationFailure<typeof GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas>;
 
-const edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation: OperationDescriptor<typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas, typeof EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas> = {
-    name: "edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint",
+const getEdgeScriptReleaseEndpointGetReleasesOperation: OperationDescriptor<typeof GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas, typeof GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas> = {
+    name: "getEdgeScriptReleaseEndpointGetReleases",
     method: "GET",
-    path: "/compute/script/{id}/statistics",
+    path: "/compute/script/{id}/releases",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput,
-    success: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas,
-    error: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas,
+    input: GetEdgeScriptReleaseEndpointGetReleasesInput,
+    success: GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas,
+    error: GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas,
   };
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = Schema.Struct({
+export const PublishEdgeScriptReleaseEndpointPublishInput = Schema.Struct({
     path: Schema.Struct({
-      id: Schema.Int
+      id: Schema.Int,
+      uuid: Schema.NullOr(Schema.String)
     }),
-    body: Schemas.UpsertEdgeScriptVariableModel
+    body: Schemas.PublishEdgeScriptModel
   });
 
-export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput = SchemaType<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput>;
+export type PublishEdgeScriptReleaseEndpointPublishInput = SchemaType<typeof PublishEdgeScriptReleaseEndpointPublishInput>;
 
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204 = Schema.Undefined;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401 = Schema.Unknown;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404 = Schema.Unknown;
-export const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500 = Schema.Unknown;
-const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas = {
-    "200": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus200, kind: "json" },
-    "204": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus204, kind: "empty" },
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus204 = Schema.Undefined;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus400 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus401 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus404 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublishResponseStatus500 = Schema.Unknown;
+const PublishEdgeScriptReleaseEndpointPublishSuccessSchemas = {
+    "204": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus204, kind: "empty" },
   } as const;
-const UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas = {
-    "401": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus401, kind: "empty" },
-    "404": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus404, kind: "empty" },
-    "500": { schema: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponseStatus500, kind: "empty" },
-  } as const;
-
-export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccess = ResponseUnion<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas>;
-export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableError = ResponseUnion<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas>;
-export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableResponse = UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccess | UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableError;
-export type UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableFailure = OperationFailure<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas>;
-
-const upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableOperation: OperationDescriptor<typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas, typeof UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas> = {
-    name: "upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable",
-    method: "PUT",
-    path: "/compute/script/{id}/variables",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput,
-    contentType: "application/json",
-    success: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas,
-    error: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableErrorSchemas,
-  };
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Int
-    }),
-    body: Schemas.AddEdgeScriptVariableModel
-  });
-
-export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput = SchemaType<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput>;
-
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401 = Schema.Unknown;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404 = Schema.Unknown;
-export const AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500 = Schema.Unknown;
-const AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas = {
-    "200": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus200, kind: "json" },
-  } as const;
-const AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas = {
-    "401": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus401, kind: "empty" },
-    "404": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus404, kind: "empty" },
-    "500": { schema: AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponseStatus500, kind: "empty" },
+const PublishEdgeScriptReleaseEndpointPublishErrorSchemas = {
+    "400": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus400, kind: "empty" },
+    "401": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus401, kind: "empty" },
+    "404": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus404, kind: "empty" },
+    "500": { schema: PublishEdgeScriptReleaseEndpointPublishResponseStatus500, kind: "empty" },
   } as const;
 
-export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccess = ResponseUnion<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas>;
-export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableError = ResponseUnion<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas>;
-export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableResponse = AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccess | AddEdgeScriptVariableEndpointAddEdgeScriptVariableError;
-export type AddEdgeScriptVariableEndpointAddEdgeScriptVariableFailure = OperationFailure<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas>;
+export type PublishEdgeScriptReleaseEndpointPublishSuccess = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublishSuccessSchemas>;
+export type PublishEdgeScriptReleaseEndpointPublishError = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublishErrorSchemas>;
+export type PublishEdgeScriptReleaseEndpointPublishResponse = PublishEdgeScriptReleaseEndpointPublishSuccess | PublishEdgeScriptReleaseEndpointPublishError;
+export type PublishEdgeScriptReleaseEndpointPublishFailure = OperationFailure<typeof PublishEdgeScriptReleaseEndpointPublishErrorSchemas>;
 
-const addEdgeScriptVariableEndpointAddEdgeScriptVariableOperation: OperationDescriptor<typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas, typeof AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas> = {
-    name: "addEdgeScriptVariableEndpointAddEdgeScriptVariable",
+const publishEdgeScriptReleaseEndpointPublishOperation: OperationDescriptor<typeof PublishEdgeScriptReleaseEndpointPublishSuccessSchemas, typeof PublishEdgeScriptReleaseEndpointPublishErrorSchemas> = {
+    name: "publishEdgeScriptReleaseEndpointPublish",
     method: "POST",
-    path: "/compute/script/{id}/variables/add",
+    path: "/compute/script/{id}/publish",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput,
+    input: PublishEdgeScriptReleaseEndpointPublishInput,
     contentType: "application/json",
-    success: AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas,
-    error: AddEdgeScriptVariableEndpointAddEdgeScriptVariableErrorSchemas,
+    success: PublishEdgeScriptReleaseEndpointPublishSuccessSchemas,
+    error: PublishEdgeScriptReleaseEndpointPublishErrorSchemas,
   };
-export const GetEdgeScriptVariableEndpointGetVariableInput = Schema.Struct({
+export const PublishEdgeScriptReleaseEndpointPublish2Input = Schema.Struct({
     path: Schema.Struct({
       id: Schema.Int,
-      variableId: Schema.Int
-    })
-  });
-
-export type GetEdgeScriptVariableEndpointGetVariableInput = SchemaType<typeof GetEdgeScriptVariableEndpointGetVariableInput>;
-
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus401 = Schema.Unknown;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus404 = Schema.Unknown;
-export const GetEdgeScriptVariableEndpointGetVariableResponseStatus500 = Schema.Unknown;
-const GetEdgeScriptVariableEndpointGetVariableSuccessSchemas = {
-    "200": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus200, kind: "json" },
-  } as const;
-const GetEdgeScriptVariableEndpointGetVariableErrorSchemas = {
-    "401": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus401, kind: "empty" },
-    "404": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus404, kind: "empty" },
-    "500": { schema: GetEdgeScriptVariableEndpointGetVariableResponseStatus500, kind: "empty" },
-  } as const;
-
-export type GetEdgeScriptVariableEndpointGetVariableSuccess = ResponseUnion<typeof GetEdgeScriptVariableEndpointGetVariableSuccessSchemas>;
-export type GetEdgeScriptVariableEndpointGetVariableError = ResponseUnion<typeof GetEdgeScriptVariableEndpointGetVariableErrorSchemas>;
-export type GetEdgeScriptVariableEndpointGetVariableResponse = GetEdgeScriptVariableEndpointGetVariableSuccess | GetEdgeScriptVariableEndpointGetVariableError;
-export type GetEdgeScriptVariableEndpointGetVariableFailure = OperationFailure<typeof GetEdgeScriptVariableEndpointGetVariableErrorSchemas>;
-
-const getEdgeScriptVariableEndpointGetVariableOperation: OperationDescriptor<typeof GetEdgeScriptVariableEndpointGetVariableSuccessSchemas, typeof GetEdgeScriptVariableEndpointGetVariableErrorSchemas> = {
-    name: "getEdgeScriptVariableEndpointGetVariable",
-    method: "GET",
-    path: "/compute/script/{id}/variables/{variableId}",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: GetEdgeScriptVariableEndpointGetVariableInput,
-    success: GetEdgeScriptVariableEndpointGetVariableSuccessSchemas,
-    error: GetEdgeScriptVariableEndpointGetVariableErrorSchemas,
-  };
-export const UpdateEdgeScriptVariableEndpointUpdateVariableInput = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Int,
-      variableId: Schema.Int
+      uuid: Schema.NullOr(Schema.String)
     }),
-    body: Schemas.UpdateEdgeScriptVariableModel
+    body: Schemas.PublishEdgeScriptModel
   });
 
-export type UpdateEdgeScriptVariableEndpointUpdateVariableInput = SchemaType<typeof UpdateEdgeScriptVariableEndpointUpdateVariableInput>;
+export type PublishEdgeScriptReleaseEndpointPublish2Input = SchemaType<typeof PublishEdgeScriptReleaseEndpointPublish2Input>;
 
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200 = Schemas.EdgeScriptVariableModel;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401 = Schema.Unknown;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404 = Schema.Unknown;
-export const UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500 = Schema.Unknown;
-const UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas = {
-    "200": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus200, kind: "json" },
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204 = Schema.Undefined;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404 = Schema.Unknown;
+export const PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500 = Schema.Unknown;
+const PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas = {
+    "204": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus204, kind: "empty" },
   } as const;
-const UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas = {
-    "401": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus401, kind: "empty" },
-    "404": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus404, kind: "empty" },
-    "500": { schema: UpdateEdgeScriptVariableEndpointUpdateVariableResponseStatus500, kind: "empty" },
+const PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas = {
+    "400": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus400, kind: "empty" },
+    "401": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus401, kind: "empty" },
+    "404": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus404, kind: "empty" },
+    "500": { schema: PublishEdgeScriptReleaseEndpointPublish2ResponseStatus500, kind: "empty" },
   } as const;
 
-export type UpdateEdgeScriptVariableEndpointUpdateVariableSuccess = ResponseUnion<typeof UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas>;
-export type UpdateEdgeScriptVariableEndpointUpdateVariableError = ResponseUnion<typeof UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas>;
-export type UpdateEdgeScriptVariableEndpointUpdateVariableResponse = UpdateEdgeScriptVariableEndpointUpdateVariableSuccess | UpdateEdgeScriptVariableEndpointUpdateVariableError;
-export type UpdateEdgeScriptVariableEndpointUpdateVariableFailure = OperationFailure<typeof UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas>;
+export type PublishEdgeScriptReleaseEndpointPublish2Success = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas>;
+export type PublishEdgeScriptReleaseEndpointPublish2Error = ResponseUnion<typeof PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas>;
+export type PublishEdgeScriptReleaseEndpointPublish2Response = PublishEdgeScriptReleaseEndpointPublish2Success | PublishEdgeScriptReleaseEndpointPublish2Error;
+export type PublishEdgeScriptReleaseEndpointPublish2Failure = OperationFailure<typeof PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas>;
 
-const updateEdgeScriptVariableEndpointUpdateVariableOperation: OperationDescriptor<typeof UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas, typeof UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas> = {
-    name: "updateEdgeScriptVariableEndpointUpdateVariable",
+const publishEdgeScriptReleaseEndpointPublish2Operation: OperationDescriptor<typeof PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas, typeof PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas> = {
+    name: "publishEdgeScriptReleaseEndpointPublish2",
     method: "POST",
-    path: "/compute/script/{id}/variables/{variableId}",
+    path: "/compute/script/{id}/publish/{uuid}",
     baseUrl: "https://api.bunny.net",
     security: securitySchemes["AccessKey"],
     securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: UpdateEdgeScriptVariableEndpointUpdateVariableInput,
+    input: PublishEdgeScriptReleaseEndpointPublish2Input,
     contentType: "application/json",
-    success: UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas,
-    error: UpdateEdgeScriptVariableEndpointUpdateVariableErrorSchemas,
-  };
-export const DeleteEdgeScriptVariableEndpointDeleteVariableInput = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Int,
-      variableId: Schema.Int
-    })
-  });
-
-export type DeleteEdgeScriptVariableEndpointDeleteVariableInput = SchemaType<typeof DeleteEdgeScriptVariableEndpointDeleteVariableInput>;
-
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204 = Schema.Undefined;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus400 = Schemas.ApiErrorData;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401 = Schema.Unknown;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404 = Schema.Unknown;
-export const DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500 = Schema.Unknown;
-const DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas = {
-    "204": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus204, kind: "empty" },
-  } as const;
-const DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas = {
-    "400": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus400, kind: "json" },
-    "401": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus401, kind: "empty" },
-    "404": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus404, kind: "empty" },
-    "500": { schema: DeleteEdgeScriptVariableEndpointDeleteVariableResponseStatus500, kind: "empty" },
-  } as const;
-
-export type DeleteEdgeScriptVariableEndpointDeleteVariableSuccess = ResponseUnion<typeof DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas>;
-export type DeleteEdgeScriptVariableEndpointDeleteVariableError = ResponseUnion<typeof DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas>;
-export type DeleteEdgeScriptVariableEndpointDeleteVariableResponse = DeleteEdgeScriptVariableEndpointDeleteVariableSuccess | DeleteEdgeScriptVariableEndpointDeleteVariableError;
-export type DeleteEdgeScriptVariableEndpointDeleteVariableFailure = OperationFailure<typeof DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas>;
-
-const deleteEdgeScriptVariableEndpointDeleteVariableOperation: OperationDescriptor<typeof DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas, typeof DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas> = {
-    name: "deleteEdgeScriptVariableEndpointDeleteVariable",
-    method: "DELETE",
-    path: "/compute/script/{id}/variables/{variableId}",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: DeleteEdgeScriptVariableEndpointDeleteVariableInput,
-    success: DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas,
-    error: DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas,
+    success: PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas,
+    error: PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas,
   };
 /** The operations of `BunnyCompute`, one method per spec operation. */
 export interface BunnyComputeService {
-  readonly listEdgeScriptsEndpointListEdgeScriptsByAccount: (input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput) => Effect.Effect<ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess, ListEdgeScriptsEndpointListEdgeScriptsByAccountFailure | BunnyClientError>
-  readonly createEdgeScriptEndpointAddScript: (input: CreateEdgeScriptEndpointAddScriptInput) => Effect.Effect<CreateEdgeScriptEndpointAddScriptSuccess, CreateEdgeScriptEndpointAddScriptFailure | BunnyClientError>
+  readonly getEdgeScriptCodeEndpointGetCode: (input: GetEdgeScriptCodeEndpointGetCodeInput) => Effect.Effect<GetEdgeScriptCodeEndpointGetCodeSuccess, GetEdgeScriptCodeEndpointGetCodeFailure | BunnyClientError>
+  readonly uploadEdgeScriptCodeEndpointSetCode: (input: UploadEdgeScriptCodeEndpointSetCodeInput) => Effect.Effect<UploadEdgeScriptCodeEndpointSetCodeSuccess, UploadEdgeScriptCodeEndpointSetCodeFailure | BunnyClientError>
   readonly getEdgeScriptByIdEndpointGetEdgeScriptById: (input: GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput) => Effect.Effect<GetEdgeScriptByIdEndpointGetEdgeScriptByIdSuccess, GetEdgeScriptByIdEndpointGetEdgeScriptByIdFailure | BunnyClientError>
   readonly updateEdgeScriptEndpointUpdate: (input: UpdateEdgeScriptEndpointUpdateInput) => Effect.Effect<UpdateEdgeScriptEndpointUpdateSuccess, UpdateEdgeScriptEndpointUpdateFailure | BunnyClientError>
   readonly deleteEdgeScriptEndpointDelete: (input: DeleteEdgeScriptEndpointDeleteInput) => Effect.Effect<DeleteEdgeScriptEndpointDeleteSuccess, DeleteEdgeScriptEndpointDeleteFailure | BunnyClientError>
-  readonly getEdgeScriptCodeEndpointGetCode: (input: GetEdgeScriptCodeEndpointGetCodeInput) => Effect.Effect<GetEdgeScriptCodeEndpointGetCodeSuccess, GetEdgeScriptCodeEndpointGetCodeFailure | BunnyClientError>
-  readonly uploadEdgeScriptCodeEndpointSetCode: (input: UploadEdgeScriptCodeEndpointSetCodeInput) => Effect.Effect<UploadEdgeScriptCodeEndpointSetCodeSuccess, UploadEdgeScriptCodeEndpointSetCodeFailure | BunnyClientError>
+  readonly edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput) => Effect.Effect<EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess, EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointFailure | BunnyClientError>
+  readonly listEdgeScriptsEndpointListEdgeScriptsByAccount: (input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput) => Effect.Effect<ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess, ListEdgeScriptsEndpointListEdgeScriptsByAccountFailure | BunnyClientError>
+  readonly createEdgeScriptEndpointAddScript: (input: CreateEdgeScriptEndpointAddScriptInput) => Effect.Effect<CreateEdgeScriptEndpointAddScriptSuccess, CreateEdgeScriptEndpointAddScriptFailure | BunnyClientError>
   readonly rotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKey: (input: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput) => Effect.Effect<RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeySuccess, RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyFailure | BunnyClientError>
-  readonly publishEdgeScriptReleaseEndpointPublish: (input: PublishEdgeScriptReleaseEndpointPublishInput) => Effect.Effect<PublishEdgeScriptReleaseEndpointPublishSuccess, PublishEdgeScriptReleaseEndpointPublishFailure | BunnyClientError>
-  readonly publishEdgeScriptReleaseEndpointPublish2: (input: PublishEdgeScriptReleaseEndpointPublish2Input) => Effect.Effect<PublishEdgeScriptReleaseEndpointPublish2Success, PublishEdgeScriptReleaseEndpointPublish2Failure | BunnyClientError>
-  readonly getEdgeScriptReleaseEndpointGetReleases: (input: GetEdgeScriptReleaseEndpointGetReleasesInput) => Effect.Effect<GetEdgeScriptReleaseEndpointGetReleasesSuccess, GetEdgeScriptReleaseEndpointGetReleasesFailure | BunnyClientError>
-  readonly getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint: (input: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput) => Effect.Effect<GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccess, GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointFailure | BunnyClientError>
+  readonly addEdgeScriptVariableEndpointAddEdgeScriptVariable: (input: AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput) => Effect.Effect<AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccess, AddEdgeScriptVariableEndpointAddEdgeScriptVariableFailure | BunnyClientError>
+  readonly getEdgeScriptVariableEndpointGetVariable: (input: GetEdgeScriptVariableEndpointGetVariableInput) => Effect.Effect<GetEdgeScriptVariableEndpointGetVariableSuccess, GetEdgeScriptVariableEndpointGetVariableFailure | BunnyClientError>
+  readonly updateEdgeScriptVariableEndpointUpdateVariable: (input: UpdateEdgeScriptVariableEndpointUpdateVariableInput) => Effect.Effect<UpdateEdgeScriptVariableEndpointUpdateVariableSuccess, UpdateEdgeScriptVariableEndpointUpdateVariableFailure | BunnyClientError>
+  readonly deleteEdgeScriptVariableEndpointDeleteVariable: (input: DeleteEdgeScriptVariableEndpointDeleteVariableInput) => Effect.Effect<DeleteEdgeScriptVariableEndpointDeleteVariableSuccess, DeleteEdgeScriptVariableEndpointDeleteVariableFailure | BunnyClientError>
+  readonly upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable: (input: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput) => Effect.Effect<UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccess, UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableFailure | BunnyClientError>
   readonly listEdgeScriptSecretsEndpointListEdgeScriptSecrets: (input: ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput) => Effect.Effect<ListEdgeScriptSecretsEndpointListEdgeScriptSecretsSuccess, ListEdgeScriptSecretsEndpointListEdgeScriptSecretsFailure | BunnyClientError>
   readonly addEdgeScriptSecretEndpointAddEdgeScriptSecret: (input: AddEdgeScriptSecretEndpointAddEdgeScriptSecretInput) => Effect.Effect<AddEdgeScriptSecretEndpointAddEdgeScriptSecretSuccess, AddEdgeScriptSecretEndpointAddEdgeScriptSecretFailure | BunnyClientError>
   readonly upsertEdgeScriptSecretEndpointUpsertEdgeScriptSecret: (input: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretInput) => Effect.Effect<UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretSuccess, UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretFailure | BunnyClientError>
   readonly updateEdgeScriptSecretEndpointUpdateEdgeScriptSecret: (input: UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretInput) => Effect.Effect<UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretSuccess, UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretFailure | BunnyClientError>
   readonly deleteEdgeScriptSecretEndpointDeleteSecret: (input: DeleteEdgeScriptSecretEndpointDeleteSecretInput) => Effect.Effect<DeleteEdgeScriptSecretEndpointDeleteSecretSuccess, DeleteEdgeScriptSecretEndpointDeleteSecretFailure | BunnyClientError>
-  readonly edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput) => Effect.Effect<EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess, EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointFailure | BunnyClientError>
-  readonly upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable: (input: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput) => Effect.Effect<UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccess, UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableFailure | BunnyClientError>
-  readonly addEdgeScriptVariableEndpointAddEdgeScriptVariable: (input: AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput) => Effect.Effect<AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccess, AddEdgeScriptVariableEndpointAddEdgeScriptVariableFailure | BunnyClientError>
-  readonly getEdgeScriptVariableEndpointGetVariable: (input: GetEdgeScriptVariableEndpointGetVariableInput) => Effect.Effect<GetEdgeScriptVariableEndpointGetVariableSuccess, GetEdgeScriptVariableEndpointGetVariableFailure | BunnyClientError>
-  readonly updateEdgeScriptVariableEndpointUpdateVariable: (input: UpdateEdgeScriptVariableEndpointUpdateVariableInput) => Effect.Effect<UpdateEdgeScriptVariableEndpointUpdateVariableSuccess, UpdateEdgeScriptVariableEndpointUpdateVariableFailure | BunnyClientError>
-  readonly deleteEdgeScriptVariableEndpointDeleteVariable: (input: DeleteEdgeScriptVariableEndpointDeleteVariableInput) => Effect.Effect<DeleteEdgeScriptVariableEndpointDeleteVariableSuccess, DeleteEdgeScriptVariableEndpointDeleteVariableFailure | BunnyClientError>
+  readonly getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint: (input: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput) => Effect.Effect<GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccess, GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointFailure | BunnyClientError>
+  readonly getEdgeScriptReleaseEndpointGetReleases: (input: GetEdgeScriptReleaseEndpointGetReleasesInput) => Effect.Effect<GetEdgeScriptReleaseEndpointGetReleasesSuccess, GetEdgeScriptReleaseEndpointGetReleasesFailure | BunnyClientError>
+  readonly publishEdgeScriptReleaseEndpointPublish: (input: PublishEdgeScriptReleaseEndpointPublishInput) => Effect.Effect<PublishEdgeScriptReleaseEndpointPublishSuccess, PublishEdgeScriptReleaseEndpointPublishFailure | BunnyClientError>
+  readonly publishEdgeScriptReleaseEndpointPublish2: (input: PublishEdgeScriptReleaseEndpointPublish2Input) => Effect.Effect<PublishEdgeScriptReleaseEndpointPublish2Success, PublishEdgeScriptReleaseEndpointPublish2Failure | BunnyClientError>
 }
 /**
  * `BunnyCompute` as an Effect service. Provide `BunnyCompute.Default` (or
@@ -961,29 +961,29 @@ export class BunnyCompute extends Context.Service<BunnyCompute, BunnyComputeServ
         options
       }
       return {
-        listEdgeScriptsEndpointListEdgeScriptsByAccount: (input) => executeOperation(ctx, listEdgeScriptsEndpointListEdgeScriptsByAccountOperation, input),
-        createEdgeScriptEndpointAddScript: (input) => executeOperation(ctx, createEdgeScriptEndpointAddScriptOperation, input),
+        getEdgeScriptCodeEndpointGetCode: (input) => executeOperation(ctx, getEdgeScriptCodeEndpointGetCodeOperation, input),
+        uploadEdgeScriptCodeEndpointSetCode: (input) => executeOperation(ctx, uploadEdgeScriptCodeEndpointSetCodeOperation, input),
         getEdgeScriptByIdEndpointGetEdgeScriptById: (input) => executeOperation(ctx, getEdgeScriptByIdEndpointGetEdgeScriptByIdOperation, input),
         updateEdgeScriptEndpointUpdate: (input) => executeOperation(ctx, updateEdgeScriptEndpointUpdateOperation, input),
         deleteEdgeScriptEndpointDelete: (input) => executeOperation(ctx, deleteEdgeScriptEndpointDeleteOperation, input),
-        getEdgeScriptCodeEndpointGetCode: (input) => executeOperation(ctx, getEdgeScriptCodeEndpointGetCodeOperation, input),
-        uploadEdgeScriptCodeEndpointSetCode: (input) => executeOperation(ctx, uploadEdgeScriptCodeEndpointSetCodeOperation, input),
+        edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input) => executeOperation(ctx, edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation, input),
+        listEdgeScriptsEndpointListEdgeScriptsByAccount: (input) => executeOperation(ctx, listEdgeScriptsEndpointListEdgeScriptsByAccountOperation, input),
+        createEdgeScriptEndpointAddScript: (input) => executeOperation(ctx, createEdgeScriptEndpointAddScriptOperation, input),
         rotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKey: (input) => executeOperation(ctx, rotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyOperation, input),
-        publishEdgeScriptReleaseEndpointPublish: (input) => executeOperation(ctx, publishEdgeScriptReleaseEndpointPublishOperation, input),
-        publishEdgeScriptReleaseEndpointPublish2: (input) => executeOperation(ctx, publishEdgeScriptReleaseEndpointPublish2Operation, input),
-        getEdgeScriptReleaseEndpointGetReleases: (input) => executeOperation(ctx, getEdgeScriptReleaseEndpointGetReleasesOperation, input),
-        getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint: (input) => executeOperation(ctx, getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointOperation, input),
+        addEdgeScriptVariableEndpointAddEdgeScriptVariable: (input) => executeOperation(ctx, addEdgeScriptVariableEndpointAddEdgeScriptVariableOperation, input),
+        getEdgeScriptVariableEndpointGetVariable: (input) => executeOperation(ctx, getEdgeScriptVariableEndpointGetVariableOperation, input),
+        updateEdgeScriptVariableEndpointUpdateVariable: (input) => executeOperation(ctx, updateEdgeScriptVariableEndpointUpdateVariableOperation, input),
+        deleteEdgeScriptVariableEndpointDeleteVariable: (input) => executeOperation(ctx, deleteEdgeScriptVariableEndpointDeleteVariableOperation, input),
+        upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable: (input) => executeOperation(ctx, upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableOperation, input),
         listEdgeScriptSecretsEndpointListEdgeScriptSecrets: (input) => executeOperation(ctx, listEdgeScriptSecretsEndpointListEdgeScriptSecretsOperation, input),
         addEdgeScriptSecretEndpointAddEdgeScriptSecret: (input) => executeOperation(ctx, addEdgeScriptSecretEndpointAddEdgeScriptSecretOperation, input),
         upsertEdgeScriptSecretEndpointUpsertEdgeScriptSecret: (input) => executeOperation(ctx, upsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretOperation, input),
         updateEdgeScriptSecretEndpointUpdateEdgeScriptSecret: (input) => executeOperation(ctx, updateEdgeScriptSecretEndpointUpdateEdgeScriptSecretOperation, input),
         deleteEdgeScriptSecretEndpointDeleteSecret: (input) => executeOperation(ctx, deleteEdgeScriptSecretEndpointDeleteSecretOperation, input),
-        edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input) => executeOperation(ctx, edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation, input),
-        upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariable: (input) => executeOperation(ctx, upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableOperation, input),
-        addEdgeScriptVariableEndpointAddEdgeScriptVariable: (input) => executeOperation(ctx, addEdgeScriptVariableEndpointAddEdgeScriptVariableOperation, input),
-        getEdgeScriptVariableEndpointGetVariable: (input) => executeOperation(ctx, getEdgeScriptVariableEndpointGetVariableOperation, input),
-        updateEdgeScriptVariableEndpointUpdateVariable: (input) => executeOperation(ctx, updateEdgeScriptVariableEndpointUpdateVariableOperation, input),
-        deleteEdgeScriptVariableEndpointDeleteVariable: (input) => executeOperation(ctx, deleteEdgeScriptVariableEndpointDeleteVariableOperation, input),
+        getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpoint: (input) => executeOperation(ctx, getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointOperation, input),
+        getEdgeScriptReleaseEndpointGetReleases: (input) => executeOperation(ctx, getEdgeScriptReleaseEndpointGetReleasesOperation, input),
+        publishEdgeScriptReleaseEndpointPublish: (input) => executeOperation(ctx, publishEdgeScriptReleaseEndpointPublishOperation, input),
+        publishEdgeScriptReleaseEndpointPublish2: (input) => executeOperation(ctx, publishEdgeScriptReleaseEndpointPublish2Operation, input),
       }
     })
 

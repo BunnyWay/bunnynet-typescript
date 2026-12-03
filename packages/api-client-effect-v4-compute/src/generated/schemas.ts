@@ -22,10 +22,10 @@ export type EdgeScriptTypes = typeof EdgeScriptTypes.Type;
 
 export const DeployConfigurationModel = Schema.Struct({
     Branch: Schema.optional(Schema.NullOr(Schema.String)),
+    InstallCommand: Schema.optional(Schema.NullOr(Schema.String)),
     BuildCommand: Schema.optional(Schema.NullOr(Schema.String)),
-    CreateWorkflow: Schema.optional(Schema.Boolean),
     EntryFile: Schema.optional(Schema.NullOr(Schema.String)),
-    InstallCommand: Schema.optional(Schema.NullOr(Schema.String))
+    CreateWorkflow: Schema.optional(Schema.Boolean)
   });
 
 export type DeployConfigurationModel = typeof DeployConfigurationModel.Type;
@@ -40,28 +40,28 @@ export const SourceCodeRepositorySettingsModel = Schema.Struct({
 export type SourceCodeRepositorySettingsModel = typeof SourceCodeRepositorySettingsModel.Type;
 
 export const SourceCodeIntegrationModel = Schema.Struct({
-    DeployConfiguration: Schema.optional(Schema.NullOr(Schema.Union([DeployConfigurationModel]))),
     IntegrationId: Schema.optional(Schema.Int),
-    RepositorySettings: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeRepositorySettingsModel])))
+    RepositorySettings: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeRepositorySettingsModel]))),
+    DeployConfiguration: Schema.optional(Schema.NullOr(Schema.Union([DeployConfigurationModel])))
   });
 
 export type SourceCodeIntegrationModel = typeof SourceCodeIntegrationModel.Type;
 
 export const AddEdgeScriptModel = Schema.Struct({
-    Code: Schema.optional(Schema.NullOr(Schema.String)),
-    CreateLinkedPullZone: Schema.optional(Schema.Boolean),
-    Integration: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeIntegrationModel]))),
-    LinkedPullZoneName: Schema.optional(Schema.NullOr(Schema.String)),
     Name: Schema.optional(Schema.NullOr(Schema.String)),
-    ScriptType: Schema.optional(Schema.Union([EdgeScriptTypes]))
+    Code: Schema.optional(Schema.NullOr(Schema.String)),
+    ScriptType: Schema.optional(Schema.Union([EdgeScriptTypes])),
+    CreateLinkedPullZone: Schema.optional(Schema.Boolean),
+    LinkedPullZoneName: Schema.optional(Schema.NullOr(Schema.String)),
+    Integration: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeIntegrationModel])))
   });
 
 export type AddEdgeScriptModel = typeof AddEdgeScriptModel.Type;
 
 export const AddEdgeScriptVariableModel = Schema.Struct({
-    DefaultValue: Schema.optional(Schema.NullOr(Schema.String)),
     Name: Schema.String,
-    Required: Schema.Boolean
+    Required: Schema.Boolean,
+    DefaultValue: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type AddEdgeScriptVariableModel = typeof AddEdgeScriptVariableModel.Type;
@@ -89,40 +89,40 @@ export const EdgeScriptCodeModel = Schema.Struct({
 export type EdgeScriptCodeModel = typeof EdgeScriptCodeModel.Type;
 
 export const EdgeScriptVariableModel = Schema.Struct({
-    DefaultValue: Schema.optional(Schema.NullOr(Schema.String)),
     Id: Schema.optional(Schema.Int),
     Name: Schema.optional(Schema.NullOr(Schema.String)),
-    Required: Schema.optional(Schema.Boolean)
+    Required: Schema.optional(Schema.Boolean),
+    DefaultValue: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type EdgeScriptVariableModel = typeof EdgeScriptVariableModel.Type;
 
 export const LinkedPullZone = Schema.Struct({
-    DefaultHostname: Schema.optional(Schema.NullOr(Schema.String)),
     Id: Schema.optional(Schema.Int),
-    PullZoneName: Schema.optional(Schema.NullOr(Schema.String))
+    PullZoneName: Schema.optional(Schema.NullOr(Schema.String)),
+    DefaultHostname: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type LinkedPullZone = typeof LinkedPullZone.Type;
 
 export const EdgeScriptModel = Schema.Struct({
-    CurrentReleaseId: Schema.optional(Schema.Int),
-    DefaultHostname: Schema.optional(Schema.NullOr(Schema.String)),
-    Deleted: Schema.optional(Schema.Boolean),
-    DeploymentKey: Schema.optional(Schema.NullOr(Schema.String)),
-    EdgeScriptVariables: Schema.optional(Schema.NullOr(Schema.Array(EdgeScriptVariableModel))),
     Id: Schema.optional(Schema.Int),
-    Integration: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeIntegrationModel]))),
-    IntegrationId: Schema.optional(Schema.NullOr(Schema.Int)),
-    LastModified: Schema.optional(DateTimeZ),
-    LinkedPullZones: Schema.optional(Schema.NullOr(Schema.Array(LinkedPullZone))),
-    MonthlyCost: Schema.optional(Schema.Number),
-    MonthlyCpuTime: Schema.optional(Schema.Int),
-    MonthlyRequestCount: Schema.optional(Schema.Int),
     Name: Schema.optional(Schema.NullOr(Schema.String)),
-    RepositoryId: Schema.optional(Schema.NullOr(Schema.Int)),
+    LastModified: Schema.optional(DateTimeZ),
     ScriptType: Schema.optional(Schema.Union([EdgeScriptTypes])),
-    SystemHostname: Schema.optional(Schema.NullOr(Schema.String))
+    CurrentReleaseId: Schema.optional(Schema.Int),
+    EdgeScriptVariables: Schema.optional(Schema.NullOr(Schema.Array(EdgeScriptVariableModel))),
+    Deleted: Schema.optional(Schema.Boolean),
+    LinkedPullZones: Schema.optional(Schema.NullOr(Schema.Array(LinkedPullZone))),
+    Integration: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeIntegrationModel]))),
+    DefaultHostname: Schema.optional(Schema.NullOr(Schema.String)),
+    SystemHostname: Schema.optional(Schema.NullOr(Schema.String)),
+    DeploymentKey: Schema.optional(Schema.NullOr(Schema.String)),
+    RepositoryId: Schema.optional(Schema.NullOr(Schema.Int)),
+    IntegrationId: Schema.optional(Schema.NullOr(Schema.Int)),
+    MonthlyCost: Schema.optional(Schema.Number),
+    MonthlyRequestCount: Schema.optional(Schema.Int),
+    MonthlyCpuTime: Schema.optional(Schema.Int)
   });
 
 export type EdgeScriptModel = typeof EdgeScriptModel.Type;
@@ -132,37 +132,37 @@ export const EdgeScriptReleaseStatus = Schema.Literals([0, 1]);
 export type EdgeScriptReleaseStatus = typeof EdgeScriptReleaseStatus.Type;
 
 export const EdgeScriptReleaseModel = Schema.Struct({
+    Id: Schema.optional(Schema.Int),
+    Deleted: Schema.optional(Schema.Boolean),
+    Code: Schema.optional(Schema.NullOr(Schema.String)),
+    Uuid: Schema.optional(Schema.NullOr(Schema.String)),
+    Note: Schema.optional(Schema.NullOr(Schema.String)),
     Author: Schema.optional(Schema.NullOr(Schema.String)),
     AuthorEmail: Schema.optional(Schema.NullOr(Schema.String)),
-    Code: Schema.optional(Schema.NullOr(Schema.String)),
     CommitSha: Schema.optional(Schema.NullOr(Schema.String)),
-    DatePublished: Schema.optional(DateTimeZ),
-    DateReleased: Schema.optional(DateTimeZ),
-    Deleted: Schema.optional(Schema.Boolean),
-    Id: Schema.optional(Schema.Int),
-    Note: Schema.optional(Schema.NullOr(Schema.String)),
     Status: Schema.optional(Schema.Union([EdgeScriptReleaseStatus])),
-    Uuid: Schema.optional(Schema.NullOr(Schema.String))
+    DateReleased: Schema.optional(DateTimeZ),
+    DatePublished: Schema.optional(DateTimeZ)
   });
 
 export type EdgeScriptReleaseModel = typeof EdgeScriptReleaseModel.Type;
 
 export const EdgeScriptSecretModel = Schema.Struct({
     Id: Schema.optional(Schema.Int),
-    LastModified: Schema.optional(DateTimeZ),
-    Name: Schema.optional(Schema.NullOr(Schema.String))
+    Name: Schema.optional(Schema.NullOr(Schema.String)),
+    LastModified: Schema.optional(DateTimeZ)
   });
 
 export type EdgeScriptSecretModel = typeof EdgeScriptSecretModel.Type;
 
 export const EdgeScriptStatisticsModel = Schema.Struct({
-    AverageCpuTimeChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Number))),
-    AverageCpuTimePerExecution: Schema.optional(Schema.Number),
-    RequestsServedChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Number))),
-    TotalCpuTimeChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Number))),
+    TotalRequestsServed: Schema.optional(Schema.Int),
     TotalCpuUsed: Schema.optional(Schema.Number),
     TotalMonthlyCost: Schema.optional(Schema.Number),
-    TotalRequestsServed: Schema.optional(Schema.Int)
+    AverageCpuTimePerExecution: Schema.optional(Schema.Number),
+    RequestsServedChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Number))),
+    AverageCpuTimeChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Number))),
+    TotalCpuTimeChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Number)))
   });
 
 export type EdgeScriptStatisticsModel = typeof EdgeScriptStatisticsModel.Type;
@@ -191,19 +191,19 @@ export const ListEdgeScriptSecretsModel = Schema.Struct({
 export type ListEdgeScriptSecretsModel = typeof ListEdgeScriptSecretsModel.Type;
 
 export const PaginationListModelOfEdgeScriptModel = Schema.Struct({
-    CurrentPage: Schema.optional(Schema.Int),
-    HasMoreItems: Schema.optional(Schema.Boolean),
     Items: Schema.optional(Schema.NullOr(Schema.Array(EdgeScriptModel))),
-    TotalItems: Schema.optional(Schema.Int)
+    CurrentPage: Schema.optional(Schema.Int),
+    TotalItems: Schema.optional(Schema.Int),
+    HasMoreItems: Schema.optional(Schema.Boolean)
   });
 
 export type PaginationListModelOfEdgeScriptModel = typeof PaginationListModelOfEdgeScriptModel.Type;
 
 export const PaginationListModelOfEdgeScriptReleaseModel = Schema.Struct({
-    CurrentPage: Schema.optional(Schema.Int),
-    HasMoreItems: Schema.optional(Schema.Boolean),
     Items: Schema.optional(Schema.NullOr(Schema.Array(EdgeScriptReleaseModel))),
-    TotalItems: Schema.optional(Schema.Int)
+    CurrentPage: Schema.optional(Schema.Int),
+    TotalItems: Schema.optional(Schema.Int),
+    HasMoreItems: Schema.optional(Schema.Boolean)
   });
 
 export type PaginationListModelOfEdgeScriptReleaseModel = typeof PaginationListModelOfEdgeScriptReleaseModel.Type;
@@ -235,9 +235,9 @@ export const UpdateEdgeScriptVariableModel = Schema.Struct({
 export type UpdateEdgeScriptVariableModel = typeof UpdateEdgeScriptVariableModel.Type;
 
 export const UpsertEdgeScriptVariableModel = Schema.Struct({
-    DefaultValue: Schema.optional(Schema.NullOr(Schema.String)),
     Name: Schema.String,
-    Required: Schema.optional(Schema.NullOr(Schema.Boolean))
+    Required: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    DefaultValue: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type UpsertEdgeScriptVariableModel = typeof UpsertEdgeScriptVariableModel.Type;
