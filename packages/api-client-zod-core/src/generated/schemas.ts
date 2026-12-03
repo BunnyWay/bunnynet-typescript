@@ -944,7 +944,7 @@ export const PullZoneLogForwarderProtocolType = z.literal([0, 1, 2, 3]);
 
 export type PullZoneLogForwarderProtocolType = z.infer<typeof PullZoneLogForwarderProtocolType>;
 
-export const PullZoneOriginType = z.literal([0, 1, 2, 3, 4, 5, 6]);
+export const PullZoneOriginType = z.literal([0, 1, 2, 3, 4, 5, 6, 8]);
 
 export type PullZoneOriginType = z.infer<typeof PullZoneOriginType>;
 

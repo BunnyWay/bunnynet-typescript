@@ -1,5 +1,25 @@
 # @bunny.net/api-client-effect-core
 
+## 1.6.202612030613
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-03T06:13Z). **Breaking: the minor was raised.**
+
+1 breaking change(s):
+
+| Rule | Location | Detail |
+|---|---|---|
+| `enum-value-added` | `GET /pullzone › response 200[] › PullZoneModel.OriginType › PullZoneOriginType` | may now return 8 |
+
+### Changed
+
+- `PullZoneOriginType`: now also accepts 8
+
+### Documentation
+
+- `PullZoneOriginType`: description updated
+- `PullZoneAddModel`: property `OriginType` updated
+- `PullZoneSettingsModel`: property `OriginType` updated
+
 ## 1.5.202612010613
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-01T06:13Z).
