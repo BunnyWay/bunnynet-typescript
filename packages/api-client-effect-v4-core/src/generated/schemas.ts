@@ -938,7 +938,7 @@ export const PullZoneLogForwarderProtocolType = Schema.Literals([0, 1, 2, 3]);
 
 export type PullZoneLogForwarderProtocolType = typeof PullZoneLogForwarderProtocolType.Type;
 
-export const PullZoneOriginType = Schema.Literals([0, 1, 2, 3, 4, 5, 6]);
+export const PullZoneOriginType = Schema.Literals([0, 1, 2, 3, 4, 5, 6, 8]);
 
 export type PullZoneOriginType = typeof PullZoneOriginType.Type;
 
