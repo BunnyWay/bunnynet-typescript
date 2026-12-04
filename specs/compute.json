@@ -43,7 +43,7 @@
         "additionalProperties": false,
         "properties": {
           "DefaultValue": {
-            "maxLength": 5120,
+            "maxLength": 4096,
             "nullable": true,
             "type": "string"
           },
@@ -114,7 +114,7 @@
             "type": "string"
           },
           "Secret": {
-            "maxLength": 5120,
+            "maxLength": 4096,
             "nullable": true,
             "type": "string"
           }
@@ -133,6 +133,54 @@
           },
           "LastModified": {
             "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "EdgeScriptLogEntry": {
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels attached to the log entry (ServerZone, Type, Level).",
+            "type": "object"
+          },
+          "log": {
+            "description": "The logged message.",
+            "type": "string"
+          },
+          "logId": {
+            "description": "Unique identifier of the log entry.",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Time the log entry was written, as a Unix timestamp in milliseconds.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "EdgeScriptLogsResponse": {
+        "properties": {
+          "continuationToken": {
+            "description": "Token of the first log entry after this page. Empty when there is none.",
+            "type": "string"
+          },
+          "hasMoreData": {
+            "description": "Whether more log entries matched than were returned.",
+            "type": "boolean"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeScriptLogEntry"
+            },
+            "type": "array"
+          },
+          "startToken": {
+            "description": "Token of the first log entry in this page.",
             "type": "string"
           }
         },
@@ -388,7 +436,7 @@
         "additionalProperties": false,
         "properties": {
           "Secret": {
-            "maxLength": 5120,
+            "maxLength": 4096,
             "nullable": true,
             "type": "string"
           }
@@ -405,7 +453,7 @@
             "type": "string"
           },
           "Secret": {
-            "maxLength": 5120,
+            "maxLength": 4096,
             "nullable": true,
             "type": "string"
           }
@@ -603,7 +651,7 @@
         "additionalProperties": false,
         "properties": {
           "DefaultValue": {
-            "maxLength": 5120,
+            "maxLength": 4096,
             "nullable": true,
             "type": "string"
           },
@@ -618,7 +666,7 @@
         "additionalProperties": false,
         "properties": {
           "DefaultValue": {
-            "maxLength": 5120,
+            "maxLength": 4096,
             "nullable": true,
             "type": "string"
           },
@@ -641,6 +689,12 @@
     "securitySchemes": {
       "AccessKey": {
         "description": "API Access Key authorization header",
+        "in": "header",
+        "name": "AccessKey",
+        "type": "apiKey"
+      },
+      "Scoped API Key": {
+        "description": "A scoped API key with one of the permissions listed in the endpoint description.",
         "in": "header",
         "name": "AccessKey",
         "type": "apiKey"
@@ -668,6 +722,7 @@
   "paths": {
     "/compute/script": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "ListEdgeScriptsEndpoint_ListEdgeScriptsByAccount",
         "parameters": [
           {
@@ -761,6 +816,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -791,6 +849,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Create`",
         "operationId": "CreateEdgeScriptEndpoint_AddScript",
         "requestBody": {
           "content": {
@@ -834,6 +893,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -866,6 +928,7 @@
     },
     "/compute/script/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Delete`",
         "operationId": "DeleteEdgeScriptEndpoint_Delete",
         "parameters": [
           {
@@ -916,6 +979,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -946,6 +1012,7 @@
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "GetEdgeScriptByIdEndpoint_GetEdgeScriptById",
         "parameters": [
           {
@@ -983,6 +1050,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1013,6 +1083,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "UpdateEdgeScriptEndpoint_Update",
         "parameters": [
           {
@@ -1063,6 +1134,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1095,6 +1169,7 @@
     },
     "/compute/script/{id}/code": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "GetEdgeScriptCodeEndpoint_GetCode",
         "parameters": [
           {
@@ -1132,6 +1207,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1162,6 +1240,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "UploadEdgeScriptCodeEndpoint_SetCode",
         "parameters": [
           {
@@ -1204,6 +1283,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1236,6 +1318,7 @@
     },
     "/compute/script/{id}/deploymentKey/rotate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "RotateEdgeScriptDeploymentKeyEndpoint_RotateEdgeScriptDeploymentKey",
         "parameters": [
           {
@@ -1265,6 +1348,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -1298,6 +1384,7 @@
     },
     "/compute/script/{id}/publish": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "PublishEdgeScriptReleaseEndpoint_Publish",
         "parameters": [
           {
@@ -1354,6 +1441,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1386,6 +1476,7 @@
     },
     "/compute/script/{id}/publish/{uuid}": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "PublishEdgeScriptReleaseEndpoint_Publish2",
         "parameters": [
           {
@@ -1442,6 +1533,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1474,6 +1568,7 @@
     },
     "/compute/script/{id}/releases": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "GetEdgeScriptReleaseEndpoint_GetReleases",
         "parameters": [
           {
@@ -1535,6 +1630,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1567,6 +1665,7 @@
     },
     "/compute/script/{id}/releases/active": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "GetEdgeScriptActiveReleaseEndpoint_GetCurrentlyActiveReleaseEndpoint",
         "parameters": [
           {
@@ -1604,6 +1703,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1636,6 +1738,7 @@
     },
     "/compute/script/{id}/secrets": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "ListEdgeScriptSecretsEndpoint_ListEdgeScriptSecrets",
         "parameters": [
           {
@@ -1670,6 +1773,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1700,6 +1806,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "AddEdgeScriptSecretEndpoint_AddEdgeScriptSecret",
         "parameters": [
           {
@@ -1760,6 +1867,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1790,6 +1900,7 @@
         ]
       },
       "put": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "UpsertEdgeScriptSecretEndpoint_UpsertEdgeScriptSecret",
         "parameters": [
           {
@@ -1853,6 +1964,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1885,6 +1999,7 @@
     },
     "/compute/script/{id}/secrets/{secretId}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "DeleteEdgeScriptSecretEndpoint_DeleteSecret",
         "parameters": [
           {
@@ -1936,6 +2051,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -1966,6 +2084,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "UpdateEdgeScriptSecretEndpoint_UpdateEdgeScriptSecret",
         "parameters": [
           {
@@ -2037,6 +2156,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2069,6 +2191,7 @@
     },
     "/compute/script/{id}/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Statistics`",
         "operationId": "EdgeScriptStatisticsEndpoint_GetEdgeScriptStatisticsEndpoint",
         "parameters": [
           {
@@ -2148,6 +2271,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2180,6 +2306,7 @@
     },
     "/compute/script/{id}/variables": {
       "put": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "UpsertEdgeScriptVariableEndpoint_UpsertEdgeScriptVariable",
         "parameters": [
           {
@@ -2240,6 +2367,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2272,6 +2402,7 @@
     },
     "/compute/script/{id}/variables/add": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "AddEdgeScriptVariableEndpoint_AddEdgeScriptVariable",
         "parameters": [
           {
@@ -2322,6 +2453,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2354,6 +2488,7 @@
     },
     "/compute/script/{id}/variables/{variableId}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "DeleteEdgeScriptVariableEndpoint_DeleteVariable",
         "parameters": [
           {
@@ -2405,6 +2540,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2435,6 +2573,7 @@
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `EdgeScript.Read`\n- `EdgeScript.Update`",
         "operationId": "GetEdgeScriptVariableEndpoint_GetVariable",
         "parameters": [
           {
@@ -2483,6 +2622,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2513,6 +2655,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
         "operationId": "UpdateEdgeScriptVariableEndpoint_UpdateVariable",
         "parameters": [
           {
@@ -2574,6 +2717,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -2603,6 +2749,252 @@
           "Variable"
         ]
       }
+    },
+    "/{scriptId}": {
+      "get": {
+        "description": "Returns the logs of an Edge Script for the current UTC date.\n\nAccepts an account API key or a scoped API key in the `AccessKey` header. Scoped API key permission:\n\n- `EdgeScript.Logs`",
+        "operationId": "EdgeScriptLogs_List",
+        "parameters": [
+          {
+            "description": "The ID of the Edge Script.",
+            "in": "path",
+            "name": "scriptId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Maximum number of log entries to return. Defaults to 200, capped at 10000.",
+            "in": "query",
+            "name": "logsToReturn",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Sort order by timestamp. Defaults to desc.",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "When false, entries outside the requested date are also returned. Defaults to true.",
+            "in": "query",
+            "name": "filterByDate",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Response format. Defaults to json. raw returns the whole day as plain text, oldest first, and ignores logsToReturn, order and filterByDate.",
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "enum": [
+                "json",
+                "raw"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return log entries whose ServerZone label matches one of these comma-separated values.",
+            "in": "query",
+            "name": "ServerZone",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return log entries whose Type label matches one of these comma-separated values.",
+            "in": "query",
+            "name": "Type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return log entries whose Level label matches one of these comma-separated values.",
+            "in": "query",
+            "name": "Level",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeScriptLogsResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The matching log entries."
+          },
+          "403": {
+            "description": "The API key is missing, invalid, or not allowed to read this Edge Script's logs."
+          }
+        },
+        "security": [
+          {
+            "AccessKey": []
+          }
+        ],
+        "summary": "List Edge Script logs",
+        "tags": [
+          "Logs"
+        ]
+      },
+      "servers": [
+        {
+          "description": "bunny.net Edge Scripting logging server",
+          "url": "https://scripting-logging.bunny.net"
+        }
+      ]
+    },
+    "/{scriptId}/{date}": {
+      "get": {
+        "description": "Returns the logs of an Edge Script for the given UTC date. A date that can't be parsed falls back to the current UTC date.\n\nAccepts an account API key or a scoped API key in the `AccessKey` header. Scoped API key permission:\n\n- `EdgeScript.Logs`",
+        "operationId": "EdgeScriptLogs_ListByDate",
+        "parameters": [
+          {
+            "description": "The ID of the Edge Script.",
+            "in": "path",
+            "name": "scriptId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "UTC date to read logs for, e.g. 2026-11-17.",
+            "in": "path",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum number of log entries to return. Defaults to 200, capped at 10000.",
+            "in": "query",
+            "name": "logsToReturn",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Sort order by timestamp. Defaults to desc.",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "When false, entries outside the requested date are also returned. Defaults to true.",
+            "in": "query",
+            "name": "filterByDate",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Response format. Defaults to json. raw returns the whole day as plain text, oldest first, and ignores logsToReturn, order and filterByDate.",
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "enum": [
+                "json",
+                "raw"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return log entries whose ServerZone label matches one of these comma-separated values.",
+            "in": "query",
+            "name": "ServerZone",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return log entries whose Type label matches one of these comma-separated values.",
+            "in": "query",
+            "name": "Type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only return log entries whose Level label matches one of these comma-separated values.",
+            "in": "query",
+            "name": "Level",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeScriptLogsResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The matching log entries."
+          },
+          "403": {
+            "description": "The API key is missing, invalid, or not allowed to read this Edge Script's logs."
+          }
+        },
+        "security": [
+          {
+            "AccessKey": []
+          }
+        ],
+        "summary": "List Edge Script logs for a date",
+        "tags": [
+          "Logs"
+        ]
+      },
+      "servers": [
+        {
+          "description": "bunny.net Edge Scripting logging server",
+          "url": "https://scripting-logging.bunny.net"
+        }
+      ]
     }
   },
   "security": [
