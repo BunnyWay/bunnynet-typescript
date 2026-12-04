@@ -6,6 +6,7 @@ import * as Schemas from "./schemas.ts";
 type SchemaType<S extends Schema.Schema.Any> = Schema.Schema.Type<S>;
 
 export const securitySchemes = {
+    "Scoped API Key": {"type":"apiKey","description":"A scoped API key with one of the permissions listed in the endpoint description.","name":"AccessKey","in":"header"} as SecurityScheme,
     AccessKey: {"type":"apiKey","description":"API Access Key authorization header","name":"AccessKey","in":"header"} as SecurityScheme,
     bearer: {"type":"apiKey","description":"Bearer token authorization header","name":"Authorization","in":"header"} as SecurityScheme
   } as const;
@@ -40,8 +41,8 @@ const getEdgeScriptCodeEndpointGetCodeOperation: OperationDescriptor<typeof GetE
     method: "GET",
     path: "/compute/script/{id}/code",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetEdgeScriptCodeEndpointGetCodeInput,
     success: GetEdgeScriptCodeEndpointGetCodeSuccessSchemas,
     error: GetEdgeScriptCodeEndpointGetCodeErrorSchemas,
@@ -78,8 +79,8 @@ const uploadEdgeScriptCodeEndpointSetCodeOperation: OperationDescriptor<typeof U
     method: "POST",
     path: "/compute/script/{id}/code",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UploadEdgeScriptCodeEndpointSetCodeInput,
     contentType: "application/json",
     success: UploadEdgeScriptCodeEndpointSetCodeSuccessSchemas,
@@ -116,8 +117,8 @@ const getEdgeScriptByIdEndpointGetEdgeScriptByIdOperation: OperationDescriptor<t
     method: "GET",
     path: "/compute/script/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput,
     success: GetEdgeScriptByIdEndpointGetEdgeScriptByIdSuccessSchemas,
     error: GetEdgeScriptByIdEndpointGetEdgeScriptByIdErrorSchemas,
@@ -154,8 +155,8 @@ const updateEdgeScriptEndpointUpdateOperation: OperationDescriptor<typeof Update
     method: "POST",
     path: "/compute/script/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UpdateEdgeScriptEndpointUpdateInput,
     contentType: "application/json",
     success: UpdateEdgeScriptEndpointUpdateSuccessSchemas,
@@ -197,8 +198,8 @@ const deleteEdgeScriptEndpointDeleteOperation: OperationDescriptor<typeof Delete
     method: "DELETE",
     path: "/compute/script/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteEdgeScriptEndpointDeleteInput,
     success: DeleteEdgeScriptEndpointDeleteSuccessSchemas,
     error: DeleteEdgeScriptEndpointDeleteErrorSchemas,
@@ -240,8 +241,8 @@ const edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation: Oper
     method: "GET",
     path: "/compute/script/{id}/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput,
     success: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccessSchemas,
     error: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointErrorSchemas,
@@ -280,8 +281,8 @@ const listEdgeScriptsEndpointListEdgeScriptsByAccountOperation: OperationDescrip
     method: "GET",
     path: "/compute/script",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput,
     success: ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccessSchemas,
     error: ListEdgeScriptsEndpointListEdgeScriptsByAccountErrorSchemas,
@@ -315,8 +316,8 @@ const createEdgeScriptEndpointAddScriptOperation: OperationDescriptor<typeof Cre
     method: "POST",
     path: "/compute/script",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: CreateEdgeScriptEndpointAddScriptInput,
     contentType: "application/json",
     success: CreateEdgeScriptEndpointAddScriptSuccessSchemas,
@@ -353,8 +354,8 @@ const rotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyOperatio
     method: "POST",
     path: "/compute/script/{id}/deploymentKey/rotate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyInput,
     success: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeySuccessSchemas,
     error: RotateEdgeScriptDeploymentKeyEndpointRotateEdgeScriptDeploymentKeyErrorSchemas,
@@ -391,8 +392,8 @@ const addEdgeScriptVariableEndpointAddEdgeScriptVariableOperation: OperationDesc
     method: "POST",
     path: "/compute/script/{id}/variables/add",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddEdgeScriptVariableEndpointAddEdgeScriptVariableInput,
     contentType: "application/json",
     success: AddEdgeScriptVariableEndpointAddEdgeScriptVariableSuccessSchemas,
@@ -430,8 +431,8 @@ const getEdgeScriptVariableEndpointGetVariableOperation: OperationDescriptor<typ
     method: "GET",
     path: "/compute/script/{id}/variables/{variableId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetEdgeScriptVariableEndpointGetVariableInput,
     success: GetEdgeScriptVariableEndpointGetVariableSuccessSchemas,
     error: GetEdgeScriptVariableEndpointGetVariableErrorSchemas,
@@ -469,8 +470,8 @@ const updateEdgeScriptVariableEndpointUpdateVariableOperation: OperationDescript
     method: "POST",
     path: "/compute/script/{id}/variables/{variableId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UpdateEdgeScriptVariableEndpointUpdateVariableInput,
     contentType: "application/json",
     success: UpdateEdgeScriptVariableEndpointUpdateVariableSuccessSchemas,
@@ -510,8 +511,8 @@ const deleteEdgeScriptVariableEndpointDeleteVariableOperation: OperationDescript
     method: "DELETE",
     path: "/compute/script/{id}/variables/{variableId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteEdgeScriptVariableEndpointDeleteVariableInput,
     success: DeleteEdgeScriptVariableEndpointDeleteVariableSuccessSchemas,
     error: DeleteEdgeScriptVariableEndpointDeleteVariableErrorSchemas,
@@ -550,8 +551,8 @@ const upsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableOperation: Operati
     method: "PUT",
     path: "/compute/script/{id}/variables",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableInput,
     contentType: "application/json",
     success: UpsertEdgeScriptVariableEndpointUpsertEdgeScriptVariableSuccessSchemas,
@@ -586,8 +587,8 @@ const listEdgeScriptSecretsEndpointListEdgeScriptSecretsOperation: OperationDesc
     method: "GET",
     path: "/compute/script/{id}/secrets",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ListEdgeScriptSecretsEndpointListEdgeScriptSecretsInput,
     success: ListEdgeScriptSecretsEndpointListEdgeScriptSecretsSuccessSchemas,
     error: ListEdgeScriptSecretsEndpointListEdgeScriptSecretsErrorSchemas,
@@ -626,8 +627,8 @@ const addEdgeScriptSecretEndpointAddEdgeScriptSecretOperation: OperationDescript
     method: "POST",
     path: "/compute/script/{id}/secrets",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddEdgeScriptSecretEndpointAddEdgeScriptSecretInput,
     contentType: "application/json",
     success: AddEdgeScriptSecretEndpointAddEdgeScriptSecretSuccessSchemas,
@@ -669,8 +670,8 @@ const upsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretOperation: OperationDe
     method: "PUT",
     path: "/compute/script/{id}/secrets",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretInput,
     contentType: "application/json",
     success: UpsertEdgeScriptSecretEndpointUpsertEdgeScriptSecretSuccessSchemas,
@@ -711,8 +712,8 @@ const updateEdgeScriptSecretEndpointUpdateEdgeScriptSecretOperation: OperationDe
     method: "POST",
     path: "/compute/script/{id}/secrets/{secretId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretInput,
     contentType: "application/json",
     success: UpdateEdgeScriptSecretEndpointUpdateEdgeScriptSecretSuccessSchemas,
@@ -752,8 +753,8 @@ const deleteEdgeScriptSecretEndpointDeleteSecretOperation: OperationDescriptor<t
     method: "DELETE",
     path: "/compute/script/{id}/secrets/{secretId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteEdgeScriptSecretEndpointDeleteSecretInput,
     success: DeleteEdgeScriptSecretEndpointDeleteSecretSuccessSchemas,
     error: DeleteEdgeScriptSecretEndpointDeleteSecretErrorSchemas,
@@ -789,8 +790,8 @@ const getEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointOperati
     method: "GET",
     path: "/compute/script/{id}/releases/active",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointInput,
     success: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointSuccessSchemas,
     error: GetEdgeScriptActiveReleaseEndpointGetCurrentlyActiveReleaseEndpointErrorSchemas,
@@ -830,8 +831,8 @@ const getEdgeScriptReleaseEndpointGetReleasesOperation: OperationDescriptor<type
     method: "GET",
     path: "/compute/script/{id}/releases",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetEdgeScriptReleaseEndpointGetReleasesInput,
     success: GetEdgeScriptReleaseEndpointGetReleasesSuccessSchemas,
     error: GetEdgeScriptReleaseEndpointGetReleasesErrorSchemas,
@@ -871,8 +872,8 @@ const publishEdgeScriptReleaseEndpointPublishOperation: OperationDescriptor<type
     method: "POST",
     path: "/compute/script/{id}/publish",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PublishEdgeScriptReleaseEndpointPublishInput,
     contentType: "application/json",
     success: PublishEdgeScriptReleaseEndpointPublishSuccessSchemas,
@@ -913,12 +914,95 @@ const publishEdgeScriptReleaseEndpointPublish2Operation: OperationDescriptor<typ
     method: "POST",
     path: "/compute/script/{id}/publish/{uuid}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PublishEdgeScriptReleaseEndpointPublish2Input,
     contentType: "application/json",
     success: PublishEdgeScriptReleaseEndpointPublish2SuccessSchemas,
     error: PublishEdgeScriptReleaseEndpointPublish2ErrorSchemas,
+  };
+export const EdgeScriptLogsListInput = Schema.Struct({
+    path: Schema.Struct({
+      scriptId: Schema.Number.pipe(Schema.int())
+    }),
+    query: Schema.optional(Schema.Struct({
+      logsToReturn: Schema.optional(Schema.Number.pipe(Schema.int())),
+      order: Schema.optional(Schema.Literal("asc", "desc")),
+      filterByDate: Schema.optional(Schema.Boolean),
+      type: Schema.optional(Schema.Literal("json", "raw")),
+      ServerZone: Schema.optional(Schema.String),
+      Type: Schema.optional(Schema.String),
+      Level: Schema.optional(Schema.String)
+    }))
+  });
+
+export type EdgeScriptLogsListInput = SchemaType<typeof EdgeScriptLogsListInput>;
+
+export const EdgeScriptLogsListResponseStatus200 = Schemas.EdgeScriptLogsResponse;
+export const EdgeScriptLogsListResponseStatus403 = Schema.Unknown;
+const EdgeScriptLogsListSuccessSchemas = {
+    "200": { schema: EdgeScriptLogsListResponseStatus200, kind: "json" },
+  } as const;
+const EdgeScriptLogsListErrorSchemas = {
+    "403": { schema: EdgeScriptLogsListResponseStatus403, kind: "empty" },
+  } as const;
+
+export type EdgeScriptLogsListSuccess = ResponseUnion<typeof EdgeScriptLogsListSuccessSchemas>;
+export type EdgeScriptLogsListError = ResponseUnion<typeof EdgeScriptLogsListErrorSchemas>;
+export type EdgeScriptLogsListResponse = EdgeScriptLogsListSuccess | EdgeScriptLogsListError;
+export type EdgeScriptLogsListFailure = OperationFailure<typeof EdgeScriptLogsListErrorSchemas>;
+
+const edgeScriptLogsListOperation: OperationDescriptor<typeof EdgeScriptLogsListSuccessSchemas, typeof EdgeScriptLogsListErrorSchemas> = {
+    name: "edgeScriptLogsList",
+    method: "GET",
+    path: "/{scriptId}",
+    baseUrl: "https://scripting-logging.bunny.net",
+    security: securitySchemes["AccessKey"],
+    input: EdgeScriptLogsListInput,
+    success: EdgeScriptLogsListSuccessSchemas,
+    error: EdgeScriptLogsListErrorSchemas,
+  };
+export const EdgeScriptLogsListByDateInput = Schema.Struct({
+    path: Schema.Struct({
+      scriptId: Schema.Number.pipe(Schema.int()),
+      date: Schema.Date
+    }),
+    query: Schema.optional(Schema.Struct({
+      logsToReturn: Schema.optional(Schema.Number.pipe(Schema.int())),
+      order: Schema.optional(Schema.Literal("asc", "desc")),
+      filterByDate: Schema.optional(Schema.Boolean),
+      type: Schema.optional(Schema.Literal("json", "raw")),
+      ServerZone: Schema.optional(Schema.String),
+      Type: Schema.optional(Schema.String),
+      Level: Schema.optional(Schema.String)
+    }))
+  });
+
+export type EdgeScriptLogsListByDateInput = SchemaType<typeof EdgeScriptLogsListByDateInput>;
+
+export const EdgeScriptLogsListByDateResponseStatus200 = Schemas.EdgeScriptLogsResponse;
+export const EdgeScriptLogsListByDateResponseStatus403 = Schema.Unknown;
+const EdgeScriptLogsListByDateSuccessSchemas = {
+    "200": { schema: EdgeScriptLogsListByDateResponseStatus200, kind: "json" },
+  } as const;
+const EdgeScriptLogsListByDateErrorSchemas = {
+    "403": { schema: EdgeScriptLogsListByDateResponseStatus403, kind: "empty" },
+  } as const;
+
+export type EdgeScriptLogsListByDateSuccess = ResponseUnion<typeof EdgeScriptLogsListByDateSuccessSchemas>;
+export type EdgeScriptLogsListByDateError = ResponseUnion<typeof EdgeScriptLogsListByDateErrorSchemas>;
+export type EdgeScriptLogsListByDateResponse = EdgeScriptLogsListByDateSuccess | EdgeScriptLogsListByDateError;
+export type EdgeScriptLogsListByDateFailure = OperationFailure<typeof EdgeScriptLogsListByDateErrorSchemas>;
+
+const edgeScriptLogsListByDateOperation: OperationDescriptor<typeof EdgeScriptLogsListByDateSuccessSchemas, typeof EdgeScriptLogsListByDateErrorSchemas> = {
+    name: "edgeScriptLogsListByDate",
+    method: "GET",
+    path: "/{scriptId}/{date}",
+    baseUrl: "https://scripting-logging.bunny.net",
+    security: securitySchemes["AccessKey"],
+    input: EdgeScriptLogsListByDateInput,
+    success: EdgeScriptLogsListByDateSuccessSchemas,
+    error: EdgeScriptLogsListByDateErrorSchemas,
   };
 /** The operations of `BunnyCompute`, one method per spec operation. */
 export interface BunnyComputeService {
@@ -945,6 +1029,8 @@ export interface BunnyComputeService {
   readonly getEdgeScriptReleaseEndpointGetReleases: (input: GetEdgeScriptReleaseEndpointGetReleasesInput) => Effect.Effect<GetEdgeScriptReleaseEndpointGetReleasesSuccess, GetEdgeScriptReleaseEndpointGetReleasesFailure | BunnyClientError>
   readonly publishEdgeScriptReleaseEndpointPublish: (input: PublishEdgeScriptReleaseEndpointPublishInput) => Effect.Effect<PublishEdgeScriptReleaseEndpointPublishSuccess, PublishEdgeScriptReleaseEndpointPublishFailure | BunnyClientError>
   readonly publishEdgeScriptReleaseEndpointPublish2: (input: PublishEdgeScriptReleaseEndpointPublish2Input) => Effect.Effect<PublishEdgeScriptReleaseEndpointPublish2Success, PublishEdgeScriptReleaseEndpointPublish2Failure | BunnyClientError>
+  readonly edgeScriptLogsList: (input: EdgeScriptLogsListInput) => Effect.Effect<EdgeScriptLogsListSuccess, EdgeScriptLogsListFailure | BunnyClientError>
+  readonly edgeScriptLogsListByDate: (input: EdgeScriptLogsListByDateInput) => Effect.Effect<EdgeScriptLogsListByDateSuccess, EdgeScriptLogsListByDateFailure | BunnyClientError>
 }
 /**
  * `BunnyCompute` as an Effect service. Provide `BunnyCompute.Default` (or
@@ -984,6 +1070,8 @@ export class BunnyCompute extends Context.Tag("@bunny.net/api-client-effect-comp
         getEdgeScriptReleaseEndpointGetReleases: (input) => executeOperation(ctx, getEdgeScriptReleaseEndpointGetReleasesOperation, input),
         publishEdgeScriptReleaseEndpointPublish: (input) => executeOperation(ctx, publishEdgeScriptReleaseEndpointPublishOperation, input),
         publishEdgeScriptReleaseEndpointPublish2: (input) => executeOperation(ctx, publishEdgeScriptReleaseEndpointPublish2Operation, input),
+        edgeScriptLogsList: (input) => executeOperation(ctx, edgeScriptLogsListOperation, input),
+        edgeScriptLogsListByDate: (input) => executeOperation(ctx, edgeScriptLogsListByDateOperation, input),
       }
     })
 

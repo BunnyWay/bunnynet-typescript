@@ -87,6 +87,24 @@ export const EdgeScriptCodeModel = Schema.Struct({
 
 export type EdgeScriptCodeModel = typeof EdgeScriptCodeModel.Type;
 
+export const EdgeScriptLogEntry = Schema.Struct({
+    logId: Schema.optional(Schema.String),
+    timestamp: Schema.optional(Schema.Number.pipe(Schema.int())),
+    log: Schema.optional(Schema.String),
+    labels: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String }))
+  }, Schema.Record({ key: Schema.String, value: Schema.Unknown }));
+
+export type EdgeScriptLogEntry = typeof EdgeScriptLogEntry.Type;
+
+export const EdgeScriptLogsResponse = Schema.Struct({
+    logs: Schema.optional(Schema.Array(EdgeScriptLogEntry)),
+    hasMoreData: Schema.optional(Schema.Boolean),
+    continuationToken: Schema.optional(Schema.String),
+    startToken: Schema.optional(Schema.String)
+  }, Schema.Record({ key: Schema.String, value: Schema.Unknown }));
+
+export type EdgeScriptLogsResponse = typeof EdgeScriptLogsResponse.Type;
+
 export const EdgeScriptVariableModel = Schema.Struct({
     Id: Schema.optional(Schema.Number.pipe(Schema.int())),
     Name: Schema.optional(Schema.NullOr(Schema.String)),

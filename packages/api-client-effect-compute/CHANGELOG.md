@@ -1,5 +1,45 @@
 # @bunny.net/api-client-effect-compute
 
+## 1.3.202612040608
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-04T06:08Z).
+
+No breaking changes.
+
+### Added
+
+- `GET /{scriptId}`: new operation `edgeScriptLogsList`
+- `GET /{scriptId}/{date}`: new operation `edgeScriptLogsListByDate`
+- `EdgeScriptLogEntry`: new schema
+- `EdgeScriptLogsResponse`: new schema
+- `securitySchemes.Scoped API Key`: new security scheme
+
+### Documentation
+
+- `GET /compute/script`: description updated
+- `POST /compute/script`: description updated
+- `GET /compute/script/{id}`: description updated
+- `POST /compute/script/{id}`: description updated
+- `DELETE /compute/script/{id}`: description updated
+- `GET /compute/script/{id}/code`: description updated
+- `POST /compute/script/{id}/code`: description updated
+- `POST /compute/script/{id}/deploymentKey/rotate`: description updated
+- `POST /compute/script/{id}/publish`: description updated
+- `POST /compute/script/{id}/publish/{uuid}`: description updated
+- `GET /compute/script/{id}/releases`: description updated
+- `GET /compute/script/{id}/releases/active`: description updated
+- `GET /compute/script/{id}/secrets`: description updated
+- `POST /compute/script/{id}/secrets`: description updated
+- `PUT /compute/script/{id}/secrets`: description updated
+- `POST /compute/script/{id}/secrets/{secretId}`: description updated
+- `DELETE /compute/script/{id}/secrets/{secretId}`: description updated
+- `GET /compute/script/{id}/statistics`: description updated
+- `PUT /compute/script/{id}/variables`: description updated
+- `POST /compute/script/{id}/variables/add`: description updated
+- `GET /compute/script/{id}/variables/{variableId}`: description updated
+- `POST /compute/script/{id}/variables/{variableId}`: description updated
+- `DELETE /compute/script/{id}/variables/{variableId}`: description updated
+
 ## 1.3.202612030612
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-03T06:12Z).

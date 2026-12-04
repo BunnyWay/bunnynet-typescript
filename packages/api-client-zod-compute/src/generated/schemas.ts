@@ -94,6 +94,24 @@ export const EdgeScriptCodeModel = z.object({
 
 export type EdgeScriptCodeModel = z.infer<typeof EdgeScriptCodeModel>;
 
+export const EdgeScriptLogEntry = z.looseObject({
+    logId: z.string().optional(),
+    timestamp: z.int().optional(),
+    log: z.string().optional(),
+    labels: z.record(z.string(), z.string()).optional()
+  });
+
+export type EdgeScriptLogEntry = z.infer<typeof EdgeScriptLogEntry>;
+
+export const EdgeScriptLogsResponse = z.looseObject({
+    logs: z.array(EdgeScriptLogEntry).optional(),
+    hasMoreData: z.boolean().optional(),
+    continuationToken: z.string().optional(),
+    startToken: z.string().optional()
+  });
+
+export type EdgeScriptLogsResponse = z.infer<typeof EdgeScriptLogsResponse>;
+
 export const EdgeScriptVariableModel = z.object({
     Id: z.int().optional(),
     Name: z.string().nullable().optional(),
