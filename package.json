@@ -62,7 +62,7 @@
     "specs:adopt": "node scripts/specs.ts adopt"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
+    "@changesets/cli": "^3.1.0",
     "@effect/language-service": "^0.87.5",
     "@effect/platform": "catalog:effect-v3",
     "@types/node": "^22.20.7",
