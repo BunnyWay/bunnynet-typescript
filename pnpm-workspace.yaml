@@ -11,7 +11,7 @@ catalog:
 
 catalogs:
   effect-v3:
-    effect: ^3.22.5
+    effect: ^3.22.6
     "@effect/platform": ^0.97.1
   effect-v4:
     effect: ^4.1.4
