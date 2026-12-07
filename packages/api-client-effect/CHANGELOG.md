@@ -1,5 +1,13 @@
 # @bunny.net/api-client-effect
 
+## 0.1.7
+
+### Patch Changes
+
+- 0e61942: The peer range of `effect` is now `^3.22.6`; it was `^3.22.5`.
+- Updated dependencies [0e61942]
+  - @bunny.net/api-client-effect-runtime@1.3.1
+
 ## 0.1.6
 
 ### Patch Changes
