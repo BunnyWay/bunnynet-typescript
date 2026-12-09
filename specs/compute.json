@@ -43,7 +43,7 @@
         "additionalProperties": false,
         "properties": {
           "DefaultValue": {
-            "maxLength": 4096,
+            "maxLength": 5120,
             "nullable": true,
             "type": "string"
           },
@@ -114,7 +114,7 @@
             "type": "string"
           },
           "Secret": {
-            "maxLength": 4096,
+            "maxLength": 5120,
             "nullable": true,
             "type": "string"
           }
@@ -436,7 +436,7 @@
         "additionalProperties": false,
         "properties": {
           "Secret": {
-            "maxLength": 4096,
+            "maxLength": 5120,
             "nullable": true,
             "type": "string"
           }
@@ -453,7 +453,7 @@
             "type": "string"
           },
           "Secret": {
-            "maxLength": 4096,
+            "maxLength": 5120,
             "nullable": true,
             "type": "string"
           }
@@ -651,7 +651,7 @@
         "additionalProperties": false,
         "properties": {
           "DefaultValue": {
-            "maxLength": 4096,
+            "maxLength": 5120,
             "nullable": true,
             "type": "string"
           },
@@ -666,7 +666,7 @@
         "additionalProperties": false,
         "properties": {
           "DefaultValue": {
-            "maxLength": 4096,
+            "maxLength": 5120,
             "nullable": true,
             "type": "string"
           },
