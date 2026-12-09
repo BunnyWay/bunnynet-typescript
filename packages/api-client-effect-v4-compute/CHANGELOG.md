@@ -1,5 +1,11 @@
 # @bunny.net/api-client-effect-v4-compute
 
+## 1.3.202612090610
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-09T06:10Z).
+
+No breaking changes. The spec moved only in parts the generated code does not read (examples or vendor extensions).
+
 ## 1.3.202612040608
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-04T06:08Z).
