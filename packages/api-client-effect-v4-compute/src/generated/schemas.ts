@@ -158,6 +158,7 @@ export const EdgeScriptReleaseModel = Schema.Struct({
     Author: Schema.optional(Schema.NullOr(Schema.String)),
     AuthorEmail: Schema.optional(Schema.NullOr(Schema.String)),
     CommitSha: Schema.optional(Schema.NullOr(Schema.String)),
+    Source: Schema.optional(Schema.NullOr(Schema.String)),
     Status: Schema.optional(Schema.Union([EdgeScriptReleaseStatus])),
     DateReleased: Schema.optional(DateTimeZ),
     DatePublished: Schema.optional(DateTimeZ)
@@ -240,7 +241,8 @@ export type UpdateEdgeScriptCodeModel = typeof UpdateEdgeScriptCodeModel.Type;
 
 export const UpdateEdgeScriptModel = Schema.Struct({
     Name: Schema.optional(Schema.NullOr(Schema.String)),
-    ScriptType: Schema.optional(Schema.Union([EdgeScriptTypes]))
+    ScriptType: Schema.optional(Schema.Union([EdgeScriptTypes])),
+    Integration: Schema.optional(Schema.NullOr(Schema.Union([SourceCodeIntegrationModel])))
   });
 
 export type UpdateEdgeScriptModel = typeof UpdateEdgeScriptModel.Type;

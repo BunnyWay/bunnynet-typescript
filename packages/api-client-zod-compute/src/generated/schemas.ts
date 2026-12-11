@@ -164,6 +164,7 @@ export const EdgeScriptReleaseModel = z.object({
     Author: z.string().nullable().optional(),
     AuthorEmail: z.string().nullable().optional(),
     CommitSha: z.string().nullable().optional(),
+    Source: z.string().nullable().optional(),
     Status: EdgeScriptReleaseStatus.optional(),
     DateReleased: DateTime.optional(),
     DatePublished: DateTime.optional()
@@ -246,7 +247,8 @@ export type UpdateEdgeScriptCodeModel = z.infer<typeof UpdateEdgeScriptCodeModel
 
 export const UpdateEdgeScriptModel = z.object({
     Name: z.string().nullable().optional(),
-    ScriptType: EdgeScriptTypes.optional()
+    ScriptType: EdgeScriptTypes.optional(),
+    Integration: SourceCodeIntegrationModel.nullable().optional()
   });
 
 export type UpdateEdgeScriptModel = z.infer<typeof UpdateEdgeScriptModel>;
