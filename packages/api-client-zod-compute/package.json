@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-zod-compute",
-  "version": "1.3.202612110610",
+  "version": "1.4.202612120609",
   "description": "Bunny.net Edge Scripting (compute) API client with Zod schemas, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",

@@ -130,21 +130,15 @@ export const UpdateEdgeScriptEndpointUpdateInput = z.object({
 export type UpdateEdgeScriptEndpointUpdateInput = z.infer<typeof UpdateEdgeScriptEndpointUpdateInput>;
 
 export const UpdateEdgeScriptEndpointUpdateResponseStatus200 = Schemas.EdgeScriptModel;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus400 = Schemas.ApiErrorData;
 export const UpdateEdgeScriptEndpointUpdateResponseStatus401 = z.unknown();
-export const UpdateEdgeScriptEndpointUpdateResponseStatus403 = Schemas.ApiErrorData;
 export const UpdateEdgeScriptEndpointUpdateResponseStatus404 = z.unknown();
-export const UpdateEdgeScriptEndpointUpdateResponseStatus409 = Schemas.ApiErrorData;
 export const UpdateEdgeScriptEndpointUpdateResponseStatus500 = z.unknown();
 const UpdateEdgeScriptEndpointUpdateSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus200, kind: "json" },
   } as const;
 const UpdateEdgeScriptEndpointUpdateErrorSchemas = {
-    "400": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus400, kind: "json" },
     "401": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus401, kind: "empty" },
-    "403": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus403, kind: "json" },
     "404": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus404, kind: "empty" },
-    "409": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus409, kind: "json" },
     "500": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus500, kind: "empty" },
   } as const;
 
@@ -206,47 +200,6 @@ const deleteEdgeScriptEndpointDeleteOperation: OperationDescriptor<typeof Delete
     input: DeleteEdgeScriptEndpointDeleteInput,
     success: DeleteEdgeScriptEndpointDeleteSuccessSchemas,
     error: DeleteEdgeScriptEndpointDeleteErrorSchemas,
-  };
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectInput = z.object({
-    path: z.object({
-      id: z.int()
-    })
-  });
-
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectInput = z.infer<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectInput>;
-
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus204 = z.undefined();
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus400 = Schemas.ApiErrorData;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus401 = z.unknown();
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus404 = z.unknown();
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus409 = Schemas.ApiErrorData;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus500 = z.unknown();
-const DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas = {
-    "204": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus204, kind: "empty" },
-  } as const;
-const DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas = {
-    "400": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus400, kind: "json" },
-    "401": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus401, kind: "empty" },
-    "404": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus404, kind: "empty" },
-    "409": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus409, kind: "json" },
-    "500": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus500, kind: "empty" },
-  } as const;
-
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectSuccess = ResponseUnion<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas>;
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectError = ResponseUnion<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas>;
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectResponse = DisconnectEdgeScriptIntegrationEndpointDisconnectSuccess | DisconnectEdgeScriptIntegrationEndpointDisconnectError;
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectFailure = OperationFailure<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas>;
-
-const disconnectEdgeScriptIntegrationEndpointDisconnectOperation: OperationDescriptor<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas, typeof DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas> = {
-    name: "disconnectEdgeScriptIntegrationEndpointDisconnect",
-    method: "DELETE",
-    path: "/compute/script/{id}/integration",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["Scoped API Key"],
-    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: DisconnectEdgeScriptIntegrationEndpointDisconnectInput,
-    success: DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas,
-    error: DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas,
   };
 export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = z.object({
     path: z.object({
@@ -1059,7 +1012,6 @@ export interface BunnyCompute {
   readonly getEdgeScriptByIdEndpointGetEdgeScriptById: (input: GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput) => Promise<GetEdgeScriptByIdEndpointGetEdgeScriptByIdSuccess>
   readonly updateEdgeScriptEndpointUpdate: (input: UpdateEdgeScriptEndpointUpdateInput) => Promise<UpdateEdgeScriptEndpointUpdateSuccess>
   readonly deleteEdgeScriptEndpointDelete: (input: DeleteEdgeScriptEndpointDeleteInput) => Promise<DeleteEdgeScriptEndpointDeleteSuccess>
-  readonly disconnectEdgeScriptIntegrationEndpointDisconnect: (input: DisconnectEdgeScriptIntegrationEndpointDisconnectInput) => Promise<DisconnectEdgeScriptIntegrationEndpointDisconnectSuccess>
   readonly edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput) => Promise<EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess>
   readonly listEdgeScriptsEndpointListEdgeScriptsByAccount: (input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput) => Promise<ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess>
   readonly createEdgeScriptEndpointAddScript: (input: CreateEdgeScriptEndpointAddScriptInput) => Promise<CreateEdgeScriptEndpointAddScriptSuccess>
@@ -1093,7 +1045,6 @@ export const createBunnyCompute = (options: ClientOptions & ({ readonly accessKe
     getEdgeScriptByIdEndpointGetEdgeScriptById: (input) => executeOperation(ctx, getEdgeScriptByIdEndpointGetEdgeScriptByIdOperation, input),
     updateEdgeScriptEndpointUpdate: (input) => executeOperation(ctx, updateEdgeScriptEndpointUpdateOperation, input),
     deleteEdgeScriptEndpointDelete: (input) => executeOperation(ctx, deleteEdgeScriptEndpointDeleteOperation, input),
-    disconnectEdgeScriptIntegrationEndpointDisconnect: (input) => executeOperation(ctx, disconnectEdgeScriptIntegrationEndpointDisconnectOperation, input),
     edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input) => executeOperation(ctx, edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation, input),
     listEdgeScriptsEndpointListEdgeScriptsByAccount: (input) => executeOperation(ctx, listEdgeScriptsEndpointListEdgeScriptsByAccountOperation, input),
     createEdgeScriptEndpointAddScript: (input) => executeOperation(ctx, createEdgeScriptEndpointAddScriptOperation, input),
