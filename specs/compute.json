@@ -313,10 +313,6 @@
             "nullable": true,
             "type": "string"
           },
-          "Source": {
-            "nullable": true,
-            "type": "string"
-          },
           "Status": {
             "description": "0 = Archived\n1 = Live",
             "oneOf": [
@@ -1134,41 +1130,11 @@
             },
             "description": "The script with the requested ID"
           },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorData"
-                }
-              }
-            },
-            "description": "Model validation failed, the script is already connected to a GitHub repository, or GitHub rejected the connection"
-          },
           "401": {
             "description": "The request authorization failed"
           },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorData"
-                }
-              }
-            },
-            "description": "A key limited to specific scripts asked to create the GitHub workflow file"
-          },
           "404": {
             "description": "The script with the requested ID does not exist."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorData"
-                }
-              }
-            },
-            "description": "Another connect or disconnect for this script is still running"
           },
           "500": {
             "description": "Internal Server Error"
@@ -1203,7 +1169,7 @@
             ]
           }
         ],
-        "summary": "Update Edge Script, or connect it to a GitHub repository by sending an Integration",
+        "summary": "Update Edge Script",
         "tags": [
           "Edge Script"
         ]
@@ -1419,92 +1385,6 @@
           }
         ],
         "summary": "Rotate Deployment Key",
-        "tags": [
-          "Edge Script"
-        ]
-      }
-    },
-    "/compute/script/{id}/integration": {
-      "delete": {
-        "description": "Scoped API key permission:\n\n- `EdgeScript.Update`",
-        "operationId": "DisconnectEdgeScriptIntegrationEndpoint_Disconnect",
-        "parameters": [
-          {
-            "description": "The ID of the script that will be disconnected",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            },
-            "x-position": 1
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "The script is no longer connected to a GitHub repository"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorData"
-                }
-              }
-            },
-            "description": "The script is not connected to a GitHub repository"
-          },
-          "401": {
-            "description": "The request authorization failed"
-          },
-          "404": {
-            "description": "The script with the requested ID does not exist."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorData"
-                }
-              }
-            },
-            "description": "Another connect or disconnect for this script is still running"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "Scoped API Key": []
-          },
-          {
-            "AccessKey": [
-              "User",
-              "UserApi",
-              "SubuserAPICompute",
-              "SubuserAPIDns",
-              "SubuserCompute",
-              "SubuserManage",
-              "SubuserAPIManage",
-              "ScopedApiKey"
-            ]
-          },
-          {
-            "bearer": [
-              "User",
-              "UserApi",
-              "SubuserAPICompute",
-              "SubuserAPIDns",
-              "SubuserCompute",
-              "SubuserManage",
-              "SubuserAPIManage",
-              "ScopedApiKey"
-            ]
-          }
-        ],
-        "summary": "Disconnect Edge Script from GitHub",
         "tags": [
           "Edge Script"
         ]

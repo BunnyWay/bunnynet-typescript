@@ -1,5 +1,26 @@
 # @bunny.net/api-client-effect-compute
 
+## 1.4.202612120609
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-12T06:09Z). **Breaking: the minor was raised.**
+
+2 breaking change(s):
+
+| Rule | Location | Detail |
+|---|---|---|
+| `operation-removed` | `DELETE /compute/script/{id}/integration` | operation gone |
+| `property-removed` | `GET /compute/script/{id}/releases › response 200 › PaginationListModelOfEdgeScriptReleaseModel.Items[] › EdgeScriptReleaseModel.Source` | readers of it will get undefined |
+
+### Removed
+
+- `POST /compute/script/{id} › response 400`: error status gone
+- `POST /compute/script/{id} › response 403`: error status gone
+- `POST /compute/script/{id} › response 409`: error status gone
+
+### Documentation
+
+- `POST /compute/script/{id}`: summary updated
+
 ## 1.3.202612110610
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-11T06:10Z).

@@ -46,10 +46,10 @@
           "codegenTask": "codegen:compute-zod"
         }
       ],
-      "sha256": "1489f7e8d8765ca0d25ebf6c1ba3e849120b3b961f49a813b3462b1d95ed54de",
+      "sha256": "937c54a75c64596ad634189de888974f14b92af2f3e5e726ca9f3610424023a2",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-12-11T06:10Z",
-      "packageVersion": "1.3.202612110610"
+      "fetchedAt": "2026-12-12T06:09Z",
+      "packageVersion": "1.4.202612120609"
     },
     {
       "name": "magic-containers",
