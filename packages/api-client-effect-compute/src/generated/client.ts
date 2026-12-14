@@ -133,21 +133,15 @@ export const UpdateEdgeScriptEndpointUpdateInput = Schema.Struct({
 export type UpdateEdgeScriptEndpointUpdateInput = SchemaType<typeof UpdateEdgeScriptEndpointUpdateInput>;
 
 export const UpdateEdgeScriptEndpointUpdateResponseStatus200 = Schemas.EdgeScriptModel;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus400 = Schemas.ApiErrorData;
 export const UpdateEdgeScriptEndpointUpdateResponseStatus401 = Schema.Unknown;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus403 = Schemas.ApiErrorData;
 export const UpdateEdgeScriptEndpointUpdateResponseStatus404 = Schema.Unknown;
-export const UpdateEdgeScriptEndpointUpdateResponseStatus409 = Schemas.ApiErrorData;
 export const UpdateEdgeScriptEndpointUpdateResponseStatus500 = Schema.Unknown;
 const UpdateEdgeScriptEndpointUpdateSuccessSchemas = {
     "200": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus200, kind: "json" },
   } as const;
 const UpdateEdgeScriptEndpointUpdateErrorSchemas = {
-    "400": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus400, kind: "json" },
     "401": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus401, kind: "empty" },
-    "403": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus403, kind: "json" },
     "404": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus404, kind: "empty" },
-    "409": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus409, kind: "json" },
     "500": { schema: UpdateEdgeScriptEndpointUpdateResponseStatus500, kind: "empty" },
   } as const;
 
@@ -209,47 +203,6 @@ const deleteEdgeScriptEndpointDeleteOperation: OperationDescriptor<typeof Delete
     input: DeleteEdgeScriptEndpointDeleteInput,
     success: DeleteEdgeScriptEndpointDeleteSuccessSchemas,
     error: DeleteEdgeScriptEndpointDeleteErrorSchemas,
-  };
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectInput = Schema.Struct({
-    path: Schema.Struct({
-      id: Schema.Number.pipe(Schema.int())
-    })
-  });
-
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectInput = SchemaType<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectInput>;
-
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus204 = Schema.Undefined;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus400 = Schemas.ApiErrorData;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus401 = Schema.Unknown;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus404 = Schema.Unknown;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus409 = Schemas.ApiErrorData;
-export const DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus500 = Schema.Unknown;
-const DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas = {
-    "204": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus204, kind: "empty" },
-  } as const;
-const DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas = {
-    "400": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus400, kind: "json" },
-    "401": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus401, kind: "empty" },
-    "404": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus404, kind: "empty" },
-    "409": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus409, kind: "json" },
-    "500": { schema: DisconnectEdgeScriptIntegrationEndpointDisconnectResponseStatus500, kind: "empty" },
-  } as const;
-
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectSuccess = ResponseUnion<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas>;
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectError = ResponseUnion<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas>;
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectResponse = DisconnectEdgeScriptIntegrationEndpointDisconnectSuccess | DisconnectEdgeScriptIntegrationEndpointDisconnectError;
-export type DisconnectEdgeScriptIntegrationEndpointDisconnectFailure = OperationFailure<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas>;
-
-const disconnectEdgeScriptIntegrationEndpointDisconnectOperation: OperationDescriptor<typeof DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas, typeof DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas> = {
-    name: "disconnectEdgeScriptIntegrationEndpointDisconnect",
-    method: "DELETE",
-    path: "/compute/script/{id}/integration",
-    baseUrl: "https://api.bunny.net",
-    security: securitySchemes["Scoped API Key"],
-    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
-    input: DisconnectEdgeScriptIntegrationEndpointDisconnectInput,
-    success: DisconnectEdgeScriptIntegrationEndpointDisconnectSuccessSchemas,
-    error: DisconnectEdgeScriptIntegrationEndpointDisconnectErrorSchemas,
   };
 export const EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput = Schema.Struct({
     path: Schema.Struct({
@@ -1058,7 +1011,6 @@ export interface BunnyComputeService {
   readonly getEdgeScriptByIdEndpointGetEdgeScriptById: (input: GetEdgeScriptByIdEndpointGetEdgeScriptByIdInput) => Effect.Effect<GetEdgeScriptByIdEndpointGetEdgeScriptByIdSuccess, GetEdgeScriptByIdEndpointGetEdgeScriptByIdFailure | BunnyClientError>
   readonly updateEdgeScriptEndpointUpdate: (input: UpdateEdgeScriptEndpointUpdateInput) => Effect.Effect<UpdateEdgeScriptEndpointUpdateSuccess, UpdateEdgeScriptEndpointUpdateFailure | BunnyClientError>
   readonly deleteEdgeScriptEndpointDelete: (input: DeleteEdgeScriptEndpointDeleteInput) => Effect.Effect<DeleteEdgeScriptEndpointDeleteSuccess, DeleteEdgeScriptEndpointDeleteFailure | BunnyClientError>
-  readonly disconnectEdgeScriptIntegrationEndpointDisconnect: (input: DisconnectEdgeScriptIntegrationEndpointDisconnectInput) => Effect.Effect<DisconnectEdgeScriptIntegrationEndpointDisconnectSuccess, DisconnectEdgeScriptIntegrationEndpointDisconnectFailure | BunnyClientError>
   readonly edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input: EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointInput) => Effect.Effect<EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointSuccess, EdgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointFailure | BunnyClientError>
   readonly listEdgeScriptsEndpointListEdgeScriptsByAccount: (input: ListEdgeScriptsEndpointListEdgeScriptsByAccountInput) => Effect.Effect<ListEdgeScriptsEndpointListEdgeScriptsByAccountSuccess, ListEdgeScriptsEndpointListEdgeScriptsByAccountFailure | BunnyClientError>
   readonly createEdgeScriptEndpointAddScript: (input: CreateEdgeScriptEndpointAddScriptInput) => Effect.Effect<CreateEdgeScriptEndpointAddScriptSuccess, CreateEdgeScriptEndpointAddScriptFailure | BunnyClientError>
@@ -1100,7 +1052,6 @@ export class BunnyCompute extends Context.Tag("@bunny.net/api-client-effect-comp
         getEdgeScriptByIdEndpointGetEdgeScriptById: (input) => executeOperation(ctx, getEdgeScriptByIdEndpointGetEdgeScriptByIdOperation, input),
         updateEdgeScriptEndpointUpdate: (input) => executeOperation(ctx, updateEdgeScriptEndpointUpdateOperation, input),
         deleteEdgeScriptEndpointDelete: (input) => executeOperation(ctx, deleteEdgeScriptEndpointDeleteOperation, input),
-        disconnectEdgeScriptIntegrationEndpointDisconnect: (input) => executeOperation(ctx, disconnectEdgeScriptIntegrationEndpointDisconnectOperation, input),
         edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpoint: (input) => executeOperation(ctx, edgeScriptStatisticsEndpointGetEdgeScriptStatisticsEndpointOperation, input),
         listEdgeScriptsEndpointListEdgeScriptsByAccount: (input) => executeOperation(ctx, listEdgeScriptsEndpointListEdgeScriptsByAccountOperation, input),
         createEdgeScriptEndpointAddScript: (input) => executeOperation(ctx, createEdgeScriptEndpointAddScriptOperation, input),
