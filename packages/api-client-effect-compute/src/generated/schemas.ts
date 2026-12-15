@@ -157,6 +157,7 @@ export const EdgeScriptReleaseModel = Schema.Struct({
     Author: Schema.optional(Schema.NullOr(Schema.String)),
     AuthorEmail: Schema.optional(Schema.NullOr(Schema.String)),
     CommitSha: Schema.optional(Schema.NullOr(Schema.String)),
+    Source: Schema.optional(Schema.NullOr(Schema.String)),
     Status: Schema.optional(Schema.Union(EdgeScriptReleaseStatus)),
     DateReleased: Schema.optional(DateTimeZ),
     DatePublished: Schema.optional(DateTimeZ)

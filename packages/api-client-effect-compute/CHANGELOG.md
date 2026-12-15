@@ -1,5 +1,23 @@
 # @bunny.net/api-client-effect-compute
 
+## 1.4.202612150610
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-15T06:10Z).
+
+No breaking changes.
+
+### Added
+
+- `POST /compute/script/{id} › response 400`: new response, ApiErrorData
+- `POST /compute/script/{id} › response 403`: new response, ApiErrorData
+- `POST /compute/script/{id} › response 409`: new response, ApiErrorData
+- `EdgeScriptReleaseModel.Source`: optional property, string, nullable
+- `DELETE /compute/script/{id}/integration`: new operation `disconnectEdgeScriptIntegrationEndpointDisconnect`
+
+### Documentation
+
+- `POST /compute/script/{id}`: summary updated
+
 ## 1.4.202612140614
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-14T06:14Z). **Breaking: the minor was raised.**

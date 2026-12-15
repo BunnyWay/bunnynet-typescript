@@ -164,6 +164,7 @@ export const EdgeScriptReleaseModel = z.object({
     Author: z.string().nullable().optional(),
     AuthorEmail: z.string().nullable().optional(),
     CommitSha: z.string().nullable().optional(),
+    Source: z.string().nullable().optional(),
     Status: EdgeScriptReleaseStatus.optional(),
     DateReleased: DateTime.optional(),
     DatePublished: DateTime.optional()
