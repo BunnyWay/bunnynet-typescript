@@ -1,5 +1,13 @@
 # @bunny.net/api-client-effect-v4
 
+## 0.1.5
+
+### Patch Changes
+
+- f1e9d83: The README banner is now the bunny.net logo.
+- Updated dependencies [f1e9d83]
+  - @bunny.net/api-client-effect-v4-runtime@1.3.1
+
 ## 0.1.4
 
 ### Patch Changes
