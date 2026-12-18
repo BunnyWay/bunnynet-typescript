@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-v4-compute
 
+## 1.4.202612181230
+
+The README banner is now the bunny.net logo. The generated code did not change.
+
 ## 1.4.202612150610
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-15T06:10Z).

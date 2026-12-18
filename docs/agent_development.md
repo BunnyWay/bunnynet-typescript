@@ -33,7 +33,7 @@ pnpm codegen:<name>-zod # the Zod client of the same spec
 pnpm specs:check        # detect upstream OpenAPI drift against specs.json
 pnpm specs:sync <name>  # regenerate one client, record the new hash, derive the version
 pnpm specs:restamp      # re-derive the generated clients' versions without a spec change
-                        #   [--changed packages/<dir>]... --body <text>: which packages' code moved, and what their changelog says
+                        #   [--changed packages/<dir>]... --body <text>: which packages moved (code, or a shipped file like the README), and what their changelog says
                         #   [--breaking]: raise the minor, when what moved breaks a consumer
 pnpm specs:adopt <name> # give a new flavour's packages (version 0.0.0) the entry's version
 pnpm changeset          # describe a user-visible change
@@ -297,7 +297,13 @@ version:
   the changelog says so). The registry holds one version per spec, so every
   package of the entry republishes; the packages named in `--changed` get the
   body as their changelog section and the others a sentence saying they
-  republish without a code change, so no changelog lies.
+  republish without a code change, so no changelog lies. A change that ships in
+  the tarball but not in the code (every README, say) is restamped the same way:
+  name every package in `--changed` and say in `--body` what moved and that the
+  code did not; a changeset on a generated client would bump it to a version
+  `specs:verify` rejects. The changelog section must also state any peer range
+  that moved since the package last published: in `--body` when it moved for
+  every package, otherwise added by hand to the sections restamp wrote.
 
 ## Publishing
 

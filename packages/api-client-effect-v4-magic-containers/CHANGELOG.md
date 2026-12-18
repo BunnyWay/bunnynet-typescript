@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-v4-magic-containers
 
+## 1.5.202612181230
+
+The README banner is now the bunny.net logo. The generated code did not change.
+
 ## 1.5.202611300846
 
 The client can now authenticate with a JWT instead of the API key, on every operation. With Effect (`@bunny.net/api-client-effect-magic-containers`, `@bunny.net/api-client-effect-v4-magic-containers`), provide `BunnyCredentials.bearer(jwt)` in place of `BunnyCredentials.layer(key)`; with Zod (`@bunny.net/api-client-zod-magic-containers`), pass `createBunnyMagicContainers({ bearerToken: jwt })` in place of `{ accessKey }`. A client holds one or the other, and the token is sent bare in the `Authorization` header. Nothing changes for a client built with an API key.

@@ -67,17 +67,18 @@ republishes every client.
 new flavour its first version from the entry, and
 `pnpm specs:restamp <name> --changed packages/<dir> --body <text>` republishes
 all three with a true changelog sentence for each when one flavour's emitted
-code moved; `--breaking` raises the minor when that move breaks a consumer, by
-the same rules `spec-sync.md` applies to a spec diff (a generator change that
-widens an output is breaking, and so is one that makes the same wire bytes
-decode to a different value: ruled 2026-11-23 for dates without a zone, now read
-as UTC). The move need not come from a generator: a spec patch that changes the
-emitted code is restamped the same way (2026-11-30: `specs/patches/core.json`
-made the 200 of three listings a union of an array and a page,
-`composition-changed`, a breaking minor with no generator change). A generator
-change that regenerates only one flavour leaves two packages of the same version
-built from different generator versions; the sync must run every `codegenTask`
-of the entry, and `specs:verify` reports every package of an entry.
+code moved, or every package when a shipped file such as the README moved;
+`--breaking` raises the minor when that move breaks a consumer, by the same
+rules `spec-sync.md` applies to a spec diff (a generator change that widens an
+output is breaking, and so is one that makes the same wire bytes decode to a
+different value: ruled 2026-11-23 for dates without a zone, now read as UTC).
+The move need not come from a generator: a spec patch that changes the emitted
+code is restamped the same way (2026-11-30: `specs/patches/core.json` made the
+200 of three listings a union of an array and a page, `composition-changed`, a
+breaking minor with no generator change). A generator change that regenerates
+only one flavour leaves two packages of the same version built from different
+generator versions; the sync must run every `codegenTask` of the entry, and
+`specs:verify` reports every package of an entry.
 
 **A catalog bump is a release.** The catalogs of `pnpm-workspace.yaml` are the
 peer ranges the packages publish. `peer-ranges.yml` adds a changeset to a
