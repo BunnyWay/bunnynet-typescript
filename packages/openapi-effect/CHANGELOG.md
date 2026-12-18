@@ -1,5 +1,11 @@
 # @bunny.net/openapi-effect
 
+## 1.4.1
+
+### Patch Changes
+
+- f1e9d83: The README banner is now the bunny.net logo.
+
 ## 1.4.0
 
 ### Minor Changes
