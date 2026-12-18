@@ -1,5 +1,9 @@
 # @bunny.net/api-client-zod-core
 
+## 1.6.202612181230
+
+The README banner is now the bunny.net logo. The generated code did not change.
+
 ## 1.6.202612030613
 
 Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-03T06:13Z). **Breaking: the minor was raised.**

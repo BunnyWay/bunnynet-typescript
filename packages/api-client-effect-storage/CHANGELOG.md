@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-storage
 
+## 1.2.202612181230
+
+The README banner is now the bunny.net logo. The generated code did not change. The `effect` peer range is now `^3.22.6`; it was `^3.22.5`.
+
 ## 1.2.202611231408
 
 **Breaking: the minor was raised.** `DateCreated` and `LastChanged` of a listed object are now a `Date` instead of a `string`. The API writes them without a zone, and they are read as UTC. Code that passed the string to `new Date` keeps working and is now right. Code that appended `Z` or an offset to the string still compiles and gives a wrong date: remove it. A listing with a date that cannot be parsed now fails to decode. A caret range on the previous minor installs this version without asking; to stay on the previous minor until you have checked your code, use a `~` range on it.

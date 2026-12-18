@@ -1,5 +1,9 @@
 # @bunny.net/api-client-effect-database
 
+## 1.0.202612181230
+
+The README banner is now the bunny.net logo. The generated code did not change. The `effect` peer range is now `^3.22.6`; it was `^3.22.5`.
+
 ## 1.0.202611301935
 
 Republished without a code change (restamped at 2026-11-30T19:35Z): the same generated code as the previous version.

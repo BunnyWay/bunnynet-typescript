@@ -674,7 +674,7 @@ const sync = async (name: string, summaryFile?: string): Promise<number> => {
  * that moved one flavour's emitted code. Replaces the version a
  * `changeset version` run may have put in `package.json`. The registry holds
  * one version per spec, so every package of the entry republishes; `changed`
- * names the packages whose code moved and `body` the changelog section they
+ * names the packages whose code or shipped files moved and `body` the changelog section they
  * get, while the others get a sentence that is true for them. `breaking`
  * raises the minor, for a generator change that breaks a consumer of the
  * generated code; it needs `changed` and `body`, which name the break.

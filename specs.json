@@ -23,8 +23,8 @@
       ],
       "sha256": "09fe0e6945e83096dd5a33ef82921632b0c3c34fa55d899b92b7b119dec4b604",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-12-03T06:13Z",
-      "packageVersion": "1.6.202612030613"
+      "fetchedAt": "2026-12-18T12:30Z",
+      "packageVersion": "1.6.202612181230"
     },
     {
       "name": "compute",
@@ -48,8 +48,8 @@
       ],
       "sha256": "1061a11771aef8141c75baefd758eb319d2ee9f5cc86bb126431112f8d75ba37",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-12-15T06:10Z",
-      "packageVersion": "1.4.202612150610"
+      "fetchedAt": "2026-12-18T12:30Z",
+      "packageVersion": "1.4.202612181230"
     },
     {
       "name": "magic-containers",
@@ -73,8 +73,8 @@
       ],
       "sha256": "63eacf542d122ec7726d5c71fb14aa86d3eb2f50ecaf95110c5bd610ee314b95",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-30T08:46Z",
-      "packageVersion": "1.5.202611300846"
+      "fetchedAt": "2026-12-18T12:30Z",
+      "packageVersion": "1.5.202612181230"
     },
     {
       "name": "storage",
@@ -98,8 +98,8 @@
       ],
       "sha256": "6e5005981fbd1933324dabd6d0e6eddabd0a8847d09f0744388a0f86c3088d05",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-11-23T14:08Z",
-      "packageVersion": "1.2.202611231408"
+      "fetchedAt": "2026-12-18T12:30Z",
+      "packageVersion": "1.2.202612181230"
     },
     {
       "name": "database",
@@ -123,8 +123,8 @@
       ],
       "sha256": "24da78d01cee0d2e335f6678b7823a27d4dd7c49beb3654ea7d1ed7ec0b3e630",
       "specVersion": "1.0.1",
-      "fetchedAt": "2026-11-30T19:35Z",
-      "packageVersion": "1.0.202611301935"
+      "fetchedAt": "2026-12-18T12:30Z",
+      "packageVersion": "1.0.202612181230"
     }
   ]
 }

@@ -17,7 +17,7 @@ export interface RestampEntry {
 }
 
 export interface RestampOptions {
-  /** The packages whose generated code moved. */
+  /** The packages whose generated code or shipped files (a README) moved. */
   readonly changed: ReadonlyArray<string>;
   /** Their changelog section: what moved. */
   readonly body?: string;

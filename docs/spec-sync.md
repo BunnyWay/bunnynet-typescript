@@ -77,15 +77,15 @@ generated doc comments; a diff that lists nothing although the hash moved says
 the spec moved in parts the generator does not read. `restamp` adds a section
 saying the code did not change, or, with
 `--changed packages/<dir> --body <text>`, the given text for the packages whose
-code moved and a "republished with its siblings" sentence for the others, since
-one spec entry has one version and all its packages move together. With
-`--breaking` (which needs `--changed` and `--body`) the minor rises and the
-moved packages' section opens with the same "Breaking: the minor was raised"
-line a breaking sync writes. The file ships in the tarball. One exception to
-"changesets never touch these files": when a runtime major takes a client's peer
-range out of range, `changeset version` bumps the client and writes its own
-section before `restamp` replaces the version, so a heading for a version that
-was never published stays in the file as history.
+code or shipped files (a README) moved and a "republished with its siblings"
+sentence for the others, since one spec entry has one version and all its
+packages move together. With `--breaking` (which needs `--changed` and `--body`)
+the minor rises and the moved packages' section opens with the same "Breaking:
+the minor was raised" line a breaking sync writes. The file ships in the
+tarball. One exception to "changesets never touch these files": when a runtime
+major takes a client's peer range out of range, `changeset version` bumps the
+client and writes its own section before `restamp` replaces the version, so a
+heading for a version that was never published stays in the file as history.
 
 ## When the spec major moves
 
