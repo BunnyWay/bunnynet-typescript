@@ -9,7 +9,7 @@
 
 # Bunny TypeScript libraries
 
-This repository contains the TypeScript libraries to work with bunny/net,
+This repository contains the TypeScript libraries to work with bunny.net,
 published on npm under the `@bunny.net` scope. They run on Node, Deno and Bun.
 
 - [@bunny.net/api-client-effect](./packages/api-client-effect/): the whole Bunny
