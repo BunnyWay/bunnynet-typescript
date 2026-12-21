@@ -62,13 +62,13 @@
     "specs:adopt": "node scripts/specs.ts adopt"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@effect/language-service": "^0.87.5",
     "@effect/platform": "catalog:effect-v3",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
     "effect": "catalog:effect-v3",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "typescript": "^5.9.0",
     "vitest": "^5.1.2"
   }
