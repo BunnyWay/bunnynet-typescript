@@ -121,10 +121,10 @@
           "codegenTask": "codegen:database-zod"
         }
       ],
-      "sha256": "24da78d01cee0d2e335f6678b7823a27d4dd7c49beb3654ea7d1ed7ec0b3e630",
-      "specVersion": "1.0.1",
-      "fetchedAt": "2026-12-18T12:30Z",
-      "packageVersion": "1.0.202612181230"
+      "sha256": "3cb97c6cee67e005b26b14c12cd8525d9dc082549d61a371eba23bd5640e6f73",
+      "specVersion": "1.0.3",
+      "fetchedAt": "2026-12-22T06:08Z",
+      "packageVersion": "1.0.202612220608"
     }
   ]
 }

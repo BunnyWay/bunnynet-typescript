@@ -1,6 +1,6 @@
 {
   "name": "@bunny.net/api-client-effect-database",
-  "version": "1.0.202612181230",
+  "version": "1.0.202612220608",
   "description": "Bunny.net Database API client for Effect, generated from the official OpenAPI spec.",
   "license": "MIT",
   "type": "module",
