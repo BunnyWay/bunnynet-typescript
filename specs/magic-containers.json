@@ -40,6 +40,13 @@
           "runtimeType": {
             "$ref": "#/components/schemas/ApplicationRuntimeType"
           },
+          "slug": {
+            "description": "Optional URL-safe slug for this application, used as a per-account alias for the by-slug endpoint.\nIf omitted, a slug is auto-generated from the name. Must be lowercase alphanumeric with\nhyphens, 1-64 characters, unique per account. Only applied on create; ignored on update.",
+            "maxLength": 64,
+            "nullable": true,
+            "pattern": "^[a-z0-9]([a-z0-9]*(-[a-z0-9]+)*)?$",
+            "type": "string"
+          },
           "terminationGracePeriodSeconds": {
             "format": "int64",
             "maximum": 300,
@@ -65,6 +72,10 @@
         "additionalProperties": false,
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
             "type": "string"
           }
         },
@@ -185,6 +196,10 @@
           "name": {
             "type": "string"
           },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          },
           "status": {
             "$ref": "#/components/schemas/ApplicationStatus"
           }
@@ -235,6 +250,10 @@
           },
           "runtimeType": {
             "$ref": "#/components/schemas/ApplicationRuntimeType"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
           },
           "status": {
             "$ref": "#/components/schemas/ApplicationStatus"
@@ -328,7 +347,13 @@
       "CdnEndpointRequest": {
         "additionalProperties": false,
         "properties": {
+          "containerUsesHttps": {
+            "description": "The container serves HTTPS on its port, so the edge connects to it over TLS; omit on update to keep the current value.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "isSslEnabled": {
+            "description": "Forces HTTPS for visitors on the endpoint's CDN hostname; it does not change how the edge reaches the container.",
             "type": "boolean"
           },
           "portMappings": {
@@ -416,6 +441,10 @@
         "additionalProperties": false,
         "description": "Container endpoint model",
         "properties": {
+          "containerUsesHttps": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "displayName": {
             "minLength": 1,
             "type": "string"
@@ -1112,6 +1141,10 @@
             "minLength": 1,
             "type": "string"
           },
+          "containerUsesHttps": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "displayName": {
             "minLength": 1,
             "type": "string"
@@ -1334,6 +1367,38 @@
           "title": {
             "description": "A short, human-readable summary of the problem type.",
             "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ExecSessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "containerName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "podName": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "containerName",
+          "podName"
+        ],
+        "type": "object"
+      },
+      "ExecSessionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "description": "Send this as the first text message after the WebSocket is opened.",
+            "type": "string"
+          },
+          "url": {
+            "description": "The WebSocket URL to connect to.",
             "type": "string"
           }
         },
@@ -3672,11 +3737,17 @@
         "in": "header",
         "name": "AccessKey",
         "type": "apiKey"
+      },
+      "Scoped API Key": {
+        "description": "A scoped API key with one of the permissions listed in the endpoint description.",
+        "in": "header",
+        "name": "AccessKey",
+        "type": "apiKey"
       }
     }
   },
   "info": {
-    "description": "Public API endpoints for user consumption. Release version: v1.12.2.2",
+    "description": "Public API endpoints for user consumption. Release version: v1.12.9.0",
     "title": "Public API",
     "version": "1.0"
   },
@@ -3684,7 +3755,7 @@
   "paths": {
     "/apps": {
       "get": {
-        "description": "Lists all applications for the authenticated user with their current status.",
+        "description": "Lists all applications for the authenticated user with their current status.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListApplications",
         "parameters": [
           {
@@ -3748,13 +3819,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Applications",
         "tags": [
           "Applications"
         ]
       },
       "post": {
-        "description": "Creates a new application with the specified configuration including containers, volumes, region settings, and autoscaling.",
+        "description": "Creates a new application with the specified configuration including containers, volumes, region settings, and autoscaling.\n\nScoped API key permission:\n\n- `MagicContainers.Create`",
         "operationId": "AddApplication",
         "requestBody": {
           "content": {
@@ -3847,7 +3926,85 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Add Application",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/apps/by-slug/{slug}": {
+      "get": {
+        "description": "Retrieves an application by its URL-safe slug identifier.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
+        "operationId": "GetApplicationBySlug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            },
+            "description": "Application retrieved successfully."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "User is unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "No application with this slug exists."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error."
+          }
+        },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
+        "summary": "Get Application By Slug",
         "tags": [
           "Applications"
         ]
@@ -3855,7 +4012,7 @@
     },
     "/apps/{appId}": {
       "delete": {
-        "description": "Marks the application for deletion and enqueues cleanup of all associated resources. Returns immediately; deletion is processed asynchronously.",
+        "description": "Marks the application for deletion and enqueues cleanup of all associated resources. Returns immediately; deletion is processed asynchronously.\n\nScoped API key permission:\n\n- `MagicContainers.Delete`",
         "operationId": "DeleteApplication",
         "parameters": [
           {
@@ -3912,12 +4069,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete Application",
         "tags": [
           "Applications"
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetApplication",
         "parameters": [
           {
@@ -3971,13 +4137,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get application",
         "tags": [
           "Applications"
         ]
       },
       "patch": {
-        "description": "Partially updates an existing application using JSON Merge Patch semantics. Only provided fields will be updated; existing fields not included in the request will remain unchanged. For arrays (containers, volumes, endpoints), items with matching IDs will be updated, items without IDs will be added as new, and items not included will be deleted.",
+        "description": "Partially updates an existing application using JSON Merge Patch semantics. Only provided fields will be updated; existing fields not included in the request will remain unchanged. For arrays (containers, volumes, endpoints), items with matching IDs will be updated, items without IDs will be added as new, and items not included will be deleted.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "PatchApplication",
         "parameters": [
           {
@@ -4082,13 +4256,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Patch Application",
         "tags": [
           "Applications"
         ]
       },
       "put": {
-        "description": "Updates an existing application with full replacement of all configuration fields.",
+        "description": "Updates an existing application with full replacement of all configuration fields.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateApplication",
         "parameters": [
           {
@@ -4193,6 +4375,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update Application",
         "tags": [
           "Applications"
@@ -4201,7 +4391,7 @@
     },
     "/apps/{appId}/autoscaling": {
       "get": {
-        "description": "Retrieves the current autoscaling settings for an application, including minimum and maximum replica counts.",
+        "description": "Retrieves the current autoscaling settings for an application, including minimum and maximum replica counts.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetApplicationAutoscaling",
         "parameters": [
           {
@@ -4256,13 +4446,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Application Autoscaling",
         "tags": [
           "AutoscalingSettings"
         ]
       },
       "put": {
-        "description": "Updates the autoscaling settings for an application, including minimum and maximum replica counts.",
+        "description": "Updates the autoscaling settings for an application, including minimum and maximum replica counts.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateApplicationAutoscaling",
         "parameters": [
           {
@@ -4360,6 +4558,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update Application Autoscaling",
         "tags": [
           "AutoscalingSettings"
@@ -4368,7 +4574,7 @@
     },
     "/apps/{appId}/containers": {
       "post": {
-        "description": "Adds a new container template to an application.",
+        "description": "Adds a new container template to an application.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "AddApplicationContainerTemplate",
         "parameters": [
           {
@@ -4463,6 +4669,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Add Container Template",
         "tags": [
           "Containers"
@@ -4471,7 +4685,7 @@
     },
     "/apps/{appId}/containers/{containerId}": {
       "delete": {
-        "description": "Deletes a container template from an application.",
+        "description": "Deletes a container template from an application.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeleteApplicationContainerTemplate",
         "parameters": [
           {
@@ -4548,13 +4762,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete Container Template",
         "tags": [
           "Containers"
         ]
       },
       "get": {
-        "description": "Gets a container template within an application.",
+        "description": "Gets a container template within an application.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetApplicationContainerTemplate",
         "parameters": [
           {
@@ -4618,13 +4840,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Container Template",
         "tags": [
           "Containers"
         ]
       },
       "patch": {
-        "description": "Partially updates a container template within an application. Only provided fields will be updated; existing fields not included in the request will remain unchanged.",
+        "description": "Partially updates a container template within an application. Only provided fields will be updated; existing fields not included in the request will remain unchanged.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "PatchApplicationContainerTemplate",
         "parameters": [
           {
@@ -4728,6 +4958,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Patch Container Template",
         "tags": [
           "Containers"
@@ -4736,7 +4974,7 @@
     },
     "/apps/{appId}/containers/{containerId}/endpoints": {
       "post": {
-        "description": "Add CDN or Anycast endpoint to a container of given application.",
+        "description": "Add CDN or Anycast endpoint to a container of given application.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "AddApplicationEndpoint",
         "parameters": [
           {
@@ -4850,6 +5088,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Add application endpoint",
         "tags": [
           "Endpoints"
@@ -4858,7 +5104,7 @@
     },
     "/apps/{appId}/containers/{containerId}/env": {
       "put": {
-        "description": "Replaces all environment variables for a container template. All existing environment variables will be removed and replaced with the provided set.",
+        "description": "Replaces all environment variables for a container template. All existing environment variables will be removed and replaced with the provided set.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "SetContainerEnvironmentVariables",
         "parameters": [
           {
@@ -4971,6 +5217,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Set Container Environment Variables",
         "tags": [
           "Containers"
@@ -4979,7 +5233,7 @@
     },
     "/apps/{appId}/deploy": {
       "post": {
-        "description": "Deploys an application, making it active and running.",
+        "description": "Deploys an application, making it active and running.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeployApplication",
         "parameters": [
           {
@@ -5036,6 +5290,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Deploy Application",
         "tags": [
           "Applications"
@@ -5044,7 +5306,7 @@
     },
     "/apps/{appId}/endpoints": {
       "get": {
-        "description": "List endpoints from all containers for given application",
+        "description": "List endpoints from all containers for given application\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListApplicationEndpoints",
         "parameters": [
           {
@@ -5099,6 +5361,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List application endpoints",
         "tags": [
           "Endpoints"
@@ -5107,7 +5377,7 @@
     },
     "/apps/{appId}/endpoints/{endpointId}": {
       "delete": {
-        "description": "Delete endpoint of a container for given application.",
+        "description": "Delete endpoint of a container for given application.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeleteApplicationEndpoint",
         "parameters": [
           {
@@ -5175,13 +5445,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete application endpoint",
         "tags": [
           "Endpoints"
         ]
       },
       "put": {
-        "description": "Update an existing endpoint for given application",
+        "description": "Update an existing endpoint for given application\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateApplicationEndpoint",
         "parameters": [
           {
@@ -5289,14 +5567,121 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update Application Endpoint",
         "tags": [
           "Endpoints"
         ]
       }
     },
+    "/apps/{appId}/exec": {
+      "post": {
+        "description": "Returns a WebSocket URL to open an interactive exec session in a running container.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecSessionRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecSessionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetails"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
+        "summary": "Request Container Exec Session",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
     "/apps/{appId}/logs": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `MagicContainers.Logs`",
         "operationId": "GetApplicationLogs",
         "parameters": [
           {
@@ -5489,6 +5874,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get application logs",
         "tags": [
           "Applications"
@@ -5497,6 +5890,7 @@
     },
     "/apps/{appId}/logs/labels": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `MagicContainers.Logs`",
         "operationId": "ListApplicationLogLabels",
         "parameters": [
           {
@@ -5561,6 +5955,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List application log labels",
         "tags": [
           "Applications"
@@ -5569,6 +5971,7 @@
     },
     "/apps/{appId}/logs/labels/{labelId}": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `MagicContainers.Logs`",
         "operationId": "GetApplicationLogLabelValues",
         "parameters": [
           {
@@ -5669,6 +6072,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get application log label values",
         "tags": [
           "Applications"
@@ -5677,7 +6088,7 @@
     },
     "/apps/{appId}/overview": {
       "get": {
-        "description": "Retrieves comprehensive status overview for an application including latency, CPU/RAM usage, active instances, regions, and cost information.",
+        "description": "Retrieves comprehensive status overview for an application including latency, CPU/RAM usage, active instances, regions, and cost information.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetApplicationOverview",
         "parameters": [
           {
@@ -5724,6 +6135,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Application Overview",
         "tags": [
           "Applications"
@@ -5732,7 +6151,7 @@
     },
     "/apps/{appId}/pods/{podId}/recreate": {
       "post": {
-        "description": "Recreate a pod, deleting previous one.",
+        "description": "Recreate a pod, deleting previous one.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "RecreatePod",
         "parameters": [
           {
@@ -5808,6 +6227,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Recreate Pod",
         "tags": [
           "Pods"
@@ -5816,7 +6243,7 @@
     },
     "/apps/{appId}/region-settings": {
       "get": {
-        "description": "Retrieves the current region settings for an application, including allowed regions, required regions, and maximum allowed regions.",
+        "description": "Retrieves the current region settings for an application, including allowed regions, required regions, and maximum allowed regions.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetApplicationRegionSettings",
         "parameters": [
           {
@@ -5871,13 +6298,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Application Region Settings",
         "tags": [
           "RegionSettings"
         ]
       },
       "put": {
-        "description": "Updates the region settings for an application, including allowed regions, required regions, and maximum allowed regions.",
+        "description": "Updates the region settings for an application, including allowed regions, required regions, and maximum allowed regions.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateApplicationRegionSettings",
         "parameters": [
           {
@@ -5975,6 +6410,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update Application Region Settings",
         "tags": [
           "RegionSettings"
@@ -5983,7 +6426,7 @@
     },
     "/apps/{appId}/restart": {
       "post": {
-        "description": "Triggers a restart of all pods for the specified application.",
+        "description": "Triggers a restart of all pods for the specified application.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "RestartApplication",
         "parameters": [
           {
@@ -6050,6 +6493,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Restart Application",
         "tags": [
           "Applications"
@@ -6059,7 +6510,7 @@
     "/apps/{appId}/statistics": {
       "get": {
         "deprecated": true,
-        "description": "Retrieves historical statistics for an application including CPU, RAM, traffic, latency, and volume usage over a specified time period.",
+        "description": "Retrieves historical statistics for an application including CPU, RAM, traffic, latency, and volume usage over a specified time period.\n\nScoped API key permission:\n\n- `MagicContainers.Statistics`",
         "operationId": "GetApplicationStatistics",
         "parameters": [
           {
@@ -6151,6 +6602,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Application Statistics",
         "tags": [
           "Applications"
@@ -6159,7 +6618,7 @@
     },
     "/apps/{appId}/statistics/charts": {
       "get": {
-        "description": "Retrieves historical charts for an application over a specified time period: CPU, RAM, traffic and ephemeral storage usage and limit per pod with the pod's region, instances in total and per region, active regions, usage and capacity per volume with the volume's region and pods, and the rolling updates of the period per region.",
+        "description": "Retrieves historical charts for an application over a specified time period: CPU, RAM, traffic and ephemeral storage usage and limit per pod with the pod's region, instances in total and per region, active regions, usage and capacity per volume with the volume's region and pods, and the rolling updates of the period per region.\n\nScoped API key permission:\n\n- `MagicContainers.Statistics`",
         "operationId": "GetApplicationStatisticsCharts",
         "parameters": [
           {
@@ -6251,6 +6710,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Application Statistics Charts",
         "tags": [
           "Applications"
@@ -6259,7 +6726,7 @@
     },
     "/apps/{appId}/summary": {
       "get": {
-        "description": "Retrieves usage summary for an application including latency, volume size, monthly cost, and status information.",
+        "description": "Retrieves usage summary for an application including latency, volume size, monthly cost, and status information.\n\nScoped API key permission:\n\n- `MagicContainers.Statistics`",
         "operationId": "GetApplicationUsageSummary",
         "parameters": [
           {
@@ -6306,6 +6773,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Application Usage Summary",
         "tags": [
           "Applications"
@@ -6314,7 +6789,7 @@
     },
     "/apps/{appId}/undeploy": {
       "post": {
-        "description": "Undeploys an application, stopping all running instances.",
+        "description": "Undeploys an application, stopping all running instances.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UndeployApplication",
         "parameters": [
           {
@@ -6371,6 +6846,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Undeploy Application",
         "tags": [
           "Applications"
@@ -6379,7 +6862,7 @@
     },
     "/apps/{appId}/volumes": {
       "get": {
-        "description": "Lists all volume templates and their instances for an application, including usage statistics.",
+        "description": "Lists all volume templates and their instances for an application, including usage statistics.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListVolumes",
         "parameters": [
           {
@@ -6423,6 +6906,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Volumes",
         "tags": [
           "Volumes"
@@ -6431,7 +6922,7 @@
     },
     "/apps/{appId}/volumes/{volumeId}": {
       "delete": {
-        "description": "Deletes a volume template and all its instances. The volume must be detached from the application and all instances must be detached before deletion.",
+        "description": "Deletes a volume template and all its instances. The volume must be detached from the application and all instances must be detached before deletion.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeleteAllVolumeInstances",
         "parameters": [
           {
@@ -6504,13 +6995,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete All Volume Instances",
         "tags": [
           "Volumes"
         ]
       },
       "patch": {
-        "description": "Partially updates a volume template's configuration including name and size. Only provided fields will be updated.",
+        "description": "Partially updates a volume template's configuration including name and size. Only provided fields will be updated.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateVolume",
         "parameters": [
           {
@@ -6602,6 +7101,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update Volume",
         "tags": [
           "Volumes"
@@ -6610,7 +7117,7 @@
     },
     "/apps/{appId}/volumes/{volumeId}/detach": {
       "post": {
-        "description": "Detaches a volume template from all application containers.",
+        "description": "Detaches a volume template from all application containers.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DetachVolume",
         "parameters": [
           {
@@ -6673,6 +7180,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Detach Volume",
         "tags": [
           "Volumes"
@@ -6681,7 +7196,7 @@
     },
     "/apps/{appId}/volumes/{volumeId}/instances/{instanceId}": {
       "delete": {
-        "description": "Deletes a specific volume instance. The volume must be detached before deletion.",
+        "description": "Deletes a specific volume instance. The volume must be detached before deletion.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeleteVolumeInstance",
         "parameters": [
           {
@@ -6755,6 +7270,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete Volume Instance",
         "tags": [
           "Volumes"
@@ -6763,7 +7286,7 @@
     },
     "/apps/{appId}/volumes/{volumeId}/mounts": {
       "put": {
-        "description": "Sets every application container that mounts the volume and the path it is mounted at, in a single application update. Containers left out of the list stop mounting the volume; an empty list detaches it from the application.",
+        "description": "Sets every application container that mounts the volume and the path it is mounted at, in a single application update. Containers left out of the list stop mounting the volume; an empty list detaches it from the application.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "SetVolumeMounts",
         "parameters": [
           {
@@ -6856,6 +7379,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Set Volume Mounts",
         "tags": [
           "Volumes"
@@ -6864,7 +7395,7 @@
     },
     "/limits": {
       "get": {
-        "description": "Retrieves the current resource limits and usage for the authenticated user, including application counts and instance limits.",
+        "description": "Retrieves the current resource limits and usage for the authenticated user, including application counts and instance limits.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetLimits",
         "responses": {
           "200": {
@@ -6908,6 +7439,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get User Limits",
         "tags": [
           "Limits"
@@ -6916,7 +7455,7 @@
     },
     "/log/forwarding": {
       "get": {
-        "description": "Get a list of all log-forwarding configurations for the authenticated user.",
+        "description": "Get a list of all log-forwarding configurations for the authenticated user.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Read`\n- `MagicContainers.Update`",
         "operationId": "ListLogForwardingConfigurations",
         "responses": {
           "200": {
@@ -6936,13 +7475,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List log-forwarding configurations",
         "tags": [
           "Log Forwarding"
         ]
       },
       "post": {
-        "description": "Create a new log forwarding configuration.",
+        "description": "Create a new log forwarding configuration.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "CreateLogForwardingConfiguration",
         "requestBody": {
           "content": {
@@ -6975,6 +7522,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Create log forwarding configuration",
         "tags": [
           "Log Forwarding"
@@ -6983,7 +7538,7 @@
     },
     "/log/forwarding/{appId}": {
       "delete": {
-        "description": "Delete a log-forwarding configuration.",
+        "description": "Delete a log-forwarding configuration.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeleteLogForwardingConfiguration",
         "parameters": [
           {
@@ -7010,13 +7565,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete log-forwarding configuration",
         "tags": [
           "Log Forwarding"
         ]
       },
       "get": {
-        "description": "Get a specific log-forwarding configuration by ID.",
+        "description": "Get a specific log-forwarding configuration by ID.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Read`\n- `MagicContainers.Update`",
         "operationId": "GetLogForwardingConfiguration",
         "parameters": [
           {
@@ -7050,13 +7613,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get log-forwarding configuration",
         "tags": [
           "Log Forwarding"
         ]
       },
       "put": {
-        "description": "Update an existing log-forwarding configuration.",
+        "description": "Update an existing log-forwarding configuration.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateLogForwardingConfiguration",
         "parameters": [
           {
@@ -7103,6 +7674,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update log-forwarding configuration",
         "tags": [
           "Log Forwarding"
@@ -7165,6 +7744,9 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {}
+        ],
         "summary": "List Nodes",
         "tags": [
           "Nodes"
@@ -7213,6 +7795,9 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {}
+        ],
         "summary": "List Node IPs (Plain)",
         "tags": [
           "Nodes"
@@ -7221,7 +7806,7 @@
     },
     "/regions": {
       "get": {
-        "description": "Lists all available regions where applications can be deployed, including their anycast support and capacity status. Optionally filter by GPU type and required GPU count.",
+        "description": "Lists all available regions where applications can be deployed, including their anycast support and capacity status. Optionally filter by GPU type and required GPU count.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListRegions",
         "parameters": [
           {
@@ -7300,6 +7885,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Regions",
         "tags": [
           "Regions"
@@ -7308,7 +7901,7 @@
     },
     "/regions/optimal": {
       "get": {
-        "description": "Returns the optimal base region for deployment based on the user's CDN server token location. Optionally filter by GPU type and required GPU count.",
+        "description": "Returns the optimal base region for deployment based on the user's CDN server token location. Optionally filter by GPU type and required GPU count.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetOptimalBaseRegion",
         "parameters": [
           {
@@ -7367,6 +7960,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Optimal Base Region",
         "tags": [
           "Regions"
@@ -7375,7 +7976,7 @@
     },
     "/registries": {
       "get": {
-        "description": "Lists all container registries configured for the authenticated user.",
+        "description": "Lists all container registries configured for the authenticated user.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListContainerRegistries",
         "responses": {
           "200": {
@@ -7409,13 +8010,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Container Registries",
         "tags": [
           "ContainerRegistries"
         ]
       },
       "post": {
-        "description": "Add a container registry for user.",
+        "description": "Add a container registry for user.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "AddContainerRegistry",
         "requestBody": {
           "content": {
@@ -7478,6 +8087,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Add container registry",
         "tags": [
           "ContainerRegistries"
@@ -7486,7 +8103,7 @@
     },
     "/registries/config-suggestions": {
       "post": {
-        "description": "Gets recommended configuration for a container image including endpoint configurations and environment variables.",
+        "description": "Gets recommended configuration for a container image including endpoint configurations and environment variables.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetContainerConfigSuggestions",
         "requestBody": {
           "content": {
@@ -7549,6 +8166,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Container Config Suggestions",
         "tags": [
           "ContainerRegistries"
@@ -7557,7 +8182,7 @@
     },
     "/registries/digest": {
       "post": {
-        "description": "Retrieves the digest information for a specific container image tag.",
+        "description": "Retrieves the digest information for a specific container image tag.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetContainerImageTagDigest",
         "requestBody": {
           "content": {
@@ -7620,6 +8245,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Container Image Digest",
         "tags": [
           "ContainerRegistries"
@@ -7628,7 +8261,7 @@
     },
     "/registries/image-config": {
       "post": {
-        "description": "Retrieves endpoint and volume suggestions for a container image from a registry.",
+        "description": "Retrieves endpoint and volume suggestions for a container image from a registry.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetImageConfig",
         "requestBody": {
           "content": {
@@ -7681,6 +8314,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Image Config",
         "tags": [
           "ContainerRegistries"
@@ -7689,7 +8330,7 @@
     },
     "/registries/images": {
       "post": {
-        "description": "Lists all container images available in a private registry.",
+        "description": "Lists all container images available in a private registry.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListContainerImages",
         "requestBody": {
           "content": {
@@ -7755,6 +8396,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Container Images",
         "tags": [
           "ContainerRegistries"
@@ -7763,7 +8412,7 @@
     },
     "/registries/images/find": {
       "post": {
-        "description": "Parses an image reference like \"ghcr.io/owner/app:v1\" or \"owner/app\" and checks whether the image tag exists in the selected registries of the user (only those of the reference's host when it has one). A reference without a tag finds nothing, not even \"latest\": the image's tags are suggested instead. Returns every registry that has the image tag with its id, hostname, the image namespace, name, tag and digest, and how each searched registry answered: found, not found, unauthorized (its credentials are refused) or unavailable. When none has it, suggests the image's tags from the registries that have the image, and images with a similar name.",
+        "description": "Parses an image reference like \"ghcr.io/owner/app:v1\" or \"owner/app\" and checks whether the image tag exists in the selected registries of the user (only those of the reference's host when it has one). A reference without a tag finds nothing, not even \"latest\": the image's tags are suggested instead. Returns every registry that has the image tag with its id, hostname, the image namespace, name, tag and digest, and how each searched registry answered: found, not found, unauthorized (its credentials are refused) or unavailable. When none has it, suggests the image's tags from the registries that have the image, and images with a similar name.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "FindContainerImage",
         "requestBody": {
           "content": {
@@ -7846,6 +8495,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Find Container Image",
         "tags": [
           "ContainerRegistries"
@@ -7854,7 +8511,7 @@
     },
     "/registries/public-images/search": {
       "post": {
-        "description": "Searches for public container images in a registry by prefix.",
+        "description": "Searches for public container images in a registry by prefix.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "SearchForPublicContainerImages",
         "requestBody": {
           "content": {
@@ -7920,6 +8577,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Search Public Container Images",
         "tags": [
           "ContainerRegistries"
@@ -7928,7 +8593,7 @@
     },
     "/registries/tags": {
       "post": {
-        "description": "Lists all available tags for a specific container image.",
+        "description": "Lists all available tags for a specific container image.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListContainerImageTags",
         "requestBody": {
           "content": {
@@ -7994,6 +8659,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Container Image Tags",
         "tags": [
           "ContainerRegistries"
@@ -8002,7 +8675,7 @@
     },
     "/registries/tags/paged": {
       "post": {
-        "description": "Lists one page of the tags of a container image, in the order the registry returns them (newest first for Docker Hub images whose tags the registry can't list in time). The response cursor is the cursor of the next page; it is empty on the last page.",
+        "description": "Lists one page of the tags of a container image, in the order the registry returns them (newest first for Docker Hub images whose tags the registry can't list in time). The response cursor is the cursor of the next page; it is empty on the last page.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "ListContainerImageTagsPage",
         "requestBody": {
           "content": {
@@ -8075,6 +8748,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "List Container Image Tags Page",
         "tags": [
           "ContainerRegistries"
@@ -8083,7 +8764,7 @@
     },
     "/registries/{registryId}": {
       "delete": {
-        "description": "Deletes a container registry. Returns an error if the registry is currently in use by any applications.",
+        "description": "Deletes a container registry. Returns an error if the registry is currently in use by any applications.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "DeleteContainerRegistry",
         "parameters": [
           {
@@ -8138,13 +8819,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Delete Container Registry",
         "tags": [
           "ContainerRegistries"
         ]
       },
       "get": {
-        "description": "Retrieves a specific container registry by its ID.",
+        "description": "Retrieves a specific container registry by its ID.\n\nScoped API key permissions (any one of):\n\n- `MagicContainers.Update`\n- `MagicContainers.Read`",
         "operationId": "GetContainerRegistry",
         "parameters": [
           {
@@ -8199,13 +8888,21 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Get Container Registry",
         "tags": [
           "ContainerRegistries"
         ]
       },
       "put": {
-        "description": "Updates an existing container registry configuration including credentials.",
+        "description": "Updates an existing container registry configuration including credentials.\n\nScoped API key permission:\n\n- `MagicContainers.Update`",
         "operationId": "UpdateContainerRegistry",
         "parameters": [
           {
@@ -8289,6 +8986,14 @@
             "description": "Unexpected server error."
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          }
+        ],
         "summary": "Update Container Registry",
         "tags": [
           "ContainerRegistries"

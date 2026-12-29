@@ -21,10 +21,10 @@
           "codegenTask": "codegen:core-zod"
         }
       ],
-      "sha256": "09fe0e6945e83096dd5a33ef82921632b0c3c34fa55d899b92b7b119dec4b604",
+      "sha256": "6ec77bf2527848df5aa01b8ef8ebd9a882d3032a554b1b7b363b341e54885b0e",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-12-18T12:30Z",
-      "packageVersion": "1.6.202612181230"
+      "fetchedAt": "2026-12-28T16:51Z",
+      "packageVersion": "1.6.202612281651"
     },
     {
       "name": "compute",
@@ -71,10 +71,10 @@
           "codegenTask": "codegen:magic-containers-zod"
         }
       ],
-      "sha256": "63eacf542d122ec7726d5c71fb14aa86d3eb2f50ecaf95110c5bd610ee314b95",
+      "sha256": "b21d2f130f06184d74dc124e8fa81193c37baa0473b86ce68ed5b1e5d30f647f",
       "specVersion": "1.0.0",
-      "fetchedAt": "2026-12-18T12:30Z",
-      "packageVersion": "1.5.202612181230"
+      "fetchedAt": "2026-12-28T16:51Z",
+      "packageVersion": "1.5.202612281651"
     },
     {
       "name": "storage",

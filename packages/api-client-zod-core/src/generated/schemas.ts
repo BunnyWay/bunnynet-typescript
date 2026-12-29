@@ -311,6 +311,18 @@ export const CloseAccountResponseModel = z.object({
 
 export type CloseAccountResponseModel = z.infer<typeof CloseAccountResponseModel>;
 
+export const CopyScopedApiKeyRequest = z.object({
+    Name: z.string(),
+    Description: z.string().nullable().optional(),
+    ValidIps: z.array(z.string()).nullable().optional(),
+    Expiry: DateTime.nullable().optional(),
+    Permissions: z.array(z.string()).nullable().optional(),
+    Resources: z.record(z.string(), z.array(z.string())).nullable().optional(),
+    GlobalAllow: z.boolean().nullable().optional()
+  });
+
+export type CopyScopedApiKeyRequest = z.infer<typeof CopyScopedApiKeyRequest>;
+
 export const CountryModel = z.object({
     Name: z.string().nullable().optional(),
     IsoCode: z.string().nullable().optional(),
@@ -322,6 +334,25 @@ export const CountryModel = z.object({
   });
 
 export type CountryModel = z.infer<typeof CountryModel>;
+
+export const CreateScopedApiKeyRequest = z.object({
+    Name: z.string(),
+    Description: z.string().nullable().optional(),
+    ValidIps: z.array(z.string()).nullable().optional(),
+    Expiry: DateTime.nullable().optional(),
+    Permissions: z.array(z.string()).nullable().optional(),
+    Resources: z.record(z.string(), z.array(z.string())).nullable().optional(),
+    GlobalAllow: z.boolean().optional()
+  });
+
+export type CreateScopedApiKeyRequest = z.infer<typeof CreateScopedApiKeyRequest>;
+
+export const CreateScopedApiKeyResponse = z.object({
+    Id: z.string().nullable().optional(),
+    Key: z.string().nullable().optional()
+  });
+
+export type CreateScopedApiKeyResponse = z.infer<typeof CreateScopedApiKeyResponse>;
 
 export const DnsMonitoringStatus = z.literal([0, 1, 2]);
 
@@ -576,6 +607,27 @@ export const ForceSSLRequestModel = z.object({
   });
 
 export type ForceSSLRequestModel = z.infer<typeof ForceSSLRequestModel>;
+
+export const ScopedResourceNameResponse = z.object({
+    Id: z.string().nullable().optional(),
+    Name: z.string().nullable().optional()
+  });
+
+export type ScopedResourceNameResponse = z.infer<typeof ScopedResourceNameResponse>;
+
+export const GetScopedApiKeyResponse = z.object({
+    Id: z.string().nullable().optional(),
+    Name: z.string().nullable().optional(),
+    Description: z.string().nullable().optional(),
+    ValidIps: z.array(z.string()).nullable().optional(),
+    Expiry: DateTime.nullable().optional(),
+    Permissions: z.array(z.string()).nullable().optional(),
+    Resources: z.record(z.string(), z.array(ScopedResourceNameResponse)).nullable().optional(),
+    OwnerId: z.string().nullable().optional(),
+    GlobalAllow: z.boolean().optional()
+  });
+
+export type GetScopedApiKeyResponse = z.infer<typeof GetScopedApiKeyResponse>;
 
 export const UserAuditLog = z.object({
     Timestamp: DateTime.optional(),
@@ -928,6 +980,15 @@ export const PaginationListModelOfDnsZoneModel = z.object({
 
 export type PaginationListModelOfDnsZoneModel = z.infer<typeof PaginationListModelOfDnsZoneModel>;
 
+export const PaginationListModelOfGetScopedApiKeyResponse = z.object({
+    Items: z.array(GetScopedApiKeyResponse).nullable().optional(),
+    CurrentPage: z.int().optional(),
+    TotalItems: z.int().optional(),
+    HasMoreItems: z.boolean().optional()
+  });
+
+export type PaginationListModelOfGetScopedApiKeyResponse = z.infer<typeof PaginationListModelOfGetScopedApiKeyResponse>;
+
 export const PermaCacheType = z.literal([0, 1]);
 
 export type PermaCacheType = z.infer<typeof PermaCacheType>;
@@ -1194,7 +1255,10 @@ export const StorageZoneModel = z.object({
     ReplicationChangeInProgress: z.boolean().optional(),
     PriceOverride: z.number().optional(),
     Discount: z.int().optional(),
-    StorageZoneType: StorageZoneS3Type.optional()
+    StorageZoneType: StorageZoneS3Type.optional(),
+    ReadOnly: z.boolean().optional(),
+    FtpEnabled: z.boolean().optional(),
+    SftpEnabled: z.boolean().optional()
   });
 
 export type StorageZoneModel = z.infer<typeof StorageZoneModel>;
@@ -1741,6 +1805,13 @@ export const ResetPullZoneSecurityKeyModel = z.object({
 
 export type ResetPullZoneSecurityKeyModel = z.infer<typeof ResetPullZoneSecurityKeyModel>;
 
+export const ResolvedDnsZoneModel = z.object({
+    Id: z.int().optional(),
+    Domain: z.string().nullable().optional()
+  });
+
+export type ResolvedDnsZoneModel = z.infer<typeof ResolvedDnsZoneModel>;
+
 export const SafeHopStatisticsModel = z.object({
     RequestsRetriedChart: z.record(z.string(), z.int()).nullable().optional(),
     RequestsSavedChart: z.record(z.string(), z.int()).nullable().optional(),
@@ -1749,6 +1820,20 @@ export const SafeHopStatisticsModel = z.object({
   });
 
 export type SafeHopStatisticsModel = z.infer<typeof SafeHopStatisticsModel>;
+
+export const ScopedPermissionInfo = z.object({
+    WildcardOnly: z.boolean().optional()
+  });
+
+export type ScopedPermissionInfo = z.infer<typeof ScopedPermissionInfo>;
+
+export const ScopedResourceTypeInfo = z.object({
+    DisplayName: z.string().nullable().optional(),
+    Description: z.string().nullable().optional(),
+    Permissions: z.record(z.string(), ScopedPermissionInfo).nullable().optional()
+  });
+
+export type ScopedResourceTypeInfo = z.infer<typeof ScopedResourceTypeInfo>;
 
 export const SearchResultItemModel = z.object({
     Type: z.string().nullable().optional(),
@@ -1826,6 +1911,8 @@ export const StorageZoneEgressStatisticsModel = z.object({
 export type StorageZoneEgressStatisticsModel = z.infer<typeof StorageZoneEgressStatisticsModel>;
 
 export const StorageZoneModelAdd = z.object({
+    FtpEnabled: z.boolean().nullable().optional(),
+    SftpEnabled: z.boolean().nullable().optional(),
     Name: z.string(),
     Region: z.string(),
     ReplicationRegions: z.array(z.string()).nullable().optional(),
@@ -1836,6 +1923,8 @@ export const StorageZoneModelAdd = z.object({
 export type StorageZoneModelAdd = z.infer<typeof StorageZoneModelAdd>;
 
 export const StorageZoneSettingsModel = z.object({
+    FtpEnabled: z.boolean().nullable().optional(),
+    SftpEnabled: z.boolean().nullable().optional(),
     ReplicationZones: z.array(z.string()).nullable().optional(),
     OriginUrl: z.string().nullable().optional(),
     Custom404FilePath: z.string().nullable().optional(),

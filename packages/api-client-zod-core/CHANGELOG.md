@@ -1,5 +1,207 @@
 # @bunny.net/api-client-zod-core
 
+## 1.6.202612281651
+
+Regenerated from the upstream spec (`info.version` 1.0.0, fetched 2026-12-28T16:51Z).
+
+No breaking changes.
+
+The 53 `security` lines under Added are Bunny's spec catching up with the clients: these operations have taken a bearer token here since 1.5.202611301050, through `specs/patches/core.json`, and that part of the patch is now deleted. Nothing changes for a caller.
+
+### Added
+
+- `GET /country › security`: now also accepts a bearer token
+- `GET /dnszone › security`: now also accepts a bearer token
+- `POST /dnszone › security`: now also accepts a bearer token
+- `POST /dnszone/checkavailability › security`: now also accepts a bearer token
+- `GET /dnszone/{id} › security`: now also accepts a bearer token
+- `POST /dnszone/{id} › security`: now also accepts a bearer token
+- `DELETE /dnszone/{id} › security`: now also accepts a bearer token
+- `GET /dnszone/{id}/export › security`: now also accepts a bearer token
+- `POST /dnszone/{zoneId}/certificate/issue › security`: now also accepts a bearer token
+- `POST /dnszone/{zoneId}/import › security`: now also accepts a bearer token
+- `GET /dnszone/{zoneId}/records › security`: now also accepts a bearer token
+- `PUT /dnszone/{zoneId}/records › security`: now also accepts a bearer token
+- `POST /dnszone/{zoneId}/records/{id} › security`: now also accepts a bearer token
+- `DELETE /dnszone/{zoneId}/records/{id} › security`: now also accepts a bearer token
+- `GET /pullzone › security`: now also accepts a bearer token
+- `GET /pullzone › response 429`: new response, ApiErrorData
+- `POST /pullzone › security`: now also accepts a bearer token
+- `POST /pullzone/checkavailability › security`: now also accepts a bearer token
+- `POST /pullzone/completeExternalDnsCertificate › security`: now also accepts a bearer token
+- `POST /pullzone/completeExternalHttpCertificate › security`: now also accepts a bearer token
+- `GET /pullzone/count › security`: now also accepts a bearer token
+- `GET /pullzone/loadFreeCertificate › security`: now also accepts a bearer token
+- `POST /pullzone/requestExternalDnsCertificate › security`: now also accepts a bearer token
+- `POST /pullzone/requestExternalHttpCertificate › security`: now also accepts a bearer token
+- `GET /pullzone/{id} › security`: now also accepts a bearer token
+- `POST /pullzone/{id} › security`: now also accepts a bearer token
+- `DELETE /pullzone/{id} › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/addAllowedReferrer › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/addBlockedIp › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/addBlockedReferrer › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/addCertificate › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/addHostname › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/purgeCache › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/removeAllowedReferrer › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/removeBlockedIp › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/removeBlockedReferrer › security`: now also accepts a bearer token
+- `DELETE /pullzone/{id}/removeCertificate › security`: now also accepts a bearer token
+- `DELETE /pullzone/{id}/removeHostname › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/setForceSSL › security`: now also accepts a bearer token
+- `POST /pullzone/{id}/updatePrivateKeyType › security`: now also accepts a bearer token
+- `POST /pullzone/{pullZoneId}/edgerules/addOrUpdate › security`: now also accepts a bearer token
+- `DELETE /pullzone/{pullZoneId}/edgerules/{edgeRuleId} › security`: now also accepts a bearer token
+- `POST /pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled › security`: now also accepts a bearer token
+- `POST /purge › security`: now also accepts a bearer token
+- `GET /region › security`: now also accepts a bearer token
+- `GET /storagezone › security`: now also accepts a bearer token
+- `StorageZoneModel.ReadOnly`: optional property, boolean
+- `StorageZoneModel.FtpEnabled`: optional property, boolean
+- `StorageZoneModel.SftpEnabled`: optional property, boolean
+- `POST /storagezone › security`: now also accepts a bearer token
+- `StorageZoneModelAdd.FtpEnabled`: optional property, boolean, nullable
+- `StorageZoneModelAdd.SftpEnabled`: optional property, boolean, nullable
+- `POST /storagezone/checkavailability › security`: now also accepts a bearer token
+- `GET /storagezone/regions › security`: now also accepts a bearer token
+- `POST /storagezone/resetReadOnlyPassword › security`: now also accepts a bearer token
+- `GET /storagezone/{id} › security`: now also accepts a bearer token
+- `POST /storagezone/{id} › security`: now also accepts a bearer token
+- `StorageZoneSettingsModel.FtpEnabled`: optional property, boolean, nullable
+- `StorageZoneSettingsModel.SftpEnabled`: optional property, boolean, nullable
+- `DELETE /storagezone/{id} › security`: now also accepts a bearer token
+- `POST /storagezone/{id}/resetPassword › security`: now also accepts a bearer token
+- `GET /dnszone/resolve`: new operation `dnsZonePublicResolve`
+- `POST /apikey/scoped/{id}/copy`: new operation `copyScopedApiKeyEndpointCopyScopedApiKey`
+- `GET /apikey/scoped`: new operation `listScopedApiKeysEndpointListScopedApiKeys`
+- `POST /apikey/scoped`: new operation `createScopedApiKeyEndpointCreateScopedApiKey`
+- `GET /apikey/scoped/{id}`: new operation `getScopedApiKeyEndpointGetScopedApiKey`
+- `DELETE /apikey/scoped/{id}`: new operation `deleteScopedApiKeyEndpointDeleteScopedApiKey`
+- `GET /apikey/scoped/permissions`: new operation `getScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions`
+- `ResolvedDnsZoneModel`: new schema
+- `CreateScopedApiKeyResponse`: new schema
+- `CopyScopedApiKeyRequest`: new schema
+- `CreateScopedApiKeyRequest`: new schema
+- `GetScopedApiKeyResponse`: new schema
+- `ScopedResourceNameResponse`: new schema
+- `ScopedResourceTypeInfo`: new schema
+- `ScopedPermissionInfo`: new schema
+- `PaginationListModelOfGetScopedApiKeyResponse`: new schema
+- `securitySchemes.Scoped API Key`: new security scheme
+
+### Documentation
+
+- `GET /billing`: description updated
+- `GET /billing/affiliate`: description updated
+- `GET /billing/payment-request-invoice/{id}/pdf`: description updated
+- `GET /billing/payment-requests`: description updated
+- `GET /billing/summary`: description updated
+- `GET /billing/summary/{billingRecordId}/pdf`: description updated
+- `GET /dnszone`: description updated
+- `POST /dnszone`: description updated
+- `POST /dnszone/checkavailability`: description updated
+- `POST /dnszone/records/scan`: description updated
+- `GET /dnszone/{id}`: description updated
+- `POST /dnszone/{id}`: description updated
+- `DELETE /dnszone/{id}`: description updated
+- `POST /dnszone/{id}/dnssec`: description updated
+- `DELETE /dnszone/{id}/dnssec`: description updated
+- `GET /dnszone/{id}/export`: description updated
+- `GET /dnszone/{id}/statistics`: description updated
+- `POST /dnszone/{zoneId}/certificate/issue`: description updated
+- `POST /dnszone/{zoneId}/import`: description updated
+- `GET /dnszone/{zoneId}/records`: description updated
+- `PUT /dnszone/{zoneId}/records`: description updated
+- `GET /dnszone/{zoneId}/records/scan`: description updated
+- `POST /dnszone/{zoneId}/records/{id}`: description updated
+- `DELETE /dnszone/{zoneId}/records/{id}`: description updated
+- `GET /loadbalancer`: description updated
+- `POST /loadbalancer`: description updated
+- `GET /loadbalancer/statistics`: description updated
+- `GET /loadbalancer/{loadBalancerId}`: description updated
+- `POST /loadbalancer/{loadBalancerId}`: description updated
+- `DELETE /loadbalancer/{loadBalancerId}`: description updated
+- `POST /loadbalancer/{loadBalancerId}/origingroup`: description updated
+- `POST /loadbalancer/{loadBalancerId}/origingroup/{id}`: description updated
+- `DELETE /loadbalancer/{loadBalancerId}/origingroup/{id}`: description updated
+- `POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin`: description updated
+- `POST /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId}`: description updated
+- `DELETE /loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId}`: description updated
+- `GET /loadbalancer/{loadBalancerId}/pullzones`: description updated
+- `GET /loadbalancer/{loadBalancerId}/statistics`: description updated
+- `GET /loadbalancer/{loadBalancerId}/usage`: description updated
+- `GET /pullzone`: description updated
+- `POST /pullzone`: description updated
+- `POST /pullzone/checkavailability`: description updated
+- `POST /pullzone/completeExternalDnsCertificate`: description updated
+- `POST /pullzone/completeExternalHttpCertificate`: description updated
+- `GET /pullzone/count`: description updated
+- `GET /pullzone/loadFreeCertificate`: description updated
+- `POST /pullzone/requestExternalDnsCertificate`: description updated
+- `POST /pullzone/requestExternalHttpCertificate`: description updated
+- `GET /pullzone/tags`: description updated
+- `GET /pullzone/{id}`: description updated
+- `POST /pullzone/{id}`: description updated
+- `DELETE /pullzone/{id}`: description updated
+- `POST /pullzone/{id}/addAllowedReferrer`: description updated
+- `POST /pullzone/{id}/addBlockedIp`: description updated
+- `POST /pullzone/{id}/addBlockedReferrer`: description updated
+- `POST /pullzone/{id}/addCertificate`: description updated
+- `POST /pullzone/{id}/addHostname`: description updated
+- `POST /pullzone/{id}/purgeCache`: description updated
+- `POST /pullzone/{id}/removeAllowedReferrer`: description updated
+- `POST /pullzone/{id}/removeBlockedIp`: description updated
+- `POST /pullzone/{id}/removeBlockedReferrer`: description updated
+- `DELETE /pullzone/{id}/removeCertificate`: description updated
+- `DELETE /pullzone/{id}/removeHostname`: description updated
+- `POST /pullzone/{id}/resetSecurityKey`: description updated
+- `POST /pullzone/{id}/setForceSSL`: description updated
+- `GET /pullzone/{id}/tags`: description updated
+- `POST /pullzone/{id}/tags`: description updated
+- `DELETE /pullzone/{id}/tags`: description updated
+- `POST /pullzone/{id}/updatePrivateKeyType`: description updated
+- `POST /pullzone/{pullZoneId}/edgerules/addOrUpdate`: description updated
+- `DELETE /pullzone/{pullZoneId}/edgerules/{edgeRuleId}`: description updated
+- `POST /pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled`: description updated
+- `GET /pullzone/{pullZoneId}/optimizer/statistics`: description updated
+- `GET /pullzone/{pullZoneId}/originshield/queuestatistics`: description updated
+- `GET /pullzone/{pullZoneId}/safehop/statistics`: description updated
+- `POST /purge`: description updated
+- `GET /statistics`: description updated
+- `GET /storagezone`: description updated
+- `POST /storagezone`: description updated
+- `POST /storagezone/checkavailability`: description updated
+- `POST /storagezone/resetReadOnlyPassword`: description updated
+- `GET /storagezone/{id}`: description updated
+- `POST /storagezone/{id}`: description updated
+- `DELETE /storagezone/{id}`: description updated
+- `POST /storagezone/{id}/resetPassword`: description updated
+- `GET /storagezone/{id}/statistics`: description updated
+- `GET /storagezone/{id}/statistics/egress`: description updated
+- `GET /user/audit/{date}`: description updated
+- `GET /v1/pricing/{source}/{resourceId}`: description updated
+- `GET /videolibrary`: description updated
+- `POST /videolibrary`: description updated
+- `GET /videolibrary/{id}`: description updated
+- `POST /videolibrary/{id}`: description updated
+- `DELETE /videolibrary/{id}`: description updated
+- `POST /videolibrary/{id}/addAllowedReferrer`: description updated
+- `POST /videolibrary/{id}/addBlockedReferrer`: description updated
+- `GET /videolibrary/{id}/drm/statistics`: description updated
+- `POST /videolibrary/{id}/live/resetAutoCreateStreamKey`: description updated
+- `PUT /videolibrary/{id}/live/thumbnail`: description updated
+- `DELETE /videolibrary/{id}/live/thumbnail`: description updated
+- `PUT /videolibrary/{id}/live/watermark`: description updated
+- `DELETE /videolibrary/{id}/live/watermark`: description updated
+- `POST /videolibrary/{id}/removeAllowedReferrer`: description updated
+- `POST /videolibrary/{id}/removeBlockedReferrer`: description updated
+- `POST /videolibrary/{id}/resetApiKey`: description updated
+- `POST /videolibrary/{id}/resetReadOnlyApiKey`: description updated
+- `POST /videolibrary/{id}/resetWebhookSigningSecret`: description updated
+- `GET /videolibrary/{id}/transcribing/statistics`: description updated
+- `PUT /videolibrary/{id}/watermark`: description updated
+- `DELETE /videolibrary/{id}/watermark`: description updated
+
 ## 1.6.202612181230
 
 The README banner is now the bunny.net logo. The generated code did not change.

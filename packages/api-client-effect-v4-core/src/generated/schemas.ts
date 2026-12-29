@@ -305,6 +305,18 @@ export const CloseAccountResponseModel = Schema.Struct({
 
 export type CloseAccountResponseModel = typeof CloseAccountResponseModel.Type;
 
+export const CopyScopedApiKeyRequest = Schema.Struct({
+    Name: Schema.String,
+    Description: Schema.optional(Schema.NullOr(Schema.String)),
+    ValidIps: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    Expiry: Schema.optional(Schema.NullOr(DateTimeZ)),
+    Permissions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    Resources: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Array(Schema.String)))),
+    GlobalAllow: Schema.optional(Schema.NullOr(Schema.Boolean))
+  });
+
+export type CopyScopedApiKeyRequest = typeof CopyScopedApiKeyRequest.Type;
+
 export const CountryModel = Schema.Struct({
     Name: Schema.optional(Schema.NullOr(Schema.String)),
     IsoCode: Schema.optional(Schema.NullOr(Schema.String)),
@@ -316,6 +328,25 @@ export const CountryModel = Schema.Struct({
   });
 
 export type CountryModel = typeof CountryModel.Type;
+
+export const CreateScopedApiKeyRequest = Schema.Struct({
+    Name: Schema.String,
+    Description: Schema.optional(Schema.NullOr(Schema.String)),
+    ValidIps: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    Expiry: Schema.optional(Schema.NullOr(DateTimeZ)),
+    Permissions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    Resources: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Array(Schema.String)))),
+    GlobalAllow: Schema.optional(Schema.Boolean)
+  });
+
+export type CreateScopedApiKeyRequest = typeof CreateScopedApiKeyRequest.Type;
+
+export const CreateScopedApiKeyResponse = Schema.Struct({
+    Id: Schema.optional(Schema.NullOr(Schema.String)),
+    Key: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type CreateScopedApiKeyResponse = typeof CreateScopedApiKeyResponse.Type;
 
 export const DnsMonitoringStatus = Schema.Literals([0, 1, 2]);
 
@@ -570,6 +601,27 @@ export const ForceSSLRequestModel = Schema.Struct({
   });
 
 export type ForceSSLRequestModel = typeof ForceSSLRequestModel.Type;
+
+export const ScopedResourceNameResponse = Schema.Struct({
+    Id: Schema.optional(Schema.NullOr(Schema.String)),
+    Name: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type ScopedResourceNameResponse = typeof ScopedResourceNameResponse.Type;
+
+export const GetScopedApiKeyResponse = Schema.Struct({
+    Id: Schema.optional(Schema.NullOr(Schema.String)),
+    Name: Schema.optional(Schema.NullOr(Schema.String)),
+    Description: Schema.optional(Schema.NullOr(Schema.String)),
+    ValidIps: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    Expiry: Schema.optional(Schema.NullOr(DateTimeZ)),
+    Permissions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
+    Resources: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Array(ScopedResourceNameResponse)))),
+    OwnerId: Schema.optional(Schema.NullOr(Schema.String)),
+    GlobalAllow: Schema.optional(Schema.Boolean)
+  });
+
+export type GetScopedApiKeyResponse = typeof GetScopedApiKeyResponse.Type;
 
 export const UserAuditLog = Schema.Struct({
     Timestamp: Schema.optional(DateTimeZ),
@@ -922,6 +974,15 @@ export const PaginationListModelOfDnsZoneModel = Schema.Struct({
 
 export type PaginationListModelOfDnsZoneModel = typeof PaginationListModelOfDnsZoneModel.Type;
 
+export const PaginationListModelOfGetScopedApiKeyResponse = Schema.Struct({
+    Items: Schema.optional(Schema.NullOr(Schema.Array(GetScopedApiKeyResponse))),
+    CurrentPage: Schema.optional(Schema.Int),
+    TotalItems: Schema.optional(Schema.Int),
+    HasMoreItems: Schema.optional(Schema.Boolean)
+  });
+
+export type PaginationListModelOfGetScopedApiKeyResponse = typeof PaginationListModelOfGetScopedApiKeyResponse.Type;
+
 export const PermaCacheType = Schema.Literals([0, 1]);
 
 export type PermaCacheType = typeof PermaCacheType.Type;
@@ -1188,7 +1249,10 @@ export const StorageZoneModel = Schema.Struct({
     ReplicationChangeInProgress: Schema.optional(Schema.Boolean),
     PriceOverride: Schema.optional(Schema.Number),
     Discount: Schema.optional(Schema.Int),
-    StorageZoneType: Schema.optional(Schema.Union([StorageZoneS3Type]))
+    StorageZoneType: Schema.optional(Schema.Union([StorageZoneS3Type])),
+    ReadOnly: Schema.optional(Schema.Boolean),
+    FtpEnabled: Schema.optional(Schema.Boolean),
+    SftpEnabled: Schema.optional(Schema.Boolean)
   });
 
 export type StorageZoneModel = typeof StorageZoneModel.Type;
@@ -1735,6 +1799,13 @@ export const ResetPullZoneSecurityKeyModel = Schema.Struct({
 
 export type ResetPullZoneSecurityKeyModel = typeof ResetPullZoneSecurityKeyModel.Type;
 
+export const ResolvedDnsZoneModel = Schema.Struct({
+    Id: Schema.optional(Schema.Int),
+    Domain: Schema.optional(Schema.NullOr(Schema.String))
+  });
+
+export type ResolvedDnsZoneModel = typeof ResolvedDnsZoneModel.Type;
+
 export const SafeHopStatisticsModel = Schema.Struct({
     RequestsRetriedChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Int))),
     RequestsSavedChart: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Int))),
@@ -1743,6 +1814,20 @@ export const SafeHopStatisticsModel = Schema.Struct({
   });
 
 export type SafeHopStatisticsModel = typeof SafeHopStatisticsModel.Type;
+
+export const ScopedPermissionInfo = Schema.Struct({
+    WildcardOnly: Schema.optional(Schema.Boolean)
+  });
+
+export type ScopedPermissionInfo = typeof ScopedPermissionInfo.Type;
+
+export const ScopedResourceTypeInfo = Schema.Struct({
+    DisplayName: Schema.optional(Schema.NullOr(Schema.String)),
+    Description: Schema.optional(Schema.NullOr(Schema.String)),
+    Permissions: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, ScopedPermissionInfo)))
+  });
+
+export type ScopedResourceTypeInfo = typeof ScopedResourceTypeInfo.Type;
 
 export const SearchResultItemModel = Schema.Struct({
     Type: Schema.optional(Schema.NullOr(Schema.String)),
@@ -1820,6 +1905,8 @@ export const StorageZoneEgressStatisticsModel = Schema.Struct({
 export type StorageZoneEgressStatisticsModel = typeof StorageZoneEgressStatisticsModel.Type;
 
 export const StorageZoneModelAdd = Schema.Struct({
+    FtpEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    SftpEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
     Name: Schema.String,
     Region: Schema.String,
     ReplicationRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
@@ -1830,6 +1917,8 @@ export const StorageZoneModelAdd = Schema.Struct({
 export type StorageZoneModelAdd = typeof StorageZoneModelAdd.Type;
 
 export const StorageZoneSettingsModel = Schema.Struct({
+    FtpEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
+    SftpEnabled: Schema.optional(Schema.NullOr(Schema.Boolean)),
     ReplicationZones: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     OriginUrl: Schema.optional(Schema.NullOr(Schema.String)),
     Custom404FilePath: Schema.optional(Schema.NullOr(Schema.String)),

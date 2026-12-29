@@ -140,6 +140,7 @@ export type StickySessionSettings = typeof StickySessionSettings.Type;
 
 export const CdnEndpointRequest = Schema.Struct({
     isSslEnabled: Schema.optional(Schema.Boolean),
+    containerUsesHttps: Schema.optional(Schema.NullOr(Schema.Boolean)),
     stickySessions: Schema.optional(StickySessionSettings),
     pullZoneId: Schema.optional(Schema.NullOr(Schema.Int)),
     portMappings: Schema.optional(Schema.Array(ContainerPortMappingRequest))
@@ -229,6 +230,7 @@ export type VolumeRequest = typeof VolumeRequest.Type;
 
 export const AddApplicationRequest = Schema.Struct({
     name: Schema.String,
+    slug: Schema.optional(Schema.NullOr(Schema.String)),
     runtimeType: ApplicationRuntimeType,
     terminationGracePeriodSeconds: Schema.optional(Schema.Int),
     repositorySettings: Schema.optional(RepositorySettings),
@@ -244,7 +246,8 @@ export const AddApplicationRequest = Schema.Struct({
 export type AddApplicationRequest = typeof AddApplicationRequest.Type;
 
 export const AddApplicationResponse = Schema.Struct({
-    id: Schema.optional(Schema.String)
+    id: Schema.optional(Schema.String),
+    slug: Schema.optional(Schema.NullOr(Schema.String))
   });
 
 export type AddApplicationResponse = typeof AddApplicationResponse.Type;
@@ -286,6 +289,7 @@ export type DisplayEndpoint = typeof DisplayEndpoint.Type;
 export const AppListItem = Schema.Struct({
     id: Schema.optional(Schema.String),
     name: Schema.optional(Schema.String),
+    slug: Schema.optional(Schema.NullOr(Schema.String)),
     description: Schema.optional(Schema.String),
     displayEndpoint: Schema.optional(DisplayEndpoint),
     status: Schema.optional(ApplicationStatus)
@@ -339,7 +343,8 @@ export const ContainerEndpoint = Schema.Struct({
     portMappings: Schema.Array(EndpointPortMapping),
     stickySessions: Schema.optional(EndpointStickySession),
     internalIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
-    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp)))
+    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
+    containerUsesHttps: Schema.optional(Schema.NullOr(Schema.Boolean))
   });
 
 export type ContainerEndpoint = typeof ContainerEndpoint.Type;
@@ -401,6 +406,7 @@ export type VolumeTemplate = typeof VolumeTemplate.Type;
 export const Application = Schema.Struct({
     id: Schema.String,
     name: Schema.String,
+    slug: Schema.optional(Schema.NullOr(Schema.String)),
     displayEndpoint: Schema.optional(DisplayEndpoint),
     status: ApplicationStatus,
     runtimeType: ApplicationRuntimeType,
@@ -580,7 +586,8 @@ export const EndpointListItem = Schema.Struct({
     containerId: Schema.String,
     stickySessions: Schema.optional(EndpointStickySession),
     internalIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
-    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp)))
+    publicIpAddresses: Schema.optional(Schema.NullOr(Schema.Array(EndpointInternalIp))),
+    containerUsesHttps: Schema.optional(Schema.NullOr(Schema.Boolean))
   });
 
 export type EndpointListItem = typeof EndpointListItem.Type;
@@ -602,6 +609,20 @@ export const ErrorDetails = Schema.Struct({
   });
 
 export type ErrorDetails = typeof ErrorDetails.Type;
+
+export const ExecSessionRequest = Schema.Struct({
+    podName: Schema.String,
+    containerName: Schema.String
+  });
+
+export type ExecSessionRequest = typeof ExecSessionRequest.Type;
+
+export const ExecSessionResponse = Schema.Struct({
+    url: Schema.optional(Schema.String),
+    token: Schema.optional(Schema.String)
+  });
+
+export type ExecSessionResponse = typeof ExecSessionResponse.Type;
 
 export const FindContainerImageRegistryStatus = Schema.Literals(["found", "notFound", "unauthorized", "unavailable"]);
 

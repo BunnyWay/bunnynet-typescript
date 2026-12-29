@@ -106,11 +106,14 @@ survive the next regeneration.
   a wrong type. Write a JSON merge patch in `specs/patches/<name>.json`; every
   codegen task of that spec applies it. The storage download and the core
   invoice PDF are the standing examples. The same file also holds what the API
-  accepts and the spec does not say: since 2026-11-30 the core and
-  magic-containers patches add the JWT as an alternative to the key on every
-  operation. `scripts/live-auth.ts` measured it that day on five of the patched
-  operations; run it again with a token before extending such a patch. The
-  storage patch adds none: Edge Storage takes its zone password only.
+  accepts and the spec does not say: since 2026-11-30 the magic-containers patch
+  adds the JWT as an alternative to the key, on the root requirement at first
+  and, since upstream wrote a requirement on each operation (2026-12-28), with
+  one entry per operation that takes a key (core's patch added it too, until its
+  spec said so itself). `scripts/live-auth.ts` measured it on two of the patched
+  operations; a sync that brings a new operation with a requirement of its own
+  fails until it is added to the patch. The storage patch adds none: Edge
+  Storage takes its zone password only.
 - **The live API disagrees with a correct spec.** A `null` where the spec says
   `number`. Put a corrected schema in a `patches.ts` next to the package's
   `mod.ts` and re-export it from the barrel under the generated name.
