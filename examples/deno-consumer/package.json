@@ -6,7 +6,7 @@
   "dependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
     "effect": "catalog:effect-v3",
-    "ts-morph": "^28.0.0",
+    "ts-morph": "^29.1.0",
     "@effect/platform": "catalog:effect-v3",
     "zod": "catalog:"
   }
