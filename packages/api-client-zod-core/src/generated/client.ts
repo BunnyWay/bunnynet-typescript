@@ -3,6 +3,7 @@ import { createContext, executeOperation, type ClientOptions, type OperationDesc
 import * as Schemas from "./schemas.ts";
 
 export const securitySchemes = {
+    "Scoped API Key": {"type":"apiKey","description":"A scoped API key with one of the permissions listed in the endpoint description.","name":"AccessKey","in":"header"} as SecurityScheme,
     AccessKey: {"type":"apiKey","description":"API Access Key authorization header","name":"AccessKey","in":"header"} as SecurityScheme,
     bearer: {"type":"apiKey","description":"Bearer token authorization header","name":"Authorization","in":"header"} as SecurityScheme
   } as const;
@@ -64,8 +65,8 @@ const dnsZonePublicIndexOperation: OperationDescriptor<typeof DnsZonePublicIndex
     method: "GET",
     path: "/dnszone",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicIndexInput,
     success: DnsZonePublicIndexSuccessSchemas,
     error: DnsZonePublicIndexErrorSchemas,
@@ -99,8 +100,8 @@ const dnsZonePublicAddOperation: OperationDescriptor<typeof DnsZonePublicAddSucc
     method: "POST",
     path: "/dnszone",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicAddInput,
     contentType: "application/json",
     success: DnsZonePublicAddSuccessSchemas,
@@ -140,8 +141,8 @@ const dnsZonePublicIndex2Operation: OperationDescriptor<typeof DnsZonePublicInde
     method: "GET",
     path: "/dnszone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicIndex2Input,
     success: DnsZonePublicIndex2SuccessSchemas,
     error: DnsZonePublicIndex2ErrorSchemas,
@@ -178,8 +179,8 @@ const dnsZonePublicUpdateOperation: OperationDescriptor<typeof DnsZonePublicUpda
     method: "POST",
     path: "/dnszone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicUpdateInput,
     contentType: "application/json",
     success: DnsZonePublicUpdateSuccessSchemas,
@@ -220,11 +221,52 @@ const dnsZonePublicDeleteOperation: OperationDescriptor<typeof DnsZonePublicDele
     method: "DELETE",
     path: "/dnszone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicDeleteInput,
     success: DnsZonePublicDeleteSuccessSchemas,
     error: DnsZonePublicDeleteErrorSchemas,
+  };
+export const DnsZonePublicResolveInput = z.object({
+    query: z.object({
+      domain: z.string().nullable()
+    })
+  });
+
+export type DnsZonePublicResolveInput = z.infer<typeof DnsZonePublicResolveInput>;
+
+export const DnsZonePublicResolveResponseStatus200 = Schemas.ResolvedDnsZoneModel;
+export const DnsZonePublicResolveResponseStatus400 = Schemas.ApiErrorData;
+export const DnsZonePublicResolveResponseStatus401 = z.unknown();
+export const DnsZonePublicResolveResponseStatus403 = z.unknown();
+export const DnsZonePublicResolveResponseStatus404 = z.unknown();
+export const DnsZonePublicResolveResponseStatus500 = z.unknown();
+const DnsZonePublicResolveSuccessSchemas = {
+    "200": { schema: DnsZonePublicResolveResponseStatus200, kind: "json" },
+  } as const;
+const DnsZonePublicResolveErrorSchemas = {
+    "400": { schema: DnsZonePublicResolveResponseStatus400, kind: "json" },
+    "401": { schema: DnsZonePublicResolveResponseStatus401, kind: "empty" },
+    "403": { schema: DnsZonePublicResolveResponseStatus403, kind: "empty" },
+    "404": { schema: DnsZonePublicResolveResponseStatus404, kind: "empty" },
+    "500": { schema: DnsZonePublicResolveResponseStatus500, kind: "empty" },
+  } as const;
+
+export type DnsZonePublicResolveSuccess = ResponseUnion<typeof DnsZonePublicResolveSuccessSchemas>;
+export type DnsZonePublicResolveError = ResponseUnion<typeof DnsZonePublicResolveErrorSchemas>;
+export type DnsZonePublicResolveResponse = DnsZonePublicResolveSuccess | DnsZonePublicResolveError;
+export type DnsZonePublicResolveFailure = OperationFailure<typeof DnsZonePublicResolveErrorSchemas>;
+
+const dnsZonePublicResolveOperation: OperationDescriptor<typeof DnsZonePublicResolveSuccessSchemas, typeof DnsZonePublicResolveErrorSchemas> = {
+    name: "dnsZonePublicResolve",
+    method: "GET",
+    path: "/dnszone/resolve",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: DnsZonePublicResolveInput,
+    success: DnsZonePublicResolveSuccessSchemas,
+    error: DnsZonePublicResolveErrorSchemas,
   };
 export const DnsZonePublicExportInput = z.object({
     path: z.object({
@@ -249,8 +291,8 @@ const dnsZonePublicExportOperation: OperationDescriptor<typeof DnsZonePublicExpo
     method: "GET",
     path: "/dnszone/{id}/export",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicExportInput,
     success: DnsZonePublicExportSuccessSchemas,
   };
@@ -283,8 +325,8 @@ const dnsZonePublicCheckAvailabilityOperation: OperationDescriptor<typeof DnsZon
     method: "POST",
     path: "/dnszone/checkavailability",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicCheckAvailabilityInput,
     contentType: "application/json",
     success: DnsZonePublicCheckAvailabilitySuccessSchemas,
@@ -329,8 +371,8 @@ const dnsZonePublicListDnsZoneRecordsOperation: OperationDescriptor<typeof DnsZo
     method: "GET",
     path: "/dnszone/{zoneId}/records",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicListDnsZoneRecordsInput,
     success: DnsZonePublicListDnsZoneRecordsSuccessSchemas,
     error: DnsZonePublicListDnsZoneRecordsErrorSchemas,
@@ -369,8 +411,8 @@ const dnsZonePublicAddRecordOperation: OperationDescriptor<typeof DnsZonePublicA
     method: "PUT",
     path: "/dnszone/{zoneId}/records",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicAddRecordInput,
     contentType: "application/json",
     success: DnsZonePublicAddRecordSuccessSchemas,
@@ -411,8 +453,8 @@ const dnsZonePublicUpdateRecordOperation: OperationDescriptor<typeof DnsZonePubl
     method: "POST",
     path: "/dnszone/{zoneId}/records/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicUpdateRecordInput,
     contentType: "application/json",
     success: DnsZonePublicUpdateRecordSuccessSchemas,
@@ -454,8 +496,8 @@ const dnsZonePublicDeleteRecordOperation: OperationDescriptor<typeof DnsZonePubl
     method: "DELETE",
     path: "/dnszone/{zoneId}/records/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicDeleteRecordInput,
     success: DnsZonePublicDeleteRecordSuccessSchemas,
     error: DnsZonePublicDeleteRecordErrorSchemas,
@@ -493,8 +535,8 @@ const dnsZonePublicImportOperation: OperationDescriptor<typeof DnsZonePublicImpo
     method: "POST",
     path: "/dnszone/{zoneId}/import",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicImportInput,
     success: DnsZonePublicImportSuccessSchemas,
     error: DnsZonePublicImportErrorSchemas,
@@ -533,8 +575,8 @@ const dnsZonePublicIssueWildcardCertificateOperation: OperationDescriptor<typeof
     method: "POST",
     path: "/dnszone/{zoneId}/certificate/issue",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DnsZonePublicIssueWildcardCertificateInput,
     contentType: "application/json",
     success: DnsZonePublicIssueWildcardCertificateSuccessSchemas,
@@ -553,12 +595,14 @@ export type PullZonePublicIndexAllInput = z.infer<typeof PullZonePublicIndexAllI
 
 export const PullZonePublicIndexAllResponseStatus200 = z.union([z.array(Schemas.PullZoneModel), Schemas.PaginationListModelOfPullZoneModel]);
 export const PullZonePublicIndexAllResponseStatus401 = z.unknown();
+export const PullZonePublicIndexAllResponseStatus429 = Schemas.ApiErrorData;
 export const PullZonePublicIndexAllResponseStatus500 = z.unknown();
 const PullZonePublicIndexAllSuccessSchemas = {
     "200": { schema: PullZonePublicIndexAllResponseStatus200, kind: "json" },
   } as const;
 const PullZonePublicIndexAllErrorSchemas = {
     "401": { schema: PullZonePublicIndexAllResponseStatus401, kind: "empty" },
+    "429": { schema: PullZonePublicIndexAllResponseStatus429, kind: "json" },
     "500": { schema: PullZonePublicIndexAllResponseStatus500, kind: "empty" },
   } as const;
 
@@ -572,8 +616,8 @@ const pullZonePublicIndexAllOperation: OperationDescriptor<typeof PullZonePublic
     method: "GET",
     path: "/pullzone",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicIndexAllInput,
     success: PullZonePublicIndexAllSuccessSchemas,
     error: PullZonePublicIndexAllErrorSchemas,
@@ -607,8 +651,8 @@ const pullZonePublicAddOperation: OperationDescriptor<typeof PullZonePublicAddSu
     method: "POST",
     path: "/pullzone",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddInput,
     contentType: "application/json",
     success: PullZonePublicAddSuccessSchemas,
@@ -635,8 +679,8 @@ const pullZonePublicCountOperation: OperationDescriptor<typeof PullZonePublicCou
     method: "GET",
     path: "/pullzone/count",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     success: PullZonePublicCountSuccessSchemas,
     error: PullZonePublicCountErrorSchemas,
   };
@@ -674,8 +718,8 @@ const pullZonePublicIndexOperation: OperationDescriptor<typeof PullZonePublicInd
     method: "GET",
     path: "/pullzone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicIndexInput,
     success: PullZonePublicIndexSuccessSchemas,
     error: PullZonePublicIndexErrorSchemas,
@@ -714,8 +758,8 @@ const pullZonePublicUpdatePullZoneOperation: OperationDescriptor<typeof PullZone
     method: "POST",
     path: "/pullzone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicUpdatePullZoneInput,
     contentType: "application/json",
     success: PullZonePublicUpdatePullZoneSuccessSchemas,
@@ -752,8 +796,8 @@ const pullZonePublicDeleteOperation: OperationDescriptor<typeof PullZonePublicDe
     method: "DELETE",
     path: "/pullzone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicDeleteInput,
     success: PullZonePublicDeleteSuccessSchemas,
     error: PullZonePublicDeleteErrorSchemas,
@@ -790,8 +834,8 @@ const pullZonePublicDeleteEdgeRuleOperation: OperationDescriptor<typeof PullZone
     method: "DELETE",
     path: "/pullzone/{pullZoneId}/edgerules/{edgeRuleId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicDeleteEdgeRuleInput,
     success: PullZonePublicDeleteEdgeRuleSuccessSchemas,
     error: PullZonePublicDeleteEdgeRuleErrorSchemas,
@@ -828,8 +872,8 @@ const pullZonePublicAddEdgeRuleOperation: OperationDescriptor<typeof PullZonePub
     method: "POST",
     path: "/pullzone/{pullZoneId}/edgerules/addOrUpdate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddEdgeRuleInput,
     contentType: "application/json",
     success: PullZonePublicAddEdgeRuleSuccessSchemas,
@@ -870,8 +914,8 @@ const pullZonePublicSetEdgeRuleEnabledOperation: OperationDescriptor<typeof Pull
     method: "POST",
     path: "/pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicSetEdgeRuleEnabledInput,
     contentType: "application/json",
     success: PullZonePublicSetEdgeRuleEnabledSuccessSchemas,
@@ -911,8 +955,8 @@ const pullZonePublicUpdatePrivateKeyTypeOperation: OperationDescriptor<typeof Pu
     method: "POST",
     path: "/pullzone/{id}/updatePrivateKeyType",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicUpdatePrivateKeyTypeInput,
     contentType: "application/json",
     success: PullZonePublicUpdatePrivateKeyTypeSuccessSchemas,
@@ -952,8 +996,8 @@ const pullZonePublicLoadFreeCertificateOperation: OperationDescriptor<typeof Pul
     method: "GET",
     path: "/pullzone/loadFreeCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicLoadFreeCertificateInput,
     success: PullZonePublicLoadFreeCertificateSuccessSchemas,
     error: PullZonePublicLoadFreeCertificateErrorSchemas,
@@ -991,8 +1035,8 @@ const pullZonePublicRequestExternalDnsCertificateOperation: OperationDescriptor<
     method: "POST",
     path: "/pullzone/requestExternalDnsCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRequestExternalDnsCertificateInput,
     contentType: "application/json",
     success: PullZonePublicRequestExternalDnsCertificateSuccessSchemas,
@@ -1031,8 +1075,8 @@ const pullZonePublicCompleteExternalDnsCertificateOperation: OperationDescriptor
     method: "POST",
     path: "/pullzone/completeExternalDnsCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicCompleteExternalDnsCertificateInput,
     contentType: "application/json",
     success: PullZonePublicCompleteExternalDnsCertificateSuccessSchemas,
@@ -1071,8 +1115,8 @@ const pullZonePublicRequestExternalHttpCertificateOperation: OperationDescriptor
     method: "POST",
     path: "/pullzone/requestExternalHttpCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRequestExternalHttpCertificateInput,
     contentType: "application/json",
     success: PullZonePublicRequestExternalHttpCertificateSuccessSchemas,
@@ -1111,8 +1155,8 @@ const pullZonePublicCompleteExternalHttpCertificateOperation: OperationDescripto
     method: "POST",
     path: "/pullzone/completeExternalHttpCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicCompleteExternalHttpCertificateInput,
     contentType: "application/json",
     success: PullZonePublicCompleteExternalHttpCertificateSuccessSchemas,
@@ -1150,8 +1194,8 @@ const pullZonePublicPurgeCachePostByTagOperation: OperationDescriptor<typeof Pul
     method: "POST",
     path: "/pullzone/{id}/purgeCache",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicPurgeCachePostByTagInput,
     contentType: "application/json",
     success: PullZonePublicPurgeCachePostByTagSuccessSchemas,
@@ -1186,8 +1230,8 @@ const pullZonePublicCheckAvailabilityOperation: OperationDescriptor<typeof PullZ
     method: "POST",
     path: "/pullzone/checkavailability",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicCheckAvailabilityInput,
     contentType: "application/json",
     success: PullZonePublicCheckAvailabilitySuccessSchemas,
@@ -1227,8 +1271,8 @@ const pullZonePublicAddCertificateOperation: OperationDescriptor<typeof PullZone
     method: "POST",
     path: "/pullzone/{id}/addCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddCertificateInput,
     contentType: "application/json",
     success: PullZonePublicAddCertificateSuccessSchemas,
@@ -1268,8 +1312,8 @@ const pullZonePublicRemoveCertificateOperation: OperationDescriptor<typeof PullZ
     method: "DELETE",
     path: "/pullzone/{id}/removeCertificate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRemoveCertificateInput,
     contentType: "application/json",
     success: PullZonePublicRemoveCertificateSuccessSchemas,
@@ -1307,8 +1351,8 @@ const pullZonePublicAddHostnameOperation: OperationDescriptor<typeof PullZonePub
     method: "POST",
     path: "/pullzone/{id}/addHostname",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddHostnameInput,
     contentType: "application/json",
     success: PullZonePublicAddHostnameSuccessSchemas,
@@ -1348,8 +1392,8 @@ const pullZonePublicRemoveHostnameOperation: OperationDescriptor<typeof PullZone
     method: "DELETE",
     path: "/pullzone/{id}/removeHostname",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRemoveHostnameInput,
     contentType: "application/json",
     success: PullZonePublicRemoveHostnameSuccessSchemas,
@@ -1389,8 +1433,8 @@ const pullZonePublicSetForceSSLOperation: OperationDescriptor<typeof PullZonePub
     method: "POST",
     path: "/pullzone/{id}/setForceSSL",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicSetForceSSLInput,
     contentType: "application/json",
     success: PullZonePublicSetForceSSLSuccessSchemas,
@@ -1430,8 +1474,8 @@ const resetSecurityKeyEndpointResetSecurityKeyOperation: OperationDescriptor<typ
     method: "POST",
     path: "/pullzone/{id}/resetSecurityKey",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ResetSecurityKeyEndpointResetSecurityKeyInput,
     contentType: "application/json",
     success: ResetSecurityKeyEndpointResetSecurityKeySuccessSchemas,
@@ -1471,8 +1515,8 @@ const pullZonePublicAddAllowedReferrerOperation: OperationDescriptor<typeof Pull
     method: "POST",
     path: "/pullzone/{id}/addAllowedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddAllowedReferrerInput,
     contentType: "application/json",
     success: PullZonePublicAddAllowedReferrerSuccessSchemas,
@@ -1512,8 +1556,8 @@ const pullZonePublicRemoveAllowedReferrerOperation: OperationDescriptor<typeof P
     method: "POST",
     path: "/pullzone/{id}/removeAllowedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRemoveAllowedReferrerInput,
     contentType: "application/json",
     success: PullZonePublicRemoveAllowedReferrerSuccessSchemas,
@@ -1553,8 +1597,8 @@ const pullZonePublicAddBlockedReferrerOperation: OperationDescriptor<typeof Pull
     method: "POST",
     path: "/pullzone/{id}/addBlockedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddBlockedReferrerInput,
     contentType: "application/json",
     success: PullZonePublicAddBlockedReferrerSuccessSchemas,
@@ -1594,8 +1638,8 @@ const pullZonePublicRemoveBlockedReferrerOperation: OperationDescriptor<typeof P
     method: "POST",
     path: "/pullzone/{id}/removeBlockedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRemoveBlockedReferrerInput,
     contentType: "application/json",
     success: PullZonePublicRemoveBlockedReferrerSuccessSchemas,
@@ -1635,8 +1679,8 @@ const pullZonePublicAddBlockedIpOperation: OperationDescriptor<typeof PullZonePu
     method: "POST",
     path: "/pullzone/{id}/addBlockedIp",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicAddBlockedIpInput,
     contentType: "application/json",
     success: PullZonePublicAddBlockedIpSuccessSchemas,
@@ -1676,8 +1720,8 @@ const pullZonePublicRemoveBlockedIpOperation: OperationDescriptor<typeof PullZon
     method: "POST",
     path: "/pullzone/{id}/removeBlockedIp",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PullZonePublicRemoveBlockedIpInput,
     contentType: "application/json",
     success: PullZonePublicRemoveBlockedIpSuccessSchemas,
@@ -1714,8 +1758,8 @@ const purgePublicIndexPostOperation: OperationDescriptor<typeof PurgePublicIndex
     method: "POST",
     path: "/purge",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: PurgePublicIndexPostInput,
     success: PurgePublicIndexPostSuccessSchemas,
     error: PurgePublicIndexPostErrorSchemas,
@@ -1800,8 +1844,8 @@ const storageZonePublicIndexAllOperation: OperationDescriptor<typeof StorageZone
     method: "GET",
     path: "/storagezone",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicIndexAllInput,
     success: StorageZonePublicIndexAllSuccessSchemas,
     error: StorageZonePublicIndexAllErrorSchemas,
@@ -1835,8 +1879,8 @@ const storageZonePublicAddOperation: OperationDescriptor<typeof StorageZonePubli
     method: "POST",
     path: "/storagezone",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicAddInput,
     contentType: "application/json",
     success: StorageZonePublicAddSuccessSchemas,
@@ -1871,8 +1915,8 @@ const storageZonePublicCheckAvailabilityOperation: OperationDescriptor<typeof St
     method: "POST",
     path: "/storagezone/checkavailability",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicCheckAvailabilityInput,
     contentType: "application/json",
     success: StorageZonePublicCheckAvailabilitySuccessSchemas,
@@ -1909,8 +1953,8 @@ const storageZonePublicIndexOperation: OperationDescriptor<typeof StorageZonePub
     method: "GET",
     path: "/storagezone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicIndexInput,
     success: StorageZonePublicIndexSuccessSchemas,
     error: StorageZonePublicIndexErrorSchemas,
@@ -1949,8 +1993,8 @@ const storageZonePublicUpdateOperation: OperationDescriptor<typeof StorageZonePu
     method: "POST",
     path: "/storagezone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicUpdateInput,
     contentType: "application/json",
     success: StorageZonePublicUpdateSuccessSchemas,
@@ -1990,8 +2034,8 @@ const storageZonePublicDeleteOperation: OperationDescriptor<typeof StorageZonePu
     method: "DELETE",
     path: "/storagezone/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicDeleteInput,
     success: StorageZonePublicDeleteSuccessSchemas,
     error: StorageZonePublicDeleteErrorSchemas,
@@ -2027,8 +2071,8 @@ const storageZonePublicResetPasswordOperation: OperationDescriptor<typeof Storag
     method: "POST",
     path: "/storagezone/{id}/resetPassword",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicResetPasswordInput,
     success: StorageZonePublicResetPasswordSuccessSchemas,
     error: StorageZonePublicResetPasswordErrorSchemas,
@@ -2064,8 +2108,8 @@ const storageZonePublicResetReadOnlyPasswordOperation: OperationDescriptor<typeo
     method: "POST",
     path: "/storagezone/resetReadOnlyPassword",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StorageZonePublicResetReadOnlyPasswordInput,
     success: StorageZonePublicResetReadOnlyPasswordSuccessSchemas,
     error: StorageZonePublicResetReadOnlyPasswordErrorSchemas,
@@ -2104,8 +2148,8 @@ const addAllowedReferrerEndpointAddAllowedReferrerOperation: OperationDescriptor
     method: "POST",
     path: "/videolibrary/{id}/addAllowedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddAllowedReferrerEndpointAddAllowedReferrerInput,
     contentType: "application/json",
     success: AddAllowedReferrerEndpointAddAllowedReferrerSuccessSchemas,
@@ -2145,8 +2189,8 @@ const addBlockedReferrerEndpointAddBlockedReferrerOperation: OperationDescriptor
     method: "POST",
     path: "/videolibrary/{id}/addBlockedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddBlockedReferrerEndpointAddBlockedReferrerInput,
     contentType: "application/json",
     success: AddBlockedReferrerEndpointAddBlockedReferrerSuccessSchemas,
@@ -2183,8 +2227,8 @@ const listVideoLibrariesEndpointListVideoLibrariesOperation: OperationDescriptor
     method: "GET",
     path: "/videolibrary",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ListVideoLibrariesEndpointListVideoLibrariesInput,
     success: ListVideoLibrariesEndpointListVideoLibrariesSuccessSchemas,
     error: ListVideoLibrariesEndpointListVideoLibrariesErrorSchemas,
@@ -2218,8 +2262,8 @@ const addVideoLibraryEndpointAddVideoLibraryOperation: OperationDescriptor<typeo
     method: "POST",
     path: "/videolibrary",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddVideoLibraryEndpointAddVideoLibraryInput,
     contentType: "application/json",
     success: AddVideoLibraryEndpointAddVideoLibrarySuccessSchemas,
@@ -2258,8 +2302,8 @@ const addWatermarkEndpointAddWatermarkOperation: OperationDescriptor<typeof AddW
     method: "PUT",
     path: "/videolibrary/{id}/watermark",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddWatermarkEndpointAddWatermarkInput,
     success: AddWatermarkEndpointAddWatermarkSuccessSchemas,
     error: AddWatermarkEndpointAddWatermarkErrorSchemas,
@@ -2295,8 +2339,8 @@ const deleteWatermarkEndpointDeleteWatermarkOperation: OperationDescriptor<typeo
     method: "DELETE",
     path: "/videolibrary/{id}/watermark",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteWatermarkEndpointDeleteWatermarkInput,
     success: DeleteWatermarkEndpointDeleteWatermarkSuccessSchemas,
     error: DeleteWatermarkEndpointDeleteWatermarkErrorSchemas,
@@ -2334,8 +2378,8 @@ const getVideoLibraryEndpointGetVideoLibraryOperation: OperationDescriptor<typeo
     method: "GET",
     path: "/videolibrary/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetVideoLibraryEndpointGetVideoLibraryInput,
     success: GetVideoLibraryEndpointGetVideoLibrarySuccessSchemas,
     error: GetVideoLibraryEndpointGetVideoLibraryErrorSchemas,
@@ -2374,8 +2418,8 @@ const updateVideoLibraryEndpointUpdateVideoLibraryOperation: OperationDescriptor
     method: "POST",
     path: "/videolibrary/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: UpdateVideoLibraryEndpointUpdateVideoLibraryInput,
     contentType: "application/json",
     success: UpdateVideoLibraryEndpointUpdateVideoLibrarySuccessSchemas,
@@ -2414,8 +2458,8 @@ const deleteVideoLibraryEndpointDeleteVideoLibraryOperation: OperationDescriptor
     method: "DELETE",
     path: "/videolibrary/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteVideoLibraryEndpointDeleteVideoLibraryInput,
     success: DeleteVideoLibraryEndpointDeleteVideoLibrarySuccessSchemas,
     error: DeleteVideoLibraryEndpointDeleteVideoLibraryErrorSchemas,
@@ -2480,8 +2524,8 @@ const removeAllowedReferrerEndpointRemoveAllowedReferrerOperation: OperationDesc
     method: "POST",
     path: "/videolibrary/{id}/removeAllowedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: RemoveAllowedReferrerEndpointRemoveAllowedReferrerInput,
     contentType: "application/json",
     success: RemoveAllowedReferrerEndpointRemoveAllowedReferrerSuccessSchemas,
@@ -2521,8 +2565,8 @@ const removeBlockedReferrerEndpointRemoveBlockedReferrerOperation: OperationDesc
     method: "POST",
     path: "/videolibrary/{id}/removeBlockedReferrer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: RemoveBlockedReferrerEndpointRemoveBlockedReferrerInput,
     contentType: "application/json",
     success: RemoveBlockedReferrerEndpointRemoveBlockedReferrerSuccessSchemas,
@@ -2559,8 +2603,8 @@ const resetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyOperation: Operation
     method: "POST",
     path: "/videolibrary/{id}/resetApiKey",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyInput,
     success: ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeySuccessSchemas,
     error: ResetVideoLibraryApiKeyEndpointResetVideoLibraryApiKeyErrorSchemas,
@@ -2596,8 +2640,8 @@ const resetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyOper
     method: "POST",
     path: "/videolibrary/{id}/resetReadOnlyApiKey",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyInput,
     success: ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeySuccessSchemas,
     error: ResetVideoLibraryReadOnlyApiKeyEndpointResetVideoLibraryReadOnlyApiKeyErrorSchemas,
@@ -2635,8 +2679,8 @@ const resetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigni
     method: "POST",
     path: "/videolibrary/{id}/resetWebhookSigningSecret",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretInput,
     success: ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretSuccessSchemas,
     error: ResetVideoLibraryWebhookSigningSecretEndpointResetVideoLibraryWebhookSigningSecretErrorSchemas,
@@ -2676,8 +2720,8 @@ const getTranscribingStatisticsEndpointStatisticsOperation: OperationDescriptor<
     method: "GET",
     path: "/videolibrary/{id}/transcribing/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetTranscribingStatisticsEndpointStatisticsInput,
     success: GetTranscribingStatisticsEndpointStatisticsSuccessSchemas,
     error: GetTranscribingStatisticsEndpointStatisticsErrorSchemas,
@@ -2717,8 +2761,8 @@ const addLiveThumbnailEndpointAddThumbnailOperation: OperationDescriptor<typeof 
     method: "PUT",
     path: "/videolibrary/{id}/live/thumbnail",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddLiveThumbnailEndpointAddThumbnailInput,
     success: AddLiveThumbnailEndpointAddThumbnailSuccessSchemas,
     error: AddLiveThumbnailEndpointAddThumbnailErrorSchemas,
@@ -2754,8 +2798,8 @@ const deleteLiveThumbnailEndpointDeleteThumbnailOperation: OperationDescriptor<t
     method: "DELETE",
     path: "/videolibrary/{id}/live/thumbnail",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteLiveThumbnailEndpointDeleteThumbnailInput,
     success: DeleteLiveThumbnailEndpointDeleteThumbnailSuccessSchemas,
     error: DeleteLiveThumbnailEndpointDeleteThumbnailErrorSchemas,
@@ -2795,8 +2839,8 @@ const addLiveWatermarkEndpointAddWatermarkOperation: OperationDescriptor<typeof 
     method: "PUT",
     path: "/videolibrary/{id}/live/watermark",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddLiveWatermarkEndpointAddWatermarkInput,
     success: AddLiveWatermarkEndpointAddWatermarkSuccessSchemas,
     error: AddLiveWatermarkEndpointAddWatermarkErrorSchemas,
@@ -2832,8 +2876,8 @@ const deleteLiveWatermarkEndpointDeleteWatermarkOperation: OperationDescriptor<t
     method: "DELETE",
     path: "/videolibrary/{id}/live/watermark",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DeleteLiveWatermarkEndpointDeleteWatermarkInput,
     success: DeleteLiveWatermarkEndpointDeleteWatermarkSuccessSchemas,
     error: DeleteLiveWatermarkEndpointDeleteWatermarkErrorSchemas,
@@ -2871,8 +2915,8 @@ const resetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyOperation:
     method: "POST",
     path: "/videolibrary/{id}/live/resetAutoCreateStreamKey",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyInput,
     success: ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeySuccessSchemas,
     error: ResetLiveAutoCreateStreamKeyEndpointResetLiveAutoCreateStreamKeyErrorSchemas,
@@ -2912,8 +2956,8 @@ const getDrmStatisticsEndpointStatisticsOperation: OperationDescriptor<typeof Ge
     method: "GET",
     path: "/videolibrary/{id}/drm/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetDrmStatisticsEndpointStatisticsInput,
     success: GetDrmStatisticsEndpointStatisticsSuccessSchemas,
     error: GetDrmStatisticsEndpointStatisticsErrorSchemas,
@@ -2994,8 +3038,8 @@ const getUserAuditLogEndpointGetUserAuditLogOperation: OperationDescriptor<typeo
     method: "GET",
     path: "/user/audit/{date}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetUserAuditLogEndpointGetUserAuditLogInput,
     success: GetUserAuditLogEndpointGetUserAuditLogSuccessSchemas,
     error: GetUserAuditLogEndpointGetUserAuditLogErrorSchemas,
@@ -3040,8 +3084,8 @@ const getStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsOperation
     method: "GET",
     path: "/storagezone/{id}/statistics/egress",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsInput,
     success: GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsSuccessSchemas,
     error: GetStoragezoneEgressStatisticsEndpointStorageZoneEgressStatisticsErrorSchemas,
@@ -3083,8 +3127,8 @@ const getStoragezoneStatisticsEndpointStorageZoneStatisticsOperation: OperationD
     method: "GET",
     path: "/storagezone/{id}/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetStoragezoneStatisticsEndpointStorageZoneStatisticsInput,
     success: GetStoragezoneStatisticsEndpointStorageZoneStatisticsSuccessSchemas,
     error: GetStoragezoneStatisticsEndpointStorageZoneStatisticsErrorSchemas,
@@ -3125,8 +3169,8 @@ const getOptimizerStatisticsEndpointGetOptimizerStatisticsOperation: OperationDe
     method: "GET",
     path: "/pullzone/{pullZoneId}/optimizer/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetOptimizerStatisticsEndpointGetOptimizerStatisticsInput,
     success: GetOptimizerStatisticsEndpointGetOptimizerStatisticsSuccessSchemas,
     error: GetOptimizerStatisticsEndpointGetOptimizerStatisticsErrorSchemas,
@@ -3165,8 +3209,8 @@ const getOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStat
     method: "GET",
     path: "/pullzone/{pullZoneId}/originshield/queuestatistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsInput,
     success: GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsSuccessSchemas,
     error: GetOriginShieldConcurrencyStatisticsEndpointGetOriginShieldConcurrencyStatisticsErrorSchemas,
@@ -3205,8 +3249,8 @@ const getSafeHopStatisticsEndpointGetSafeHopStatisticsOperation: OperationDescri
     method: "GET",
     path: "/pullzone/{pullZoneId}/safehop/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput,
     success: GetSafeHopStatisticsEndpointGetSafeHopStatisticsSuccessSchemas,
     error: GetSafeHopStatisticsEndpointGetSafeHopStatisticsErrorSchemas,
@@ -3253,8 +3297,8 @@ const statisticsPublicGetStatisticsOperation: OperationDescriptor<typeof Statist
     method: "GET",
     path: "/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: StatisticsPublicGetStatisticsInput,
     success: StatisticsPublicGetStatisticsSuccessSchemas,
     error: StatisticsPublicGetStatisticsErrorSchemas,
@@ -3298,6 +3342,233 @@ const searchPublicGlobalSearchEndpointOperation: OperationDescriptor<typeof Sear
     success: SearchPublicGlobalSearchEndpointSuccessSchemas,
     error: SearchPublicGlobalSearchEndpointErrorSchemas,
   };
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyInput = z.object({
+    path: z.object({
+      id: z.string()
+    }),
+    body: Schemas.CopyScopedApiKeyRequest
+  });
+
+export type CopyScopedApiKeyEndpointCopyScopedApiKeyInput = z.infer<typeof CopyScopedApiKeyEndpointCopyScopedApiKeyInput>;
+
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus200 = Schemas.CreateScopedApiKeyResponse;
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus400 = Schemas.ApiErrorData;
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus401 = z.unknown();
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus403 = Schemas.ApiErrorData;
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus404 = Schemas.ApiErrorData;
+export const CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus500 = Schemas.ApiErrorData;
+const CopyScopedApiKeyEndpointCopyScopedApiKeySuccessSchemas = {
+    "200": { schema: CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus200, kind: "json" },
+  } as const;
+const CopyScopedApiKeyEndpointCopyScopedApiKeyErrorSchemas = {
+    "400": { schema: CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus400, kind: "json" },
+    "401": { schema: CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus401, kind: "empty" },
+    "403": { schema: CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus403, kind: "json" },
+    "404": { schema: CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus404, kind: "json" },
+    "500": { schema: CopyScopedApiKeyEndpointCopyScopedApiKeyResponseStatus500, kind: "json" },
+  } as const;
+
+export type CopyScopedApiKeyEndpointCopyScopedApiKeySuccess = ResponseUnion<typeof CopyScopedApiKeyEndpointCopyScopedApiKeySuccessSchemas>;
+export type CopyScopedApiKeyEndpointCopyScopedApiKeyError = ResponseUnion<typeof CopyScopedApiKeyEndpointCopyScopedApiKeyErrorSchemas>;
+export type CopyScopedApiKeyEndpointCopyScopedApiKeyResponse = CopyScopedApiKeyEndpointCopyScopedApiKeySuccess | CopyScopedApiKeyEndpointCopyScopedApiKeyError;
+export type CopyScopedApiKeyEndpointCopyScopedApiKeyFailure = OperationFailure<typeof CopyScopedApiKeyEndpointCopyScopedApiKeyErrorSchemas>;
+
+const copyScopedApiKeyEndpointCopyScopedApiKeyOperation: OperationDescriptor<typeof CopyScopedApiKeyEndpointCopyScopedApiKeySuccessSchemas, typeof CopyScopedApiKeyEndpointCopyScopedApiKeyErrorSchemas> = {
+    name: "copyScopedApiKeyEndpointCopyScopedApiKey",
+    method: "POST",
+    path: "/apikey/scoped/{id}/copy",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: CopyScopedApiKeyEndpointCopyScopedApiKeyInput,
+    contentType: "application/json",
+    success: CopyScopedApiKeyEndpointCopyScopedApiKeySuccessSchemas,
+    error: CopyScopedApiKeyEndpointCopyScopedApiKeyErrorSchemas,
+  };
+export const ListScopedApiKeysEndpointListScopedApiKeysInput = z.object({
+    query: z.object({
+      page: z.int().optional(),
+      perPage: z.int().optional()
+    }).optional()
+  });
+
+export type ListScopedApiKeysEndpointListScopedApiKeysInput = z.infer<typeof ListScopedApiKeysEndpointListScopedApiKeysInput>;
+
+export const ListScopedApiKeysEndpointListScopedApiKeysResponseStatus200 = Schemas.PaginationListModelOfGetScopedApiKeyResponse;
+export const ListScopedApiKeysEndpointListScopedApiKeysResponseStatus400 = Schemas.ApiErrorData;
+export const ListScopedApiKeysEndpointListScopedApiKeysResponseStatus401 = z.unknown();
+export const ListScopedApiKeysEndpointListScopedApiKeysResponseStatus403 = z.unknown();
+export const ListScopedApiKeysEndpointListScopedApiKeysResponseStatus500 = z.unknown();
+const ListScopedApiKeysEndpointListScopedApiKeysSuccessSchemas = {
+    "200": { schema: ListScopedApiKeysEndpointListScopedApiKeysResponseStatus200, kind: "json" },
+  } as const;
+const ListScopedApiKeysEndpointListScopedApiKeysErrorSchemas = {
+    "400": { schema: ListScopedApiKeysEndpointListScopedApiKeysResponseStatus400, kind: "json" },
+    "401": { schema: ListScopedApiKeysEndpointListScopedApiKeysResponseStatus401, kind: "empty" },
+    "403": { schema: ListScopedApiKeysEndpointListScopedApiKeysResponseStatus403, kind: "empty" },
+    "500": { schema: ListScopedApiKeysEndpointListScopedApiKeysResponseStatus500, kind: "empty" },
+  } as const;
+
+export type ListScopedApiKeysEndpointListScopedApiKeysSuccess = ResponseUnion<typeof ListScopedApiKeysEndpointListScopedApiKeysSuccessSchemas>;
+export type ListScopedApiKeysEndpointListScopedApiKeysError = ResponseUnion<typeof ListScopedApiKeysEndpointListScopedApiKeysErrorSchemas>;
+export type ListScopedApiKeysEndpointListScopedApiKeysResponse = ListScopedApiKeysEndpointListScopedApiKeysSuccess | ListScopedApiKeysEndpointListScopedApiKeysError;
+export type ListScopedApiKeysEndpointListScopedApiKeysFailure = OperationFailure<typeof ListScopedApiKeysEndpointListScopedApiKeysErrorSchemas>;
+
+const listScopedApiKeysEndpointListScopedApiKeysOperation: OperationDescriptor<typeof ListScopedApiKeysEndpointListScopedApiKeysSuccessSchemas, typeof ListScopedApiKeysEndpointListScopedApiKeysErrorSchemas> = {
+    name: "listScopedApiKeysEndpointListScopedApiKeys",
+    method: "GET",
+    path: "/apikey/scoped",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: ListScopedApiKeysEndpointListScopedApiKeysInput,
+    success: ListScopedApiKeysEndpointListScopedApiKeysSuccessSchemas,
+    error: ListScopedApiKeysEndpointListScopedApiKeysErrorSchemas,
+  };
+export const CreateScopedApiKeyEndpointCreateScopedApiKeyInput = z.object({
+    body: Schemas.CreateScopedApiKeyRequest
+  });
+
+export type CreateScopedApiKeyEndpointCreateScopedApiKeyInput = z.infer<typeof CreateScopedApiKeyEndpointCreateScopedApiKeyInput>;
+
+export const CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus200 = Schemas.CreateScopedApiKeyResponse;
+export const CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus400 = Schemas.ApiErrorData;
+export const CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus401 = z.unknown();
+export const CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus403 = Schemas.ApiErrorData;
+export const CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus500 = Schemas.ApiErrorData;
+const CreateScopedApiKeyEndpointCreateScopedApiKeySuccessSchemas = {
+    "200": { schema: CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus200, kind: "json" },
+  } as const;
+const CreateScopedApiKeyEndpointCreateScopedApiKeyErrorSchemas = {
+    "400": { schema: CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus400, kind: "json" },
+    "401": { schema: CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus401, kind: "empty" },
+    "403": { schema: CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus403, kind: "json" },
+    "500": { schema: CreateScopedApiKeyEndpointCreateScopedApiKeyResponseStatus500, kind: "json" },
+  } as const;
+
+export type CreateScopedApiKeyEndpointCreateScopedApiKeySuccess = ResponseUnion<typeof CreateScopedApiKeyEndpointCreateScopedApiKeySuccessSchemas>;
+export type CreateScopedApiKeyEndpointCreateScopedApiKeyError = ResponseUnion<typeof CreateScopedApiKeyEndpointCreateScopedApiKeyErrorSchemas>;
+export type CreateScopedApiKeyEndpointCreateScopedApiKeyResponse = CreateScopedApiKeyEndpointCreateScopedApiKeySuccess | CreateScopedApiKeyEndpointCreateScopedApiKeyError;
+export type CreateScopedApiKeyEndpointCreateScopedApiKeyFailure = OperationFailure<typeof CreateScopedApiKeyEndpointCreateScopedApiKeyErrorSchemas>;
+
+const createScopedApiKeyEndpointCreateScopedApiKeyOperation: OperationDescriptor<typeof CreateScopedApiKeyEndpointCreateScopedApiKeySuccessSchemas, typeof CreateScopedApiKeyEndpointCreateScopedApiKeyErrorSchemas> = {
+    name: "createScopedApiKeyEndpointCreateScopedApiKey",
+    method: "POST",
+    path: "/apikey/scoped",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: CreateScopedApiKeyEndpointCreateScopedApiKeyInput,
+    contentType: "application/json",
+    success: CreateScopedApiKeyEndpointCreateScopedApiKeySuccessSchemas,
+    error: CreateScopedApiKeyEndpointCreateScopedApiKeyErrorSchemas,
+  };
+export const GetScopedApiKeyEndpointGetScopedApiKeyInput = z.object({
+    path: z.object({
+      id: z.string()
+    })
+  });
+
+export type GetScopedApiKeyEndpointGetScopedApiKeyInput = z.infer<typeof GetScopedApiKeyEndpointGetScopedApiKeyInput>;
+
+export const GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus200 = Schemas.GetScopedApiKeyResponse;
+export const GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus401 = z.unknown();
+export const GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus403 = z.unknown();
+export const GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus404 = Schemas.ApiErrorData;
+export const GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus500 = z.unknown();
+const GetScopedApiKeyEndpointGetScopedApiKeySuccessSchemas = {
+    "200": { schema: GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus200, kind: "json" },
+  } as const;
+const GetScopedApiKeyEndpointGetScopedApiKeyErrorSchemas = {
+    "401": { schema: GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus401, kind: "empty" },
+    "403": { schema: GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus403, kind: "empty" },
+    "404": { schema: GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus404, kind: "json" },
+    "500": { schema: GetScopedApiKeyEndpointGetScopedApiKeyResponseStatus500, kind: "empty" },
+  } as const;
+
+export type GetScopedApiKeyEndpointGetScopedApiKeySuccess = ResponseUnion<typeof GetScopedApiKeyEndpointGetScopedApiKeySuccessSchemas>;
+export type GetScopedApiKeyEndpointGetScopedApiKeyError = ResponseUnion<typeof GetScopedApiKeyEndpointGetScopedApiKeyErrorSchemas>;
+export type GetScopedApiKeyEndpointGetScopedApiKeyResponse = GetScopedApiKeyEndpointGetScopedApiKeySuccess | GetScopedApiKeyEndpointGetScopedApiKeyError;
+export type GetScopedApiKeyEndpointGetScopedApiKeyFailure = OperationFailure<typeof GetScopedApiKeyEndpointGetScopedApiKeyErrorSchemas>;
+
+const getScopedApiKeyEndpointGetScopedApiKeyOperation: OperationDescriptor<typeof GetScopedApiKeyEndpointGetScopedApiKeySuccessSchemas, typeof GetScopedApiKeyEndpointGetScopedApiKeyErrorSchemas> = {
+    name: "getScopedApiKeyEndpointGetScopedApiKey",
+    method: "GET",
+    path: "/apikey/scoped/{id}",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: GetScopedApiKeyEndpointGetScopedApiKeyInput,
+    success: GetScopedApiKeyEndpointGetScopedApiKeySuccessSchemas,
+    error: GetScopedApiKeyEndpointGetScopedApiKeyErrorSchemas,
+  };
+export const DeleteScopedApiKeyEndpointDeleteScopedApiKeyInput = z.object({
+    path: z.object({
+      id: z.string()
+    })
+  });
+
+export type DeleteScopedApiKeyEndpointDeleteScopedApiKeyInput = z.infer<typeof DeleteScopedApiKeyEndpointDeleteScopedApiKeyInput>;
+
+export const DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus204 = z.undefined();
+export const DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus401 = z.unknown();
+export const DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus403 = z.unknown();
+export const DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus404 = Schemas.ApiErrorData;
+export const DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus500 = z.unknown();
+const DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccessSchemas = {
+    "204": { schema: DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus204, kind: "empty" },
+  } as const;
+const DeleteScopedApiKeyEndpointDeleteScopedApiKeyErrorSchemas = {
+    "401": { schema: DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus401, kind: "empty" },
+    "403": { schema: DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus403, kind: "empty" },
+    "404": { schema: DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus404, kind: "json" },
+    "500": { schema: DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponseStatus500, kind: "empty" },
+  } as const;
+
+export type DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccess = ResponseUnion<typeof DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccessSchemas>;
+export type DeleteScopedApiKeyEndpointDeleteScopedApiKeyError = ResponseUnion<typeof DeleteScopedApiKeyEndpointDeleteScopedApiKeyErrorSchemas>;
+export type DeleteScopedApiKeyEndpointDeleteScopedApiKeyResponse = DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccess | DeleteScopedApiKeyEndpointDeleteScopedApiKeyError;
+export type DeleteScopedApiKeyEndpointDeleteScopedApiKeyFailure = OperationFailure<typeof DeleteScopedApiKeyEndpointDeleteScopedApiKeyErrorSchemas>;
+
+const deleteScopedApiKeyEndpointDeleteScopedApiKeyOperation: OperationDescriptor<typeof DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccessSchemas, typeof DeleteScopedApiKeyEndpointDeleteScopedApiKeyErrorSchemas> = {
+    name: "deleteScopedApiKeyEndpointDeleteScopedApiKey",
+    method: "DELETE",
+    path: "/apikey/scoped/{id}",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    input: DeleteScopedApiKeyEndpointDeleteScopedApiKeyInput,
+    success: DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccessSchemas,
+    error: DeleteScopedApiKeyEndpointDeleteScopedApiKeyErrorSchemas,
+  };
+export const GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus200 = z.record(z.string(), Schemas.ScopedResourceTypeInfo);
+export const GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus401 = z.unknown();
+export const GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus403 = z.unknown();
+export const GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus500 = z.unknown();
+const GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccessSchemas = {
+    "200": { schema: GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus200, kind: "json" },
+  } as const;
+const GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsErrorSchemas = {
+    "401": { schema: GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus401, kind: "empty" },
+    "403": { schema: GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus403, kind: "empty" },
+    "500": { schema: GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponseStatus500, kind: "empty" },
+  } as const;
+
+export type GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccess = ResponseUnion<typeof GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccessSchemas>;
+export type GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsError = ResponseUnion<typeof GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsErrorSchemas>;
+export type GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsResponse = GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccess | GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsError;
+export type GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsFailure = OperationFailure<typeof GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsErrorSchemas>;
+
+const getScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsOperation: OperationDescriptor<typeof GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccessSchemas, typeof GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsErrorSchemas> = {
+    name: "getScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions",
+    method: "GET",
+    path: "/apikey/scoped/permissions",
+    baseUrl: "https://api.bunny.net",
+    security: securitySchemes["AccessKey"],
+    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    success: GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccessSchemas,
+    error: GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsErrorSchemas,
+  };
 export const GetPullZoneTagsEndpointGetTagsInput = z.object({
     path: z.object({
       id: z.int()
@@ -3329,8 +3600,8 @@ const getPullZoneTagsEndpointGetTagsOperation: OperationDescriptor<typeof GetPul
     method: "GET",
     path: "/pullzone/{id}/tags",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetPullZoneTagsEndpointGetTagsInput,
     success: GetPullZoneTagsEndpointGetTagsSuccessSchemas,
     error: GetPullZoneTagsEndpointGetTagsErrorSchemas,
@@ -3371,8 +3642,8 @@ const addPullZoneTagsEndpointAddTagsOperation: OperationDescriptor<typeof AddPul
     method: "POST",
     path: "/pullzone/{id}/tags",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: AddPullZoneTagsEndpointAddTagsInput,
     contentType: "application/json",
     success: AddPullZoneTagsEndpointAddTagsSuccessSchemas,
@@ -3414,8 +3685,8 @@ const removePullZoneTagsEndpointRemoveTagsOperation: OperationDescriptor<typeof 
     method: "DELETE",
     path: "/pullzone/{id}/tags",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: RemovePullZoneTagsEndpointRemoveTagsInput,
     success: RemovePullZoneTagsEndpointRemoveTagsSuccessSchemas,
     error: RemovePullZoneTagsEndpointRemoveTagsErrorSchemas,
@@ -3452,8 +3723,8 @@ const listPullZoneTagsEndpointListTagsOperation: OperationDescriptor<typeof List
     method: "GET",
     path: "/pullzone/tags",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ListPullZoneTagsEndpointListTagsInput,
     success: ListPullZoneTagsEndpointListTagsSuccessSchemas,
     error: ListPullZoneTagsEndpointListTagsErrorSchemas,
@@ -3495,8 +3766,8 @@ const getPriceEstimationEndpointGetPriceEstimationOperation: OperationDescriptor
     method: "GET",
     path: "/v1/pricing/{source}/{resourceId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetPriceEstimationEndpointGetPriceEstimationInput,
     success: GetPriceEstimationEndpointGetPriceEstimationSuccessSchemas,
     error: GetPriceEstimationEndpointGetPriceEstimationErrorSchemas,
@@ -3536,8 +3807,8 @@ const loadBalancerOriginEndpointAddOriginOperation: OperationDescriptor<typeof L
     method: "POST",
     path: "/loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerOriginEndpointAddOriginInput,
     contentType: "application/json",
     success: LoadBalancerOriginEndpointAddOriginSuccessSchemas,
@@ -3579,8 +3850,8 @@ const loadBalancerOriginEndpointUpdateOriginOperation: OperationDescriptor<typeo
     method: "POST",
     path: "/loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerOriginEndpointUpdateOriginInput,
     contentType: "application/json",
     success: LoadBalancerOriginEndpointUpdateOriginSuccessSchemas,
@@ -3619,8 +3890,8 @@ const loadBalancerOriginEndpointDeleteOriginOperation: OperationDescriptor<typeo
     method: "DELETE",
     path: "/loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerOriginEndpointDeleteOriginInput,
     success: LoadBalancerOriginEndpointDeleteOriginSuccessSchemas,
     error: LoadBalancerOriginEndpointDeleteOriginErrorSchemas,
@@ -3659,8 +3930,8 @@ const loadBalancerOriginGroupEndpointAddOriginGroupOperation: OperationDescripto
     method: "POST",
     path: "/loadbalancer/{loadBalancerId}/origingroup",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerOriginGroupEndpointAddOriginGroupInput,
     contentType: "application/json",
     success: LoadBalancerOriginGroupEndpointAddOriginGroupSuccessSchemas,
@@ -3701,8 +3972,8 @@ const loadBalancerOriginGroupEndpointUpdateOriginGroupOperation: OperationDescri
     method: "POST",
     path: "/loadbalancer/{loadBalancerId}/origingroup/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerOriginGroupEndpointUpdateOriginGroupInput,
     contentType: "application/json",
     success: LoadBalancerOriginGroupEndpointUpdateOriginGroupSuccessSchemas,
@@ -3740,8 +4011,8 @@ const loadBalancerOriginGroupEndpointDeleteOriginGroupOperation: OperationDescri
     method: "DELETE",
     path: "/loadbalancer/{loadBalancerId}/origingroup/{id}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerOriginGroupEndpointDeleteOriginGroupInput,
     success: LoadBalancerOriginGroupEndpointDeleteOriginGroupSuccessSchemas,
     error: LoadBalancerOriginGroupEndpointDeleteOriginGroupErrorSchemas,
@@ -3776,8 +4047,8 @@ const loadBalancerProfileEndpointGetLoadBalancersOperation: OperationDescriptor<
     method: "GET",
     path: "/loadbalancer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerProfileEndpointGetLoadBalancersInput,
     success: LoadBalancerProfileEndpointGetLoadBalancersSuccessSchemas,
     error: LoadBalancerProfileEndpointGetLoadBalancersErrorSchemas,
@@ -3813,8 +4084,8 @@ const loadBalancerProfileEndpointCreateLoadBalancerProfileOperation: OperationDe
     method: "POST",
     path: "/loadbalancer",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerProfileEndpointCreateLoadBalancerProfileInput,
     contentType: "application/json",
     success: LoadBalancerProfileEndpointCreateLoadBalancerProfileSuccessSchemas,
@@ -3851,8 +4122,8 @@ const loadBalancerProfileEndpointGetLoadBalancerOperation: OperationDescriptor<t
     method: "GET",
     path: "/loadbalancer/{loadBalancerId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerProfileEndpointGetLoadBalancerInput,
     success: LoadBalancerProfileEndpointGetLoadBalancerSuccessSchemas,
     error: LoadBalancerProfileEndpointGetLoadBalancerErrorSchemas,
@@ -3891,8 +4162,8 @@ const loadBalancerProfileEndpointUpdateLoadBalancerProfileOperation: OperationDe
     method: "POST",
     path: "/loadbalancer/{loadBalancerId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerProfileEndpointUpdateLoadBalancerProfileInput,
     contentType: "application/json",
     success: LoadBalancerProfileEndpointUpdateLoadBalancerProfileSuccessSchemas,
@@ -3931,8 +4202,8 @@ const loadBalancerProfileEndpointDeleteLoadBalancerProfileOperation: OperationDe
     method: "DELETE",
     path: "/loadbalancer/{loadBalancerId}",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerProfileEndpointDeleteLoadBalancerProfileInput,
     success: LoadBalancerProfileEndpointDeleteLoadBalancerProfileSuccessSchemas,
     error: LoadBalancerProfileEndpointDeleteLoadBalancerProfileErrorSchemas,
@@ -3978,8 +4249,8 @@ const loadBalancerStatisticsEndpointGetLoadBalancerStatisticsOperation: Operatio
     method: "GET",
     path: "/loadbalancer/{loadBalancerId}/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsInput,
     success: LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsSuccessSchemas,
     error: LoadBalancerStatisticsEndpointGetLoadBalancerStatisticsErrorSchemas,
@@ -4021,8 +4292,8 @@ const loadBalancerStatisticsEndpointGetAttachedPullZonesOperation: OperationDesc
     method: "GET",
     path: "/loadbalancer/{loadBalancerId}/pullzones",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerStatisticsEndpointGetAttachedPullZonesInput,
     success: LoadBalancerStatisticsEndpointGetAttachedPullZonesSuccessSchemas,
     error: LoadBalancerStatisticsEndpointGetAttachedPullZonesErrorSchemas,
@@ -4059,8 +4330,8 @@ const loadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsOperation: O
     method: "GET",
     path: "/loadbalancer/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsInput,
     success: LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsSuccessSchemas,
     error: LoadBalancerStatisticsEndpointGetLoadBalancerAccountStatisticsErrorSchemas,
@@ -4102,8 +4373,8 @@ const loadBalancerUsageEndpointGetLoadBalancerUsageOperation: OperationDescripto
     method: "GET",
     path: "/loadbalancer/{loadBalancerId}/usage",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: LoadBalancerUsageEndpointGetLoadBalancerUsageInput,
     success: LoadBalancerUsageEndpointGetLoadBalancerUsageSuccessSchemas,
     error: LoadBalancerUsageEndpointGetLoadBalancerUsageErrorSchemas,
@@ -4143,8 +4414,8 @@ const getDnsZoneStatisticsEndpointStatisticsOperation: OperationDescriptor<typeo
     method: "GET",
     path: "/dnszone/{id}/statistics",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: GetDnsZoneStatisticsEndpointStatisticsInput,
     success: GetDnsZoneStatisticsEndpointStatisticsSuccessSchemas,
     error: GetDnsZoneStatisticsEndpointStatisticsErrorSchemas,
@@ -4180,8 +4451,8 @@ const manageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneOperation: OperationDescript
     method: "POST",
     path: "/dnszone/{id}/dnssec",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneInput,
     success: ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneSuccessSchemas,
     error: ManageDnsZoneDnsSecEndpointEnableDnsSecDnsZoneErrorSchemas,
@@ -4217,8 +4488,8 @@ const manageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneOperation: OperationDescrip
     method: "DELETE",
     path: "/dnszone/{id}/dnssec",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneInput,
     success: ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneSuccessSchemas,
     error: ManageDnsZoneDnsSecEndpointDisableDnsSecDnsZoneErrorSchemas,
@@ -4252,8 +4523,8 @@ const triggerDnsZoneRecordScanEndpointTriggerScanOperation: OperationDescriptor<
     method: "POST",
     path: "/dnszone/records/scan",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: TriggerDnsZoneRecordScanEndpointTriggerScanInput,
     contentType: "application/json",
     success: TriggerDnsZoneRecordScanEndpointTriggerScanSuccessSchemas,
@@ -4288,8 +4559,8 @@ const triggerDnsZoneRecordScanEndpointGetLatestScanOperation: OperationDescripto
     method: "GET",
     path: "/dnszone/{zoneId}/records/scan",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: TriggerDnsZoneRecordScanEndpointGetLatestScanInput,
     success: TriggerDnsZoneRecordScanEndpointGetLatestScanSuccessSchemas,
     error: TriggerDnsZoneRecordScanEndpointGetLatestScanErrorSchemas,
@@ -4315,8 +4586,8 @@ const getBillingDetailsEndpointGetBillingDetailsOperation: OperationDescriptor<t
     method: "GET",
     path: "/billing",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     success: GetBillingDetailsEndpointGetBillingDetailsSuccessSchemas,
     error: GetBillingDetailsEndpointGetBillingDetailsErrorSchemas,
   };
@@ -4347,8 +4618,8 @@ const downloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfOp
     method: "GET",
     path: "/billing/payment-request-invoice/{id}/pdf",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfInput,
     success: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfSuccessSchemas,
     error: DownloadPaymentRequestInvoicePdfEndpointDownloadPaymentRequestInvoicePdfErrorSchemas,
@@ -4374,8 +4645,8 @@ const getPaymentRequestsEndpointGetPaymentRequestsOperation: OperationDescriptor
     method: "GET",
     path: "/billing/payment-requests",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     success: GetPaymentRequestsEndpointGetPaymentRequestsSuccessSchemas,
     error: GetPaymentRequestsEndpointGetPaymentRequestsErrorSchemas,
   };
@@ -4410,8 +4681,8 @@ const billingSummaryPublicGetBillingSummaryPdfOperation: OperationDescriptor<typ
     method: "GET",
     path: "/billing/summary/{billingRecordId}/pdf",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     input: BillingSummaryPublicGetBillingSummaryPdfInput,
     success: BillingSummaryPublicGetBillingSummaryPdfSuccessSchemas,
     error: BillingSummaryPublicGetBillingSummaryPdfErrorSchemas,
@@ -4437,8 +4708,8 @@ const getBillingSummaryEndpointGetSummaryEndpointOperation: OperationDescriptor<
     method: "GET",
     path: "/billing/summary",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     success: GetBillingSummaryEndpointGetSummaryEndpointSuccessSchemas,
     error: GetBillingSummaryEndpointGetSummaryEndpointErrorSchemas,
   };
@@ -4499,8 +4770,8 @@ const getAffiliateDetailsEndpointAffiliateDetailsOperation: OperationDescriptor<
     method: "GET",
     path: "/billing/affiliate",
     baseUrl: "https://api.bunny.net",
-    security: securitySchemes["AccessKey"],
-    securityAlternatives: [securitySchemes["AccessKey"], securitySchemes["bearer"]],
+    security: securitySchemes["Scoped API Key"],
+    securityAlternatives: [securitySchemes["Scoped API Key"], securitySchemes["AccessKey"], securitySchemes["bearer"]],
     success: GetAffiliateDetailsEndpointAffiliateDetailsSuccessSchemas,
     error: GetAffiliateDetailsEndpointAffiliateDetailsErrorSchemas,
   };
@@ -4516,6 +4787,7 @@ export interface BunnyCore {
   readonly dnsZonePublicIndex2: (input: DnsZonePublicIndex2Input) => Promise<DnsZonePublicIndex2Success>
   readonly dnsZonePublicUpdate: (input: DnsZonePublicUpdateInput) => Promise<DnsZonePublicUpdateSuccess>
   readonly dnsZonePublicDelete: (input: DnsZonePublicDeleteInput) => Promise<DnsZonePublicDeleteSuccess>
+  readonly dnsZonePublicResolve: (input: DnsZonePublicResolveInput) => Promise<DnsZonePublicResolveSuccess>
   readonly dnsZonePublicExport: (input: DnsZonePublicExportInput) => Promise<DnsZonePublicExportSuccess>
   readonly dnsZonePublicCheckAvailability: (input: DnsZonePublicCheckAvailabilityInput) => Promise<DnsZonePublicCheckAvailabilitySuccess>
   readonly dnsZonePublicListDnsZoneRecords: (input: DnsZonePublicListDnsZoneRecordsInput) => Promise<DnsZonePublicListDnsZoneRecordsSuccess>
@@ -4595,6 +4867,12 @@ export interface BunnyCore {
   readonly getSafeHopStatisticsEndpointGetSafeHopStatistics: (input: GetSafeHopStatisticsEndpointGetSafeHopStatisticsInput) => Promise<GetSafeHopStatisticsEndpointGetSafeHopStatisticsSuccess>
   readonly statisticsPublicGetStatistics: (input: StatisticsPublicGetStatisticsInput) => Promise<StatisticsPublicGetStatisticsSuccess>
   readonly searchPublicGlobalSearchEndpoint: (input: SearchPublicGlobalSearchEndpointInput) => Promise<SearchPublicGlobalSearchEndpointSuccess>
+  readonly copyScopedApiKeyEndpointCopyScopedApiKey: (input: CopyScopedApiKeyEndpointCopyScopedApiKeyInput) => Promise<CopyScopedApiKeyEndpointCopyScopedApiKeySuccess>
+  readonly listScopedApiKeysEndpointListScopedApiKeys: (input: ListScopedApiKeysEndpointListScopedApiKeysInput) => Promise<ListScopedApiKeysEndpointListScopedApiKeysSuccess>
+  readonly createScopedApiKeyEndpointCreateScopedApiKey: (input: CreateScopedApiKeyEndpointCreateScopedApiKeyInput) => Promise<CreateScopedApiKeyEndpointCreateScopedApiKeySuccess>
+  readonly getScopedApiKeyEndpointGetScopedApiKey: (input: GetScopedApiKeyEndpointGetScopedApiKeyInput) => Promise<GetScopedApiKeyEndpointGetScopedApiKeySuccess>
+  readonly deleteScopedApiKeyEndpointDeleteScopedApiKey: (input: DeleteScopedApiKeyEndpointDeleteScopedApiKeyInput) => Promise<DeleteScopedApiKeyEndpointDeleteScopedApiKeySuccess>
+  readonly getScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions: () => Promise<GetScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsSuccess>
   readonly getPullZoneTagsEndpointGetTags: (input: GetPullZoneTagsEndpointGetTagsInput) => Promise<GetPullZoneTagsEndpointGetTagsSuccess>
   readonly addPullZoneTagsEndpointAddTags: (input: AddPullZoneTagsEndpointAddTagsInput) => Promise<AddPullZoneTagsEndpointAddTagsSuccess>
   readonly removePullZoneTagsEndpointRemoveTags: (input: RemovePullZoneTagsEndpointRemoveTagsInput) => Promise<RemovePullZoneTagsEndpointRemoveTagsSuccess>
@@ -4641,6 +4919,7 @@ export const createBunnyCore = (options: ClientOptions & ({ readonly accessKey: 
     dnsZonePublicIndex2: (input) => executeOperation(ctx, dnsZonePublicIndex2Operation, input),
     dnsZonePublicUpdate: (input) => executeOperation(ctx, dnsZonePublicUpdateOperation, input),
     dnsZonePublicDelete: (input) => executeOperation(ctx, dnsZonePublicDeleteOperation, input),
+    dnsZonePublicResolve: (input) => executeOperation(ctx, dnsZonePublicResolveOperation, input),
     dnsZonePublicExport: (input) => executeOperation(ctx, dnsZonePublicExportOperation, input),
     dnsZonePublicCheckAvailability: (input) => executeOperation(ctx, dnsZonePublicCheckAvailabilityOperation, input),
     dnsZonePublicListDnsZoneRecords: (input) => executeOperation(ctx, dnsZonePublicListDnsZoneRecordsOperation, input),
@@ -4720,6 +4999,12 @@ export const createBunnyCore = (options: ClientOptions & ({ readonly accessKey: 
     getSafeHopStatisticsEndpointGetSafeHopStatistics: (input) => executeOperation(ctx, getSafeHopStatisticsEndpointGetSafeHopStatisticsOperation, input),
     statisticsPublicGetStatistics: (input) => executeOperation(ctx, statisticsPublicGetStatisticsOperation, input),
     searchPublicGlobalSearchEndpoint: (input) => executeOperation(ctx, searchPublicGlobalSearchEndpointOperation, input),
+    copyScopedApiKeyEndpointCopyScopedApiKey: (input) => executeOperation(ctx, copyScopedApiKeyEndpointCopyScopedApiKeyOperation, input),
+    listScopedApiKeysEndpointListScopedApiKeys: (input) => executeOperation(ctx, listScopedApiKeysEndpointListScopedApiKeysOperation, input),
+    createScopedApiKeyEndpointCreateScopedApiKey: (input) => executeOperation(ctx, createScopedApiKeyEndpointCreateScopedApiKeyOperation, input),
+    getScopedApiKeyEndpointGetScopedApiKey: (input) => executeOperation(ctx, getScopedApiKeyEndpointGetScopedApiKeyOperation, input),
+    deleteScopedApiKeyEndpointDeleteScopedApiKey: (input) => executeOperation(ctx, deleteScopedApiKeyEndpointDeleteScopedApiKeyOperation, input),
+    getScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissions: () => executeOperation(ctx, getScopedApiKeyPermissionsEndpointGetScopedApiKeyPermissionsOperation, undefined),
     getPullZoneTagsEndpointGetTags: (input) => executeOperation(ctx, getPullZoneTagsEndpointGetTagsOperation, input),
     addPullZoneTagsEndpointAddTags: (input) => executeOperation(ctx, addPullZoneTagsEndpointAddTagsOperation, input),
     removePullZoneTagsEndpointRemoveTags: (input) => executeOperation(ctx, removePullZoneTagsEndpointRemoveTagsOperation, input),

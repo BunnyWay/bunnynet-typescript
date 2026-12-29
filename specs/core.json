@@ -999,6 +999,66 @@
         },
         "type": "object"
       },
+      "CopyScopedApiKeyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "Description": {
+            "description": "An optional description for the key. Leave null or omit to fall back to the source key's description; send an empty string to clear it.",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "Expiry": {
+            "description": "The UTC date and time after which the key can no longer be used. Must be in the future. Leave null or omit to fall back to the source key's expiry.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "GlobalAllow": {
+            "description": "Grants full admin on every resource, letting this key stand in for a legacy API key. Leave null or omit to fall back to the source key's GlobalAllow setting.",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "Name": {
+            "description": "A name for the new key, unique on the account. Compared trimmed and case-insensitively.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Permissions": {
+            "description": "The list of permission scopes granted to this key, e.g. \"EdgeScript.Read\". Leave null or omit to fall back to the source key's permissions; send an empty array to grant none.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "Resources": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Limits the key's permissions to specific resources, keyed by resource type. Merged with the source key's resources per resource-type key: a key included here overrides the source's entry for that key (an empty array denies that resource type outright); a key not included here is kept from the source unchanged. Leave null or omit entirely to inherit all of the source's resources.",
+            "nullable": true,
+            "type": "object"
+          },
+          "ValidIps": {
+            "description": "A list of IP addresses or CIDR blocks (e.g. \"203.0.113.0/24\") that are allowed to use this key. Leave null or omit to fall back to the source key's IP restrictions; send an empty array to allow any IP address.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "Name"
+        ],
+        "type": "object"
+      },
       "CountryModel": {
         "additionalProperties": false,
         "properties": {
@@ -1031,6 +1091,102 @@
           "TaxRate": {
             "format": "decimal",
             "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "CreateScopedApiKeyRequest": {
+        "additionalProperties": false,
+        "example": {
+          "Description": "Used by the CI pipeline",
+          "Expiry": "2020-01-01T00:00:00Z",
+          "Name": "My scoped key",
+          "Permissions": [
+            "EdgeScript.Read",
+            "EdgeScript.Update",
+            "VideoLibrary.Read"
+          ],
+          "Resources": {
+            "edgescript": [
+              "12345"
+            ],
+            "videolibrary": [
+              "*"
+            ]
+          },
+          "ValidIps": [
+            "203.0.113.0/24"
+          ]
+        },
+        "properties": {
+          "Description": {
+            "description": "An optional description for the key.",
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "Expiry": {
+            "description": "The UTC date and time after which the key can no longer be used. Must be in the future. Leave null or omit for a key that never expires.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "GlobalAllow": {
+            "description": "Grants full admin on every resource, letting this key stand in for a legacy API key. When true, Permissions and Resources must be empty or omitted.",
+            "type": "boolean"
+          },
+          "Name": {
+            "description": "A name for the key, unique on the account. Compared trimmed and case-insensitively.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Permissions": {
+            "description": "The list of permission scopes granted to this key, e.g. \"EdgeScript.Read\". The full list of valid permission strings can be retrieved from the [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions) endpoint.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "Resources": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "The resources the key can access, keyed by resource type (e.g. \"edgescript\", \"videolibrary\"). Each value is a list of resource IDs the key may access, or \"*\" to allow all resources of that type. A permission only works on a resource type listed here: add an entry for each resource type in Permissions. The valid resource type keys are the same ones returned by the [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions) endpoint.",
+            "nullable": true,
+            "type": "object"
+          },
+          "ValidIps": {
+            "description": "A list of IP addresses or CIDR blocks (e.g. \"203.0.113.0/24\") that are allowed to use this key. Both IPv4 and IPv6 addresses/blocks are supported. Leave empty or null to allow any IP address.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "Name"
+        ],
+        "type": "object"
+      },
+      "CreateScopedApiKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "Id": {
+            "description": "The ID of the new scoped API key, used to get, copy or delete it.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Key": {
+            "description": "The scoped API key itself, starting with \"bnyscpd_\". Send it in the AccessKey header. It's returned only once and can't be retrieved later.",
+            "nullable": true,
+            "type": "string"
           }
         },
         "type": "object"
@@ -2008,6 +2164,69 @@
             "description": "The mame of the organization that owns the IP",
             "nullable": true,
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GetScopedApiKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "Description": {
+            "description": "The description of the key, or null if it has none.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Expiry": {
+            "description": "The UTC date and time after which the key stops working, or null if it never expires.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "GlobalAllow": {
+            "description": "Whether the key skips permission and resource checks, standing in for the account API key.",
+            "type": "boolean"
+          },
+          "Id": {
+            "description": "The ID of the scoped API key.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Name": {
+            "description": "The name of the key.",
+            "nullable": true,
+            "type": "string"
+          },
+          "OwnerId": {
+            "description": "The ID of the user who created the key: the account owner or a team member.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Permissions": {
+            "description": "The permission scopes granted to the key, lowercased, such as \"pullzone.read\".",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "Resources": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ScopedResourceNameResponse"
+              },
+              "type": "array"
+            },
+            "description": "The resources the key can access, keyed by lowercased resource type. \"*\" allows all resources of that type. The key can't access a resource type with no entry, or with an empty list.",
+            "nullable": true,
+            "type": "object"
+          },
+          "ValidIps": {
+            "description": "The IP addresses or CIDR blocks allowed to use the key. Empty or null means any IP address.",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
           }
         },
         "type": "object"
@@ -3126,6 +3345,30 @@
           "Items": {
             "items": {
               "$ref": "#/components/schemas/DnsZoneModel"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "TotalItems": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PaginationListModelOfGetScopedApiKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "CurrentPage": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "HasMoreItems": {
+            "type": "boolean"
+          },
+          "Items": {
+            "items": {
+              "$ref": "#/components/schemas/GetScopedApiKeyResponse"
             },
             "nullable": true,
             "type": "array"
@@ -6455,6 +6698,22 @@
         },
         "type": "object"
       },
+      "ResolvedDnsZoneModel": {
+        "additionalProperties": false,
+        "properties": {
+          "Domain": {
+            "description": "The domain of the DNS Zone",
+            "nullable": true,
+            "type": "string"
+          },
+          "Id": {
+            "description": "The ID of the DNS Zone",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "SafeHopStatisticsModel": {
         "additionalProperties": false,
         "properties": {
@@ -6485,6 +6744,56 @@
             "description": "The total number of saved requests",
             "format": "double",
             "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ScopedPermissionInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "WildcardOnly": {
+            "description": "Whether the permission only works when the key allows all resources of this type (\"*\" in Resources), for example because it creates resources. Specific resource IDs don't grant it.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ScopedResourceNameResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "Id": {
+            "description": "The resource ID, or \"*\" for all resources of the type.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Name": {
+            "description": "The resource's name when the key was created, or null for \"*\" and for keys created before names were recorded.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ScopedResourceTypeInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "Description": {
+            "description": "A short description of the product.",
+            "nullable": true,
+            "type": "string"
+          },
+          "DisplayName": {
+            "description": "The product name shown in the dashboard.",
+            "nullable": true,
+            "type": "string"
+          },
+          "Permissions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScopedPermissionInfo"
+            },
+            "description": "The permissions you can grant for this resource type, keyed by permission name, such as \"PullZone.Read\".",
+            "nullable": true,
+            "type": "object"
           }
         },
         "type": "object"
@@ -6924,6 +7233,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "FtpEnabled": {
+            "description": "Whether FTP access is enabled.",
+            "type": "boolean"
+          },
           "Id": {
             "description": "The ID of the storage zone",
             "format": "int64",
@@ -6953,6 +7266,10 @@
             },
             "nullable": true,
             "type": "array"
+          },
+          "ReadOnly": {
+            "description": "Determines if the storage zone is temporarily read-only. While read-only, every write to the zone is rejected and reads continue.",
+            "type": "boolean"
           },
           "ReadOnlyPassword": {
             "description": "The read-only API access key or FTP password",
@@ -6984,6 +7301,10 @@
             "description": "Determines the S3 compatible hostname for this zone",
             "nullable": true,
             "type": "string"
+          },
+          "SftpEnabled": {
+            "description": "Whether SFTP access is enabled.",
+            "type": "boolean"
           },
           "StorageHostname": {
             "description": "Determines the storage hostname for this zone",
@@ -7022,6 +7343,11 @@
       "StorageZoneModelAdd": {
         "additionalProperties": false,
         "properties": {
+          "FtpEnabled": {
+            "description": "Whether FTP access is enabled. Omitted or null defaults to false.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "Name": {
             "description": "The name of the storage zone",
             "maxLength": 63,
@@ -7040,6 +7366,11 @@
             },
             "nullable": true,
             "type": "array"
+          },
+          "SftpEnabled": {
+            "description": "Whether SFTP access is enabled. Omitted or null defaults to false.",
+            "nullable": true,
+            "type": "boolean"
           },
           "StorageZoneType": {
             "description": "The Storage Zone S3 support type\n\n0 = Not Supported\n1 = Supported",
@@ -7084,6 +7415,11 @@
             "nullable": true,
             "type": "string"
           },
+          "FtpEnabled": {
+            "description": "Whether FTP access is enabled. Omitted or null leaves the current setting unchanged.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "OriginUrl": {
             "description": "The origin URL of the storage zone",
             "nullable": true,
@@ -7099,6 +7435,11 @@
           },
           "Rewrite404To200": {
             "description": "Rewrite 404 status code to 200 for URLs without extension",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "SftpEnabled": {
+            "description": "Whether SFTP access is enabled. Omitted or null leaves the current setting unchanged.",
             "nullable": true,
             "type": "boolean"
           }
@@ -8541,6 +8882,12 @@
         "name": "AccessKey",
         "type": "apiKey"
       },
+      "Scoped API Key": {
+        "description": "A scoped API key with one of the permissions listed in the endpoint description.",
+        "in": "header",
+        "name": "AccessKey",
+        "type": "apiKey"
+      },
       "bearer": {
         "description": "Bearer token authorization header",
         "in": "header",
@@ -8629,9 +8976,459 @@
         ]
       }
     },
+    "/apikey/scoped": {
+      "get": {
+        "description": "Lists the scoped API keys on your account, ordered by ID. The response never includes the keys themselves.\n\nCall this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.\n\nTeam members only see and manage the scoped API keys they created.",
+        "operationId": "ListScopedApiKeysEndpoint_ListScopedApiKeys",
+        "parameters": [
+          {
+            "description": "The page number to return, starting at 1",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "x-position": 1
+          },
+          {
+            "description": "The number of keys per page, between 5 and 1000",
+            "in": "query",
+            "name": "perPage",
+            "schema": {
+              "default": 1000,
+              "format": "int32",
+              "maximum": 1000,
+              "minimum": 5,
+              "type": "integer"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationListModelOfGetScopedApiKeyResponse"
+                }
+              }
+            },
+            "description": "The list of scoped API keys on the account"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The page or perPage parameter is out of range"
+          },
+          "401": {
+            "description": "The credentials are missing, invalid or expired, a scoped API key without `GlobalAllow` was used, or a scoped API key was used from an IP address it doesn't allow"
+          },
+          "403": {
+            "description": "The caller can't manage scoped API keys"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          }
+        ],
+        "summary": "List Scoped API Keys",
+        "tags": [
+          "Scoped API Keys"
+        ]
+      },
+      "post": {
+        "description": "Creates a scoped API key limited to the permissions, resources, IP addresses and expiry you set. The valid permissions and resource types come from [Get Scoped API Key Permissions](/api-reference/core/scoped-api-keys/get-scoped-api-key-permissions).\n\nThe response holds the key itself in `Key`. It's returned only once, so store it securely.\n\nCall this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`. Team members can only grant permissions their own team permissions cover, and can't set `GlobalAllow`.",
+        "operationId": "CreateScopedApiKeyEndpoint_CreateScopedApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScopedApiKeyRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-name": "request",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateScopedApiKeyResponse"
+                }
+              }
+            },
+            "description": "The created scoped API key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The request is invalid (`model.invalid` for a missing body or a field length, `scopedapikey.validation` otherwise), a key with this name already exists (`scopedapikey.duplicate_name`), or the account has reached its scoped API key limit (`scopedapikey.limit_reached`)"
+          },
+          "401": {
+            "description": "The credentials are missing, invalid or expired, a scoped API key without `GlobalAllow` was used, or a scoped API key was used from an IP address it doesn't allow"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The caller can't manage scoped API keys, or a team member asked for a permission, resource type or `GlobalAllow` their own team permissions don't cover (`scopedapikey.role_forbidden`)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          }
+        ],
+        "summary": "Create Scoped API Key",
+        "tags": [
+          "Scoped API Keys"
+        ]
+      }
+    },
+    "/apikey/scoped/permissions": {
+      "get": {
+        "description": "Lists the resource types and permissions you can grant to a scoped API key, keyed by resource type. Use the resource type keys in `Resources` and the permission names in `Permissions` when you create a key. For a team member, only the resource types their own team permissions cover are returned.\n\nCall this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.",
+        "operationId": "GetScopedApiKeyPermissionsEndpoint_GetScopedApiKeyPermissions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/ScopedResourceTypeInfo"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The resource types assignable to a scoped API key, with their display name, description and permissions"
+          },
+          "401": {
+            "description": "The credentials are missing, invalid or expired, a scoped API key without `GlobalAllow` was used, or a scoped API key was used from an IP address it doesn't allow"
+          },
+          "403": {
+            "description": "The caller can't manage scoped API keys"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          }
+        ],
+        "summary": "Get Scoped API Key Permissions",
+        "tags": [
+          "Scoped API Keys"
+        ]
+      }
+    },
+    "/apikey/scoped/{id}": {
+      "delete": {
+        "description": "Deletes a scoped API key. Requests made with the key stop working, though some services can keep accepting it for a few minutes.\n\nCall this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.\n\nTeam members only see and manage the scoped API keys they created.",
+        "operationId": "DeleteScopedApiKeyEndpoint_DeleteScopedApiKey",
+        "parameters": [
+          {
+            "description": "The ID of the scoped API key that should be deleted",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The scoped API key was successfully deleted"
+          },
+          "401": {
+            "description": "The credentials are missing, invalid or expired, a scoped API key without `GlobalAllow` was used, or a scoped API key was used from an IP address it doesn't allow"
+          },
+          "403": {
+            "description": "The caller can't manage scoped API keys"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "No scoped API key with this ID exists on the account, or a team member asked for a key they didn't create (`scopedapikey.not_found`)"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          }
+        ],
+        "summary": "Delete Scoped API Key",
+        "tags": [
+          "Scoped API Keys"
+        ]
+      },
+      "get": {
+        "description": "Returns a scoped API key's name, permissions, resources, allowed IP addresses and expiry. The key itself is never returned.\n\nCall this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.\n\nTeam members only see and manage the scoped API keys they created.",
+        "operationId": "GetScopedApiKeyEndpoint_GetScopedApiKey",
+        "parameters": [
+          {
+            "description": "The ID of the scoped API key that should be returned",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetScopedApiKeyResponse"
+                }
+              }
+            },
+            "description": "The scoped API key with the requested ID"
+          },
+          "401": {
+            "description": "The credentials are missing, invalid or expired, a scoped API key without `GlobalAllow` was used, or a scoped API key was used from an IP address it doesn't allow"
+          },
+          "403": {
+            "description": "The caller can't manage scoped API keys"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "No scoped API key with this ID exists on the account, or a team member asked for a key they didn't create (`scopedapikey.not_found`)"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          }
+        ],
+        "summary": "Get Scoped API Key",
+        "tags": [
+          "Scoped API Keys"
+        ]
+      }
+    },
+    "/apikey/scoped/{id}/copy": {
+      "post": {
+        "description": "Creates a new scoped API key from an existing one. The new key needs its own name; every other field you leave out is taken from the source key. The source key keeps working.\n\nThe response holds the key itself in `Key`. It's returned only once, so store it securely.\n\nCall this endpoint with your account API key. A scoped API key can call it only if it was created with `GlobalAllow`; any other scoped API key gets `401 Unauthorized`.\n\nTeam members only see and manage the scoped API keys they created.",
+        "operationId": "CopyScopedApiKeyEndpoint_CopyScopedApiKey",
+        "parameters": [
+          {
+            "description": "The ID of the scoped API key to copy",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyScopedApiKeyRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-name": "request",
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateScopedApiKeyResponse"
+                }
+              }
+            },
+            "description": "The newly created scoped API key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The request is invalid (`model.invalid` for a missing body or a field length, `scopedapikey.validation` otherwise), a key with this name already exists (`scopedapikey.duplicate_name`), or the account has reached its scoped API key limit (`scopedapikey.limit_reached`)"
+          },
+          "401": {
+            "description": "The credentials are missing, invalid or expired, a scoped API key without `GlobalAllow` was used, or a scoped API key was used from an IP address it doesn't allow"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The caller can't manage scoped API keys, or a team member asked for a permission, resource type or `GlobalAllow` their own team permissions don't cover (`scopedapikey.role_forbidden`)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "No scoped API key with this ID exists on the account, or a team member asked for a key they didn't create (`scopedapikey.not_found`)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "AccessKey": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          },
+          {
+            "bearer": [
+              "User",
+              "UserApi",
+              "Subuser"
+            ]
+          }
+        ],
+        "summary": "Copy Scoped API Key",
+        "tags": [
+          "Scoped API Keys"
+        ]
+      }
+    },
     "/billing": {
       "get": {
-        "description": "Get the billing status details",
+        "description": "Get the billing status details\n\nScoped API key permission:\n\n- `Billing.Read`",
         "operationId": "GetBillingDetailsEndpoint_GetBillingDetails",
         "responses": {
           "200": {
@@ -8652,6 +9449,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -8679,6 +9479,7 @@
     },
     "/billing/affiliate": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `Billing.Read`",
         "operationId": "GetAffiliateDetailsEndpoint_AffiliateDetails",
         "responses": {
           "200": {
@@ -8699,6 +9500,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -8727,6 +9531,7 @@
     },
     "/billing/payment-request-invoice/{id}/pdf": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `Billing.Read`",
         "operationId": "DownloadPaymentRequestInvoicePdfEndpoint_DownloadPaymentRequestInvoicePdf",
         "parameters": [
           {
@@ -8746,6 +9551,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -8773,6 +9581,7 @@
     },
     "/billing/payment-requests": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `Billing.Read`",
         "operationId": "GetPaymentRequestsEndpoint_GetPaymentRequests",
         "responses": {
           "200": {
@@ -8819,6 +9628,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -8845,6 +9657,7 @@
     },
     "/billing/summary": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `Billing.Read`",
         "operationId": "GetBillingSummaryEndpoint_GetSummaryEndpoint",
         "responses": {
           "200": {
@@ -8868,6 +9681,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -8895,6 +9711,7 @@
     },
     "/billing/summary/{billingRecordId}/pdf": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `Billing.Read`",
         "operationId": "BillingSummaryPublic_GetBillingSummaryPdf",
         "parameters": [
           {
@@ -8923,6 +9740,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": []
           },
@@ -8968,6 +9788,7 @@
     },
     "/dnszone": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_Index",
         "parameters": [
           {
@@ -9037,12 +9858,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "List DNS Zones",
         "tags": [
           "DNS Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Create`",
         "operationId": "DnsZonePublic_Add",
         "requestBody": {
           "content": {
@@ -9077,6 +9910,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add DNS Zone",
         "tags": [
           "DNS Zone"
@@ -9085,6 +9929,7 @@
     },
     "/dnszone/checkavailability": {
       "post": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`\n- `DnsZone.Create`",
         "operationId": "DnsZonePublic_CheckAvailability",
         "requestBody": {
           "content": {
@@ -9120,6 +9965,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Check the DNS zone availability",
         "tags": [
           "DNS Zone"
@@ -9128,6 +9984,7 @@
     },
     "/dnszone/records/scan": {
       "post": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Update`\n- `DnsZone.Create`",
         "operationId": "TriggerDnsZoneRecordScanEndpoint_TriggerScan",
         "requestBody": {
           "content": {
@@ -9164,6 +10021,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -9192,8 +10052,77 @@
         ]
       }
     },
+    "/dnszone/resolve": {
+      "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`",
+        "operationId": "DnsZonePublic_Resolve",
+        "parameters": [
+          {
+            "description": "The domain of the DNS Zone, e.g. example.com. Must match the zone's domain as it was added, ignoring case; subdomains are not resolved to their parent zone.",
+            "in": "query",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolvedDnsZoneModel"
+                }
+              }
+            },
+            "description": "The ID of the DNS Zone with the requested domain"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "The domain is missing or empty"
+          },
+          "401": {
+            "description": "The request authorization failed"
+          },
+          "403": {
+            "description": "The API key is not granted a DNS Zone with the requested domain"
+          },
+          "404": {
+            "description": "No DNS Zone with the requested domain exists on the account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve DNS Zone ID by domain",
+        "tags": [
+          "DNS Zone"
+        ]
+      }
+    },
     "/dnszone/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Delete`",
         "operationId": "DnsZonePublic_Delete",
         "parameters": [
           {
@@ -9242,12 +10171,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Delete DNS Zone",
         "tags": [
           "DNS Zone"
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_Index2",
         "parameters": [
           {
@@ -9297,12 +10238,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Get DNS Zone",
         "tags": [
           "DNS Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_Update",
         "parameters": [
           {
@@ -9351,6 +10304,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Update DNS Zones",
         "tags": [
           "DNS Zone"
@@ -9359,6 +10323,7 @@
     },
     "/dnszone/{id}/dnssec": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "ManageDnsZoneDnsSecEndpoint_DisableDnsSecDnsZone",
         "parameters": [
           {
@@ -9396,6 +10361,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -9425,6 +10393,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "ManageDnsZoneDnsSecEndpoint_EnableDnsSecDnsZone",
         "parameters": [
           {
@@ -9462,6 +10431,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -9493,6 +10465,7 @@
     },
     "/dnszone/{id}/export": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_Export",
         "parameters": [
           {
@@ -9519,6 +10492,17 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "DNS Zone"
         ]
@@ -9526,6 +10510,7 @@
     },
     "/dnszone/{id}/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Statistics`",
         "operationId": "GetDnsZoneStatisticsEndpoint_Statistics",
         "parameters": [
           {
@@ -9585,6 +10570,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -9616,6 +10604,7 @@
     },
     "/dnszone/{zoneId}/certificate/issue": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_IssueWildcardCertificate",
         "parameters": [
           {
@@ -9670,6 +10659,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Issue new wildcard certificate",
         "tags": [
           "DNS Zone"
@@ -9678,6 +10678,7 @@
     },
     "/dnszone/{zoneId}/import": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_Import",
         "parameters": [
           {
@@ -9723,6 +10724,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Import DNS Records",
         "tags": [
           "DNS Zone"
@@ -9731,6 +10743,7 @@
     },
     "/dnszone/{zoneId}/records": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_ListDnsZoneRecords",
         "parameters": [
           {
@@ -9827,12 +10840,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "List DNS Zone Records",
         "tags": [
           "DNS Zone"
         ]
       },
       "put": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_AddRecord",
         "parameters": [
           {
@@ -9890,6 +10915,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add DNS Record",
         "tags": [
           "DNS Zone"
@@ -9898,6 +10934,7 @@
     },
     "/dnszone/{zoneId}/records/scan": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `DnsZone.Read`\n- `DnsZone.Update`",
         "operationId": "TriggerDnsZoneRecordScanEndpoint_GetLatestScan",
         "parameters": [
           {
@@ -9932,6 +10969,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -9962,6 +11002,7 @@
     },
     "/dnszone/{zoneId}/records/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_DeleteRecord",
         "parameters": [
           {
@@ -10021,12 +11062,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Delete DNS Record",
         "tags": [
           "DNS Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `DnsZone.Update`",
         "operationId": "DnsZonePublic_UpdateRecord",
         "parameters": [
           {
@@ -10088,6 +11141,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Update DNS Record",
         "tags": [
           "DNS Zone"
@@ -10096,6 +11160,7 @@
     },
     "/loadbalancer": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `LoadBalancer.Read`\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerProfileEndpoint_GetLoadBalancers",
         "parameters": [
           {
@@ -10142,6 +11207,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10170,6 +11238,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Create`",
         "operationId": "LoadBalancerProfileEndpoint_CreateLoadBalancerProfile",
         "requestBody": {
           "content": {
@@ -10224,6 +11293,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10254,6 +11326,7 @@
     },
     "/loadbalancer/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Statistics`",
         "operationId": "LoadBalancerStatisticsEndpoint_GetLoadBalancerAccountStatistics",
         "parameters": [
           {
@@ -10310,6 +11383,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10340,6 +11416,7 @@
     },
     "/loadbalancer/{loadBalancerId}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Delete`",
         "operationId": "LoadBalancerProfileEndpoint_DeleteLoadBalancerProfile",
         "parameters": [
           {
@@ -10386,6 +11463,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10414,6 +11494,7 @@
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `LoadBalancer.Read`\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerProfileEndpoint_GetLoadBalancer",
         "parameters": [
           {
@@ -10457,6 +11538,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10485,6 +11569,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerProfileEndpoint_UpdateLoadBalancerProfile",
         "parameters": [
           {
@@ -10551,6 +11636,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10581,6 +11669,7 @@
     },
     "/loadbalancer/{loadBalancerId}/origingroup": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerOriginGroupEndpoint_AddOriginGroup",
         "parameters": [
           {
@@ -10647,6 +11736,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10677,6 +11769,7 @@
     },
     "/loadbalancer/{loadBalancerId}/origingroup/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerOriginGroupEndpoint_DeleteOriginGroup",
         "parameters": [
           {
@@ -10723,6 +11816,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10751,6 +11847,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerOriginGroupEndpoint_UpdateOriginGroup",
         "parameters": [
           {
@@ -10827,6 +11924,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10857,6 +11957,7 @@
     },
     "/loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerOriginEndpoint_AddOrigin",
         "parameters": [
           {
@@ -10933,6 +12034,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -10963,6 +12067,7 @@
     },
     "/loadbalancer/{loadBalancerId}/origingroup/{originGroupId}/origin/{originId}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerOriginEndpoint_DeleteOrigin",
         "parameters": [
           {
@@ -11019,6 +12124,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -11047,6 +12155,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Update`",
         "operationId": "LoadBalancerOriginEndpoint_UpdateOrigin",
         "parameters": [
           {
@@ -11133,6 +12242,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -11163,6 +12275,7 @@
     },
     "/loadbalancer/{loadBalancerId}/pullzones": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Statistics`",
         "operationId": "LoadBalancerStatisticsEndpoint_GetAttachedPullZones",
         "parameters": [
           {
@@ -11239,6 +12352,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -11269,6 +12385,7 @@
     },
     "/loadbalancer/{loadBalancerId}/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Statistics`",
         "operationId": "LoadBalancerStatisticsEndpoint_GetLoadBalancerStatistics",
         "parameters": [
           {
@@ -11374,6 +12491,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -11404,6 +12524,7 @@
     },
     "/loadbalancer/{loadBalancerId}/usage": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `LoadBalancer.Statistics`",
         "operationId": "LoadBalancerUsageEndpoint_GetLoadBalancerUsage",
         "parameters": [
           {
@@ -11479,6 +12600,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -11509,6 +12633,7 @@
     },
     "/pullzone": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Read`\n- `PullZone.Update`",
         "operationId": "PullZonePublic_IndexAll",
         "parameters": [
           {
@@ -11574,16 +12699,38 @@
           "401": {
             "description": "The request authorization failed"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorData"
+                }
+              }
+            },
+            "description": "Too many search requests; retry after the Retry-After interval"
+          },
           "500": {
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "List Pull Zones",
         "tags": [
           "Pull Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Create`",
         "operationId": "PullZonePublic_Add",
         "requestBody": {
           "content": {
@@ -11619,6 +12766,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Pull Zone",
         "tags": [
           "Pull Zone"
@@ -11627,6 +12785,7 @@
     },
     "/pullzone/checkavailability": {
       "post": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Read`\n- `PullZone.Update`\n- `PullZone.Create`",
         "operationId": "PullZonePublic_CheckAvailability",
         "requestBody": {
           "content": {
@@ -11662,6 +12821,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Check the pull zone availability",
         "tags": [
           "Pull Zone"
@@ -11670,6 +12840,7 @@
     },
     "/pullzone/completeExternalDnsCertificate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_CompleteExternalDnsCertificate",
         "requestBody": {
           "content": {
@@ -11717,6 +12888,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Complete External DNS Certificate",
         "tags": [
           "Pull Zone"
@@ -11725,6 +12907,7 @@
     },
     "/pullzone/completeExternalHttpCertificate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_CompleteExternalHttpCertificate",
         "requestBody": {
           "content": {
@@ -11772,6 +12955,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Complete External HTTP Certificate",
         "tags": [
           "Pull Zone"
@@ -11780,6 +12974,7 @@
     },
     "/pullzone/count": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Read`\n- `PullZone.Update`",
         "operationId": "PullZonePublic_Count",
         "responses": {
           "200": {
@@ -11799,6 +12994,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Count Pull Zones",
         "tags": [
           "Pull Zone"
@@ -11807,6 +13013,7 @@
     },
     "/pullzone/loadFreeCertificate": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_LoadFreeCertificate",
         "parameters": [
           {
@@ -11855,6 +13062,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Load Free Certificate",
         "tags": [
           "Pull Zone"
@@ -11863,6 +13081,7 @@
     },
     "/pullzone/requestExternalDnsCertificate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RequestExternalDnsCertificate",
         "requestBody": {
           "content": {
@@ -11915,6 +13134,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Request External DNS Certificate",
         "tags": [
           "Pull Zone"
@@ -11923,6 +13153,7 @@
     },
     "/pullzone/requestExternalHttpCertificate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RequestExternalHttpCertificate",
         "requestBody": {
           "content": {
@@ -11975,6 +13206,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Request External HTTP Certificate",
         "tags": [
           "Pull Zone"
@@ -11983,6 +13225,7 @@
     },
     "/pullzone/tags": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Read`\n- `PullZone.Update`",
         "operationId": "ListPullZoneTagsEndpoint_ListTags",
         "parameters": [
           {
@@ -12050,6 +13293,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -12080,6 +13326,7 @@
     },
     "/pullzone/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Delete`",
         "operationId": "PullZonePublic_Delete",
         "parameters": [
           {
@@ -12108,12 +13355,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Delete Pull Zone",
         "tags": [
           "Pull Zone"
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Read`\n- `PullZone.Update`",
         "operationId": "PullZonePublic_Index",
         "parameters": [
           {
@@ -12159,12 +13418,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Get Pull Zone",
         "tags": [
           "Pull Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_UpdatePullZone",
         "parameters": [
           {
@@ -12223,6 +13494,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Update Pull Zone",
         "tags": [
           "Pull Zone"
@@ -12231,6 +13513,7 @@
     },
     "/pullzone/{id}/addAllowedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_AddAllowedReferrer",
         "parameters": [
           {
@@ -12282,6 +13565,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Allowed Referer",
         "tags": [
           "Pull Zone"
@@ -12290,6 +13584,7 @@
     },
     "/pullzone/{id}/addBlockedIp": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_AddBlockedIp",
         "parameters": [
           {
@@ -12341,6 +13636,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Blocked IP",
         "tags": [
           "Pull Zone"
@@ -12349,6 +13655,7 @@
     },
     "/pullzone/{id}/addBlockedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_AddBlockedReferrer",
         "parameters": [
           {
@@ -12400,6 +13707,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Blocked Referer",
         "tags": [
           "Pull Zone"
@@ -12408,6 +13726,7 @@
     },
     "/pullzone/{id}/addCertificate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_AddCertificate",
         "parameters": [
           {
@@ -12459,6 +13778,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Custom Certificate",
         "tags": [
           "Pull Zone"
@@ -12467,6 +13797,7 @@
     },
     "/pullzone/{id}/addHostname": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_AddHostname",
         "parameters": [
           {
@@ -12508,6 +13839,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Custom Hostname",
         "tags": [
           "Pull Zone"
@@ -12516,6 +13858,7 @@
     },
     "/pullzone/{id}/purgeCache": {
       "post": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Update`\n- `PullZone.Purge`",
         "operationId": "PullZonePublic_PurgeCachePostByTag",
         "parameters": [
           {
@@ -12560,6 +13903,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Purge Cache",
         "tags": [
           "Pull Zone"
@@ -12568,6 +13922,7 @@
     },
     "/pullzone/{id}/removeAllowedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RemoveAllowedReferrer",
         "parameters": [
           {
@@ -12619,6 +13974,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Remove Allowed Referer",
         "tags": [
           "Pull Zone"
@@ -12627,6 +13993,7 @@
     },
     "/pullzone/{id}/removeBlockedIp": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RemoveBlockedIp",
         "parameters": [
           {
@@ -12678,6 +14045,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Remove Blocked IP",
         "tags": [
           "Pull Zone"
@@ -12686,6 +14064,7 @@
     },
     "/pullzone/{id}/removeBlockedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RemoveBlockedReferrer",
         "parameters": [
           {
@@ -12737,6 +14116,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Remove Blocked Referer",
         "tags": [
           "Pull Zone"
@@ -12745,6 +14135,7 @@
     },
     "/pullzone/{id}/removeCertificate": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RemoveCertificate",
         "parameters": [
           {
@@ -12796,6 +14187,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Remove Certificate",
         "tags": [
           "Pull Zone"
@@ -12804,6 +14206,7 @@
     },
     "/pullzone/{id}/removeHostname": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_RemoveHostname",
         "parameters": [
           {
@@ -12855,6 +14258,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Remove Custom Hostname",
         "tags": [
           "Pull Zone"
@@ -12863,6 +14277,7 @@
     },
     "/pullzone/{id}/resetSecurityKey": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "ResetSecurityKeyEndpoint_ResetSecurityKey",
         "parameters": [
           {
@@ -12915,6 +14330,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -12945,6 +14363,7 @@
     },
     "/pullzone/{id}/setForceSSL": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_SetForceSSL",
         "parameters": [
           {
@@ -12996,6 +14415,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Set Force SSL",
         "tags": [
           "Pull Zone"
@@ -13004,6 +14434,7 @@
     },
     "/pullzone/{id}/tags": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "RemovePullZoneTagsEndpoint_RemoveTags",
         "parameters": [
           {
@@ -13076,6 +14507,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -13104,6 +14538,7 @@
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Read`\n- `PullZone.Update`",
         "operationId": "GetPullZoneTagsEndpoint_GetTags",
         "parameters": [
           {
@@ -13151,6 +14586,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -13179,6 +14617,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "AddPullZoneTagsEndpoint_AddTags",
         "parameters": [
           {
@@ -13259,6 +14698,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -13289,6 +14731,7 @@
     },
     "/pullzone/{id}/updatePrivateKeyType": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_UpdatePrivateKeyType",
         "parameters": [
           {
@@ -13339,6 +14782,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Change hostname private key type",
         "tags": [
           "Pull Zone"
@@ -13347,6 +14801,7 @@
     },
     "/pullzone/{pullZoneId}/edgerules/addOrUpdate": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_AddEdgeRule",
         "parameters": [
           {
@@ -13388,6 +14843,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add/Update Edge Rule",
         "tags": [
           "Pull Zone"
@@ -13396,6 +14862,7 @@
     },
     "/pullzone/{pullZoneId}/edgerules/{edgeRuleId}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_DeleteEdgeRule",
         "parameters": [
           {
@@ -13435,6 +14902,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Delete Edge Rule",
         "tags": [
           "Pull Zone"
@@ -13443,6 +14921,7 @@
     },
     "/pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Update`",
         "operationId": "PullZonePublic_SetEdgeRuleEnabled",
         "parameters": [
           {
@@ -13505,6 +14984,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Set Edge Rule Enabled",
         "tags": [
           "Pull Zone"
@@ -13513,6 +15003,7 @@
     },
     "/pullzone/{pullZoneId}/optimizer/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Statistics`",
         "operationId": "GetOptimizerStatisticsEndpoint_GetOptimizerStatistics",
         "parameters": [
           {
@@ -13589,6 +15080,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -13619,6 +15113,7 @@
     },
     "/pullzone/{pullZoneId}/originshield/queuestatistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Statistics`",
         "operationId": "GetOriginShieldConcurrencyStatisticsEndpoint_GetOriginShieldConcurrencyStatistics",
         "parameters": [
           {
@@ -13685,6 +15180,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -13715,6 +15213,7 @@
     },
     "/pullzone/{pullZoneId}/safehop/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Statistics`",
         "operationId": "GetSafeHopStatisticsEndpoint_GetSafeHopStatistics",
         "parameters": [
           {
@@ -13781,6 +15280,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -13811,6 +15313,7 @@
     },
     "/purge": {
       "post": {
+        "description": "Scoped API key permissions (any one of):\n\n- `PullZone.Update`\n- `PullZone.Purge`",
         "operationId": "PurgePublic_IndexPost",
         "parameters": [
           {
@@ -13856,6 +15359,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Purge URL",
         "tags": [
           "Purge"
@@ -13970,6 +15484,7 @@
     },
     "/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `PullZone.Statistics`",
         "operationId": "StatisticsPublic_GetStatistics",
         "parameters": [
           {
@@ -14137,6 +15652,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -14167,6 +15685,7 @@
     },
     "/storagezone": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `StorageZone.Read`\n- `StorageZone.Update`",
         "operationId": "StorageZonePublic_IndexAll",
         "parameters": [
           {
@@ -14235,12 +15754,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "List Storage Zones",
         "tags": [
           "Storage Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Create`",
         "operationId": "StorageZonePublic_Add",
         "requestBody": {
           "content": {
@@ -14283,6 +15814,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add Storage Zone",
         "tags": [
           "Storage Zone"
@@ -14291,6 +15833,7 @@
     },
     "/storagezone/checkavailability": {
       "post": {
+        "description": "Scoped API key permissions (any one of):\n\n- `StorageZone.Read`\n- `StorageZone.Update`\n- `StorageZone.Create`",
         "operationId": "StorageZonePublic_CheckAvailability",
         "requestBody": {
           "content": {
@@ -14326,6 +15869,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Check the storage zone availability",
         "tags": [
           "Storage Zone"
@@ -14361,6 +15915,7 @@
     },
     "/storagezone/resetReadOnlyPassword": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Update`",
         "operationId": "StorageZonePublic_ResetReadOnlyPassword",
         "parameters": [
           {
@@ -14389,6 +15944,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Reset Read-Only Password",
         "tags": [
           "Storage Zone"
@@ -14397,6 +15963,7 @@
     },
     "/storagezone/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Delete`",
         "operationId": "StorageZonePublic_Delete",
         "parameters": [
           {
@@ -14435,12 +16002,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Delete Storage Zone",
         "tags": [
           "Storage Zone"
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `StorageZone.Read`\n- `StorageZone.Update`",
         "operationId": "StorageZonePublic_Index",
         "parameters": [
           {
@@ -14476,12 +16055,24 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Get Storage Zone",
         "tags": [
           "Storage Zone"
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Update`",
         "operationId": "StorageZonePublic_Update",
         "parameters": [
           {
@@ -14533,6 +16124,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Update Storage Zone",
         "tags": [
           "Storage Zone"
@@ -14541,6 +16143,7 @@
     },
     "/storagezone/{id}/resetPassword": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Update`",
         "operationId": "StorageZonePublic_ResetPassword",
         "parameters": [
           {
@@ -14569,6 +16172,17 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "Scoped API Key": []
+          },
+          {
+            "AccessKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Reset Password",
         "tags": [
           "Storage Zone"
@@ -14577,6 +16191,7 @@
     },
     "/storagezone/{id}/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Statistics`",
         "operationId": "GetStoragezoneStatisticsEndpoint_StorageZoneStatistics",
         "parameters": [
           {
@@ -14639,6 +16254,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -14669,6 +16287,7 @@
     },
     "/storagezone/{id}/statistics/egress": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `StorageZone.Statistics`",
         "operationId": "GetStoragezoneEgressStatisticsEndpoint_StorageZoneEgressStatistics",
         "parameters": [
           {
@@ -14751,6 +16370,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -14781,6 +16403,7 @@
     },
     "/user/audit/{date}": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `AuditLog.Read`",
         "operationId": "GetUserAuditLogEndpoint_GetUserAuditLog",
         "parameters": [
           {
@@ -14908,6 +16531,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -14995,6 +16621,7 @@
     },
     "/v1/pricing/{source}/{resourceId}": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `Billing.Read`",
         "operationId": "GetPriceEstimationEndpoint_GetPriceEstimation",
         "parameters": [
           {
@@ -15077,6 +16704,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15104,6 +16734,7 @@
     },
     "/videolibrary": {
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `VideoLibrary.Read`\n- `VideoLibrary.Update`",
         "operationId": "ListVideoLibrariesEndpoint_ListVideoLibraries",
         "parameters": [
           {
@@ -15161,6 +16792,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15189,6 +16823,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Create`",
         "operationId": "AddVideoLibraryEndpoint_AddVideoLibrary",
         "requestBody": {
           "content": {
@@ -15231,6 +16866,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -15314,6 +16952,7 @@
     },
     "/videolibrary/{id}": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Delete`",
         "operationId": "DeleteVideoLibraryEndpoint_DeleteVideoLibrary",
         "parameters": [
           {
@@ -15354,6 +16993,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15382,6 +17024,7 @@
         ]
       },
       "get": {
+        "description": "Scoped API key permissions (any one of):\n\n- `VideoLibrary.Read`\n- `VideoLibrary.Update`",
         "operationId": "GetVideoLibraryEndpoint_GetVideoLibrary",
         "parameters": [
           {
@@ -15443,6 +17086,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15471,6 +17117,7 @@
         ]
       },
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "UpdateVideoLibraryEndpoint_UpdateVideoLibrary",
         "parameters": [
           {
@@ -15530,6 +17177,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15560,6 +17210,7 @@
     },
     "/videolibrary/{id}/addAllowedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "AddAllowedReferrerEndpoint_AddAllowedReferrer",
         "parameters": [
           {
@@ -15613,6 +17264,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15643,6 +17297,7 @@
     },
     "/videolibrary/{id}/addBlockedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "AddBlockedReferrerEndpoint_AddBlockedReferrer",
         "parameters": [
           {
@@ -15696,6 +17351,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15726,6 +17384,7 @@
     },
     "/videolibrary/{id}/drm/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Statistics`",
         "operationId": "GetDrmStatisticsEndpoint_Statistics",
         "parameters": [
           {
@@ -15785,6 +17444,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15815,6 +17477,7 @@
     },
     "/videolibrary/{id}/live/resetAutoCreateStreamKey": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "ResetLiveAutoCreateStreamKeyEndpoint_ResetLiveAutoCreateStreamKey",
         "parameters": [
           {
@@ -15869,6 +17532,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15900,6 +17566,7 @@
     },
     "/videolibrary/{id}/live/thumbnail": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "DeleteLiveThumbnailEndpoint_DeleteThumbnail",
         "parameters": [
           {
@@ -15930,6 +17597,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -15959,6 +17629,7 @@
         "x-hidden": true
       },
       "put": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "AddLiveThumbnailEndpoint_AddThumbnail",
         "parameters": [
           {
@@ -15995,6 +17666,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16026,6 +17700,7 @@
     },
     "/videolibrary/{id}/live/watermark": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "DeleteLiveWatermarkEndpoint_DeleteWatermark",
         "parameters": [
           {
@@ -16056,6 +17731,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16085,6 +17763,7 @@
         "x-hidden": true
       },
       "put": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "AddLiveWatermarkEndpoint_AddWatermark",
         "parameters": [
           {
@@ -16121,6 +17800,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16152,6 +17834,7 @@
     },
     "/videolibrary/{id}/removeAllowedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "RemoveAllowedReferrerEndpoint_RemoveAllowedReferrer",
         "parameters": [
           {
@@ -16205,6 +17888,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16235,6 +17921,7 @@
     },
     "/videolibrary/{id}/removeBlockedReferrer": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "RemoveBlockedReferrerEndpoint_RemoveBlockedReferrer",
         "parameters": [
           {
@@ -16288,6 +17975,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16318,6 +18008,7 @@
     },
     "/videolibrary/{id}/resetApiKey": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "ResetVideoLibraryApiKeyEndpoint_ResetVideoLibraryApiKey",
         "parameters": [
           {
@@ -16347,6 +18038,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -16378,6 +18072,7 @@
     },
     "/videolibrary/{id}/resetReadOnlyApiKey": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "ResetVideoLibraryReadOnlyApiKeyEndpoint_ResetVideoLibraryReadOnlyApiKey",
         "parameters": [
           {
@@ -16407,6 +18102,9 @@
           }
         },
         "security": [
+          {
+            "Scoped API Key": []
+          },
           {
             "AccessKey": [
               "User",
@@ -16438,6 +18136,7 @@
     },
     "/videolibrary/{id}/resetWebhookSigningSecret": {
       "post": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "ResetVideoLibraryWebhookSigningSecretEndpoint_ResetVideoLibraryWebhookSigningSecret",
         "parameters": [
           {
@@ -16492,6 +18191,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16523,6 +18225,7 @@
     },
     "/videolibrary/{id}/transcribing/statistics": {
       "get": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Statistics`",
         "operationId": "GetTranscribingStatisticsEndpoint_Statistics",
         "parameters": [
           {
@@ -16582,6 +18285,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16612,6 +18318,7 @@
     },
     "/videolibrary/{id}/watermark": {
       "delete": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "DeleteWatermarkEndpoint_DeleteWatermark",
         "parameters": [
           {
@@ -16642,6 +18349,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16670,6 +18380,7 @@
         ]
       },
       "put": {
+        "description": "Scoped API key permission:\n\n- `VideoLibrary.Update`",
         "operationId": "AddWatermarkEndpoint_AddWatermark",
         "parameters": [
           {
@@ -16703,6 +18414,9 @@
         },
         "security": [
           {
+            "Scoped API Key": []
+          },
+          {
             "AccessKey": [
               "User",
               "UserApi",
@@ -16735,6 +18449,9 @@
   "security": [
     {
       "AccessKey": []
+    },
+    {
+      "bearer": []
     }
   ],
   "servers": [
@@ -16761,6 +18478,9 @@
     },
     {
       "name": "Search"
+    },
+    {
+      "name": "Scoped API Keys"
     },
     {
       "name": "Pull Zone"

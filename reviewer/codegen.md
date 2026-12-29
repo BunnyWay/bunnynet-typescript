@@ -31,37 +31,48 @@ it assumes; without it a value upstream adds later is erased silently. Core,
 compute, magic-containers and storage each have a patch file. Database has none,
 nothing being known to be wrong in its spec, and its three codegen tasks pass no
 `--patch`; the day it gains one, the same file requires the flag on all three.
-Those of core and magic-containers replace the root `security` with the key
-scheme and a `bearer` alternative, and the second declares the `bearer` scheme
-itself, as core's spec declares it (`apiKey` in the `Authorization` header).
-That is not a defect reported upstream: the maintainer decided on 2026-11-30
-that the API accepts a JWT wherever it accepts the key, `scripts/live-auth.ts`
-measured it that day on five of the patched operations (200 with the token, 401
-without a credential), and both patch files say so. The test pins that the root
-requirement upstream is still the key alone and that no operation states a
-requirement of its own without the token, which the patch would not reach. Edge
-Storage is the exception, ruled the same day: it takes its zone password only,
-and the test pins that the storage patch has no `security` and no
-`securitySchemes`. A patch that adds a token scheme to the storage spec is a
-finding. Core's patch has a fourth part, the listings with two shapes:
-`GET /pullzone`, `/storagezone` and `/videolibrary` answer a plain array when
-`page` is unset or 0 and a page object above 0 (measured on the live API,
-2026-11-30), while the spec declares one of the two, so the 200 of each is
-patched to a `oneOf` of the array and a `PaginationListModelOf…` page, two of
-which the patch adds. `Items` is required, still nullable, on the three page
-schemas, where upstream's pages require nothing: without it `{}` or any object
-decodes as an empty page, and a caller cannot tell the union's two members
-apart, which is what the narrowing line of the READMEs
-(`"Items" in zones.value`) rests on. A change that drops that `required`, or
-extends it to the pages of DNS zones, DNS records or API keys, which were not
-measured, is a finding. The test pins the three upstream schemas the patch
-replaces, the absence upstream of the two added page schemas, and that the video
-library page requires nothing and has one user; each core package's
+That of magic-containers replaces the root `security` with the key scheme and a
+`bearer` alternative, replaces the requirement each operation states itself (a
+scoped key or the account key, since the sync of 2026-12-28) with the same two
+and `bearer`, and declares the `bearer` scheme as core's spec declares it
+(`apiKey` in the `Authorization` header). That is not a defect reported
+upstream: the maintainer decided on 2026-11-30 that the API accepts a JWT
+wherever it accepts the key, `scripts/live-auth.ts` measured it on two of the
+patched operations, that day and again on 2026-12-28 (200 with the token, 401
+without a credential), and the patch file says so. The test pins that the root
+requirement upstream is still the key alone, that upstream declares no `bearer`
+scheme, and that the patch holds exactly the operations that state a requirement
+and are not public, each with upstream's alternatives and the token. Core's
+patch had the same root part until its spec declared the alternative (synced
+2026-12-28); a change that puts it back is a finding. Edge Storage is the
+exception, ruled the same day: it takes its zone password only, and the test
+pins that the storage patch has no `security` and no `securitySchemes`. A patch
+that adds a token scheme to the storage spec is a finding. Core's patch has a
+third part, the listings with two shapes: `GET /pullzone`, `/storagezone` and
+`/videolibrary` answer a plain array when `page` is unset or 0 and a page object
+above 0 (measured on the live API, 2026-11-30), while the spec declares one of
+the two, so the 200 of each is patched to a `oneOf` of the array and a
+`PaginationListModelOf…` page, two of which the patch adds. `Items` is required,
+still nullable, on the three page schemas, where upstream's pages require
+nothing: without it `{}` or any object decodes as an empty page, and a caller
+cannot tell the union's two members apart, which is what the narrowing line of
+the READMEs (`"Items" in zones.value`) rests on. A change that drops that
+`required`, or extends it to the pages of DNS zones, DNS records or API keys,
+which were not measured, is a finding. The test pins the three upstream schemas
+the patch replaces, the absence upstream of the two added page schemas, and that
+the video library page requires nothing and has one user; each core package's
 `test/drift.test.ts` decodes both shapes and refuses an object without `Items`;
 the consumer examples compile the narrowing line against the packed packages.
 `scripts/spec-patches.test.ts` counts no operations on purpose (2026-11-30: a
 first version pinned 113, 59 and 4, and would have turned red any sync that
-added an operation, before the pull request was opened).
+added an operation, before the pull request was opened). The magic-containers
+pin is the one that an added operation does turn red when it states a
+requirement of its own, also on purpose (2026-12-28): upstream states a key-only
+requirement on each operation, so a new one generated without a patch entry
+would refuse a token. One added without a requirement inherits the patched root
+and stays green. `POST /apps/{appId}/exec`, which that sync brought, has no
+`operationId` upstream and is generated as `postAppsAppIdExec`; only database
+has a pin on ids, so the name changes for callers the day upstream gives it one.
 
 **Both generators read one spec the same way.** `openapi-zod` imports the
 loader, normalizer, `buildComponentNameMap`, `componentOrder`,

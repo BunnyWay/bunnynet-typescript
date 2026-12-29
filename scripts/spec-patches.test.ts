@@ -77,14 +77,16 @@ test("storage: the two listing dates are still spelled datetime upstream, and th
 });
 
 /**
- * The two patches below replace the root `security` whole, to add the JWT
- * alternative the maintainer decided on 2026-11-30 that the API accepts
- * wherever it accepts the key. Each test pins what the patch replaces and what
- * it relies on: the upstream root requirement is still the key alone (a second
- * alternative upstream would be erased), and no operation has a requirement of
- * its own that leaves the token out, which the root cannot reach. Nothing here
- * counts operations: the sync runs this file before it opens its pull request,
- * and upstream adding or removing an operation must not turn it red.
+ * The magic-containers patch adds the JWT alternative the maintainer decided
+ * on 2026-11-30 that the API accepts wherever it accepts the key. Core had the
+ * same patch on its root requirement until upstream declared the alternative
+ * itself (synced 2026-12-28). A merge patch replaces an array whole, so the
+ * test pins every requirement the patch replaces: the root, and the one each
+ * operation states. It names no operation and counts none, but it does fail
+ * when upstream adds one that states a requirement, since the patch has not
+ * replaced it and its client would refuse a token: add the operation to the
+ * patch, then run the sync again. One added without a requirement inherits
+ * the patched root and passes.
  */
 const HTTP_METHODS = [
   "get",
@@ -102,16 +104,25 @@ type SpecDocument = {
   paths: Record<string, Record<string, { security?: Requirement }>>;
 };
 
-/** The operations whose own requirement has no `bearer` alternative. */
-const withoutToken = (document: SpecDocument): string[] =>
-  Object.entries(document.paths).flatMap(([path, item]) =>
-    HTTP_METHODS.filter((method) => {
-      const own = item[method]?.security;
-      // `security: []` makes an operation public: no credential to add.
-      return own !== undefined && own.length > 0 &&
-        !own.some((alternative) => "bearer" in alternative);
-    }).map((method) => `${method.toUpperCase()} ${path}`)
+/** Every operation that states a requirement of its own, as `GET /path`. */
+const ownRequirements = (document: SpecDocument): Map<string, Requirement> =>
+  new Map(
+    Object.entries(document.paths).flatMap(([path, item]) =>
+      HTTP_METHODS.flatMap((method) => {
+        const own = item[method]?.security;
+        return own === undefined
+          ? []
+          : [[`${method.toUpperCase()} ${path}`, own] as const];
+      })
+    ),
   );
+
+/**
+ * Takes no credential: `security: []`, or the empty alternative alone. With
+ * another alternative beside it the generators still emit that one.
+ */
+const isPublic = (requirement: Requirement): boolean =>
+  requirement.every((alternative) => Object.keys(alternative).length === 0);
 
 const BEARER = {
   type: "apiKey",
@@ -119,17 +130,6 @@ const BEARER = {
   name: "Authorization",
   description: "Bearer token authorization header",
 };
-
-test("core: the root security is still the key alone upstream, and every requirement an operation states itself takes the token", async () => {
-  const snapshot = await read("specs/core.json");
-  const patch = await read("specs/patches/core.json");
-  expect(snapshot.security).toEqual([{ AccessKey: [] }]);
-  expect(patch.security).toEqual([{ AccessKey: [] }, { bearer: [] }]);
-  // The scheme the patch names is the spec's own, declared as the
-  // magic-containers patch declares it.
-  expect(snapshot.components.securitySchemes.bearer).toEqual(BEARER);
-  expect(withoutToken(snapshot)).toEqual([]);
-});
 
 test("core: the three listings with two shapes still declare one of them upstream", async () => {
   // GET /pullzone, /storagezone and /videolibrary answer a plain array when
@@ -202,16 +202,61 @@ test("core: the three listings with two shapes still declare one of them upstrea
   }
 });
 
-test("magic-containers: the root security is still the key alone upstream, no bearer scheme, and no operation states a requirement without the token", async () => {
+test("magic-containers: upstream still names the key alone, at the root and on every operation, and the patch adds the token to each", async () => {
   const snapshot = await read("specs/magic-containers.json");
   const patch = await read("specs/patches/magic-containers.json");
   expect(snapshot.security).toEqual([{ AccessKey: [] }]);
-  expect(Object.keys(snapshot.components.securitySchemes)).toEqual([
-    "AccessKey",
-  ]);
   expect(patch.security).toEqual([{ AccessKey: [] }, { bearer: [] }]);
+  // No scheme of that name upstream, and the one the patch declares is the
+  // core spec's own.
+  expect(snapshot.components.securitySchemes.bearer).toBeUndefined();
   expect(patch.components.securitySchemes).toEqual({ bearer: BEARER });
-  expect(withoutToken(snapshot)).toEqual([]);
+  expect((await read("specs/core.json")).components.securitySchemes.bearer)
+    .toEqual(BEARER);
+
+  // What the patch must hold: upstream's own alternatives, then the token,
+  // for every operation that states a requirement and is not public. Compared
+  // whole, so each of these fails it: an operation upstream adds with a
+  // requirement, one it removes (the patch would otherwise create a path
+  // holding nothing but a requirement), an alternative it adds or drops, the
+  // token it declares itself.
+  const expected = Object.fromEntries(
+    [...ownRequirements(snapshot)]
+      .filter(([, requirement]) => !isPublic(requirement))
+      .map(([operation, requirement]) => [
+        operation,
+        [...requirement, { bearer: [] }],
+      ]),
+  );
+  expect(Object.fromEntries(ownRequirements(patch))).toEqual(expected);
+  // And upstream's alternatives are the two the patch was written against,
+  // both an API key in the `AccessKey` header.
+  for (const [operation, requirement] of ownRequirements(snapshot)) {
+    if (isPublic(requirement)) continue;
+    expect(requirement, operation).toEqual([
+      { "Scoped API Key": [] },
+      { AccessKey: [] },
+    ]);
+  }
+});
+
+test("core, compute and magic-containers: the scoped key and the account key are still an API key in the AccessKey header", async () => {
+  // No patch here: what is pinned is where a key goes. Upstream lists
+  // `Scoped API Key` first on most operations of these specs (since the sync
+  // of 2026-12-28 for core and magic-containers), and a runtime sends the key
+  // as the first scheme of its kind says. That scheme moved to another header,
+  // or to the query string, would regenerate into clients that put every
+  // account key there, with nothing else turning red. A sync that moves it
+  // fails its job here and is read by a person first.
+  for (const name of ["core", "compute", "magic-containers"]) {
+    const schemes = (await read(`specs/${name}.json`)).components
+      .securitySchemes;
+    for (const scheme of ["Scoped API Key", "AccessKey"]) {
+      const { type, in: location, name: header } = schemes[scheme];
+      expect({ type, in: location, name: header }, `${name}: ${scheme}`)
+        .toEqual({ type: "apiKey", in: "header", name: "AccessKey" });
+    }
+  }
 });
 
 test("database: every operation has an operationId", async () => {

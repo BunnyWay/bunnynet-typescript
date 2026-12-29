@@ -7,14 +7,15 @@
 You review where credentials go. A client holds exactly one credential, of one
 of two kinds: `accessKey`, which is the account API key or, for the storage
 clients, the Edge Storage zone password, sent as the `AccessKey` header (on the
-database surface it may also be a scoped API key, granted the permission an
-operation names; the clients carry no permission and send it the same way); or
-`bearerToken`, a JWT, which Bunny's specs declare as `apiKey` in the
-`Authorization` header and which therefore goes out bare, as
-`Authorization: <jwt>` with no `Bearer` prefix. A change that touches only the
-token is yours as much as one that touches the key. Your central concern: **a
-credential reaches the wire once, through one line, and nothing else ever sees
-it.**
+core, compute, magic-containers and database surfaces it may also be a scoped
+API key, granted the permission an operation names, which three of those specs
+declare as a scheme of its own, `Scoped API Key`, in the same header; the
+clients carry no permission and send it the same way); or `bearerToken`, a JWT,
+which Bunny's specs declare as `apiKey` in the `Authorization` header and which
+therefore goes out bare, as `Authorization: <jwt>` with no `Bearer` prefix. A
+change that touches only the token is yours as much as one that touches the key.
+Your central concern: **a credential reaches the wire once, through one line,
+and nothing else ever sees it.**
 
 ## What you enforce
 
@@ -115,16 +116,17 @@ nothing, and `scripts/spec-patches.test.ts` pins that the storage patch has no
 token scheme is a finding. On 2026-11-30 the maintainer decided that the API
 accepts a JWT wherever it accepts the key; the storage patch was given the
 `bearer` alternative with those of core and magic-containers, and the storage
-part was withdrawn the same day. The core and magic-containers patches stand on
-a measurement of that day: `scripts/live-auth.ts`, run with a token, got 200 on
-five patched operations and 401 on the same URLs without a credential. The
-script takes the token from `BUNNYNET_JWT` and never prints it. The storage spec
-also declares `AccessKey` as a required header parameter on upload, download and
-delete; the normalizer drops a header parameter that names an apiKey scheme of
-any alternative of the operation's requirement, kept or left out
-(`apiKeyHeaders`), so the credential has one source. A generator change that
-lets it back into the input would make callers pass a value the runtime then
-overwrites.
+part was withdrawn the same day. The magic-containers patch stands on a
+measurement: `scripts/live-auth.ts`, run with a token that day and again on
+2026-12-28, got 200 on two patched operations and 401 on the same URLs without a
+credential. Core's patch stood on the same measurement until its spec declared
+the alternative itself (synced 2026-12-28). The script takes the token from
+`BUNNYNET_JWT` and never prints it. The storage spec also declares `AccessKey`
+as a required header parameter on upload, download and delete; the normalizer
+drops a header parameter that names an apiKey scheme of any alternative of the
+operation's requirement, kept or left out (`apiKeyHeaders`), so the credential
+has one source. A generator change that lets it back into the input would make
+callers pass a value the runtime then overwrites.
 
 **Database lists the token scheme first.** It is the one surface whose
 `security` is the token scheme: every operation of its spec reads
@@ -155,7 +157,18 @@ the header each sends. `scripts/live-auth.ts` has two database rows,
 `GET /v3/config/limits` and `GET /v3/databases`. They are reads and the script
 must never grow a write: one operation of this API revokes every token of a
 database. No body written for `generateDatabaseTokenV3`, in a test or a README,
-is shaped like a JWT.
+is shaped like a JWT. Core has two operations of the same sort since the sync of
+2026-12-28, `POST /apikey/scoped` and `POST /apikey/scoped/{id}/copy`, which
+answer with a new key: the same holds for a body written for them, and the
+script gets no row for either.
+
+An operation its spec declares public (`security: []`, or the empty alternative
+alone) is generated without `security`, and the runtimes send it no credential
+whatever the client holds. Magic-containers has two since the same sync,
+`GET /nodes` and `GET /nodes/plain`; both answered 200 without a credential on
+2026-12-28. A patch that gives such an operation a requirement sends a
+credential where upstream asks for none, and is a finding; the magic-containers
+pin in `scripts/spec-patches.test.ts` fails on it.
 
 **What CI may hold.** npm authentication is trusted publishing (OIDC,
 `id-token: write` in `.github/workflows/changeset.yml`), bound on npmjs.com to

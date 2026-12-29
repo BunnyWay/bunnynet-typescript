@@ -146,6 +146,7 @@ export type StickySessionSettings = z.infer<typeof StickySessionSettings>;
 
 export const CdnEndpointRequest = z.object({
     isSslEnabled: z.boolean().optional(),
+    containerUsesHttps: z.boolean().nullable().optional(),
     stickySessions: StickySessionSettings.optional(),
     pullZoneId: z.int().nullable().optional(),
     portMappings: z.array(ContainerPortMappingRequest).optional()
@@ -235,6 +236,7 @@ export type VolumeRequest = z.infer<typeof VolumeRequest>;
 
 export const AddApplicationRequest = z.object({
     name: z.string(),
+    slug: z.string().nullable().optional(),
     runtimeType: ApplicationRuntimeType,
     terminationGracePeriodSeconds: z.int().optional(),
     repositorySettings: RepositorySettings.optional(),
@@ -250,7 +252,8 @@ export const AddApplicationRequest = z.object({
 export type AddApplicationRequest = z.infer<typeof AddApplicationRequest>;
 
 export const AddApplicationResponse = z.object({
-    id: z.string().optional()
+    id: z.string().optional(),
+    slug: z.string().nullable().optional()
   });
 
 export type AddApplicationResponse = z.infer<typeof AddApplicationResponse>;
@@ -292,6 +295,7 @@ export type DisplayEndpoint = z.infer<typeof DisplayEndpoint>;
 export const AppListItem = z.object({
     id: z.string().optional(),
     name: z.string().optional(),
+    slug: z.string().nullable().optional(),
     description: z.string().optional(),
     displayEndpoint: DisplayEndpoint.optional(),
     status: ApplicationStatus.optional()
@@ -345,7 +349,8 @@ export const ContainerEndpoint = z.object({
     portMappings: z.array(EndpointPortMapping),
     stickySessions: EndpointStickySession.optional(),
     internalIpAddresses: z.array(EndpointInternalIp).nullable().optional(),
-    publicIpAddresses: z.array(EndpointInternalIp).nullable().optional()
+    publicIpAddresses: z.array(EndpointInternalIp).nullable().optional(),
+    containerUsesHttps: z.boolean().nullable().optional()
   });
 
 export type ContainerEndpoint = z.infer<typeof ContainerEndpoint>;
@@ -407,6 +412,7 @@ export type VolumeTemplate = z.infer<typeof VolumeTemplate>;
 export const Application = z.object({
     id: z.string(),
     name: z.string(),
+    slug: z.string().nullable().optional(),
     displayEndpoint: DisplayEndpoint.optional(),
     status: ApplicationStatus,
     runtimeType: ApplicationRuntimeType,
@@ -586,7 +592,8 @@ export const EndpointListItem = z.object({
     containerId: z.string(),
     stickySessions: EndpointStickySession.optional(),
     internalIpAddresses: z.array(EndpointInternalIp).nullable().optional(),
-    publicIpAddresses: z.array(EndpointInternalIp).nullable().optional()
+    publicIpAddresses: z.array(EndpointInternalIp).nullable().optional(),
+    containerUsesHttps: z.boolean().nullable().optional()
   });
 
 export type EndpointListItem = z.infer<typeof EndpointListItem>;
@@ -608,6 +615,20 @@ export const ErrorDetails = z.object({
   });
 
 export type ErrorDetails = z.infer<typeof ErrorDetails>;
+
+export const ExecSessionRequest = z.object({
+    podName: z.string(),
+    containerName: z.string()
+  });
+
+export type ExecSessionRequest = z.infer<typeof ExecSessionRequest>;
+
+export const ExecSessionResponse = z.object({
+    url: z.string().optional(),
+    token: z.string().optional()
+  });
+
+export type ExecSessionResponse = z.infer<typeof ExecSessionResponse>;
 
 export const FindContainerImageRegistryStatus = z.literal(["found", "notFound", "unauthorized", "unavailable"]);
 

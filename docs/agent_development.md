@@ -206,16 +206,21 @@ them. A defect lives in one of two places, and both survive a codegen re-run:
   every codegen task of the spec applies with `--patch` before generating, so
   all flavours see the same corrected document. The storage spec's download is
   the standing example. A spec with nothing known to correct has no patch file
-  and its codegen tasks no `--patch`: database is the one such spec. The patches
-  of core and magic-containers also add a JWT alternative to the root `security`
-  (and the second the `bearer` scheme itself, declared as core declares it), so
-  every operation of those two specs accepts a token. That one is the
-  maintainer's decision of 2026-11-30, not a defect reported upstream:
-  `scripts/live-auth.ts` measured it that day with a token on five of the
-  patched operations (200 with the token, 401 without a credential), and both
-  patch files say so. Run the script again with a token before extending such a
-  patch to more operations. Compute's spec declares the alternative itself. Edge
-  Storage takes its zone password only: the storage patch adds no token, and
+  and its codegen tasks no `--patch`: database is the one such spec. The patch
+  of magic-containers also adds a JWT alternative to the root `security` and to
+  the requirement every operation states itself, and declares the `bearer`
+  scheme as core declares it, so every operation of that spec that takes a key
+  accepts a token. That one is the maintainer's decision of 2026-11-30, not a
+  defect reported upstream: `scripts/live-auth.ts` measured it with a token on
+  two of the patched operations, that day and again on 2026-12-28 (200 with the
+  token, 401 without a credential), and the patch file says so. An operation
+  upstream adds with a requirement of its own is not in the patch: its sync
+  fails on the pin until the operation is added there. The two operations that
+  sync brought (`GET /apps/by-slug/{slug}`, `POST /apps/{appId}/exec`) were
+  added on the ruling, not measured: the script has no row for them. Core had
+  the same patch on its root until its spec declared the alternative itself
+  (synced 2026-12-28), as compute's always has. Edge Storage takes its zone
+  password only: the storage patch adds no token, and
   `scripts/spec-patches.test.ts` pins that.
 - **Live Bunny disagrees with a correct spec at decode time** (a `null` where
   the spec says `number`, a 5xx where it says 404): put the fix in a
@@ -236,11 +241,11 @@ reorders.
 
 The daily sync compares the unpatched documents and cannot see a patch go stale.
 A patch that replaces or removes what upstream wrote (an enum, a response body,
-the root `security`) therefore has a test in `scripts/spec-patches.test.ts`
+a `security` requirement) therefore has a test in `scripts/spec-patches.test.ts`
 pinning what it assumes about the snapshot. One that changes a reply's schema
 also has a `drift.test.ts` in each package decoding the reply the patch is for
-and a normal one; the root `security` patches have the `token` case of each
-package's contract test instead.
+and a normal one; the `security` patch has the `token` case of each
+magic-containers package's contract test instead.
 
 `pnpm specs:check` canonicalizes each live spec (recursive key sort plus
 minify), hashes it and compares the hash with `specs.json`. `--diff` lists the

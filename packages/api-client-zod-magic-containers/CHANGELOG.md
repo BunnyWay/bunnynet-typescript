@@ -1,5 +1,92 @@
 # @bunny.net/api-client-zod-magic-containers
 
+## 1.5.202612281651
+
+Upstream release v1.12.9.0 (`info.version` 1.0.0, fetched 2026-12-28T16:51Z).
+
+No breaking changes.
+
+### Added
+
+- `AppListItem.slug`: optional property, string, nullable
+- `CdnEndpointRequest.containerUsesHttps`: optional property, boolean, nullable
+- `AddApplicationRequest.slug`: optional property, string, nullable
+- `AddApplicationResponse.slug`: optional property, string, nullable
+- `ContainerEndpoint.containerUsesHttps`: optional property, boolean, nullable
+- `Application.slug`: optional property, string, nullable
+- `EndpointListItem.containerUsesHttps`: optional property, boolean, nullable
+- `GET /apps/by-slug/{slug}`: new operation `getApplicationBySlug`
+- `POST /apps/{appId}/exec`: new operation `postAppsAppIdExec`
+- `ExecSessionRequest`: new schema
+- `ExecSessionResponse`: new schema
+- `securitySchemes.Scoped API Key`: new security scheme
+
+### Changed
+
+- `GET /nodes › security`: no longer needs a credential
+- `GET /nodes/plain › security`: no longer needs a credential
+
+### Documentation
+
+- `GET /apps`: description updated
+- `POST /apps`: description updated
+- `CdnEndpointRequest`: property `isSslEnabled` updated
+- `GET /apps/{appId}`: description updated
+- `PUT /apps/{appId}`: description updated
+- `PATCH /apps/{appId}`: description updated
+- `DELETE /apps/{appId}`: description updated
+- `GET /apps/{appId}/autoscaling`: description updated
+- `PUT /apps/{appId}/autoscaling`: description updated
+- `POST /apps/{appId}/containers`: description updated
+- `GET /apps/{appId}/containers/{containerId}`: description updated
+- `PATCH /apps/{appId}/containers/{containerId}`: description updated
+- `DELETE /apps/{appId}/containers/{containerId}`: description updated
+- `POST /apps/{appId}/containers/{containerId}/endpoints`: description updated
+- `PUT /apps/{appId}/containers/{containerId}/env`: description updated
+- `POST /apps/{appId}/deploy`: description updated
+- `GET /apps/{appId}/endpoints`: description updated
+- `PUT /apps/{appId}/endpoints/{endpointId}`: description updated
+- `DELETE /apps/{appId}/endpoints/{endpointId}`: description updated
+- `GET /apps/{appId}/logs`: description updated
+- `GET /apps/{appId}/logs/labels`: description updated
+- `GET /apps/{appId}/logs/labels/{labelId}`: description updated
+- `GET /apps/{appId}/overview`: description updated
+- `POST /apps/{appId}/pods/{podId}/recreate`: description updated
+- `GET /apps/{appId}/region-settings`: description updated
+- `PUT /apps/{appId}/region-settings`: description updated
+- `POST /apps/{appId}/restart`: description updated
+- `GET /apps/{appId}/statistics`: description updated
+- `GET /apps/{appId}/statistics/charts`: description updated
+- `GET /apps/{appId}/summary`: description updated
+- `POST /apps/{appId}/undeploy`: description updated
+- `GET /apps/{appId}/volumes`: description updated
+- `PATCH /apps/{appId}/volumes/{volumeId}`: description updated
+- `DELETE /apps/{appId}/volumes/{volumeId}`: description updated
+- `POST /apps/{appId}/volumes/{volumeId}/detach`: description updated
+- `DELETE /apps/{appId}/volumes/{volumeId}/instances/{instanceId}`: description updated
+- `PUT /apps/{appId}/volumes/{volumeId}/mounts`: description updated
+- `GET /limits`: description updated
+- `GET /log/forwarding`: description updated
+- `POST /log/forwarding`: description updated
+- `GET /log/forwarding/{appId}`: description updated
+- `PUT /log/forwarding/{appId}`: description updated
+- `DELETE /log/forwarding/{appId}`: description updated
+- `GET /regions`: description updated
+- `GET /regions/optimal`: description updated
+- `GET /registries`: description updated
+- `POST /registries`: description updated
+- `POST /registries/config-suggestions`: description updated
+- `POST /registries/digest`: description updated
+- `POST /registries/image-config`: description updated
+- `POST /registries/images`: description updated
+- `POST /registries/images/find`: description updated
+- `POST /registries/public-images/search`: description updated
+- `POST /registries/tags`: description updated
+- `POST /registries/tags/paged`: description updated
+- `GET /registries/{registryId}`: description updated
+- `PUT /registries/{registryId}`: description updated
+- `DELETE /registries/{registryId}`: description updated
+
 ## 1.5.202612181230
 
 The README banner is now the bunny.net logo. The generated code did not change.

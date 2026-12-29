@@ -80,17 +80,19 @@ token fits names `accepted`, and one with an operation a token cannot use names
 `refused`: in the Effect flavours always, in Zod only when the client's options
 accept `bearerToken`, since `token` there carries its own `create` typed for it.
 The Effect contract builds its layer with `BunnyCredentials.bearer`. Core,
-compute and magic-containers name `accepted`, because every operation of their
-specs accepts a token: compute's as published, core's and magic-containers' as
-patched. Database names `accepted` as well, as published: its spec lists the
-token scheme first and the key scheme second on every operation, so there the
-key case, `AccessKey` and no `Authorization`, is what pins that a key is not
-sent under the scheme listed first. The Effect storage contracts name `refused`:
-the storage spec has no scheme a token fits, and the credentials service, shared
-by every client, still lets one be provided. The Zod storage contract names
-neither, since `createBunnyStorage` takes `accessKey` alone and a `bearerToken`
-there is a type error. The helper that checks an error's renderings looks for
-the key and the token alike.
+compute and magic-containers name `accepted`, because the operations of their
+specs that take a key accept a token: core's as published, magic-containers' as
+patched, and compute's as published too, except its two script-log reads
+(`GET /{scriptId}` and `GET /{scriptId}/{date}`), which state the key alone and
+which no contract case calls with a token. Database names `accepted` as well, as
+published: its spec lists the token scheme first and the key scheme second on
+every operation, so there the key case, `AccessKey` and no `Authorization`, is
+what pins that a key is not sent under the scheme listed first. The Effect
+storage contracts name `refused`: the storage spec has no scheme a token fits,
+and the credentials service, shared by every client, still lets one be provided.
+The Zod storage contract names neither, since `createBunnyStorage` takes
+`accessKey` alone and a `bearerToken` there is a type error. The helper that
+checks an error's renderings looks for the key and the token alike.
 
 Decoded values are compared as JSON with sorted keys, because property order
 follows the document a client was generated from and is not part of the
@@ -126,14 +128,25 @@ branch that got furthest (the deepest path reached, the first branch on a tie)
 under the union's own path, with `cause` left untouched.
 
 `scripts/spec-patches.test.ts` pins what each spec patch assumes about its
-snapshot. For the patches that add the token alternative to the root `security`
-(core and magic-containers), it pins that the root requirement upstream is still
-the key scheme alone, that no operation states a requirement of its own without
-the token, which the patch would not reach, and, for magic-containers, that the
-snapshot declares no other scheme. For storage it pins the opposite: the patch
-has no `security` and no `securitySchemes`, since Edge Storage takes its zone
-password only. It counts no operations: the sync runs it before opening its pull
-request, and an operation added or removed upstream must not turn it red.
+snapshot. For the magic-containers patch, which adds the token alternative to
+the root `security` and to each operation's own, it pins that the root
+requirement upstream is still the key scheme alone, that the snapshot declares
+no `bearer` scheme, and that the patch holds, for every operation that states a
+requirement and is not public, upstream's alternatives followed by the token,
+and holds no other operation. For storage it pins the opposite: the patch has no
+`security` and no `securitySchemes`, since Edge Storage takes its zone password
+only. It counts no operations. An operation added or removed upstream turns no
+other pin red, but one added with a requirement of its own does fail the
+magic-containers one, before the sync opens its pull request: the new
+operation's client would refuse a token until the patch names it. One added
+without a requirement inherits the patched root and passes. So does a change in
+the order of upstream's alternatives fail it, since the first one is the scheme
+a key is sent by.
+
+One test there pins no patch but where a key goes: in the core, compute and
+magic-containers snapshots, `Scoped API Key` and `AccessKey` are both an API key
+in the `AccessKey` header. The first is listed first on most operations, so it
+is the scheme the runtimes send a key by.
 
 Two tests in that file are about database, which has no patch. "database: every
 operation has an operationId" reads the snapshot, with the patch applied when
@@ -200,9 +213,10 @@ database clients, once with a key and once with a token: the key goes out in
 `scripts/live-auth.ts` is not a test and no suite runs it: given a token in
 `BUNNYNET_JWT`, it makes read-only calls to the live API through the Zod clients
 and prints, per call, whether the API took the token the way the clients send
-it. It is how the JWT alternative added by `specs/patches/` is measured. Its two
-database rows measure what that spec declares itself. Every call is a GET and
-stays one: one operation of the database API revokes every token of a database.
+it. It is how the JWT alternative added by `specs/patches/` is measured: the two
+magic-containers rows. The others measure what their spec declares itself. Every
+call is a GET and stays one: one operation of the database API revokes every
+token of a database.
 
 Write a contract test when there is more than one implementation of the same
 interface, or when a generated client must behave like every other one. Extend
